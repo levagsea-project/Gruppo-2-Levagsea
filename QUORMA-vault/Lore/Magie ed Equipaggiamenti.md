@@ -7,27 +7,27 @@ fonte: regolamento v1.0-alpha (3.3, 3.4, 10), lore interna
 
 # ✦ Magie ed Equipaggiamenti
 
-Le carte che non sono creature. Non occupano una corsia, non hanno rango, seme né sottofazione: appartengono a una fazione intera e arrivano insieme ai rinforzi. Questa nota dice che cosa sono **nel mondo**; nessuna carta deve contraddirla. Non contiene effetti, valori né termini di regolamento: quelli stanno nei dati di gioco, non nella lore.
+%%Le carte che non sono creature. Non occupano una corsia, non hanno rango, seme né sottofazione: appartengono a una fazione intera e arrivano insieme ai rinforzi. Questa nota dice che cosa sono **nel mondo**; nessuna carta deve contraddirla. Non contiene effetti, valori né termini di regolamento: quelli stanno nei dati di gioco, non nella lore.%%
 
 ## Che cosa sono, in breve
 
 - **Magia**: qualcosa che *accade* nel momento in cui arriva il rinforzo. Un rito, una procedura, un ordine, un favore che qualcuno, dall'altra parte, ascolta. Non ha un corpo e non resta: avviene una volta e finisce.
 - **Equipaggiamento**: qualcosa che il rinforzo *si porta addosso*. Un oggetto, un attrezzo, un profilo, un innesto di fortuna. Non lo sceglie nessuno: lo prende chi arriva per primo dopo di lui.
 
-Nessuna delle due è una creatura e nessuna ha un nome di rango: i titoli sono i nomi di ciò che accade o di ciò che passa di mano.
+%%Nessuna delle due è una creatura e nessuna ha un nome di rango: i titoli sono i nomi di ciò che accade o di ciò che passa di mano.%%
 
 ## Ciò che vale per tutte
 
-1. **Irripetibili.** Di ogni magia e di ogni equipaggiamento esiste un solo esemplare per fazione: non c'è un secondo rito identico, non c'è una seconda giubba con lo stesso nome cucito. Quando una carta finisce, finisce.
+1. **Irripetibili.** Di ogni magia e di ogni equipaggiamento esiste un solo esemplare per fazione: non c'è un secondo rito identico, non c'è una seconda giubba con lo stesso nome cucito. %%Quando una carta finisce, finisce.%%
 2. **Senza seme e senza corrente.** Non appartengono a una sottofazione né a un seme. Possono portare la firma di una corrente (la voce di un registro, l'attrezzo di uno scasso) ma non la dichiarano: sono della Resistenza o delle Potenze, non di una parte di esse.
-3. **Arrivano coi rinforzi.** Magie ed equipaggiamenti si presentano quando una corsia si svuota e qualcuno viene mandato a coprirla: sono la parte del rinforzo che non è una persona o un'unità. Nessuno li ha con sé all'inizio dello scontro.
+3. %%**Arrivano coi rinforzi.** Magie ed equipaggiamenti si presentano quando una corsia si svuota e qualcuno viene mandato a coprirla: sono la parte del rinforzo che non è una persona o un'unità. Nessuno li ha con sé all'inizio dello scontro.%%
 4. **Ci si usa e si perdono.** Una volta avvenuta, una magia non c'è più. Un equipaggiamento passa a chi arriva e non torna indietro. Se nessuno arriva a riceverlo, si perde: nessuno lo conserva per dopo.
 5. **Non si scelgono.** Le Potenze assegnano per procedura; la Resistenza distribuisce ciò che c'è. In nessuna delle due fazioni qualcuno decide *a chi* tocca: tocca a chi c'è.
 6. **Ogni potere ha un costo.** Vale per i riti come per gli oggetti. Il costo è sempre di qualcuno (un sonno, un nome, un'abitudine, un prima), e di solito non è di chi ne gode.
 
 ## Magie
 
-Il potere appare come magia a chi lo subisce e come procedura a chi lo esegue: la linea incerta della [[Ambientazione|lore generale]] vale qui più che altrove. Nessun umano è un mago: un rito funziona solo perché qualcosa, dall'altra parte, ascolta o registra, e nessuno sa che cosa. Nessuna carta lo spiega né lo esclude.
+Il potere appare come magia a chi lo subisce e come procedura a chi lo esegue: la linea incerta della [[Ambientazione|lore generale]] vale qui più che altrove. Nessun umano è un mago: un rito funziona solo perché qualcosa, dall'altra parte, ascolta o registra, e nessuno sa che cosa. %%Nessuna carta lo spiega né lo esclude.%%
 
 | | Resistenza Umana | Potenze Artificiali |
 |---|---|---|
@@ -51,8 +51,9 @@ Un equipaggiamento ha sempre un **prima**: un proprietario precedente, un luogo 
 
 ## Stesso numero, natura diversa
 
-Il set completo conta **46 carte che non sono creature, 23 per fazione**, accanto alle 104 creature. Il numero è pari; la natura no. Chi non può produrre in serie improvvisa: i riti e gli oggetti della Resistenza sono più poveri, più vari, ognuno con un prima addosso a chi arriva. Le Potenze fanno arrivare ciò che serve per procedura, e ciò che non è in dotazione, per le Potenze, semplicemente non c'è: le loro carte sono più pulite e si somigliano come si somigliano i moduli. Nel mondo questo si legge in una sola direzione: la Resistenza dipende dalle cose e dalle persone che ricordano; le Potenze, dal registro. Nessuna carta lo dice: lo dice il tono.
+%%Il set completo conta **46 carte che non sono creature, 23 per fazione**, accanto alle 104 creature. Il numero è pari; la natura no.%% Chi non può produrre in serie improvvisa: i riti e gli oggetti della Resistenza sono più poveri, più vari, ognuno con un prima addosso a chi arriva. Le Potenze fanno arrivare ciò che serve per procedura, e ciò che non è in dotazione, per le Potenze, semplicemente non c'è%%: le loro carte sono più pulite e si somigliano come si somigliano i moduli%%. Nel mondo questo si legge in una sola direzione: la Resistenza dipende dalle cose e dalle persone che ricordano; le Potenze, dal registro. %%Nessuna carta lo dice: lo dice il tono.%%
 
+%%
 ## Il set base: una mappa per chi entra nel mondo
 
 Il set completo ha 23 carte per fazione. Le prime venti (13 Resistenza, 7 Potenze) sono pensate come un'introduzione: ciascuna ancora un pezzo di lore di base e rimanda a elementi di canone che le creature sviluppano. Le successive seguono le creature e le trame. Nessuna dichiara una sottofazione; quelle indicate qui sono solo la firma che si sente.
@@ -82,6 +83,7 @@ Le due magie e i due equipaggiamenti più generali sono pensati come i primi da 
 - Il costo sta nella riga *Costo* di *Rivela / Nasconde*; la lore interna può mostrarne il lato negativo, senza dichiararlo. Mai ATK, DEF, percentuali, turni, corsie o altri termini di gioco, in nessun testo.
 - Niente effetti speciali nelle immagini: una magia si vede nelle sue conseguenze; un equipaggiamento è un oggetto con i segni di chi l'ha già usato.
 - Valgono tutti i vincoli di trama e di canone delle altre carte (la Primaria non si nomina, il [[Telaio]] non è infrastruttura, 67 e 61 con parsimonia).
+%%
 
 ## Aperti
 
@@ -91,4 +93,4 @@ Le due magie e i due equipaggiamenti più generali sono pensati come i primi da 
 
 ---
 
-*Aggiornato: 2026-11-16*
+%%*Aggiornato: 2026-11-16*%%

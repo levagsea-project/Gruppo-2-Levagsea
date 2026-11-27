@@ -1,7 +1,6 @@
 ---
 can: CAN-031
 categoria: Pratica
-definizione: "Pratica Portanome: i nomi vengono ripetuti a memoria da più testimoni in stanze separate, senza trascrizione."
 fonte: "[[Testimone degli Undici]]"
 stato: Proposta
 can_assorbiti:
@@ -11,6 +10,8 @@ tags:
 ---
 
 # Recita Corale
+
+Pratica Portanome: i nomi vengono ripetuti a memoria da più testimoni in stanze separate, senza trascrizione.
 
 ## Glossario
 

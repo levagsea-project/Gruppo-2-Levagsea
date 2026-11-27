@@ -77,7 +77,9 @@ Non scrivere il rango nel testo («di rango alto»).
 4. **Mai un CAN per una frase.** Le formule («Concedici l'errore») stanno nel glossario della pratica o della carta a cui appartengono.
 5. **Prima riusa**: collega almeno un elemento esistente che non sia nato da questa carta, meglio se poco usato (`controlla_canone.py` elenca gli orfani).
 
-**La nota.** `Lore/Canone/<Nome>.md`, con `can`, `categoria`, `definizione` (una o due frasi), `fonte: "[[Titolo carta]]"`, `stato: Proposta`, e negli `aliases` la forma con le virgolette se il testo la usa (`«Fuori registro»`). La definizione sta nella proprietà, così il registro la mostra.
+**La nota.** `Lore/Canone/<Nome>.md`, con `can`, `categoria`, `fonte: "[[Titolo carta]]"`, `stato: Proposta`, e negli `aliases` la forma con le virgolette se il testo la usa (`«Fuori registro»`). La **definizione** (una o due frasi) è il primo paragrafo sotto il titolo, nel corpo e non nelle proprietà: così la leggono la ricerca di Obsidian, l'anteprima dei link e il lorekeeper. Il registro da incollare nei prompt si stampa con `python Strumenti/controlla_canone.py --registro`.
+
+**Le note per gli autori.** Nelle note di `Lore/`, ciò che non è mondo (da dove viene un'informazione, limiti per chi scrive, conteggi del set, «nessuna carta deve…») va tra commenti Obsidian `%% … %%`: in lettura non si vede e il lorekeeper lo salta. Si può commentare anche solo un pezzo di frase: `Il presente %%delle carte%% è il ciclo 113`. I misteri del mondo stanno in [[Elementi Aperti]], sezione «Ciò che nessuno nel mondo sa», scritti con la voce del mondo («nessuno sa…»). Ciò che invece è certo e nessuna risposta deve contraddire sta nella sezione «Punti fermi» della stessa nota: `- **parole che lo richiamano**: il punto`.
 
 | Categoria | Che cosa contiene |
 |---|---|

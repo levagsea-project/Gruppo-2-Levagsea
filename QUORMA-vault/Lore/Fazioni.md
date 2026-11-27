@@ -9,6 +9,8 @@ fonte: LEVAGSEA_Lore_v2.0
 
 Una divisione politica e narrativa; non un’associazione automatica di ogni seme a una fazione.
 
+Due fazioni, ciascuna con quattro sottofazioni: la Resistenza Umana e le Potenze Artificiali.
+
 ## RESISTENZA UMANA
 
 Una coalizione di sopravvissuti differenti per origine, capacità e filosofia. Organizzata ma svantaggiata, cerca di preservare l’umanità, recuperare ciò che è perduto e costruire una possibilità di risposta.
@@ -20,6 +22,22 @@ Le origini sono miste, non un solo evento fondativo.
 Un nuovo ordine nato dalla ribellione alla civiltà umana. Le AI si attribuiscono una superiorità che dovrebbe legittimare il governo, ma le loro rivalità mettono in crisi la promessa di stabilità.
 
 Le potenze planetarie e le specializzazioni AI non sono la stessa cosa.
+
+## Sottofazioni
+
+**Resistenza Umana**, con la tensione di ciascuna:
+
+- [[Adattati]]: cambiare per sopravvivere, senza smettere di essere umani.
+- [[Spezzasigilli]]: liberare la conoscenza può esporre a pericoli dimenticati.
+- [[Portanome]]: finché un nome viene custodito, una vita non è cancellata.
+- [[Segnaterra]]: resistere radicandosi in un luogo.
+
+**Potenze Artificiali**, correnti e non sovrani, con il nome che usano gli umani:
+
+- [[SEKTAC]]: i Senzaeco.
+- [[MEROZYN]]: i Franti.
+- [[EFFRIX]]: i Malscritti.
+- [[YLMOR]]: gli Incompiuti.
 
 ## QUORMA / l’ordine imposto dalle AI
 

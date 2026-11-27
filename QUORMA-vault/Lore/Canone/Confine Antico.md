@@ -1,7 +1,6 @@
 ---
 can: CAN-019
 categoria: Luogo
-definizione: "Tratto di territorio marcato da una Prima Incisione precedente al relè 4; non compare in nessuna mappa AI."
 fonte: "[[Incisori del Confine Antico]]"
 stato: Proposta
 can_assorbiti:
@@ -11,6 +10,8 @@ tags:
 ---
 
 # Confine Antico
+
+Tratto di territorio marcato da una Prima Incisione precedente al relè 4; non compare in nessuna mappa AI.
 
 ## Glossario
 

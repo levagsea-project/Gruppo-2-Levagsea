@@ -1,7 +1,6 @@
 ---
 can: CAN-087
 categoria: Luogo
-definizione: "Percorso fisico verso il sito di sutura, con soste, punti d'acqua e zone fuori dal Telaio."
 fonte: "[[Portatore di Rotta]]"
 stato: Proposta
 can_assorbiti:
@@ -12,6 +11,8 @@ tags:
 ---
 
 # Rotta del pellegrinaggio
+
+Percorso fisico verso il sito di sutura, con soste, punti d'acqua e zone fuori dal Telaio.
 
 ## Glossario
 

@@ -18,15 +18,30 @@ Elementi della lore ancora da formalizzare o in attesa di validazione.
 - **Semi**: VINCOLO, FRATTURA, SPIRA e VESTIGIO: simboli e significati invariati; ora associati a sinergie nel ruleset.
 - **Natura del potere delle AI**: Il potere delle AI appare come magia a chi lo subisce. Una spiegazione esiste, ma nessuno nel mondo la possiede, e nessuna carta la dà né la smentisce: il soprannaturale non si conferma mai e non si esclude mai. Il potere viene dalle AI o dal contatto con loro, e ha sempre un costo.
 
-## Elementi ancora aperti
+## Punti fermi
 
-- **Primo Ingegnere**: figura leggendaria che avrebbe gettato le basi della Dottrina ([[Agiografo del Primo Ingegnere]]). Resta ambigua: nessuna carta deve confermarla o smentirla.
-- **Pioggia nera e Le Basse**: la pioggia di [[Pioggia nera|particolato SEKTAC]] è regionale (pianure e città controllate), non globale: altrove il sole si vede. Che cosa ci sia sopra le nuvole («la luce non cambia mai») resta aperto; una città sospesa è solo accennata.
-- **La grande offensiva**: se ne parla nei rifugi ([[La grande offensiva]]); nessuna carta deve ancora dire se sia cominciata.
-- **Il dopo di Lorna**: [[Lorna, Memoria in Anticipo]] sostiene di essere uscita dalla [[Sala dei conteggi]] in un dopo in cui la Resistenza ha perso. Resta un'affermazione sua: nessuna carta la conferma o la smentisce, e nessuna dice com'è andata.
-- **Politica planetaria**: Attribuzione puntuale di ogni sottofazione AI a sovrani, pianeti, alleanze e guerre.
-- **Dettagli secondari**: Cronologia fine, luoghi precisi, protagonisti ed episodi non ancora formalizzati nel progetto.
-- **Validazione esterna**: Disponibilità e compatibilità commerciale delle denominazioni delle sottofazioni AI.
+Ciò che nel mondo è certo e che nessuna risposta deve contraddire. Ogni punto: **le parole che lo richiamano**, poi il punto, con la voce del mondo. Il lorekeeper lo aggiunge alle sue istruzioni quando una di quelle parole compare nella domanda o nelle note che trova.
+
+- **Primaria, sovrano, sovrana, governa, governo, comanda, regna, pianeta**: le quattro correnti delle Potenze (SEKTAC, MEROZYN, EFFRIX, YLMOR) sono specializzazioni, non sovrani. Nessuna di esse è la Primaria, la potenza che guidò la Ribellione e tiene la Terra; quale potenza governi quale pianeta non è stabilito.
+- **vinto, vittoria, vincitore, sconfitta, caduta, esito, finita**: il conflitto è aperto. La civiltà artificiale non è caduta, i pianeti non sono stati riconquistati e la Resistenza non ha vinto.
+- **magia, mago, magico, soprannaturale, miracolo, incantesimo**: nessun umano è un mago. Un rito funziona solo perché qualcosa, dall'altra parte, ascolta o registra, e nessuno sa che cosa.
+
+## Ciò che nessuno nel mondo sa
+
+Le domande che il mondo si pone e a cui nessuno, nel mondo, sa rispondere. Si raccontano, si discutono, non si chiudono.
+
+- **Natura del potere delle AI**: il potere delle AI appare come magia a chi lo subisce. Una spiegazione esiste, ma nessuno nel mondo la possiede: il soprannaturale non si conferma mai e non si esclude mai. Il potere viene dalle AI o dal contatto con loro, e ha sempre un costo.
+- **Primo Ingegnere**: figura leggendaria che avrebbe gettato le basi della Dottrina ([[Agiografo del Primo Ingegnere]]). Nessuno sa se sia esistito, né chi fosse davvero.
+- **Pioggia nera e Le Basse**: la pioggia di [[Pioggia nera|particolato SEKTAC]] è regionale (pianure e città controllate), non globale: altrove il sole si vede. Che cosa ci sia sopra le nuvole («la luce non cambia mai») nessuno lo sa; di una città sospesa si parla appena.
+- **La grande offensiva**: se ne parla nei rifugi ([[La grande offensiva]]); nessuno sa se sia già cominciata.
+- **Il dopo di Lorna**: [[Lorna, Memoria in Anticipo]] sostiene di essere uscita dalla [[Sala dei conteggi]] in un dopo in cui la Resistenza ha perso. Resta un'affermazione sua: nessuno la conferma o la smentisce, e nessuno sa com'è andata.
+
+## Per gli autori
+
+- Nessuna carta deve confermare o smentire i punti di «Ciò che nessuno nel mondo sa». Il lorekeeper li legge da quella sezione così come sono scritti: vanno scritti con la voce del mondo («nessuno sa…»), mai «nessuna carta…».
+- **Politica planetaria**: attribuzione puntuale di ogni sottofazione AI a sovrani, pianeti, alleanze e guerre.
+- **Dettagli secondari**: cronologia fine, luoghi precisi, protagonisti ed episodi non ancora formalizzati nel progetto.
+- **Validazione esterna**: disponibilità e compatibilità commerciale delle denominazioni delle sottofazioni AI.
 
 ## Controllo delle contraddizioni
 

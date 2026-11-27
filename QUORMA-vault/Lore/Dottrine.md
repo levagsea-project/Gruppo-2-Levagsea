@@ -62,4 +62,4 @@ EFFRIX altera archivi e tracce per riscrivere l’identità. I Portanome affidan
 
 ---
 
-**Nota di metodo** · Le motivazioni dei cicli descrivono il senso narrativo dei match-up. Non aggiungono da sole nuove abilità universali alle carte. I valori numerici fra parentesi quadre del ruleset rimangono segnaposto di playtest.
+%%**Nota di metodo** · Le motivazioni dei cicli descrivono il senso narrativo dei match-up. Non aggiungono da sole nuove abilità universali alle carte. I valori numerici fra parentesi quadre del ruleset rimangono segnaposto di playtest.%%
