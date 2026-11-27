@@ -20,10 +20,10 @@ Elementi della lore ancora da formalizzare o in attesa di validazione.
 
 ## Punti fermi
 
-Ciò che nel mondo è certo e che nessuna risposta deve contraddire. Ogni punto: **le parole che lo richiamano**, poi il punto, con la voce del mondo. Il lorekeeper lo aggiunge alle sue istruzioni quando una di quelle parole compare nella domanda o nelle note che trova.
+Ciò che nel mondo è certo e che nessuna risposta deve contraddire. Ogni punto: **le parole che lo richiamano**, poi il punto, con la voce del mondo. Il lorekeeper lo aggiunge alle sue istruzioni quando una di quelle parole compare nella domanda.
 
 - **Primaria, sovrano, sovrana, governa, governo, comanda, regna, pianeta**: le quattro correnti delle Potenze (SEKTAC, MEROZYN, EFFRIX, YLMOR) sono specializzazioni, non sovrani. Nessuna di esse è la Primaria, la potenza che guidò la Ribellione e tiene la Terra; quale potenza governi quale pianeta non è stabilito.
-- **vinto, vittoria, vincitore, sconfitta, caduta, esito, finita**: il conflitto è aperto. La civiltà artificiale non è caduta, i pianeti non sono stati riconquistati e la Resistenza non ha vinto.
+- **guerra, vinto, vittoria, vincitore, sconfitta, caduta, esito, finita**: le guerre sono due. La Ribellione l'hanno vinta le macchine: la Primaria tiene la Terra e le altre potenze si sono spartite i pianeti. Il conflitto di oggi, fra la Resistenza e le Potenze, è aperto: la civiltà artificiale non è caduta, i pianeti non sono stati riconquistati e la Resistenza non ha vinto.
 - **magia, mago, magico, soprannaturale, miracolo, incantesimo**: nessun umano è un mago. Un rito funziona solo perché qualcosa, dall'altra parte, ascolta o registra, e nessuno sa che cosa.
 
 ## Ciò che nessuno nel mondo sa

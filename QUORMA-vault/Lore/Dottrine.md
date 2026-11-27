@@ -12,7 +12,7 @@ fonte: LEVAGSEA_Lore_v2.0
 
 I rapporti fra sottofazioni non sono una classifica assoluta. Formano due cicli di quattro dottrine: **Il Mondo** (sistemi e infrastrutture) e **L’Identità** (memoria e coscienza). Il simbolo «>» indica chi ha un vantaggio contro chi; gli scontri fra cicli diversi sono generalmente neutri.
 
-**TRADUZIONE NEL RULESET** · vantaggio: ATK effettivo ×1,10 / svantaggio: ×0,90 / neutro: nessun modificatore.
+%%**TRADUZIONE NEL RULESET** · vantaggio: ATK effettivo ×1,10 / svantaggio: ×0,90 / neutro: nessun modificatore.%%
 
 ## Il Mondo — ciclo dei sistemi e delle infrastrutture
 
