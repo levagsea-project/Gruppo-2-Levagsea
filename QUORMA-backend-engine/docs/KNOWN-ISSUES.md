@@ -13,6 +13,10 @@ Add an entry here instead of guessing. Remove it when fixed. Date format YYYY-MM
 
 ## Gaps
 
+### `2026-11-28-lorekeeper-persona-proposal`: The archivist's persona is a proposal, not approved lore
+
+The voice of the lorekeeper (the in-world archivist that answers about `QUORMA-vault`) is a proposal: the prompt `lorekeeper`, the wording of results, silences and refusals, the fixed self-introduction and the word *atti* all live in `lorekeeper/lorekeeper/persona.py`, written by the Software team and not approved by the narrative team. It was tuned on a 7B model (no examples and no quoted Italian phrases, because the model copies them), so it describes behaviour more than it sets a style. The archivist has no name, no side and no place on purpose: giving it any would add canon nobody approved. To decide (narrative team): the voice and the archival words, the archivist's identity (if any), and the lines it says on silence and refusal. Until then the feature stays a side project and must not be shown as canon. Details and the other open vault points are in `lorekeeper/AGENTS.md`.
+
 ### `2026-11-25-no-token-revocation`: A password change does not end the other sessions
 
 Tokens are stateless JWTs (24 h by default) and the API keeps no list of revoked ones, so after `PUT /me/password` a token issued before it keeps working until it expires. Same for a stolen token: changing the password does not lock the thief out at once. To decide when the account screens grow: a `password_changed_at` (or a token version) on `users` that `JwtService` writes into the token and the resource server compares, so older tokens are refused. Also not done: the new email is not verified (no mail service), and password recovery by email does not exist.
