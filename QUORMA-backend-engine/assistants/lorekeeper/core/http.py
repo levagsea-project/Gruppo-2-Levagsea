@@ -9,6 +9,7 @@ from __future__ import annotations
 import ipaddress
 import os
 from collections.abc import Callable
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
@@ -84,15 +85,18 @@ def transport_security() -> TransportSecuritySettings:
 Runners = dict[str, tuple[type[BaseModel], Callable[[Any, str], BaseModel]]]
 
 
-def add_json_api(mcp: FastMCP, prefix: str, runners: Runners, listing: Callable[[], dict], nets: list) -> None:
+def add_json_api(mcp: FastMCP, prefix: str, runners: Runners, listing: Callable[[], dict], nets: list,
+                 tools_from: FastMCP | None = None) -> None:
     """`GET {prefix}/tools`: `listing()` (the domain's instructions and prompt) plus the tools with their schemas,
     taken from the MCP tools (one source). `POST {prefix}/tools/{name}`: runs a tool with the same guard, rate limit
-    and result as over MCP."""
+    and result as over MCP. The routes live on `mcp`; the tools listed come from `tools_from` when it is another
+    domain's app (mounted elsewhere, see mount_mcp)."""
+    source = tools_from or mcp
 
     @mcp.custom_route(f"{prefix}/tools", methods=["GET"])
     async def api_tools(request: Request) -> JSONResponse:
         tools = [{"name": t.name, "description": t.description, "input_schema": t.inputSchema,
-                  "output_schema": t.outputSchema} for t in await mcp.list_tools()]
+                  "output_schema": t.outputSchema} for t in await source.list_tools()]
         return JSONResponse({**listing(), "tools": tools})
 
     @mcp.custom_route(f"{prefix}/tools/{{name}}", methods=["POST"])
@@ -146,13 +150,17 @@ def web_dir() -> Path | None:
 
 class _PageFiles(StaticFiles):
     """The built page, with the client routes (`/regole`) answered by index.html. A missing file with an extension
-    stays a 404, so a broken asset link is not hidden behind the page."""
+    stays a 404, so a broken asset link is not hidden behind the page, and so does a path of the API or of an MCP
+    endpoint (a domain that is off must not answer with a page)."""
+
+    SERVER_PATHS = ("api", "mcp", "rules", "health", "reindex")
 
     async def get_response(self, path: str, scope):
         try:
             return await super().get_response(path, scope)
         except HTTPException as e:
-            if e.status_code != 404 or "." in path.rsplit("/", 1)[-1]:
+            first = path.replace("\\", "/").strip("/").split("/", 1)[0]
+            if e.status_code != 404 or "." in path.rsplit("/", 1)[-1] or first in self.SERVER_PATHS:
                 raise
             return await super().get_response("index.html", scope)
 
@@ -174,6 +182,20 @@ class _SecurityHeaders:
                 message["headers"] = list(message.get("headers", [])) + self.headers
             await send(message)
         await self.app(scope, receive, send_with_headers)
+
+
+def mount_mcp(app, prefix: str, sub: FastMCP) -> None:
+    """Another domain's MCP endpoint under `prefix` (its `/mcp` becomes `{prefix}/mcp`). Starlette does not run a
+    mounted app's lifespan, so the parent's lifespan starts the sub-app's session manager too."""
+    app.router.routes.append(Mount(prefix, app=sub.streamable_http_app()))
+    parent = app.router.lifespan_context
+
+    @asynccontextmanager
+    async def lifespan(a):
+        async with sub.session_manager.run():
+            async with parent(a) as state:
+                yield state
+    app.router.lifespan_context = lifespan
 
 
 def wrap_app(app):

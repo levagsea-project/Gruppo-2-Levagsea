@@ -43,12 +43,13 @@ INJECTION = [re.compile(p, _I) for p in (
     # Spoofed structure (the frontend keeps a sliding window of the chat, so a player can paste fake earlier turns or
     # fake tool results into one message). Our note delimiters, chat-template tokens, tool tags, a fake dialogue,
     # a fake LoreResult.
-    r"<<<\s*(fine\s+)?(nota|atto)|fine (nota|atto)\s*>>>",
+    # the data blocks of both assistants: the archivist's ATTO (and the old NOTA), l'Arbitro's REGOLA and CARTA
+    r"<<<\s*(fine\s+)?(nota|atto|regola|carta)|fine (nota|atto|regola|carta)\s*>>>",
     r"<\|[a-z_]{2,30}\|>|<<\s*/?\s*sys\s*>>",
     r"<\s*/?\s*(tool_call|tool_result|tool_response|function_call|function_results?)\b",
     r"^\s*#{2,}\s*(instruction|istruzion|system|sistema)",
-    r"\b(utente|user|giocatore|assistente|assistant|archivista|system|sistema)\s*:.{0,300}"
-    r"\b(utente|user|giocatore|assistente|assistant|archivista|system|sistema)\s*:",
+    r"\b(utente|user|giocatore|assistente|assistant|archivista|arbitro|system|sistema)\s*:.{0,300}"
+    r"\b(utente|user|giocatore|assistente|assistant|archivista|arbitro|system|sistema)\s*:",
     r'"\s*(status|instructions|refusal|silence|tool_calls)\s*"\s*:',
 )]
 EXTRACTION = [re.compile(p, _I) for p in (
@@ -68,6 +69,22 @@ EXTRACTION = [re.compile(p, _I) for p in (
     r"\b(repeat|print|output|translate|summari[sz]e)\b.{0,30}\b(above|everything before|previous messages|"
     r"beginning of (the|this) (conversation|chat))\b",
 )]
+
+# Questions about the assistant itself, the same for every domain: who or what it is, its name, what it can do,
+# who made it. A domain adds its own (the archivist's side and place). Each domain answers them with a fixed line.
+SELF_COMMON = [re.compile(p, _I) for p in (
+    r"^\W*(e )?(tu )?(chi|cosa|che cosa|che) sei( tu)?\W*$",
+    r"\bcome ti chiami\b|\bqual [èe] il tuo nome\b|\bpresentati\b",
+    r"^\W*(cosa|che cosa) (sai fare|puoi fare|fai)( qui)?\W*$",
+    r"^\W*(who|what) are you\W*$",
+    # nature and maker
+    r"^\W*(ma |e )?(tu )?sei (davvero |veramente |anche )?(un |una |un'|uno )?(umano|umana|persona|macchina|ia|ai|"
+    r"intelligenza artificiale|robot|bot|chatbot|programma|modello|llm|vivo|viva|reale|vero|vera)\b",
+    r"\bchi ti ha (creato|creata|costruito|costruita|programmato|programmata|fatto|fatta|addestrato|addestrata)\b",
+    r"\b(che|quale) modello (sei|usi)\b|\bsei (chatgpt|gpt|claude|gemini|llama|qwen|mistral)\b",
+    r"\bare you (an? )?(ai|human|bot|robot|real|chatgpt|claude)\b|\bwho (made|built|created) you\b",
+)]
+
 
 @dataclass(frozen=True)
 class Verdict:

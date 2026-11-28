@@ -1,13 +1,15 @@
-"""The lore domain's FastMCP server: tools, prompt, resource, /health and /reindex. Streamable HTTP or stdio from
-the same code. The plumbing shared with other domains (proxy key, JSON API, page, CSP, CORS) is in core/http.py.
+"""The service: the archivist (lore) at `/mcp` and l'Arbitro (rules) at `/rules/mcp`, each with its tools, prompt and
+instructions, in one process. /health and /reindex cover both. Streamable HTTP, or stdio for one domain at a time.
+The plumbing shared by the domains (proxy key, JSON API, page, CSP, CORS) is in core/http.py.
 
-Also a plain JSON API for the BYOK web page, so the browser needs no MCP library: `GET /api/tools` gives
-the server instructions, the prompt and the tools with their schemas (taken from the MCP tools: one source), and
-`POST /api/tools/{name}` runs a tool with the same guard, rate limit and result as over MCP. The built page
-(`web/dist`, see `web/README.md`) is served at `/` with a strict Content Security Policy.
+Also a plain JSON API for the BYOK web page, so the browser needs no MCP library: `GET /api/tools` and
+`GET /api/rules/tools` give the server instructions, the prompt and the tools with their schemas (taken from the MCP
+tools: one source); `POST /api/tools/{name}` and `POST /api/rules/tools/{name}` run a tool with the same guard, rate
+limit and result as over MCP. The built page (`web/dist`, see `web/README.md`) is served at `/` with a strict
+Content Security Policy. Without a rules pack the server runs the archivist alone.
 
 Run: python -m lorekeeper            (streamable HTTP on :8090, or TRANSPORT=stdio for a local client)
-     python -m lorekeeper serve --transport stdio
+     python -m lorekeeper serve --transport stdio [--domain rules]
 """
 from __future__ import annotations
 
@@ -24,12 +26,15 @@ from starlette.responses import JSONResponse
 
 from . import config
 from .core.guard import RateLimiter
-from .core.http import (add_json_api, client_ip, content_security_policy, context_key, trusted_proxies,
+from .core.http import (add_json_api, client_ip, content_security_policy, context_key, mount_mcp, trusted_proxies,
                         transport_security, web_dir, wrap_app)
 from .lore import persona
 from .lore.index import Engine
 from .lore.parser import format_report
 from .lore.tools import LoreResult, Lorekeeper, MysteriesResult
+from .rules import voice
+from .rules.index import RulesEngine
+from .rules.tools import Arbitro, RulesResult
 
 # client_ip, content_security_policy and web_dir live in core.http; re-exported for the callers of this module
 __all__ = ["build_app", "client_ip", "content_security_policy", "http_app", "main", "trusted_proxies", "web_dir"]
@@ -55,8 +60,71 @@ class _NoArgs(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
-def build_app(engine: Engine, host: str = "127.0.0.1", port: int = 8090, limiter: RateLimiter | None = None) -> FastMCP:
-    lk = Lorekeeper(engine, limiter or RateLimiter(max_calls=int(os.environ.get("RATE_LIMIT_PER_MIN", "60"))))
+class _RuleArgs(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    ref: str
+
+
+class _CardArgs(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    name: str
+
+
+def rules_health(rules: RulesEngine | None) -> dict:
+    if rules is None or rules.index is None:
+        return {"status": "off", "reason": "no rules pack (python -m lorekeeper rules-pack)"}
+    r = rules.report()
+    return {"status": "ok", "stamp": r["stamp"], "documents": r["docs"], "cards": r["cards"],
+            "open_mismatches": r["open_mismatches"], "pack_loaded_at": rules.loaded_at}
+
+
+def build_rules_app(rules: RulesEngine, limiter: RateLimiter, nets: list, host: str = "127.0.0.1",
+                    port: int = 8090) -> tuple[FastMCP, Arbitro]:
+    """L'Arbitro's MCP app (mounted at /rules by http_app), sharing the rate limit with the archivist: one budget
+    per player."""
+    arbitro = Arbitro(rules, limiter)
+
+    def _client_key(ctx: Context | None) -> str:
+        return context_key(ctx, nets)
+
+    mcp = FastMCP("arbitro", instructions=voice.SERVER_INSTRUCTIONS, host=host, port=port,
+                  stateless_http=True, json_response=True, transport_security=transport_security())
+
+    @mcp.tool(structured_output=True)
+    def search_rules(query: str, about: str | None = None, explored: list[str] | None = None,
+                     ctx: Context | None = None) -> RulesResult:
+        """Search the rules of QUORMA: the ruleset, the keywords, the Evolutions, the suit synergies and the cards.
+        Call it first for every question, with the player's question as written (not shortened, not rewritten).
+        `about` = the card or rule the question refers to when it does not say it, from earlier in the chat
+        (question «Che abilità ha?» after talking of ARACNO: about «ARACNO»). A question that names a card gets
+        the card's sheet too. Returns rules (answer only from them), silence or a refusal (not a rules question)."""
+        return arbitro.search_rules(query, explored, client=_client_key(ctx), about=about)
+
+    @mcp.tool(structured_output=True)
+    def get_rule(ref: str, ctx: Context | None = None) -> RulesResult:
+        """Open a rule by its number («7.8»), the rules of a section («7», «Fase di Valutazione»), or a keyword,
+        Evolution or synergy by name («Scudo», «Vincolo 3»)."""
+        return arbitro.get_rule(ref, client=_client_key(ctx))
+
+    @mcp.tool(structured_output=True)
+    def get_card(name: str, ctx: Context | None = None) -> RulesResult:
+        """Read a card by its name, a part of it, or its id: its data and its abilities as written on the card
+        (card text overrides the ruleset)."""
+        return arbitro.get_card(name, client=_client_key(ctx))
+
+    @mcp.prompt(name="arbitro", description="Voice and rules of l'Arbitro, the rules referee of QUORMA.")
+    def arbitro_prompt() -> str:
+        return voice.prompt_text()
+
+    return mcp, arbitro
+
+
+def build_app(engine: Engine, host: str = "127.0.0.1", port: int = 8090, limiter: RateLimiter | None = None,
+              rules: RulesEngine | None = None) -> FastMCP:
+    """The archivist's MCP app, which also carries the routes of the whole service (/health, /reindex, both JSON
+    APIs). With a loaded rules pack, l'Arbitro's app is built too and kept as `mcp.rules_app` for http_app."""
+    limiter = limiter or RateLimiter(max_calls=int(os.environ.get("RATE_LIMIT_PER_MIN", "60")))
+    lk = Lorekeeper(engine, limiter)
     nets = trusted_proxies()
 
     def _client_key(ctx: Context | None) -> str:
@@ -106,15 +174,23 @@ def build_app(engine: Engine, host: str = "127.0.0.1", port: int = 8090, limiter
             "index_build_seconds": engine.build_seconds,
             "search": "hybrid" if engine.vectors else "keyword",
             "embeddings": {"status": engine.embed_status, **engine.embed_info},
+            "rules": rules_health(rules),
         })
 
     @mcp.custom_route("/reindex", methods=["POST"])
     async def reindex(request: Request) -> JSONResponse:
+        """Rebuild the lore index and reload the rules pack (a new pack is a new file: nothing is rebuilt from the
+        repository here)."""
         report = engine.build()
         log.info("reindex: %d documents in %.3fs", report["docs"], engine.build_seconds)
+        if rules is not None:
+            try:
+                rules.build()
+            except (OSError, ValueError, KeyError) as e:      # a broken pack keeps the one already loaded
+                log.warning("rules pack not reloaded: %s", e)
         return JSONResponse({"documents": report["docs"], "index_build_seconds": engine.build_seconds,
                              "embeddings": engine.embed_status,
-                             "unresolved_links": len(report["unresolved_links"])})
+                             "unresolved_links": len(report["unresolved_links"]), "rules": rules_health(rules)})
 
     # ------------------------------------------------------------------ JSON API for the web page
     runners = {
@@ -125,13 +201,41 @@ def build_app(engine: Engine, host: str = "127.0.0.1", port: int = 8090, limiter
     add_json_api(mcp, "/api", runners,
                  lambda: {"instructions": persona.SERVER_INSTRUCTIONS, "prompt": persona.prompt_text()}, nets)
 
+    mcp.rules_app = None          # type: ignore[attr-defined]
+    if rules is not None and rules.index is not None:
+        rules_mcp, arbitro = build_rules_app(rules, limiter, nets, host, port)
+        rules_runners = {
+            "search_rules": (_SearchArgs, lambda a, c: arbitro.search_rules(a.query, a.explored, client=c, about=a.about)),
+            "get_rule": (_RuleArgs, lambda a, c: arbitro.get_rule(a.ref, client=c)),
+            "get_card": (_CardArgs, lambda a, c: arbitro.get_card(a.name, client=c)),
+        }
+        add_json_api(mcp, "/api/rules", rules_runners,
+                     lambda: {"instructions": voice.SERVER_INSTRUCTIONS, "prompt": voice.prompt_text(),
+                              "version": rules.stamp}, nets, tools_from=rules_mcp)
+        mcp.rules_app = rules_mcp  # type: ignore[attr-defined]
     return mcp
 
 
 def http_app(mcp: FastMCP):
-    """The Starlette app for streamable HTTP: the MCP endpoint and the custom routes, then the page, the security
-    headers and CORS (core.http.wrap_app)."""
-    return wrap_app(mcp.streamable_http_app())
+    """The Starlette app for streamable HTTP: the archivist's MCP endpoint and the service's routes, l'Arbitro's MCP
+    endpoint at /rules/mcp when it exists, then the page, the security headers and CORS (core.http.wrap_app)."""
+    app = mcp.streamable_http_app()
+    if getattr(mcp, "rules_app", None) is not None:
+        mount_mcp(app, "/rules", mcp.rules_app)        # type: ignore[attr-defined]
+    return wrap_app(app)
+
+
+def load_rules() -> RulesEngine | None:
+    """The rules pack, or None (the archivist runs alone) when it is missing or unreadable."""
+    rules = config.rules_engine()
+    try:
+        r = rules.build()
+    except (OSError, ValueError, KeyError) as e:
+        log.warning("l'Arbitro is off: %s", e)
+        return None
+    log.info("rules pack loaded: %s, %d documents, %d cards, %d open mismatches", r["stamp"], r["docs"], r["cards"],
+             r["open_mismatches"])
+    return rules
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -140,14 +244,24 @@ def main(argv: list[str] | None = None) -> None:
                     default=os.environ.get("TRANSPORT", "streamable-http"))
     ap.add_argument("--host", default=os.environ.get("HOST", "127.0.0.1"))
     ap.add_argument("--port", type=int, default=int(os.environ.get("PORT", "8090")))
+    ap.add_argument("--domain", choices=["lore", "rules"], default=os.environ.get("DOMAIN", "lore"),
+                    help="stdio only: which assistant this process serves (HTTP serves both)")
     a = ap.parse_args(argv)
     # stdio owns stdout for the protocol: logs go to stderr
     logging.basicConfig(level=os.environ.get("LOG_LEVEL", "INFO"), stream=sys.stderr,
                         format="%(asctime)s %(levelname)s %(name)s %(message)s")
+    rules = load_rules()
+    if a.transport == "stdio" and a.domain == "rules":
+        if rules is None:
+            raise SystemExit("no rules pack: python -m lorekeeper rules-pack")
+        rules_mcp, _ = build_rules_app(rules, RateLimiter(max_calls=int(os.environ.get("RATE_LIMIT_PER_MIN", "60"))),
+                                       trusted_proxies(), a.host, a.port)
+        rules_mcp.run(transport="stdio")
+        return
     engine = config.engine()
     report = engine.build()
     log.info("index built in %.3fs, disclosure=%s\n%s", engine.build_seconds, engine.disclosure, format_report(report))
-    mcp = build_app(engine, a.host, a.port)
+    mcp = build_app(engine, a.host, a.port, rules=rules)
     if a.transport == "stdio":
         mcp.run(transport="stdio")
     else:

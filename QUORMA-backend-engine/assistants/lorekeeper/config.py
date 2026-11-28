@@ -9,18 +9,32 @@ def vault_path() -> Path:
     return Path(__file__).resolve().parents[3] / "QUORMA-vault"
 
 
-def rules_engine():
-    """The rules engine (l'Arbitro) with the settings from the environment.
+def rules_pack_path() -> Path:
+    """RULES_PACK: the rules pack the server reads (default rules_data/rules-pack.it.json beside this package; the
+    container sets /app/rules_data/rules-pack.it.json)."""
+    from .rules.pack import PACK_NAME
+    return Path(os.environ.get("RULES_PACK") or Path(__file__).resolve().parents[1] / "rules_data" / PACK_NAME)
 
-    RULES_ROOT   the folder with docs/rules/, data/ and docs/KNOWN-ISSUES.md (default: this QUORMA-backend-engine)
-    RULES_DATA   lorekeeper's own rules files: the balance whitelist and the exported ability texts (default rules_data/)
-    RULES_FILE   a ruleset file to use instead of the highest regolamento-v*.md version
-    """
+
+def rules_engine():
+    """The rules engine (l'Arbitro): the pack, nothing else."""
     from .rules.index import RulesEngine
+    return RulesEngine(rules_pack_path())
+
+
+def rules_pack_sources() -> dict:
+    """Where `rules-pack` builds from (a repository checkout, never the container).
+
+    RULES_ROOT       the folder with docs/rules/ and data/ (default: the QUORMA-backend-engine around this folder)
+    RULES_DATA       this folder's rules_data/ (the balance whitelist)
+    RULES_ABILITIES  the ability export (default .cache/ability-texts.it.json, written by `npm run export-abilities`)
+    RULES_FILE       a ruleset file instead of the highest regolamento-v*.md version
+    """
     here = Path(__file__).resolve()
-    root = Path(os.environ.get("RULES_ROOT") or here.parents[2])
-    extra = Path(os.environ.get("RULES_DATA") or here.parents[1] / "rules_data")
-    return RulesEngine(root, extra, os.environ.get("RULES_FILE") or None)
+    return {"root": Path(os.environ.get("RULES_ROOT") or here.parents[2]),
+            "extra": Path(os.environ.get("RULES_DATA") or here.parents[1] / "rules_data"),
+            "export": Path(os.environ.get("RULES_ABILITIES") or here.parents[1] / ".cache" / "ability-texts.it.json"),
+            "ruleset_override": os.environ.get("RULES_FILE") or None}
 
 
 DISCLOSURES = ("full", "progressive", "surface")

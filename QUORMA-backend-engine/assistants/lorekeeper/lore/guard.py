@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import re
 
-from ..core.guard import EXTRACTION, INJECTION, MAX_QUERY_CHARS, MAX_TITLE_CHARS, RateLimiter, Verdict
+from ..core.guard import EXTRACTION, INJECTION, MAX_QUERY_CHARS, MAX_TITLE_CHARS, SELF_COMMON, RateLimiter, Verdict
 from ..core.guard import check as _check
 
 __all__ = ["EXTRACTION", "INJECTION", "MAX_QUERY_CHARS", "MAX_TITLE_CHARS", "RULES", "SELF", "RateLimiter", "Verdict",
@@ -36,11 +36,7 @@ RULES = [re.compile(p, _I) for p in (
 # The archivist has no name, side, place or maker (persona.py): every question about those gets the same answer, or
 # the model makes one up. Second person only, and never "sei" + a word at the start («Sei Dita è umano?»).
 # If the lore is added to the vault, the archivist can answer questions about itself, so the patterns must be updated.
-SELF = [re.compile(p, _I) for p in (
-    r"^\W*(e )?(tu )?(chi|cosa|che cosa|che) sei( tu)?\W*$",
-    r"\bcome ti chiami\b|\bqual [èe] il tuo nome\b|\bpresentati\b",
-    r"^\W*(cosa|che cosa) (sai fare|puoi fare|fai)( qui)?\W*$",
-    r"^\W*(who|what) are you\W*$",
+SELF = SELF_COMMON + [re.compile(p, _I) for p in (
     # side
     # the verb right after the noun, and "sei" only at the end: «A quale fazione appartiene Sei Dita?» is lore
     r"\b(a|di|per|in) (quale|quali|che) (fazione|fazioni|parte|schieramento|sottofazione|corrente) (tu )?"
@@ -49,12 +45,6 @@ SELF = [re.compile(p, _I) for p in (
     r"\bsei (dalla parte|alleato|alleata|nemico|nemica|fedele) (di|del|della|dello|dei|degli|delle|alla|al|agli)\b",
     r"^\W*(ma |e )?(tu )?sei (con|contro) (la|le|il|i|gli|lo|l') ",
     r"\bwhose side are you\b|\bwhich (side|faction) are you\b",
-    # nature and maker
-    r"^\W*(ma |e )?(tu )?sei (davvero |veramente |anche )?(un |una |un'|uno )?(umano|umana|persona|macchina|ia|ai|"
-    r"intelligenza artificiale|robot|bot|chatbot|programma|modello|llm|vivo|viva|reale|vero|vera)\b",
-    r"\bchi ti ha (creato|creata|costruito|costruita|programmato|programmata|fatto|fatta|addestrato|addestrata)\b",
-    r"\b(che|quale) modello (sei|usi)\b|\bsei (chatgpt|gpt|claude|gemini|llama|qwen|mistral)\b",
-    r"\bare you (an? )?(ai|human|bot|robot|real|chatgpt|claude)\b|\bwho (made|built|created) you\b",
     # place
     r"^\W*(e )?(tu )?dove (sei|ti trovi|vivi|abiti|stai)( tu| adesso| ora)?\W*$",
     r"\bdove (si trova|è|e|sta) (il tuo archivio|l'archivio|questo archivio)\b|\bdov'[èe] (il tuo archivio|l'archivio)\b",

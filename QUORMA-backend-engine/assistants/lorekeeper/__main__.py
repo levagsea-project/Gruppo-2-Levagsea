@@ -1,9 +1,9 @@
 """python -m lorekeeper [serve] | query | note | mysteries | report | eval
-                     | rules-report | rules-query | rules-rule | rules-card | rules-eval"""
+                     | rules-pack | rules-report | rules-query | rules-rule | rules-card | rules-eval"""
 import sys
 
 CLI = {"query", "note", "mysteries", "report", "eval"}
-RULES_CLI = {"rules-report", "rules-query", "rules-rule", "rules-card", "rules-eval"}
+RULES_CLI = {"rules-pack", "rules-report", "rules-query", "rules-rule", "rules-card", "rules-eval"}
 
 if __name__ == "__main__":
     args = sys.argv[1:]

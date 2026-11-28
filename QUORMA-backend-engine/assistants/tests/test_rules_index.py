@@ -1,25 +1,31 @@
-"""The rules index (l'Arbitro): sources, documents, the balance whitelist, card lookup, search and the consistency
-check. On the repository's own rules and data; the mismatch tests change a copy of them in a temporary folder."""
+"""L'Arbitro: the rules pack (built from the repository's rules and data) and the index the server runs on it.
+
+Runtime tests use the committed pack, the one that ships. Builder tests change a copy of the sources in a temporary
+folder; they need the ability export (`cd web && npm run export-abilities`) and skip without it.
+"""
 import json
 import shutil
 from pathlib import Path
 
 import pytest
 
-from lorekeeper.rules import evalset, ruleset
+from lorekeeper.rules import evalset, pack, ruleset
 from lorekeeper.rules.index import RulesEngine
 from lorekeeper.rules.whitelist import select
 
-LOREKEEPER = Path(__file__).resolve().parents[1]
-ROOT = LOREKEEPER.parent                     # QUORMA-backend-engine
-EXTRA = LOREKEEPER / "rules_data"
+ASSISTANTS = Path(__file__).resolve().parents[1]
+ROOT = ASSISTANTS.parent                     # QUORMA-backend-engine
+EXTRA = ASSISTANTS / "rules_data"
+PACK = EXTRA / pack.PACK_NAME
+EXPORT = ASSISTANTS / ".cache" / "ability-texts.it.json"
 
-pytestmark = pytest.mark.skipif(not (ROOT / "docs" / "rules").is_dir(), reason="needs the QUORMA-backend-engine checkout")
+needs_repo = pytest.mark.skipif(not (ROOT / "docs" / "rules").is_dir(), reason="needs the QUORMA-backend-engine checkout")
+needs_export = pytest.mark.skipif(not EXPORT.is_file(), reason="needs the ability export: cd web && npm run export-abilities")
 
 
 @pytest.fixture(scope="module")
 def engine():
-    e = RulesEngine(ROOT, EXTRA)
+    e = RulesEngine(PACK)
     e.build()
     return e
 
@@ -31,7 +37,6 @@ def copy_sources(tmp: Path) -> Path:
         for f in (ROOT / sub).iterdir():
             if f.is_file() and f.suffix in (".md", ".json"):
                 shutil.copy(f, tmp / sub / f.name)
-    shutil.copy(ROOT / "docs" / "KNOWN-ISSUES.md", tmp / "docs" / "KNOWN-ISSUES.md")
     return tmp
 
 
@@ -41,11 +46,25 @@ def edit_json(path: Path, change) -> None:
     path.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
-def issues(e: RulesEngine, kind: str) -> list[str]:
-    return [i.message for i in e.issues if i.kind == kind]
+def edit_ruleset(root: Path, old: str, new: str) -> None:
+    """The ruleset is not an input of the ability export: changing it tests a mismatch alone (changing the data
+    would also make the export stale, which blocks the pack by itself)."""
+    f = root / "docs/rules/regolamento-v1.0-alpha.md"
+    text = f.read_text(encoding="utf-8")
+    assert old in text
+    f.write_text(text.replace(old, new, 1), encoding="utf-8")
+
+
+def build(root: Path, **kw) -> pack.Built:
+    return pack.build(root, EXTRA, EXPORT, **kw)
+
+
+def kinds(b: pack.Built, kind: str) -> list[str]:
+    return [i.message for i in b.issues if i.kind == kind]
 
 
 # ------------------------------------------------------------------------------------------------- the ruleset
+@needs_repo
 def test_rules_are_numbered_from_the_file():
     rules = {r.ref: r for r in ruleset.parse((ROOT / "docs/rules/regolamento-v1.0-alpha.md").read_text(encoding="utf-8"))}
     assert {"0.1", "1", "3.1.1", "7.8", "7.10", "9.6"} <= set(rules)
@@ -81,27 +100,35 @@ def test_whitelist_errors_on_a_missing_key_or_a_whole_section():
     assert any("starting_life" in e for e in errors) and any("sezione intera" in e for e in errors)
 
 
-def test_no_design_field_reaches_a_document(engine):
-    text = " ".join(f"{d.title} {d.text}" for d in engine.index.docs)
+# ------------------------------------------------------------------------------------------------- the pack
+@needs_repo
+def test_the_committed_pack_is_current():
+    """Fails when the ruleset, the data, the whitelist or the frontend's composer changed without a new pack:
+    cd web && npm run export-abilities, then python -m lorekeeper rules-pack."""
+    assert pack.stale_inputs(json.loads(PACK.read_text(encoding="utf-8")), ROOT, EXTRA) == []
+
+
+def test_the_pack_holds_nothing_internal():
+    text = PACK.read_text(encoding="utf-8")
     for word in ("stat_cost", "stat cost", "allowed_ranks", "favours", "x_range", "testing_protocol", "target_win_rate",
-                 "max_built_in", "parked"):
+                 "max_built_in", "parked", "KNOWN-ISSUES", "engine-readings", "open_decisions"):
         assert word not in text
 
 
-# ------------------------------------------------------------------------------------------------- the index
-def test_build_reads_every_source(engine):
+def test_the_pack_kinds(engine):
     r = engine.report()
     assert r["stamp"].startswith("regolamento v1.0-alpha, dati del ")
-    assert {"regola", "parola_chiave", "evoluzione", "sinergia", "valori", "lettura_motore", "modifica"} <= set(r["kinds"])
-    assert r["cards"] == 150 and r["abilities_export"] in ("current", "stale")
+    assert set(r["kinds"]) == {"regola", "parola_chiave", "evoluzione", "sinergia", "valori"}
+    assert r["cards"] == 150 and r["open_mismatches"] == 0
     assert "Regola d'Oro 1" in engine.golden and "precedenza" in engine.golden
 
 
-def test_only_rulebook_lines_of_the_changelog_are_indexed(engine):
-    changes = [d for d in engine.index.docs if d.kind == "modifica"]
-    assert changes and all(d.title.endswith(("(regolamento)", "(errata)")) for d in changes)
+def test_a_missing_pack_says_how_to_make_it(tmp_path):
+    with pytest.raises(FileNotFoundError, match="rules-pack"):
+        RulesEngine(tmp_path / "none.json").build()
 
 
+# ------------------------------------------------------------------------------------------------- search
 def test_rule_lookup_by_number_section_and_name(engine):
     assert [d.id for d in engine.rule("9.6")] == ["§9.6"] == [d.id for d in engine.rule("§9.6")]
     assert {d.id for d in engine.rule("7")} >= {"§7.1", "§7.8", "§7.10"}
@@ -128,76 +155,102 @@ def test_a_named_card_brings_its_abilities_and_not_its_name_words(engine):
     assert [c.name for c in s.cards] == ["La pietra che resta"] and not s.hits
 
 
-def test_card_lookup_and_rendering(engine):
+def test_card_lookup_and_sheet(engine):
     assert [c.id for c in engine.card("berenice")] == [c.id for c in engine.card("Tutti i Nomi")]
     assert engine.card("BASE-RES-A-FRA-SPE")[0].name == "ARACNO «Anarco»"
-    text = engine.index.cards.render(engine.card("ARACNO")[0])
-    assert "Asso di Frattura" in text and "Tier 4" in text and "ha la precedenza sul regolamento" in text
-    assert "Letale:" in text and "ATK 3850" in text
+    sheet = engine.card("ARACNO")[0].sheet
+    assert "Asso di Frattura" in sheet and "Tier 4" in sheet and "ha la precedenza sul regolamento" in sheet
+    assert "Letale:" in sheet and "ATK 3850" in sheet
 
 
 def test_retrieval_eval(engine):
     outcomes = evalset.run(engine)
-    assert sum(o.ok for o in outcomes) >= 42, evalset.report(outcomes)
+    assert sum(o.ok for o in outcomes) >= 41, evalset.report(outcomes)
 
 
-# ------------------------------------------------------------------------------------------------- consistency
-def test_repository_rules_and_data_agree(engine):
-    assert not issues(engine, "error") and not issues(engine, "mismatch") and not issues(engine, "skipped")
+# ------------------------------------------------------------------------------------------------- the builder
+@needs_repo
+@needs_export
+def test_the_repository_builds_a_pack_with_no_issues():
+    b = build(ROOT)
+    assert b.pack is not None and not b.issues
 
 
-def test_a_hand_multiplier_that_differs_is_reported_not_settled(tmp_path):
+@needs_repo
+@needs_export
+def test_a_hand_multiplier_that_differs_blocks_the_pack(tmp_path):
     root = copy_sources(tmp_path)
-    edit_json(root / "data/balance.json", lambda d: d["hand_multipliers_permille"].update(PAIR=1150))
-    e = RulesEngine(root, EXTRA)
+    edit_ruleset(root, "| Le 2 creature accoppiate | [1.100] |", "| Le 2 creature accoppiate | [1.150] |")
+    b = build(root)
+    assert b.pack is None and kinds(b, "mismatch") == [m for m in kinds(b, "mismatch") if "Coppia" in m] != []
+
+
+@needs_repo
+@needs_export
+def test_allow_mismatch_writes_the_mismatch_into_the_pack(tmp_path):
+    root = copy_sources(tmp_path)
+    edit_ruleset(root, "| Le 2 creature accoppiate | [1.100] |", "| Le 2 creature accoppiate | [1.150] |")
+    b = build(root, allow_mismatch=True)
+    assert b.pack is not None and b.pack["open_mismatches"]
+    out = tmp_path / "pack.json"
+    pack.write(b.pack, out)
+    e = RulesEngine(out)
     e.build()
-    found = [i for i in e.issues if i.kind == "mismatch" and "Coppia" in i.message]
-    assert found and "§7.8" in found[0].refs
     assert e.issues_for(["§7.8"]) and e.issues_for(["valori:mani"])       # attached to the answers that touch it
 
 
+@needs_repo
+@needs_export
 def test_a_synergy_value_that_differs_is_reported(tmp_path):
     root = copy_sources(tmp_path)
     edit_json(root / "data/balance.json", lambda d: d["synergies"]["VINCOLO_3"].update(atk=700))
-    e = RulesEngine(root, EXTRA)
-    e.build()
-    assert len([m for m in issues(e, "mismatch") if "VINCOLO_3" in m or "Vincolo 3" in m]) >= 2   # ruleset and data text
+    b = build(root)
+    # the ruleset's table and the data's own description both disagree with the new value
+    assert len([m for m in kinds(b, "mismatch") if "VINCOLO_3" in m or "Vincolo 3" in m]) >= 2
 
 
+@needs_repo
+@needs_export
 def test_the_checks_survive_a_renumbering(tmp_path):
     root = copy_sources(tmp_path)
     f = root / "docs/rules/regolamento-v1.0-alpha.md"
     f.write_text(f.read_text(encoding="utf-8").replace("## 7. Fase di Valutazione", "## 17. Fase di Valutazione"),
                  encoding="utf-8")
-    e = RulesEngine(root, EXTRA)
-    e.build()
-    assert not issues(e, "skipped") and not issues(e, "mismatch") and e.rule("17.8")
+    b = build(root)
+    assert b.pack is not None and not b.issues
+    assert any(d["ref"] == "17.8" for d in b.pack["documents"])
 
 
+@needs_repo
+@needs_export
 def test_a_whitelisted_key_that_disappears_is_an_error(tmp_path):
     root = copy_sources(tmp_path)
     edit_json(root / "data/balance.json", lambda d: d["globals"].pop("starting_life"))
-    e = RulesEngine(root, EXTRA)
-    e.build()
-    assert any("starting_life" in m for m in issues(e, "error"))
+    b = build(root)
+    assert b.pack is None and any("starting_life" in m for m in kinds(b, "error"))
 
 
-def test_data_changed_after_the_export_marks_the_texts(tmp_path):
+@needs_repo
+@needs_export
+def test_data_changed_after_the_export_blocks_the_pack(tmp_path):
     root = copy_sources(tmp_path)
-    edit_json(root / "data/keyword.json", lambda d: None)        # same content, new bytes: a new hash
-    e = RulesEngine(root, EXTRA)
-    e.build()
-    assert any("da rigenerare" in m for m in issues(e, "stale"))
-    assert "(testo forse non aggiornato)" in e.index.cards.render(e.card("ARACNO")[0])
+    edit_json(root / "data/keyword.json", lambda d: None)        # same content, new bytes: a new fingerprint
+    b = build(root)
+    assert b.pack is None and any("da rigenerare" in m for m in kinds(b, "stale"))
 
 
-def test_without_the_export_the_data_descriptions_answer(tmp_path):
+@needs_repo
+def test_without_the_export_no_pack(tmp_path):
+    b = pack.build(ROOT, EXTRA, tmp_path / "none.json")
+    assert b.pack is None and any("non esportati" in m for m in kinds(b, "stale"))
+
+
+@needs_repo
+@needs_export
+def test_check_names_what_changed(tmp_path):
     root = copy_sources(tmp_path)
-    extra = tmp_path / "extra"
-    extra.mkdir()
-    shutil.copy(EXTRA / "balance-whitelist.yaml", extra)
-    e = RulesEngine(root, extra)
-    e.build()
-    assert any("non esportati" in m for m in issues(e, "stale"))
-    card = e.card("ARACNO")[0]
-    assert card.abilities[0].origin == "data" and "testo provvisorio" in e.index.cards.render(card)
+    b = build(root)
+    edit_json(root / "data/balance.json", lambda d: d["globals"].update(starting_life=12000))   # same value, new bytes
+    (root / "docs/rules/regolamento-v1.1.md").write_text("# nuovo", encoding="utf-8")
+    changed = pack.stale_inputs(b.pack, root, EXTRA)
+    assert "data/balance.json" in changed and "docs/rules/regolamento-v1.1.md (nuovo)" in changed

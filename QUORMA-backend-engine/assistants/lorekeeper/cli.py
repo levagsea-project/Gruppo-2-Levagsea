@@ -49,25 +49,59 @@ def main(argv: list[str]) -> int:
     return 0
 
 
+def _print_issues(issues) -> None:
+    for i in issues:
+        print(f"  [{i.kind}] {i.message}" + (f"  ({', '.join(i.refs)})" if i.refs else ""))
+
+
 def rules_main(argv: list[str]) -> int:
-    """The rules index from the terminal: the report with the consistency check, searches, lookups and the eval."""
+    """L'Arbitro from the terminal: build or check the rules pack, then search it."""
     ap = argparse.ArgumentParser(prog="lorekeeper rules")
     sub = ap.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("rules-report", help="sources, documents and the consistency check (exit 1 on errors or mismatches)")
-    q = sub.add_parser("rules-query", help="search the rules")
+    p = sub.add_parser("rules-pack", help="build rules_data/rules-pack.it.json from the repository")
+    p.add_argument("--check", action="store_true", help="only say whether the pack is current (exit 1 if not)")
+    p.add_argument("--allow-mismatch", action="store_true",
+                   help="write the pack even when the ruleset and the data disagree (the mismatches go inside)")
+    sub.add_parser("rules-report", help="the consistency check of the repository, without writing anything")
+    q = sub.add_parser("rules-query", help="search the pack")
     q.add_argument("text")
     r = sub.add_parser("rules-rule", help="one rule by number or heading, or a keyword / Evolution / synergy")
     r.add_argument("ref")
     c = sub.add_parser("rules-card", help="one card by name, part of the name or id")
     c.add_argument("name")
-    sub.add_parser("rules-eval", help="retrieval eval (eval/rules_questions.yaml)")
+    sub.add_parser("rules-eval", help="retrieval eval on the pack (eval/rules_questions.yaml)")
     a = ap.parse_args(argv)
-    from .rules.index import format_report
+
+    if a.cmd in ("rules-pack", "rules-report"):
+        from .rules import pack
+        src = config.rules_pack_sources()
+        out = config.rules_pack_path()
+        if a.cmd == "rules-pack" and a.check:
+            if not out.is_file():
+                print(f"{out} missing: python -m lorekeeper rules-pack")
+                return 1
+            changed = pack.stale_inputs(json.loads(out.read_text(encoding="utf-8")), src["root"], src["extra"])
+            print("rules pack: current" if not changed else "rules pack out of date, changed: " + ", ".join(changed))
+            return 1 if changed else 0
+        built = pack.build(**src, allow_mismatch=getattr(a, "allow_mismatch", False))
+        print(built.sources.stamp if built.sources else "")
+        _print_issues(built.issues)
+        if a.cmd == "rules-report":
+            print("consistency: ok" if not built.issues else f"{len(built.issues)} issues")
+            return 1 if any(i.kind in ("error", "mismatch", "stale") for i in built.issues) else 0
+        if built.pack is None:
+            print("rules pack NOT written: fix the issues above (or --allow-mismatch for mismatches only)")
+            return 1
+        pack.write(built.pack, out)
+        kinds: dict[str, int] = {}
+        for d in built.pack["documents"]:
+            kinds[d["kind"]] = kinds.get(d["kind"], 0) + 1
+        print(f"{out}: {len(built.pack['documents'])} documents {kinds}, {len(built.pack['cards'])} cards, "
+              f"{len(built.pack['open_mismatches'])} open mismatches")
+        return 0
+
     engine = config.rules_engine()
-    report = engine.build()
-    if a.cmd == "rules-report":
-        print(format_report(report))
-        return 1 if any(i["kind"] in ("error", "mismatch") for i in report["issues"]) else 0
+    engine.build()
     if a.cmd == "rules-eval":
         from .rules import evalset
         outcomes = evalset.run(engine)
@@ -76,22 +110,24 @@ def rules_main(argv: list[str]) -> int:
     if a.cmd == "rules-card":
         cards = engine.card(a.name)
         for card in cards:
-            print(engine.index.cards.render(card) + "\n")       # type: ignore[union-attr]
+            print(card.sheet + "\n")
         if not cards:
             print("nessuna carta con questo nome")
         return 0 if cards else 1
-    docs = engine.rule(a.ref) if a.cmd == "rules-rule" else [h.doc for h in engine.search(a.text).hits]
     if a.cmd == "rules-query":
-        named = engine.search(a.text).cards
-        if named:
-            print("carte nominate: " + ", ".join(c.name for c in named))
+        result = engine.search(a.text)
+        docs = [h.doc for h in result.hits]
+        if result.cards:
+            print("carte nominate: " + ", ".join(c.name for c in result.cards))
+    else:
+        docs = engine.rule(a.ref)
     for d in docs:
         print(f"\n== {d.title} [{d.kind}] ({d.source})\n{d.text}")
         for warning in engine.issues_for([d.id]):
             print(f"   ! {warning}")
     if not docs:
         print("nessuna regola trovata")
-    print(f"\n({engine.sources.stamp})")                         # type: ignore[union-attr]
+    print(f"\n({engine.stamp})")
     return 0
 
 

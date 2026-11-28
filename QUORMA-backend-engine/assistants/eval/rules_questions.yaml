@@ -1,10 +1,10 @@
-# Retrieval eval for l'Arbitro (python -m lorekeeper rules-eval). No model involved.
+# Retrieval eval for l'Arbitro on the rules pack (python -m lorekeeper rules-eval). No model involved.
 #
 # A question passes when one of its top-k results (default 4) matches any expectation:
 #   text: a regex (case-insensitive) on a ruleset rule's text: matched by content, not by number, so a rewrite that
 #         renumbers the sections keeps the eval valid, and one that changes the rule makes it fail for review
 #   id:   a document id that comes from the data and does not move (K_SCUDO, EVO_CRESCITA, VINCOLO_3, valori:mani)
-#   kind: any document of that kind (modifica, lettura_motore)
+#   kind: any document of that kind (regola, parola_chiave, evoluzione, sinergia, valori)
 #   card: the card the question names must be recognised (a part of its name)
 #   silence: true when nothing should be found
 questions:
@@ -104,11 +104,6 @@ questions:
     card: "La pietra che resta"
   - q: "Che abilità ha Berenice?"
     card: "Berenice"
-  # engine readings and changes
-  - q: "Cosa succede ai bonus di DEF temporanei quando finiscono?"
-    kind: lettura_motore
-  - q: "Quali modifiche ci sono state alle regole?"
-    kind: modifica
   # nothing to find
   - q: "Come funzionano i draghi volanti?"
     silence: true
