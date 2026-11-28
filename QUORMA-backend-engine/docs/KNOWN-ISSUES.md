@@ -15,7 +15,26 @@ Add an entry here instead of guessing. Remove it when fixed. Date format YYYY-MM
 
 ### `2026-11-28-lorekeeper-persona-proposal`: The archivist's persona is a proposal, not approved lore
 
-The voice of the lorekeeper (the in-world archivist that answers about `QUORMA-vault`) is a proposal: the prompt `lorekeeper`, the wording of results, silences and refusals, the fixed self-introduction and the word *atti* all live in `lorekeeper/lorekeeper/persona.py`, written by the Software team and not approved by the narrative team. It was tuned on a 7B model (no examples and no quoted Italian phrases, because the model copies them), so it describes behaviour more than it sets a style. The archivist has no name, no side and no place on purpose: giving it any would add canon nobody approved. To decide (narrative team): the voice and the archival words, the archivist's identity (if any), and the lines it says on silence and refusal. Until then the feature stays a side project and must not be shown as canon. Details and the other open vault points are in `lorekeeper/AGENTS.md`.
+The voice of the lorekeeper (the in-world archivist that answers about `QUORMA-vault`) is a proposal: the prompt `lorekeeper`, the wording of results, silences and refusals, the fixed self-introduction and the word *atti* all live in `assistants/lorekeeper/lore/persona.py`, written by the Software team and not approved by the narrative team. It was tuned on a 7B model (no examples and no quoted Italian phrases, because the model copies them), so it describes behaviour more than it sets a style. The archivist has no name, no side and no place on purpose: giving it any would add canon nobody approved. To decide (narrative team): the voice and the archival words, the archivist's identity (if any), and the lines it says on silence and refusal. Until then the feature stays a side project and must not be shown as canon. Details and the other open vault points are in `assistants/AGENTS.md`.
+
+### `2026-11-28-lorekeeper-presets-untested`: Most provider presets of the lorekeeper page are untested
+
+The lorekeeper chat page (`assistants/web/`, side project) calls the player's provider straight from the browser. Tested with a real request from a browser: **Ollama** and **Gemini** (2026-11-28). Still to test with a key (a question and "Prova connessione" in the page; then set `access` in `assistants/web/src/providers.ts` to `works` or `broken`):
+
+- **Claude, OpenRouter, DeepSeek, OpenAI, Groq, Mistral**: only the CORS preflight was checked (curl, 2026-11-27); a real request may still fail (CORS on the response, refused tool schemas, browser header rules).
+- **LM Studio** and **Personalizzato (compatibile OpenAI)**: nothing checked.
+
+Until then the panel shows those presets as not verified. OpenRouter is the fallback for a provider that refuses browser calls.
+
+### `2026-11-28-arbitro-ability-text-interim`: L'Arbitro takes card ability text from a frontend export until the i18n lands
+
+L'Arbitro (the rules assistant in `assistants/`, side project) shows each card's abilities exactly as the game writes them. Today that wording exists only in the frontend (`Quorma/src/lib/abilities.ts` and `abilityEffects.ts`), so `assistants/web/scripts/export-ability-texts.mjs` runs those functions into `assistants/.cache/ability-texts.it.json`, and the rules pack (`assistants/rules_data/rules-pack.it.json`, the only file the assistant reads) is built from it. When the ability text moves to the backend (`docs/plans/ability-text-i18n.md`), this changes:
+
+- **Where the texts come from.** The pack builder already reads the backend's form first: `game.keyword.<id>.text` / `game.evolution.<id>.text` in `data/labels/<locale>.json`, and `card.<id>.ability.<n>.text` in the set file. It fills a placeholder only from a key of the same name in the card's params or the `balance.json` defaults. The labels will need the same value resolution as the API (per-mille to percent, a factor to «×1,2», rank codes, the variant chosen by a param): define it once, in the data or a shared spec the API and the pack builder both follow, never re-implemented by hand in Python. Until then a label it cannot fill falls back to the export.
+- **Remove the interim.** Delete `export-ability-texts.mjs` and the `export-abilities` npm script, the `.cache/` input, the fingerprints of the two Quorma files in the pack, and the "stale export" check (`assistants/lorekeeper/rules/checks.py`, `pack.py`). The pack then depends only on `data/` and `docs/rules/`, and building it no longer needs Node or the Quorma checkout.
+- **Glossary entries** (each keyword and Evolution with its default values) come from the labels instead of the export's `definitions`.
+- **Languages.** One pack per locale (`rules-pack.<locale>.json`): card names from the set's `texts.<locale>` and vocabulary from `data/labels/<locale>.json`, Italian as the fallback, the same rule as the API. The ruleset is Italian only: translating it is a separate decision.
+- **Variants** (Allontana, Assimila, Catena, Non riscrivibile, the two forms of Scudo) are written by hand in the frontend today; as separate label keys they need nothing in l'Arbitro.
 
 ### `2026-11-25-no-token-revocation`: A password change does not end the other sessions
 

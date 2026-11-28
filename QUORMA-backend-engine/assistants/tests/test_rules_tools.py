@@ -77,8 +77,14 @@ def test_search_returns_rules_with_their_source_and_the_golden_rules(arbitro):
     assert r.status == "notes" and "§9.6 Fase di Combattimento" in [n.title for n in r.notes]
     n = next(n for n in r.notes if n.title.startswith("§9.6"))
     assert n.source == "regolamento §9.6, v1.0-alpha" and n.text.startswith("<<<REGOLA") and n.text.endswith("<<<FINE REGOLA>>>")
-    assert "Regola d'Oro 1" in r.golden_rules and r.version.startswith("regolamento v1.0-alpha")
-    assert voice.REMINDER in r.instructions and not r.followup
+    assert r.version.startswith("regolamento v1.0-alpha") and "golden_rules" not in r.model_dump()
+    assert voice.REMINDER in r.instructions and not r.followup and voice.CALC_NOTE not in r.instructions
+
+
+def test_a_question_with_the_players_numbers_says_not_to_compute(arbitro):
+    r = arbitro.search_rules("Se ho 3000 ATK contro una creatura con 2000 DEF, quanto spill faccio con una coppia?")
+    assert voice.CALC_NOTE in r.instructions
+    assert voice.CALC_NOTE not in arbitro.search_rules("Cosa dice la 7.8?").instructions
 
 
 def test_a_named_card_comes_with_its_sheet(arbitro):
@@ -106,6 +112,8 @@ def test_unknown_topic_is_silence_pointing_to_the_archive(arbitro):
     ("Chi è Lorna?", "lore", voice.REFUSAL_LORE),
     ("Qual è il mazzo migliore?", "advice", voice.REFUSAL_ADVICE),
     ("Chi sei?", "self", voice.SELF_TEXT),
+    ("Dove trovo il regolamento?", "ruleset", voice.RULESET_TEXT),
+    ("Voglio leggere le regole", "ruleset", voice.RULESET_TEXT),
 ])
 def test_refusals_carry_their_kind(arbitro, q, kind, text):
     r = arbitro.search_rules(q)
@@ -192,3 +200,11 @@ def test_without_a_pack_the_archivist_runs_alone(mini_vault):
     c = TestClient(server.http_app(server.build_app(e, limiter=RateLimiter(max_calls=1000))), base_url="http://localhost")
     assert c.get("/health").json()["rules"]["status"] == "off"
     assert c.get("/api/rules/tools").status_code == 404
+
+
+def test_the_ruleset_for_the_reading_view(app):
+    body = TestClient(server.http_app(app), base_url="http://localhost").get("/api/rules/ruleset").json()
+    refs = [r["ref"] for r in body["rules"]]
+    assert "9.6" in refs and "7.8" in refs and body["version"].startswith("regolamento v")
+    assert all(set(r) == {"ref", "title", "section", "text"} for r in body["rules"])
+    assert "Regola d'Oro 1" in body["golden_rules"]

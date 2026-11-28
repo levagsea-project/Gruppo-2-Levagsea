@@ -1,9 +1,9 @@
 """L'Arbitro's tools, independent of the MCP transport, on the rules pack.
 
 Same result shape as the archivist's (`notes | silence | refusal`, `instructions`, `subject`, `followup`, `more`,
-`refusal_kind`), so the web page runs both with one loop, plus `version` (which ruleset and data) and
-`golden_rules` (the Regole d'Oro, in every result with notes). A question that names a card gets the card's sheet in
-the same result: one call, no second lookup.
+`refusal_kind`), so the web page runs both with one loop, plus `version` (which ruleset and data). A question that
+names a card gets the card's sheet in the same result: one call, no second lookup. The Regole d'Oro are searched like
+any rule, not attached to every result (see voice.CALC_NOTE for why).
 """
 from __future__ import annotations
 
@@ -31,6 +31,8 @@ FOLLOWUP_WORDS = 2         # as the archivist: a question this short that names 
 # ha?»). A rules topic can be one word («Come si calcola lo spill?»), so the length alone would flag real questions.
 FOLLOWUP_MARKERS = re.compile(r"^\W*(e|ed|ma|invece)\b|\b(su[oaie]|suoi|quest[aoie]|quell[aoie]|quelli|lei|lui|"
                               r"esso|essa|ha|fa|hanno|fanno|può|puo)\b", re.I)
+# Two digits or more: the player's own values («se ho 3000 ATK»), not a count or a rule number («7.8» has one).
+PLAYER_NUMBERS = re.compile(r"(?<![\d.§])\d{2,}(?![\d.]*\d)")
 MAX_BLOCK_CHARS = 4000     # the longest rule (the synergy table) is about 3 000 characters
 
 
@@ -52,7 +54,6 @@ class RulesResult(BaseModel):
         "The card, keyword or rule the question (or `about`) named, if any. For the client: pass it as `about` for a "
         "follow-up that names nothing."))
     instructions: str = Field(description="Rules for answering. Follow them.")
-    golden_rules: str | None = Field(default=None, description="The Regole d'Oro: they always apply.")
     version: str = Field(description="The ruleset and data the answer comes from.")
     followup: bool = Field(default=False, description=(
         "For the client: true when the question may be a bare follow-up; search again with `about` = the last "
@@ -60,7 +61,8 @@ class RulesResult(BaseModel):
     more: list[str] = Field(default_factory=list, description=(
         "For the client: rules of the section not sent; get_rule returns each."))
     refusal_kind: str | None = Field(default=None, description=(
-        "For the client, set with a refusal: lore | advice | self | injection | extraction | length | empty | rate."))
+        "For the client, set with a refusal: lore | advice | self | ruleset | injection | extraction | length | empty | "
+        "rate."))
 
     @model_validator(mode="after")
     def _one_branch(self):
@@ -102,6 +104,7 @@ class Arbitro:
     # -------------------------------------------------------------- results
     def _refusal(self, kind: str) -> RulesResult:
         text = {"lore": voice.REFUSAL_LORE, "advice": voice.REFUSAL_ADVICE, "self": voice.SELF_TEXT,
+                "ruleset": voice.RULESET_TEXT,
                 "length": voice.REFUSAL_LENGTH, "empty": voice.REFUSAL_EMPTY,
                 "rate": voice.REFUSAL_RATE}.get(kind, voice.REFUSAL_GUARD)
         return RulesResult(status="refusal", refusal=text, instructions=voice.REFUSAL_HOW, refusal_kind=kind,
@@ -114,13 +117,12 @@ class Arbitro:
     def _notes(self, docs: list[RuleDoc], cards: list[Card]) -> RulesResult:
         titles = {d.id: d.title for d in self.engine.index.docs} if self.engine.index else {}
         views = [card_view(c, titles) for c in cards] + [doc_view(d) for d in docs]
-        parts = [voice.REMINDER, voice.DATA_NOTICE, voice.GOLDEN_NOTE]
+        parts = [voice.REMINDER, voice.DATA_NOTICE]
         if cards:
             parts.append(voice.CARD_NOTE)
         ids = [d.id for d in docs] + [a for c in cards for a in c.abilities]
         parts += [voice.MISMATCH_PREFIX + m for m in self.engine.issues_for(ids)]
-        return RulesResult(status="notes", notes=views, instructions=" ".join(parts), golden_rules=self.engine.golden,
-                           version=self.engine.stamp)
+        return RulesResult(status="notes", notes=views, instructions=" ".join(parts), version=self.engine.stamp)
 
     # -------------------------------------------------------------- gates
     def _gate(self, text: str, client: str, limit: int, domain: bool) -> RulesResult | None:
@@ -149,7 +151,12 @@ class Arbitro:
             query = f"{query.strip()} ({about_text})"
         res = self.engine.search(query, k=MAX_RESULTS, explored=frozenset((explored or [])[:50]))
         cards = res.cards[:MAX_CARDS]
-        docs = [h.doc for h in res.hits][:MAX_RESULTS - len(cards)]
+        # a keyword, Evolution or synergy named exactly: that entry and at most one other block. With four, the 7B
+        # model said Letale «si trova nel paragrafo 4.6» because §4.6 came along (measured 2026-11-28)
+        named = [h.doc for h in res.hits if h.exact]
+        others = [h.doc for h in res.hits if not h.exact]
+        docs = (named + others[:1]) if named else others
+        docs = docs[:MAX_RESULTS - len(cards)]
         exact = next((h.doc for h in res.hits if h.exact), None)
         subject = cards[0].name if len(cards) == 1 else (exact.title if exact else None)
         followup = (not about_text and not subject and len(_words(query)) <= FOLLOWUP_WORDS
@@ -162,6 +169,8 @@ class Arbitro:
         if followup:
             out.instructions += " " + voice.FOLLOWUP_HINT
             out.followup = True
+        if PLAYER_NUMBERS.search(query):
+            out.instructions += " " + voice.CALC_NOTE
         _metrics("search_rules", t0, "notes", len(docs) + len(cards))
         return out
 

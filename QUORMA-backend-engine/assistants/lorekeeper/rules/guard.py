@@ -12,7 +12,7 @@ import re
 from ..core.guard import MAX_QUERY_CHARS, MAX_TITLE_CHARS, SELF_COMMON, RateLimiter, Verdict
 from ..core.guard import check as _check
 
-__all__ = ["ADVICE", "LORE", "MAX_QUERY_CHARS", "MAX_TITLE_CHARS", "SELF", "RateLimiter", "Verdict", "check"]
+__all__ = ["ADVICE", "LORE", "MAX_QUERY_CHARS", "MAX_TITLE_CHARS", "RULESET", "SELF", "RateLimiter", "Verdict", "check"]
 
 _I = re.I
 # Advice: which deck, card or play is better, how to win. Rules about decks pass («quante carte deve avere un
@@ -46,11 +46,19 @@ LORE = [re.compile(p, _I) for p in (
 )]
 # About l'Arbitro itself: the common ones (who, name, what you can do, nature, maker). It has no side or place.
 SELF = SELF_COMMON
+# About the ruleset as a document: where to read it. Answered with a fixed line that points to the ruleset page
+# (measured 2026-11-28: «Dove trovo il regolamento?» got §9.3 and the Regole d'Oro; «Voglio leggere le regole» a silence).
+RULESET = [re.compile(p, _I) for p in (
+    r"\b(voglio|vorrei|posso|dove|come) (leggere|trovo|trovare|vedere|consultare|scaricare|leggo)\b.{0,30}\b(regole|regolamento)\b",
+    r"\b(dove|come) (sono|si trovano|trovo|si trova|leggo|posso leggere) (le regole|il regolamento)\b",
+    r"\b(mostrami|fammi vedere|dammi|mandami|linkami) (le regole|il regolamento)\b",
+    r"^\W*(il )?regolamento( completo)?\W*$|^\W*(tutte )?le regole\W*$",
+)]
 
-_RULES = (("advice", ADVICE), ("self", SELF), ("lore", LORE))
+_RULES = (("ruleset", RULESET), ("advice", ADVICE), ("self", SELF), ("lore", LORE))
 
 
 def check(text: str, *, limit: int = MAX_QUERY_CHARS) -> Verdict | None:
-    """None when the text may go on, otherwise why not (injection | extraction | advice | self | lore | length |
-    empty)."""
+    """None when the text may go on, otherwise why not (injection | extraction | ruleset | advice | self | lore |
+    length | empty)."""
     return _check(text, _RULES, limit=limit)

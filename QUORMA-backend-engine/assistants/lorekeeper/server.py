@@ -212,6 +212,14 @@ def build_app(engine: Engine, host: str = "127.0.0.1", port: int = 8090, limiter
         add_json_api(mcp, "/api/rules", rules_runners,
                      lambda: {"instructions": voice.SERVER_INSTRUCTIONS, "prompt": voice.prompt_text(),
                               "version": rules.stamp}, nets, tools_from=rules_mcp)
+
+        @mcp.custom_route("/api/rules/ruleset", methods=["GET"])
+        async def api_ruleset(request: Request) -> JSONResponse:
+            """The ruleset as the pack holds it, for the page's reading view (§ links in answers open it)."""
+            docs = rules.index.docs if rules.index else []
+            return JSONResponse({"version": rules.stamp, "golden_rules": rules.golden,
+                                 "rules": [{"ref": d.ref, "title": d.title, "section": d.section, "text": d.text}
+                                           for d in docs if d.kind == "regola"]})
         mcp.rules_app = rules_mcp  # type: ignore[attr-defined]
     return mcp
 
