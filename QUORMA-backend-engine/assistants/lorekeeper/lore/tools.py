@@ -13,10 +13,10 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, model_validator
 
+from ..core.text import content_words, fold, stem
 from . import guard, persona
 from .index import Engine, Hit, Index, depth_text
 from .parser import CHUNK_CHARS, RULES_SECTION, Doc, clean_links
-from .text import content_words, fold, stem
 
 log = logging.getLogger("lorekeeper")
 

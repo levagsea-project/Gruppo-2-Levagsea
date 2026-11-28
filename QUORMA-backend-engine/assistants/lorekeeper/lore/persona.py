@@ -10,7 +10,7 @@ Choices behind it:
 - The instructions to the model are in English and the voice is in Italian, as in the reference repo. An
   all-Italian prompt was not tested.
 - The persona is the default; the web page searches before the model (prefetch), so the prompt no longer decides
-  whether the tools are used. Without prefetch, a small model given this prompt skipped the tools (lorekeeper/AGENTS.md,
+  whether the tools are used. Without prefetch, a small model given this prompt skipped the tools (assistants/AGENTS.md,
   "Client check").
 - No examples, and no literal templates in STYLE: a 7B model copied both (whole example answers, "Nessuno lo sa."
   as an opening, "Chi cerca <thread>…" as a dangling last line).

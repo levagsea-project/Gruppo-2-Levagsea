@@ -3,9 +3,9 @@ import zlib
 
 import pytest
 
-from lorekeeper import embed
-from lorekeeper.index import Engine
-from lorekeeper.tools import Lorekeeper
+from lorekeeper.core import embed
+from lorekeeper.lore.index import Engine
+from lorekeeper.lore.tools import Lorekeeper
 
 # a tiny "semantic space": each axis is a topic; a text points at the topics whose words it contains
 TOPICS = [("vento", "aria", "brezza"), ("torre", "faro", "luce", "lanterna"), ("porta", "uscio", "varco")]
@@ -84,6 +84,6 @@ def test_surface_disclosure_does_not_embed_the_depth_tier(mini_vault):
 
 
 def test_eval_skips_paraphrases_without_vectors(lk):
-    from lorekeeper import evalset
+    from lorekeeper.lore import evalset
     outcomes = evalset.run(lk)
     assert any(o.skipped for o in outcomes) and "skipped" in evalset.report(outcomes)

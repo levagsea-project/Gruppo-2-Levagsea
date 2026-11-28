@@ -21,4 +21,4 @@ dev = ["pytest>=8"]
 testpaths = ["tests"]
 
 [tool.setuptools]
-packages = ["lorekeeper"]
+packages = ["lorekeeper", "lorekeeper.core", "lorekeeper.lore", "lorekeeper.rules"]

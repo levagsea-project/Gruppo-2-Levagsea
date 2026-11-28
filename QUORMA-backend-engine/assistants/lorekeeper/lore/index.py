@@ -15,9 +15,9 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import embed
+from ..core import embed
+from ..core.text import content_words, fold, stem, stem_text, words
 from .parser import Doc, Vault, clean_links, parse_vault
-from .text import content_words, fold, stem, stem_text, words
 
 # bm25 column weights: title, aliases, surface, depth, meta
 WEIGHTS = (10.0, 8.0, 3.0, 1.0, 2.0)

@@ -2,9 +2,10 @@
 import pytest
 from starlette.testclient import TestClient
 
-from lorekeeper import persona, server
-from lorekeeper.guard import RateLimiter
-from lorekeeper.index import Engine
+from lorekeeper import server
+from lorekeeper.lore import persona
+from lorekeeper.lore.guard import RateLimiter
+from lorekeeper.lore.index import Engine
 
 
 @pytest.fixture()

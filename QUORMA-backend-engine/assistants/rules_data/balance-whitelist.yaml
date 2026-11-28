@@ -1,0 +1,18 @@
+# The balance.json fields l'Arbitro may send to a player's model. Everything else in balance.json is design data
+# (stat costs, families, simulation results, ranges, open decisions...) and never leaves the server.
+#
+# A path names fields, not sections: `keywords.*.params.*` sends a keyword's default values and nothing else of its
+# entry. `*` matches one level. Keys that start with `_` (notes) are never sent.
+# A path without `*` must exist: a renamed or removed key is an error in the index report, never a missing number.
+# A new field stays private until it is listed here. Not listed on purpose: `status` (its text mixes the
+# placeholder note with design notes; every value document already says the values are provisional).
+allowed:
+  - ruleset_version
+  - globals.starting_life
+  - globals.mitigation_floor_permille
+  - globals.mitigation_note
+  - hand_multipliers_permille.*
+  - subfaction_advantage_permille.*
+  - synergies.*.*
+  - keywords.*.params.*
+  - evolutions.*.params.*

@@ -1,4 +1,4 @@
-from lorekeeper.parser import callouts, parse_vault, split_gaps, split_quote
+from lorekeeper.lore.parser import callouts, parse_vault, split_gaps, split_quote
 
 
 def test_walks_only_lore(mini_vault):

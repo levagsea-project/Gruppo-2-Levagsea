@@ -18,7 +18,7 @@ from pathlib import Path
 
 import yaml
 
-from .text import fold
+from ..core.text import fold
 
 SKIP_DIRS = {".trash", ".obsidian"}
 # Folders that are not lore. Trame/ holds author-only working answers ("riservato-autori"): never indexed.

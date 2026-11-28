@@ -5,9 +5,9 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from lorekeeper import evalset, persona
-from lorekeeper.guard import RateLimiter
-from lorekeeper.tools import LoreResult, parse_mysteries
+from lorekeeper.lore import evalset, persona
+from lorekeeper.lore.guard import RateLimiter
+from lorekeeper.lore.tools import LoreResult, parse_mysteries
 
 from .conftest import make_lk
 

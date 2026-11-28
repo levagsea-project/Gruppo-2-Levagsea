@@ -3,8 +3,8 @@ from pathlib import Path
 
 import pytest
 
-from lorekeeper.index import Engine
-from lorekeeper.tools import Lorekeeper
+from lorekeeper.lore.index import Engine
+from lorekeeper.lore.tools import Lorekeeper
 
 REAL_VAULT = Path(os.environ.get("VAULT_PATH", Path(__file__).resolve().parents[3] / "QUORMA-vault"))
 

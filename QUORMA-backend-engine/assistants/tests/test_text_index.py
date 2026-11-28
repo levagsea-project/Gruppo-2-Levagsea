@@ -1,4 +1,4 @@
-from lorekeeper.text import content_words, stems, words
+from lorekeeper.core.text import content_words, stems, words
 
 
 def test_elision_and_apostrophes():

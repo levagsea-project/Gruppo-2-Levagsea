@@ -8,7 +8,7 @@ import yaml
 
 from .tools import Lorekeeper
 
-DEFAULT_FILE = Path(__file__).resolve().parents[1] / "eval" / "questions.yaml"
+DEFAULT_FILE = Path(__file__).resolve().parents[2] / "eval" / "questions.yaml"
 DEFAULT_K = 4
 
 

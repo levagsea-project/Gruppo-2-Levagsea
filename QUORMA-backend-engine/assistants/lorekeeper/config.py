@@ -9,6 +9,20 @@ def vault_path() -> Path:
     return Path(__file__).resolve().parents[3] / "QUORMA-vault"
 
 
+def rules_engine():
+    """The rules engine (l'Arbitro) with the settings from the environment.
+
+    RULES_ROOT   the folder with docs/rules/, data/ and docs/KNOWN-ISSUES.md (default: this QUORMA-backend-engine)
+    RULES_DATA   lorekeeper's own rules files: the balance whitelist and the exported ability texts (default rules_data/)
+    RULES_FILE   a ruleset file to use instead of the highest regolamento-v*.md version
+    """
+    from .rules.index import RulesEngine
+    here = Path(__file__).resolve()
+    root = Path(os.environ.get("RULES_ROOT") or here.parents[2])
+    extra = Path(os.environ.get("RULES_DATA") or here.parents[1] / "rules_data")
+    return RulesEngine(root, extra, os.environ.get("RULES_FILE") or None)
+
+
 DISCLOSURES = ("full", "progressive", "surface")
 
 
@@ -26,11 +40,11 @@ def engine():
 
     EMBED_URL        Ollama-compatible endpoint for /api/embed (default http://localhost:11434; "off" disables it)
     EMBED_MODEL      embedding model (default bge-m3: multilingual, measured on the vault)
-    EMBED_CACHE      SQLite file for the vectors (default lorekeeper/.cache/vectors.sqlite; "off" = no cache)
+    EMBED_CACHE      SQLite file for the vectors (default assistants/.cache/vectors.sqlite; "off" = no cache)
     EMBED_MIN_SCORE  cosine similarity under which a note does not count as found (default 0.43, tuned for bge-m3)
     """
-    from . import embed
-    from .index import Engine
+    from .core import embed
+    from .lore.index import Engine
     e = Engine(vault_path(), disclosure())
     url = os.environ.get("EMBED_URL", "http://localhost:11434").strip()
     if url.lower() in ("", "off", "none", "0"):
