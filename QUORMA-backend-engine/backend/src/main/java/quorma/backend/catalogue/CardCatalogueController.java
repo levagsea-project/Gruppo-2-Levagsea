@@ -1,6 +1,8 @@
 package quorma.backend.catalogue;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.CacheControl;
@@ -24,6 +26,8 @@ public class CardCatalogueController {
     @GetMapping("/cards")
     @Operation(operationId = "listCards", summary = "The public card catalogue",
             description = "Every card of the active snapshots that belongs to at least one released set (not a draft, `BOZZA`), by `cardCode`: faction, subfaction, kind, suit, rank, `tier` (creatures), printed `atk` and `def`, `name` and `flavour` in `textLocale` (`Accept-Language`, Italian as the fallback, per card), the released `sets` it belongs to and its `abilities` resolved as in the collection (`CardAbility`). Nothing of a draft is here, and no design data. Public; `ETag` is `revision`, 304 on `If-None-Match`.")
+    @ApiResponse(responseCode = "200", description = "The released cards.",
+            content = @Content(schema = @Schema(implementation = CardCatalogueService.Catalogue.class)))
     @ApiResponse(responseCode = "304", description = "The `If-None-Match` ETag is still current.")
     public ResponseEntity<CardCatalogueService.Catalogue> list(
             @RequestHeader(value = HttpHeaders.ACCEPT_LANGUAGE, required = false) String acceptLanguage,

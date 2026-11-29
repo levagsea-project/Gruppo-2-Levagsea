@@ -1,6 +1,8 @@
 package quorma.backend.text;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.CacheControl;
@@ -27,6 +29,8 @@ public class LabelController {
     @GetMapping("/labels/{locale}")
     @Operation(operationId = "getLabels", summary = "Every label of a language",
             description = "A flat map `\"dotted.key\": \"text\"`, with `{placeholders}` the client fills (error codes, `game.*` vocabulary, keywords and Evolutions). A key the language lacks is the Italian text, so the map is always complete. `revision` changes when any text does. The response has an `ETag`: send it back as `If-None-Match` to get 304. Public. `en-US` is read as `en` when there is no exact file.")
+    @ApiResponse(responseCode = "200", description = "The labels of the language.",
+            content = @Content(schema = @Schema(implementation = Labels.class)))
     @ApiResponse(responseCode = "304", description = "The `If-None-Match` ETag is still current.")
     @ApiResponse(responseCode = "404", description = "Body `code` = labels.locale_unknown.")
     public ResponseEntity<?> get(@PathVariable String locale,

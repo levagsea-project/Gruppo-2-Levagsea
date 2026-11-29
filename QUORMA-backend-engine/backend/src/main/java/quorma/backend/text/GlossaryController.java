@@ -1,6 +1,8 @@
 package quorma.backend.text;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.Locale;
@@ -26,6 +28,8 @@ public class GlossaryController {
     @GetMapping("/glossary")
     @Operation(operationId = "getGlossary", summary = "The game vocabulary with its public numbers",
             description = "Every keyword and Evolution with its default values, the poker hands with their spill multiplier, the suit synergies' numbers and a few globals (starting life, the damage reduction floor). A keyword or Evolution is `{id, kind, nameKey, textKey, shortKey, variant, values}`: show `labels[textKey]` from `GET /labels/{locale}` with each `{name}` replaced by `values[name]` (already formatted for the language of `Accept-Language`, only the number format depends on it). A card may write its own params; the card responses send the same shape resolved for that card. Only public values leave the backend: design fields (stat costs, ranges, simulation results) are not here. Public; `ETag` and 304 as for the labels.")
+    @ApiResponse(responseCode = "200", description = "The glossary, numbers in the format of the language.",
+            content = @Content(schema = @Schema(implementation = Glossary.class)))
     @ApiResponse(responseCode = "304", description = "The `If-None-Match` ETag is still current.")
     public ResponseEntity<Glossary> get(@RequestHeader(value = HttpHeaders.ACCEPT_LANGUAGE, required = false) String acceptLanguage,
                                         @RequestHeader(value = HttpHeaders.IF_NONE_MATCH, required = false) String ifNoneMatch) {
