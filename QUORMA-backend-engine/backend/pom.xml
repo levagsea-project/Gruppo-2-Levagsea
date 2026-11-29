@@ -117,6 +117,17 @@
                     <include>*.json</include>
                 </includes>
             </resource>
+            <!-- The three data files the game text reads (the public balance numbers and the shape of each ability's
+                 params), under game-data/ so they do not clash with the engine's copy of data/. -->
+            <resource>
+                <directory>../data</directory>
+                <targetPath>game-data</targetPath>
+                <includes>
+                    <include>balance.json</include>
+                    <include>keyword.json</include>
+                    <include>evolutions.json</include>
+                </includes>
+            </resource>
         </resources>
         <plugins>
             <plugin>

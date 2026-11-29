@@ -8,6 +8,8 @@ COPY backend/pom.xml backend/pom.xml
 COPY game-engine/src game-engine/src
 COPY backend/src backend/src
 COPY data/labels data/labels
+# The game text reads the public balance numbers and the params of each ability
+COPY data/balance.json data/keyword.json data/evolutions.json data/
 # -am: the backend has game-engine as a test dependency (tests run the real card check), so the module is built too
 RUN mvn -q -B -pl backend -am package -DskipTests
 # The jar is named after the project version: copied under a fixed name so a version bump never breaks the image

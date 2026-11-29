@@ -38,6 +38,7 @@ class OpenApiContractTest extends ApiTest {
             "GET /decks",
             "GET /decks/play-status",
             "GET /decks/{id}",
+            "GET /glossary",
             "GET /labels/{locale}",
             "GET /matches",
             "GET /matches/{seriesId}",

@@ -48,6 +48,7 @@ Pool rules: rank eligibility of abilities (`allowed_ranks`, `cap_class`) is enfo
 
 All requests use JWT. Critical operations (buying packs, accepting trades) are atomic transactions.
 
+- `GET /glossary` (`getGlossary`, package `text`, **public**): keywords and Evolutions with default values (`ResolvedAbility`: `{id, kind, nameKey, textKey, shortKey, variant, values}`), hand types with their spill multiplier, suit synergy numbers, starting life, damage reduction floor, subfaction advantage; numbers formatted for the first language of `Accept-Language`; `ETag`. `PublicBalance` is the whitelist of `balance.json` fields that may leave the server (a path that does not exist stops startup; a new field is private until listed) and the only thing the text classes read of it; `AbilityCatalogue` resolves an ability's values once (per-mille to percent, factor to `×1,2`, rank codes, the variant picked by an enum param) and is what the card responses will use. The data files it reads are copied into the jar under `game-data/`.
 - `GET /labels/{locale}` (`getLabels`, package `text`, **public**): every label of `data/labels/<locale>.json` merged over Italian, `{locale, revision, labels}` with an `ETag` (the revision) and 304 on `If-None-Match`; `en-US` falls back to `en`; unknown language is 404 `labels.locale_unknown`. The files are copied into the jar at build (`pom.xml` resource, `COPY data/labels` in the Dockerfile) and read once at startup.
 - `/admin/catalogue/**`: **admins only**, the catalogue admin API (draft, preview, publish, batch import and export, drift, direct edits of texts, set status and membership, pack types). Described in "Publishing the catalogue" below and in `docs/plans/cards-into-game-api-changes.md`.
 - `GET /packs`: the pack types on sale: the types of the database whose set is `IN_VENDITA`, cheapest first, each with its set (`Accept-Language` names it).
@@ -101,5 +102,5 @@ The only way a snapshot is written (decision of `docs/plans/cards-into-game.md`)
 ## Do not
 
 - Do not simulate or re-derive match results in the backend.
-- Do not read `data/*.json` for rules logic. The engine owns that; the backend only passes versions and snapshots.
+- Do not read `data/*.json` for rules logic. The engine owns that; the backend only passes versions and snapshots. The one exception is game text: `text.PublicBalance` and `text.AbilityCatalogue` read the public numbers of `balance.json` and the param shapes of `keyword.json` and `evolutions.json` to resolve the values of an ability's label, never to decide anything about a match.
 - Do not update ledger or snapshot rows.
