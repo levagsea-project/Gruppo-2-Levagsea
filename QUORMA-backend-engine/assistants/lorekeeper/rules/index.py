@@ -35,6 +35,21 @@ QUESTION_WORDS = frozenset(strip_accents(w) for w in """
 calcola calcolano calcolo calcolare funziona funzionano funzionare succede succedono significa significano vuol dire
 serve servono quante quanta posso devo dovrei avere metto mettere esattamente regola regole spiegare spieghi
 """.split())
+# A count written as a digit also searches the word the ruleset uses: «un 4 dello stesso seme» is the hand «Quattro
+# dello stesso seme», «le 2 coppie» the «Doppia coppia».
+NUMBER_WORDS = {"1": "uno", "2": "due", "3": "tre", "4": "quattro", "5": "cinque"}
+
+
+def _table_headers(text: str) -> str:
+    """The header cells of the tables in a rule. They name what the table answers («Attaccanti», «Moltiplicatore»)
+    but appear once among many rows, so they are indexed with the aliases: «Quali carte attaccano in un Quattro dello
+    stesso seme?» must find the table of attackers, not only the rules that mention the hand."""
+    lines = text.splitlines()
+    cells = []
+    for head, sep in zip(lines, lines[1:]):
+        if head.lstrip().startswith("|") and re.fullmatch(r"\s*\|[\s|:-]+\|\s*", sep):
+            cells += [c.strip() for c in head.strip().strip("|").split("|")]
+    return " ".join(c for c in cells if c)
 
 
 def _words(query: str) -> list[str]:
@@ -70,7 +85,8 @@ class RulesIndex:
         self.db.execute("CREATE VIRTUAL TABLE f USING fts5(title, aliases, text, tokenize='unicode61')")
         for i, d in enumerate(docs):
             self.db.execute("INSERT INTO f(rowid, title, aliases, text) VALUES (?,?,?,?)",
-                            (i, stem_text(d.title), stem_text(" ".join(d.aliases)), stem_text(d.text)))
+                            (i, stem_text(d.title), stem_text(" ".join([*self._searchable(d.aliases), _table_headers(d.text)])),
+                             stem_text(d.text)))
             names = {d.title, *d.aliases}
             for n in names:
                 self.lookup.setdefault(_key(n), []).append(i)
@@ -81,14 +97,22 @@ class RulesIndex:
                         self.phrases.append((w, i))
             self.coverage.append({stem(w) for w in content_words(f"{d.title} {' '.join(d.aliases)} {d.text}")})
 
+    @staticmethod
+    def _searchable(aliases: list[str]) -> list[str]:
+        """The aliases that go into the text index. A rule number («7.4») is found by the exact lookup only: indexed,
+        it split into «7» and «4», and a «4» in a question pulled §7.4 and §9.4."""
+        return [a for a in aliases if not _REF.fullmatch(a.strip())]
+
     def search(self, query: str, k: int = 4, explored: frozenset[str] = frozenset()) -> RulesSearch:
         named = self.cards.named_in(query)
         qwords = _words(query)
         if named:             # the card's own name is not a rule word: «la pietra che resta» must not find «resta»
             name_words = {w for c in named for part in c.aliases for w in content_words(part)}
             qwords = [w for w in qwords if w not in name_words]
-        qstems = list(dict.fromkeys(stem(w) for w in qwords))
-        if not qstems:
+        # one group per question word: its stem, and for a digit the stem of the number word too
+        groups = list(dict.fromkeys(
+            (stem(w), *((stem(NUMBER_WORDS[w]),) if w in NUMBER_WORDS else ())) for w in qwords))
+        if not groups:
             return RulesSearch(self._card_hits(named), named)
         exact: set[int] = set()
         for phrase, pos in self.phrases:
@@ -98,7 +122,7 @@ class RulesIndex:
         for m in _REF.finditer(query):           # «Cosa dice la 7.8?», «§9.6»
             if "." in m.group(1) or "§" in m.group(0):
                 exact.update(self.lookup.get(_key(m.group(1)), []))
-        match = " OR ".join(f'"{s}"' for s in qstems)
+        match = " OR ".join(f'"{s}"' for g in groups for s in g)
         rows = self.db.execute(
             f"SELECT rowid, bm25(f, {', '.join(map(str, WEIGHTS))}) FROM f WHERE f MATCH ? ORDER BY 2 LIMIT {CANDIDATES}",
             (match,)).fetchall()
@@ -114,8 +138,7 @@ class RulesIndex:
         for pos in scores:
             if self.docs[pos].id in explored:
                 scores[pos] -= 0.5
-        qset = set(qstems)
-        cov = {p: len(qset & self.coverage[p]) / len(qset) for p in scores}
+        cov = {p: sum(1 for g in groups if self.coverage[p].intersection(g)) / len(groups) for p in scores}
         best = max(cov.values(), default=0.0)
         if not scores or (best < MIN_COVERAGE and not exact and not named):
             return RulesSearch(cards=named, best_coverage=best)

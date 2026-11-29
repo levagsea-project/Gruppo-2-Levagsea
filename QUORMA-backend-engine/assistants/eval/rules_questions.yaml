@@ -59,6 +59,10 @@ questions:
     id: ["valori:mani"]
   - q: "Cos'è il Quattro dello stesso seme?"
     text: "Quattro dello stesso seme"
+  - q: "Quali carte attaccano in un 4 dello stesso seme?"
+    text: "Attaccanti \\| Moltiplicatore"
+  - q: "Quante creature attaccano con 2 coppie?"
+    text: "Attaccanti \\| Moltiplicatore"
   # declare and combat
   - q: "Chi attacca una creatura se la corsia opposta è vuota?"
     text: "corsia opposta è vuota"

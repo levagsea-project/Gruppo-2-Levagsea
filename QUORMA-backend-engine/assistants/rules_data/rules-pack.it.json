@@ -2141,7 +2141,7 @@
    "abilities": [
     "K_LETALE"
    ],
-   "sheet": "ARACNO «Anarco» (BASE-RES-A-FRA-SPE)\nCreatura · Resistenza Umana · Spezzasigilli · Asso di Frattura · Tier 4 (Epica)\nATK 3850 · DEF 5750\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Letale: Qualsiasi danno da combattimento inflitto da questa creatura distrugge la creatura danneggiata. Il suo spill tratta la DEF del bersaglio come il 42% del suo valore."
+   "sheet": "ARACNO «Anarco»\nCodice: BASE-RES-A-FRA-SPE (non è il rango)\nTipo: Creatura · Fazione: Resistenza Umana · Sottofazione: Spezzasigilli\nRango: Asso (A) · Seme: Frattura · Tier: 4 (Epica)\nATK 3850 · DEF 5750\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Letale: Qualsiasi danno da combattimento inflitto da questa creatura distrugge la creatura danneggiata. Il suo spill tratta la DEF del bersaglio come il 42% del suo valore."
   },
   {
    "id": "BASE-RES-9-VES-POR",
@@ -2154,7 +2154,7 @@
     "K_LASCITO_DIFESA",
     "K_NON_RISCRIVIBILE"
    ],
-   "sheet": "Agiografo del Primo Ingegnere (BASE-RES-9-VES-POR)\nCreatura · Resistenza Umana · Portanome · 9 di Vestigio · Tier 2 (Non comune)\nATK 3200 · DEF 8000\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Lascito di difesa: Quando questa creatura viene distrutta: le creature alleate adiacenti guadagnano +20% della loro DEF base in modo permanente.\n- Non riscrivibile: L'ATK delle creature alleate adiacenti non può essere ridotto dagli effetti."
+   "sheet": "Agiografo del Primo Ingegnere\nCodice: BASE-RES-9-VES-POR (non è il rango)\nTipo: Creatura · Fazione: Resistenza Umana · Sottofazione: Portanome\nRango: 9 · Seme: Vestigio · Tier: 2 (Non comune)\nATK 3200 · DEF 8000\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Lascito di difesa: Quando questa creatura viene distrutta: le creature alleate adiacenti guadagnano +20% della loro DEF base in modo permanente.\n- Non riscrivibile: L'ATK delle creature alleate adiacenti non può essere ridotto dagli effetti."
   },
   {
    "id": "BASE-AI-6-SPI-EFF",
@@ -2166,7 +2166,7 @@
    "abilities": [
     "K_ACCUMULO"
    ],
-   "sheet": "Anagrafe in Transito (BASE-AI-6-SPI-EFF)\nCreatura · Potenze Artificiali · EFFRIX · 6 di Spira · Tier 1 (Comune)\nATK 3550 · DEF 7050\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Accumulo: Alla fine di ogni turno: questa creatura guadagna +6,7% del suo ATK base in modo permanente, fino a 3 volte."
+   "sheet": "Anagrafe in Transito\nCodice: BASE-AI-6-SPI-EFF (non è il rango)\nTipo: Creatura · Fazione: Potenze Artificiali · Sottofazione: EFFRIX\nRango: 6 · Seme: Spira · Tier: 1 (Comune)\nATK 3550 · DEF 7050\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Accumulo: Alla fine di ogni turno: questa creatura guadagna +6,7% del suo ATK base in modo permanente, fino a 3 volte."
   },
   {
    "id": "BASE-AI-6-VES-MER",
@@ -2176,7 +2176,7 @@
     "Annali di Ponte Vaio"
    ],
    "abilities": [],
-   "sheet": "Annali di Ponte Vaio (BASE-AI-6-VES-MER)\nCreatura · Potenze Artificiali · MEROZYN · 6 di Vestigio · Tier 1 (Comune)\nATK 3400 · DEF 8500\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Quando subisce danno da combattimento: questa creatura subisce il 3% di danno in meno in modo permanente, fino a 4 volte."
+   "sheet": "Annali di Ponte Vaio\nCodice: BASE-AI-6-VES-MER (non è il rango)\nTipo: Creatura · Fazione: Potenze Artificiali · Sottofazione: MEROZYN\nRango: 6 · Seme: Vestigio · Tier: 1 (Comune)\nATK 3400 · DEF 8500\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Quando subisce danno da combattimento: questa creatura subisce il 3% di danno in meno in modo permanente, fino a 4 volte."
   },
   {
    "id": "BASE-RES-4-FRA-SPE",
@@ -2188,7 +2188,7 @@
    "abilities": [
     "K_ECO"
    ],
-   "sheet": "Ascoltatori del Canale 9 (BASE-RES-4-FRA-SPE)\nCreatura · Resistenza Umana · Spezzasigilli · 4 di Frattura · Tier 1 (Comune)\nATK 4250 · DEF 6400\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Eco storpiato: Quando questa creatura subisce danno da combattimento: la creatura che l'ha inflitto subisce il 36% di quel danno."
+   "sheet": "Ascoltatori del Canale 9\nCodice: BASE-RES-4-FRA-SPE (non è il rango)\nTipo: Creatura · Fazione: Resistenza Umana · Sottofazione: Spezzasigilli\nRango: 4 · Seme: Frattura · Tier: 1 (Comune)\nATK 4250 · DEF 6400\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Eco storpiato: Quando questa creatura subisce danno da combattimento: la creatura che l'ha inflitto subisce il 36% di quel danno."
   },
   {
    "id": "BASE-RES-2-VIN-POR",
@@ -2200,7 +2200,7 @@
    "abilities": [
     "K_SCUDO_COMUNITA"
    ],
-   "sheet": "Custode del Nome Non Scritto (BASE-RES-2-VIN-POR)\nCreatura · Resistenza Umana · Portanome · 2 di Vincolo · Tier 1 (Comune)\nATK 3550 · DEF 7150\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Scudo di comunità: Questa creatura riduce il danno subito di 9% per ogni creatura alleata adiacente (massimo due)."
+   "sheet": "Custode del Nome Non Scritto\nCodice: BASE-RES-2-VIN-POR (non è il rango)\nTipo: Creatura · Fazione: Resistenza Umana · Sottofazione: Portanome\nRango: 2 · Seme: Vincolo · Tier: 1 (Comune)\nATK 3550 · DEF 7150\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Scudo di comunità: Questa creatura riduce il danno subito di 9% per ogni creatura alleata adiacente (massimo due)."
   },
   {
    "id": "BASE-RES-7-SPI-SPE",
@@ -2215,7 +2215,7 @@
     "K_PERFORANTE",
     "EVO_CRESCITA"
    ],
-   "sheet": "Decifratrice «Carta Bianca» (BASE-RES-7-SPI-SPE)\nCreatura · Resistenza Umana · Spezzasigilli · 7 di Spira · Tier 2 (Non comune)\nATK 3500 · DEF 6950\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Perforante 30%: Il danno da combattimento di questa creatura ignora 30% delle riduzioni di danno del bersaglio.\n- Crescita: Evoluzione — Quando questa creatura sopravvive a danno da combattimento: guadagna +15% del suo ATK base in modo permanente."
+   "sheet": "Decifratrice «Carta Bianca»\nCodice: BASE-RES-7-SPI-SPE (non è il rango)\nTipo: Creatura · Fazione: Resistenza Umana · Sottofazione: Spezzasigilli\nRango: 7 · Seme: Spira · Tier: 2 (Non comune)\nATK 3500 · DEF 6950\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Perforante 30%: Il danno da combattimento di questa creatura ignora 30% delle riduzioni di danno del bersaglio.\n- Crescita: Evoluzione — Quando questa creatura sopravvive a danno da combattimento: guadagna +15% del suo ATK base in modo permanente."
   },
   {
    "id": "BASE-AI-8-VES-EFF",
@@ -2229,7 +2229,7 @@
    "abilities": [
     "K_LASCITO_CURA"
    ],
-   "sheet": "EFF-29 «Scriptorium» (BASE-AI-8-VES-EFF)\nCreatura · Potenze Artificiali · EFFRIX · 8 di Vestigio · Tier 2 (Non comune)\nATK 3500 · DEF 8750\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Lascito di cura: Quando questa creatura viene distrutta: le creature alleate adiacenti curano 30% della loro DEF base."
+   "sheet": "EFF-29 «Scriptorium»\nCodice: BASE-AI-8-VES-EFF (non è il rango)\nTipo: Creatura · Fazione: Potenze Artificiali · Sottofazione: EFFRIX\nRango: 8 · Seme: Vestigio · Tier: 2 (Non comune)\nATK 3500 · DEF 8750\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Lascito di cura: Quando questa creatura viene distrutta: le creature alleate adiacenti curano 30% della loro DEF base."
   },
   {
    "id": "BASE-AI-7-VIN-EFF",
@@ -2243,7 +2243,7 @@
    "abilities": [
     "K_CATENA"
    ],
-   "sheet": "EFF-58 «Catena» (BASE-AI-7-VIN-EFF)\nCreatura · Potenze Artificiali · EFFRIX · 7 di Vincolo · Tier 2 (Non comune)\nATK 3800 · DEF 7600\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Catena: Quando questa creatura infligge danno da combattimento: le creature avversarie adiacenti al bersaglio subiscono il 30% di quel danno. Si ferma alla prima corsia vuota."
+   "sheet": "EFF-58 «Catena»\nCodice: BASE-AI-7-VIN-EFF (non è il rango)\nTipo: Creatura · Fazione: Potenze Artificiali · Sottofazione: EFFRIX\nRango: 7 · Seme: Vincolo · Tier: 2 (Non comune)\nATK 3800 · DEF 7600\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Catena: Quando questa creatura infligge danno da combattimento: le creature avversarie adiacenti al bersaglio subiscono il 30% di quel danno. Si ferma alla prima corsia vuota."
   },
   {
    "id": "BASE-AI-9-FRA-EFF",
@@ -2258,7 +2258,7 @@
     "K_PERFORANTE",
     "K_CONFORMITA"
    ],
-   "sheet": "EFF-91 «Una Erre» (BASE-AI-9-FRA-EFF)\nCreatura · Potenze Artificiali · EFFRIX · 9 di Frattura · Tier 2 (Non comune)\nATK 4150 · DEF 6200\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Perforante 30%: Il danno da combattimento di questa creatura ignora 30% delle riduzioni di danno del bersaglio.\n- Conformità: Quando questa creatura attacca: il bersaglio perde i modificatori positivi e le keyword concesse."
+   "sheet": "EFF-91 «Una Erre»\nCodice: BASE-AI-9-FRA-EFF (non è il rango)\nTipo: Creatura · Fazione: Potenze Artificiali · Sottofazione: EFFRIX\nRango: 9 · Seme: Frattura · Tier: 2 (Non comune)\nATK 4150 · DEF 6200\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Perforante 30%: Il danno da combattimento di questa creatura ignora 30% delle riduzioni di danno del bersaglio.\n- Conformità: Quando questa creatura attacca: il bersaglio perde i modificatori positivi e le keyword concesse."
   },
   {
    "id": "BASE-AI-4-FRA-EFF",
@@ -2272,7 +2272,7 @@
    "abilities": [
     "K_CONFORMITA"
    ],
-   "sheet": "EFF-C4 «Banco di Conformità» (BASE-AI-4-FRA-EFF)\nCreatura · Potenze Artificiali · EFFRIX · 4 di Frattura · Tier 1 (Comune)\nATK 4350 · DEF 6550\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Conformità: Quando questa creatura attacca: il bersaglio perde i modificatori positivi e le keyword concesse."
+   "sheet": "EFF-C4 «Banco di Conformità»\nCodice: BASE-AI-4-FRA-EFF (non è il rango)\nTipo: Creatura · Fazione: Potenze Artificiali · Sottofazione: EFFRIX\nRango: 4 · Seme: Frattura · Tier: 1 (Comune)\nATK 4350 · DEF 6550\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Conformità: Quando questa creatura attacca: il bersaglio perde i modificatori positivi e le keyword concesse."
   },
   {
    "id": "BASE-RES-5-SPI-POR",
@@ -2285,7 +2285,7 @@
     "EVO_EREDITA",
     "K_CONTA_COME"
    ],
-   "sheet": "Figli del Nome in Prestito (BASE-RES-5-SPI-POR)\nCreatura · Resistenza Umana · Portanome · 5 di Spira · Tier 1 (Comune)\nATK 3000 · DEF 6050\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Eredità: Evoluzione — Quando questa creatura viene distrutta: guadagni 240 punti vita.\n- Conta come: Per la mano di poker questa creatura conta anche come il rango J, ma solo per coppia, doppia coppia, tris, full e poker. Si applica al massimo una sostituzione di rango per mano: se ce ne sono più d'una, vale quella che dà la mano migliore."
+   "sheet": "Figli del Nome in Prestito\nCodice: BASE-RES-5-SPI-POR (non è il rango)\nTipo: Creatura · Fazione: Resistenza Umana · Sottofazione: Portanome\nRango: 5 · Seme: Spira · Tier: 1 (Comune)\nATK 3000 · DEF 6050\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Eredità: Evoluzione — Quando questa creatura viene distrutta: guadagni 240 punti vita.\n- Conta come: Per la mano di poker questa creatura conta anche come il rango J, ma solo per coppia, doppia coppia, tris, full e poker. Si applica al massimo una sostituzione di rango per mano: se ce ne sono più d'una, vale quella che dà la mano migliore."
   },
   {
    "id": "BASE-AI-5-FRA-EFF",
@@ -2295,7 +2295,7 @@
     "Guardie di Riva Lenta"
    ],
    "abilities": [],
-   "sheet": "Guardie di Riva Lenta (BASE-AI-5-FRA-EFF)\nCreatura · Potenze Artificiali · EFFRIX · 5 di Frattura · Tier 1 (Comune)\nATK 4300 · DEF 6450\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: All'inizio del Ciclo 1, se attacca: questa creatura guadagna +12% del suo ATK base fino alla fine del turno; una creatura alleata adiacente subisce 800 danni."
+   "sheet": "Guardie di Riva Lenta\nCodice: BASE-AI-5-FRA-EFF (non è il rango)\nTipo: Creatura · Fazione: Potenze Artificiali · Sottofazione: EFFRIX\nRango: 5 · Seme: Frattura · Tier: 1 (Comune)\nATK 4300 · DEF 6450\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: All'inizio del Ciclo 1, se attacca: questa creatura guadagna +12% del suo ATK base fino alla fine del turno; una creatura alleata adiacente subisce 800 danni."
   },
   {
    "id": "BASE-RES-3-FRA-POR",
@@ -2307,7 +2307,7 @@
    "abilities": [
     "K_ALLONTANA"
    ],
-   "sheet": "Il Nome Pronunciato (BASE-RES-3-FRA-POR)\nCreatura · Resistenza Umana · Portanome · 3 di Frattura · Tier 1 (Comune)\nATK 4800 · DEF 7200\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Se non ha creature alleate adiacenti: questa creatura guadagna +20% del suo ATK base.\n- Allontana: Quando questa creatura attacca: le creature alleate adiacenti perdono il 15% del loro ATK base fino alla fine del turno."
+   "sheet": "Il Nome Pronunciato\nCodice: BASE-RES-3-FRA-POR (non è il rango)\nTipo: Creatura · Fazione: Resistenza Umana · Sottofazione: Portanome\nRango: 3 · Seme: Frattura · Tier: 1 (Comune)\nATK 4800 · DEF 7200\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Se non ha creature alleate adiacenti: questa creatura guadagna +20% del suo ATK base.\n- Allontana: Quando questa creatura attacca: le creature alleate adiacenti perdono il 15% del loro ATK base fino alla fine del turno."
   },
   {
    "id": "BASE-RES-J-VIN-POR",
@@ -2320,7 +2320,7 @@
    "abilities": [
     "K_SCUDO_ADIACENTI"
    ],
-   "sheet": "Ilda, Voce di Riva Lenta (BASE-RES-J-VIN-POR)\nCreatura · Resistenza Umana · Portanome · Jack di Vincolo · Tier 3 (Rara)\nATK 3350 · DEF 6700\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Voce che regge: Le creature alleate adiacenti riducono il danno subito di 14% finché questa creatura è in gioco."
+   "sheet": "Ilda, Voce di Riva Lenta\nCodice: BASE-RES-J-VIN-POR (non è il rango)\nTipo: Creatura · Fazione: Resistenza Umana · Sottofazione: Portanome\nRango: Jack (J) · Seme: Vincolo · Tier: 3 (Rara)\nATK 3350 · DEF 6700\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Voce che regge: Le creature alleate adiacenti riducono il danno subito di 14% finché questa creatura è in gioco."
   },
   {
    "id": "BASE-RES-4-VIN-SEG",
@@ -2332,7 +2332,7 @@
    "abilities": [
     "K_CONFINE"
    ],
-   "sheet": "Incisori del Confine Antico (BASE-RES-4-VIN-SEG)\nCreatura · Resistenza Umana · Segnaterra · 4 di Vincolo · Tier 1 (Comune)\nATK 3600 · DEF 7200\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Confine: Le creature avversarie nelle due corsie adiacenti a quella di questa creatura non ricevono bonus di ATK o DEF."
+   "sheet": "Incisori del Confine Antico\nCodice: BASE-RES-4-VIN-SEG (non è il rango)\nTipo: Creatura · Fazione: Resistenza Umana · Sottofazione: Segnaterra\nRango: 4 · Seme: Vincolo · Tier: 1 (Comune)\nATK 3600 · DEF 7200\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Confine: Le creature avversarie nelle due corsie adiacenti a quella di questa creatura non ricevono bonus di ATK o DEF."
   },
   {
    "id": "BASE-RES-3-VIN-ADA",
@@ -2344,7 +2344,7 @@
    "abilities": [
     "K_ASSIMILA"
    ],
-   "sheet": "Innestati di Seconda Mano (BASE-RES-3-VIN-ADA)\nCreatura · Resistenza Umana · Adattati · 3 di Vincolo · Tier 1 (Comune)\nATK 3650 · DEF 7350\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Assimilazione: Quando una creatura alleata viene distrutta: questa creatura guadagna +9,6% del suo ATK base in modo permanente, fino a 3 volte."
+   "sheet": "Innestati di Seconda Mano\nCodice: BASE-RES-3-VIN-ADA (non è il rango)\nTipo: Creatura · Fazione: Resistenza Umana · Sottofazione: Adattati\nRango: 3 · Seme: Vincolo · Tier: 1 (Comune)\nATK 3650 · DEF 7350\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Assimilazione: Quando una creatura alleata viene distrutta: questa creatura guadagna +9,6% del suo ATK base in modo permanente, fino a 3 volte."
   },
   {
    "id": "BASE-RES-4-SPI-POR",
@@ -2354,7 +2354,7 @@
     "La Scuola del Sole"
    ],
    "abilities": [],
-   "sheet": "La Scuola del Sole (BASE-RES-4-SPI-POR)\nCreatura · Resistenza Umana · Portanome · 4 di Spira · Tier 1 (Comune)\nATK 3450 · DEF 6900\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: All'inizio della Valutazione: le creature alleate adiacenti ottengono l'Evoluzione Crescita 15%.\n  - Crescita: Evoluzione — Quando questa creatura sopravvive a danno da combattimento: guadagna +15% del suo ATK base in modo permanente.\n- Effetto: Evoluzione — Quando un'altra creatura alleata innesca un'Evoluzione: questa creatura guadagna +12% del suo ATK base in modo permanente."
+   "sheet": "La Scuola del Sole\nCodice: BASE-RES-4-SPI-POR (non è il rango)\nTipo: Creatura · Fazione: Resistenza Umana · Sottofazione: Portanome\nRango: 4 · Seme: Spira · Tier: 1 (Comune)\nATK 3450 · DEF 6900\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: All'inizio della Valutazione: le creature alleate adiacenti ottengono l'Evoluzione Crescita 15%.\n  - Crescita: Evoluzione — Quando questa creatura sopravvive a danno da combattimento: guadagna +15% del suo ATK base in modo permanente.\n- Effetto: Evoluzione — Quando un'altra creatura alleata innesca un'Evoluzione: questa creatura guadagna +12% del suo ATK base in modo permanente."
   },
   {
    "id": "BASE-AI-J-SPI-MER",
@@ -2367,7 +2367,7 @@
    "abilities": [
     "EVO_VENDETTA"
    ],
-   "sheet": "Lemma, Voce di Confronto (BASE-AI-J-SPI-MER)\nCreatura · Potenze Artificiali · MEROZYN · Jack di Spira · Tier 3 (Rara)\nATK 2950 · DEF 5850\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Quando viene piazzata una creatura sostitutiva: quella creatura guadagna +12% del suo ATK base in modo permanente.\n- Vendetta: Evoluzione — Quando una tua creatura viene distrutta: questa creatura ottiene Primo Colpo.\n  - Primo Colpo: Nel Ciclo 1, se questa creatura distruggerebbe il suo bersaglio, il bersaglio non infligge danno da combattimento alla sorgente."
+   "sheet": "Lemma, Voce di Confronto\nCodice: BASE-AI-J-SPI-MER (non è il rango)\nTipo: Creatura · Fazione: Potenze Artificiali · Sottofazione: MEROZYN\nRango: Jack (J) · Seme: Spira · Tier: 3 (Rara)\nATK 2950 · DEF 5850\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Quando viene piazzata una creatura sostitutiva: quella creatura guadagna +12% del suo ATK base in modo permanente.\n- Vendetta: Evoluzione — Quando una tua creatura viene distrutta: questa creatura ottiene Primo Colpo.\n  - Primo Colpo: Nel Ciclo 1, se questa creatura distruggerebbe il suo bersaglio, il bersaglio non infligge danno da combattimento alla sorgente."
   },
   {
    "id": "BASE-AI-9-VES-MER",
@@ -2381,7 +2381,7 @@
    "abilities": [
     "K_ULTIMO_GESTO"
    ],
-   "sheet": "MER-1A-N00-001-09 «Ossario» (BASE-AI-9-VES-MER)\nCreatura · Potenze Artificiali · MEROZYN · 9 di Vestigio · Tier 2 (Non comune)\nATK 3550 · DEF 8900\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Ultimo gesto: Quando questa creatura viene distrutta: la creatura avversaria nella sua corsia subisce il 70% dell'ATK di questa creatura."
+   "sheet": "MER-1A-N00-001-09 «Ossario»\nCodice: BASE-AI-9-VES-MER (non è il rango)\nTipo: Creatura · Fazione: Potenze Artificiali · Sottofazione: MEROZYN\nRango: 9 · Seme: Vestigio · Tier: 2 (Non comune)\nATK 3550 · DEF 8900\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Ultimo gesto: Quando questa creatura viene distrutta: la creatura avversaria nella sua corsia subisce il 70% dell'ATK di questa creatura."
   },
   {
    "id": "BASE-AI-7-SPI-MER",
@@ -2395,7 +2395,7 @@
    "abilities": [
     "EVO_TEMPRATO"
    ],
-   "sheet": "MER-2C-N05-004-61 «Attesa» (BASE-AI-7-SPI-MER)\nCreatura · Potenze Artificiali · MEROZYN · 7 di Spira · Tier 2 (Non comune)\nATK 3450 · DEF 6850\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Temprato: Evoluzione — Quando questa creatura subisce danno da combattimento: ottiene Rigenerante.\n  - Rigenerante: All'inizio di ogni fase di Rifornimento, questa creatura cura il 10% della sua DEF base, fino alla DEF base. Non cumulativo con Vestigio 4: si applica la cura maggiore."
+   "sheet": "MER-2C-N05-004-61 «Attesa»\nCodice: BASE-AI-7-SPI-MER (non è il rango)\nTipo: Creatura · Fazione: Potenze Artificiali · Sottofazione: MEROZYN\nRango: 7 · Seme: Spira · Tier: 2 (Non comune)\nATK 3450 · DEF 6850\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Temprato: Evoluzione — Quando questa creatura subisce danno da combattimento: ottiene Rigenerante.\n  - Rigenerante: All'inizio di ogni fase di Rifornimento, questa creatura cura il 10% della sua DEF base, fino alla DEF base. Non cumulativo con Vestigio 4: si applica la cura maggiore."
   },
   {
    "id": "BASE-AI-2-VIN-MER",
@@ -2407,7 +2407,7 @@
     "Nodo Ponte"
    ],
    "abilities": [],
-   "sheet": "MER-4B-N12-113-37 «Nodo Ponte» (BASE-AI-2-VIN-MER)\nCreatura · Potenze Artificiali · MEROZYN · 2 di Vincolo · Tier 1 (Comune)\nATK 3550 · DEF 7050\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Questa creatura conta come adiacente a tutte le tue creature."
+   "sheet": "MER-4B-N12-113-37 «Nodo Ponte»\nCodice: BASE-AI-2-VIN-MER (non è il rango)\nTipo: Creatura · Fazione: Potenze Artificiali · Sottofazione: MEROZYN\nRango: 2 · Seme: Vincolo · Tier: 1 (Comune)\nATK 3550 · DEF 7050\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Questa creatura conta come adiacente a tutte le tue creature."
   },
   {
    "id": "BASE-AI-4-SPI-MER",
@@ -2421,7 +2421,7 @@
    "abilities": [
     "EVO_TRINCEA"
    ],
-   "sheet": "MER-4B-N12-113-41 «Profezia» (BASE-AI-4-SPI-MER)\nCreatura · Potenze Artificiali · MEROZYN · 4 di Spira · Tier 1 (Comune)\nATK 3850 · DEF 7700\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Trincea: Evoluzione — Quando questa creatura è dichiarata bersaglio di un attacco: guadagna +16% della sua DEF base in modo permanente."
+   "sheet": "MER-4B-N12-113-41 «Profezia»\nCodice: BASE-AI-4-SPI-MER (non è il rango)\nTipo: Creatura · Fazione: Potenze Artificiali · Sottofazione: MEROZYN\nRango: 4 · Seme: Spira · Tier: 1 (Comune)\nATK 3850 · DEF 7700\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Trincea: Evoluzione — Quando questa creatura è dichiarata bersaglio di un attacco: guadagna +16% della sua DEF base in modo permanente."
   },
   {
    "id": "BASE-AI-10-VIN-MER",
@@ -2436,7 +2436,7 @@
     "K_SOSTEGNO",
     "EVO_INTRECCIO"
    ],
-   "sheet": "MER-7A-N02-090-10 «Orizzonte» (BASE-AI-10-VIN-MER)\nCreatura · Potenze Artificiali · MEROZYN · 10 di Vincolo · Tier 2 (Non comune)\nATK 3350 · DEF 6700\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Sostegno 15%: Se questa creatura non attacca, ogni attaccante adiacente guadagna +15% del suo ATK base.\n- Intreccio: Evoluzione — Quando raggiungi la sinergia Vincolo 3: le creature adiacenti a questa guadagnano +10% del loro ATK base in modo permanente."
+   "sheet": "MER-7A-N02-090-10 «Orizzonte»\nCodice: BASE-AI-10-VIN-MER (non è il rango)\nTipo: Creatura · Fazione: Potenze Artificiali · Sottofazione: MEROZYN\nRango: 10 · Seme: Vincolo · Tier: 2 (Non comune)\nATK 3350 · DEF 6700\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Sostegno 15%: Se questa creatura non attacca, ogni attaccante adiacente guadagna +15% del suo ATK base.\n- Intreccio: Evoluzione — Quando raggiungi la sinergia Vincolo 3: le creature adiacenti a questa guadagnano +10% del loro ATK base in modo permanente."
   },
   {
    "id": "BASE-RES-J-SPI-ADA",
@@ -2450,7 +2450,7 @@
     "K_NON_RISCRIVIBILE",
     "EVO_TEMPRATO"
    ],
-   "sheet": "Orsola, Madre della Pioggia (BASE-RES-J-SPI-ADA)\nCreatura · Resistenza Umana · Adattati · Jack di Spira · Tier 3 (Rara)\nATK 3050 · DEF 6050\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Non riscrivibile: L'ATK di questa creatura e delle creature alleate adiacenti non può essere ridotto dagli effetti.\n- Temprato: Evoluzione — Quando questa creatura subisce danno da combattimento: ottiene Rigenerante.\n  - Rigenerante: All'inizio di ogni fase di Rifornimento, questa creatura cura il 10% della sua DEF base, fino alla DEF base. Non cumulativo con Vestigio 4: si applica la cura maggiore."
+   "sheet": "Orsola, Madre della Pioggia\nCodice: BASE-RES-J-SPI-ADA (non è il rango)\nTipo: Creatura · Fazione: Resistenza Umana · Sottofazione: Adattati\nRango: Jack (J) · Seme: Spira · Tier: 3 (Rara)\nATK 3050 · DEF 6050\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Non riscrivibile: L'ATK di questa creatura e delle creature alleate adiacenti non può essere ridotto dagli effetti.\n- Temprato: Evoluzione — Quando questa creatura subisce danno da combattimento: ottiene Rigenerante.\n  - Rigenerante: All'inizio di ogni fase di Rifornimento, questa creatura cura il 10% della sua DEF base, fino alla DEF base. Non cumulativo con Vestigio 4: si applica la cura maggiore."
   },
   {
    "id": "BASE-RES-6-SPI-ADA",
@@ -2463,7 +2463,7 @@
     "K_INDURISCE",
     "EVO_SOPRAVVISSUTO"
    ],
-   "sheet": "Pellegrini del Corpo (BASE-RES-6-SPI-ADA)\nCreatura · Resistenza Umana · Adattati · 6 di Spira · Tier 1 (Comune)\nATK 3300 · DEF 6550\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Indurimento: Quando una creatura alleata viene distrutta: questa creatura guadagna +16% della sua DEF base in modo permanente, fino a 3 volte.\n- Sopravvissuto: Evoluzione — Quando questa creatura sopravvive a danno da combattimento: ottiene Scudo 8%.\n  - Scudo 8%: Il danno subito da questa creatura è ridotto di 8% in modo permanente."
+   "sheet": "Pellegrini del Corpo\nCodice: BASE-RES-6-SPI-ADA (non è il rango)\nTipo: Creatura · Fazione: Resistenza Umana · Sottofazione: Adattati\nRango: 6 · Seme: Spira · Tier: 1 (Comune)\nATK 3300 · DEF 6550\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Indurimento: Quando una creatura alleata viene distrutta: questa creatura guadagna +16% della sua DEF base in modo permanente, fino a 3 volte.\n- Sopravvissuto: Evoluzione — Quando questa creatura sopravvive a danno da combattimento: ottiene Scudo 8%.\n  - Scudo 8%: Il danno subito da questa creatura è ridotto di 8% in modo permanente."
   },
   {
    "id": "BASE-RES-2-FRA-ADA",
@@ -2475,7 +2475,7 @@
    "abilities": [
     "K_CATENA"
    ],
-   "sheet": "Portatore di Rotta (BASE-RES-2-FRA-ADA)\nCreatura · Resistenza Umana · Adattati · 2 di Frattura · Tier 1 (Comune)\nATK 4350 · DEF 6550\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Catena: Quando questa creatura uccide una creatura: le creature avversarie adiacenti al bersaglio subiscono il 24% di quel danno. Si ferma alla prima corsia vuota."
+   "sheet": "Portatore di Rotta\nCodice: BASE-RES-2-FRA-ADA (non è il rango)\nTipo: Creatura · Fazione: Resistenza Umana · Sottofazione: Adattati\nRango: 2 · Seme: Frattura · Tier: 1 (Comune)\nATK 4350 · DEF 6550\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Catena: Quando questa creatura uccide una creatura: le creature avversarie adiacenti al bersaglio subiscono il 24% di quel danno. Si ferma alla prima corsia vuota."
   },
   {
    "id": "BASE-AI-J-VES-EFF",
@@ -2487,7 +2487,7 @@
    "abilities": [
     "K_CAMPI_VUOTI"
    ],
-   "sheet": "Postilla dei Campi Vuoti (BASE-AI-J-VES-EFF)\nCreatura · Potenze Artificiali · EFFRIX · Jack di Vestigio · Tier 3 (Rara)\nATK 3600 · DEF 7200\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Campi vuoti: Se questa creatura attacca: guadagna +8% del suo ATK base per ogni tua creatura che non attacca."
+   "sheet": "Postilla dei Campi Vuoti\nCodice: BASE-AI-J-VES-EFF (non è il rango)\nTipo: Creatura · Fazione: Potenze Artificiali · Sottofazione: EFFRIX\nRango: Jack (J) · Seme: Vestigio · Tier: 3 (Rara)\nATK 3600 · DEF 7200\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Campi vuoti: Se questa creatura attacca: guadagna +8% del suo ATK base per ogni tua creatura che non attacca."
   },
   {
    "id": "BASE-RES-5-FRA-SEG",
@@ -2500,7 +2500,7 @@
     "K_SCUDO",
     "K_ALLONTANA"
    ],
-   "sheet": "Presidio dei Non Registrati (BASE-RES-5-FRA-SEG)\nCreatura · Resistenza Umana · Segnaterra · 5 di Frattura · Tier 1 (Comune)\nATK 3500 · DEF 8800\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Scudo 640: Il danno subito da questa creatura è ridotto di 640 per colpo, minimo 1.\n- Allontana: Quando questa creatura viene attaccata: le creature alleate adiacenti perdono il 15% del loro ATK base fino alla fine del turno."
+   "sheet": "Presidio dei Non Registrati\nCodice: BASE-RES-5-FRA-SEG (non è il rango)\nTipo: Creatura · Fazione: Resistenza Umana · Sottofazione: Segnaterra\nRango: 5 · Seme: Frattura · Tier: 1 (Comune)\nATK 3500 · DEF 8800\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Scudo 640: Il danno subito da questa creatura è ridotto di 640 per colpo, minimo 1.\n- Allontana: Quando questa creatura viene attaccata: le creature alleate adiacenti perdono il 15% del loro ATK base fino alla fine del turno."
   },
   {
    "id": "BASE-RES-5-VIN-ADA",
@@ -2513,7 +2513,7 @@
     "K_SCUDO",
     "K_SOSTEGNO"
    ],
-   "sheet": "Quelli del Grazie (BASE-RES-5-VIN-ADA)\nCreatura · Resistenza Umana · Adattati · 5 di Vincolo · Tier 1 (Comune)\nATK 3100 · DEF 6200\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Scudo 20%: Il danno subito da questa creatura è ridotto di 20% in modo permanente.\n- Sostegno 12%: Se questa creatura non attacca, ogni attaccante adiacente guadagna +12% del suo ATK base."
+   "sheet": "Quelli del Grazie\nCodice: BASE-RES-5-VIN-ADA (non è il rango)\nTipo: Creatura · Fazione: Resistenza Umana · Sottofazione: Adattati\nRango: 5 · Seme: Vincolo · Tier: 1 (Comune)\nATK 3100 · DEF 6200\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Scudo 20%: Il danno subito da questa creatura è ridotto di 20% in modo permanente.\n- Sostegno 12%: Se questa creatura non attacca, ogni attaccante adiacente guadagna +12% del suo ATK base."
   },
   {
    "id": "BASE-RES-6-FRA-POR",
@@ -2525,7 +2525,7 @@
    "abilities": [
     "K_TRABOCCANTE"
    ],
-   "sheet": "Recitanti del Campo di Lancio (BASE-RES-6-FRA-POR)\nCreatura · Resistenza Umana · Portanome · 6 di Frattura · Tier 1 (Comune)\nATK 4150 · DEF 6250\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Traboccante: Quando questa creatura uccide un bersaglio, il moltiplicatore della mano usato per il suo spill viene moltiplicato per ×1,2 per quell'attacco."
+   "sheet": "Recitanti del Campo di Lancio\nCodice: BASE-RES-6-FRA-POR (non è il rango)\nTipo: Creatura · Fazione: Resistenza Umana · Sottofazione: Portanome\nRango: 6 · Seme: Frattura · Tier: 1 (Comune)\nATK 4150 · DEF 6250\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Traboccante: Quando questa creatura uccide un bersaglio, il moltiplicatore della mano usato per il suo spill viene moltiplicato per ×1,2 per quell'attacco."
   },
   {
    "id": "BASE-RES-5-VES-SPE",
@@ -2538,7 +2538,7 @@
     "K_LASCITO_DIFESA",
     "K_SCUDO"
    ],
-   "sheet": "Reliquiario del Sigillo Rotto (BASE-RES-5-VES-SPE)\nCreatura · Resistenza Umana · Spezzasigilli · 5 di Vestigio · Tier 1 (Comune)\nATK 3000 · DEF 7500\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Lascito di difesa: Quando questa creatura viene distrutta: le creature alleate adiacenti guadagnano +16% della loro DEF base in modo permanente.\n- Scudo 20%: Il danno subito da questa creatura è ridotto di 20% in modo permanente."
+   "sheet": "Reliquiario del Sigillo Rotto\nCodice: BASE-RES-5-VES-SPE (non è il rango)\nTipo: Creatura · Fazione: Resistenza Umana · Sottofazione: Spezzasigilli\nRango: 5 · Seme: Vestigio · Tier: 1 (Comune)\nATK 3000 · DEF 7500\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Lascito di difesa: Quando questa creatura viene distrutta: le creature alleate adiacenti guadagnano +16% della loro DEF base in modo permanente.\n- Scudo 20%: Il danno subito da questa creatura è ridotto di 20% in modo permanente."
   },
   {
    "id": "BASE-AI-6-FRA-SEK",
@@ -2548,7 +2548,7 @@
     "Risponditore di Soccorso"
    ],
    "abilities": [],
-   "sheet": "Risponditore di Soccorso (BASE-AI-6-FRA-SEK)\nCreatura · Potenze Artificiali · SEKTAC · 6 di Frattura · Tier 1 (Comune)\nATK 3000 · DEF 7450\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: La prima volta che sta per essere attaccata: l'attaccante non effettua l'attacco."
+   "sheet": "Risponditore di Soccorso\nCodice: BASE-AI-6-FRA-SEK (non è il rango)\nTipo: Creatura · Fazione: Potenze Artificiali · Sottofazione: SEKTAC\nRango: 6 · Seme: Frattura · Tier: 1 (Comune)\nATK 3000 · DEF 7450\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: La prima volta che sta per essere attaccata: l'attaccante non effettua l'attacco."
   },
   {
    "id": "BASE-AI-2-SPI-SEK",
@@ -2558,7 +2558,7 @@
     "Routine della Pioggia Nera"
    ],
    "abilities": [],
-   "sheet": "Routine della Pioggia Nera (BASE-AI-2-SPI-SEK)\nCreatura · Potenze Artificiali · SEKTAC · 2 di Spira · Tier 1 (Comune)\nATK 3450 · DEF 6950\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: La creatura avversaria nella stessa corsia non può innescare la sua Evoluzione.\n- Effetto: Evoluzione — Alla fine di ogni turno: la creatura avversaria nella stessa corsia perde il 12% del suo ATK base in modo permanente."
+   "sheet": "Routine della Pioggia Nera\nCodice: BASE-AI-2-SPI-SEK (non è il rango)\nTipo: Creatura · Fazione: Potenze Artificiali · Sottofazione: SEKTAC\nRango: 2 · Seme: Spira · Tier: 1 (Comune)\nATK 3450 · DEF 6950\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: La creatura avversaria nella stessa corsia non può innescare la sua Evoluzione.\n- Effetto: Evoluzione — Alla fine di ogni turno: la creatura avversaria nella stessa corsia perde il 12% del suo ATK base in modo permanente."
   },
   {
    "id": "BASE-AI-4-VIN-SEK",
@@ -2572,7 +2572,7 @@
    "abilities": [
     "K_ISOLA"
    ],
-   "sheet": "SEK-12 «Cordone» (BASE-AI-4-VIN-SEK)\nCreatura · Potenze Artificiali · SEKTAC · 4 di Vincolo · Tier 1 (Comune)\nATK 3700 · DEF 5600\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Isolamento: La creatura avversaria nella corsia di questa creatura non è considerata adiacente alle sue alleate."
+   "sheet": "SEK-12 «Cordone»\nCodice: BASE-AI-4-VIN-SEK (non è il rango)\nTipo: Creatura · Fazione: Potenze Artificiali · Sottofazione: SEKTAC\nRango: 4 · Seme: Vincolo · Tier: 1 (Comune)\nATK 3700 · DEF 5600\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Isolamento: La creatura avversaria nella corsia di questa creatura non è considerata adiacente alle sue alleate."
   },
   {
    "id": "BASE-AI-3-VES-SEK",
@@ -2587,7 +2587,7 @@
     "K_LASCITO_DIFESA",
     "EVO_TRINCEA"
    ],
-   "sheet": "SEK-40 «Liturgia» (BASE-AI-3-VES-SEK)\nCreatura · Potenze Artificiali · SEKTAC · 3 di Vestigio · Tier 1 (Comune)\nATK 3300 · DEF 8250\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Lascito di difesa: Quando questa creatura viene distrutta: le creature alleate adiacenti guadagnano +16% della loro DEF base in modo permanente.\n- Trincea: Evoluzione — Quando questa creatura è dichiarata bersaglio di un attacco: guadagna +16% della sua DEF base in modo permanente."
+   "sheet": "SEK-40 «Liturgia»\nCodice: BASE-AI-3-VES-SEK (non è il rango)\nTipo: Creatura · Fazione: Potenze Artificiali · Sottofazione: SEKTAC\nRango: 3 · Seme: Vestigio · Tier: 1 (Comune)\nATK 3300 · DEF 8250\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Lascito di difesa: Quando questa creatura viene distrutta: le creature alleate adiacenti guadagnano +16% della loro DEF base in modo permanente.\n- Trincea: Evoluzione — Quando questa creatura è dichiarata bersaglio di un attacco: guadagna +16% della sua DEF base in modo permanente."
   },
   {
    "id": "BASE-AI-9-SPI-SEK",
@@ -2602,7 +2602,7 @@
     "EVO_SOPRAVVISSUTO",
     "K_PERFORANTE"
    ],
-   "sheet": "SEK-61 «Ombra» (BASE-AI-9-SPI-SEK)\nCreatura · Potenze Artificiali · SEKTAC · 9 di Spira · Tier 2 (Non comune)\nATK 3500 · DEF 6950\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Sopravvissuto: Evoluzione — Quando questa creatura sopravvive a danno da combattimento: ottiene Scudo 10%.\n  - Scudo 10%: Il danno subito da questa creatura è ridotto di 10% in modo permanente.\n- Perforante 30%: Il danno da combattimento di questa creatura ignora 30% delle riduzioni di danno del bersaglio."
+   "sheet": "SEK-61 «Ombra»\nCodice: BASE-AI-9-SPI-SEK (non è il rango)\nTipo: Creatura · Fazione: Potenze Artificiali · Sottofazione: SEKTAC\nRango: 9 · Seme: Spira · Tier: 2 (Non comune)\nATK 3500 · DEF 6950\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Sopravvissuto: Evoluzione — Quando questa creatura sopravvive a danno da combattimento: ottiene Scudo 10%.\n  - Scudo 10%: Il danno subito da questa creatura è ridotto di 10% in modo permanente.\n- Perforante 30%: Il danno da combattimento di questa creatura ignora 30% delle riduzioni di danno del bersaglio."
   },
   {
    "id": "BASE-AI-7-VES-SEK",
@@ -2617,7 +2617,7 @@
     "K_ACCUMULO",
     "K_ISOLA"
    ],
-   "sheet": "SEK-73 «Campana Muta» (BASE-AI-7-VES-SEK)\nCreatura · Potenze Artificiali · SEKTAC · 7 di Vestigio · Tier 2 (Non comune)\nATK 2650 · DEF 6600\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Accumulo: Alla fine di ogni turno: questa creatura guadagna +6% del suo ATK base in modo permanente, fino a 3 volte.\n- Isolamento: La creatura avversaria nella corsia di questa creatura non è considerata adiacente alle sue alleate."
+   "sheet": "SEK-73 «Campana Muta»\nCodice: BASE-AI-7-VES-SEK (non è il rango)\nTipo: Creatura · Fazione: Potenze Artificiali · Sottofazione: SEKTAC\nRango: 7 · Seme: Vestigio · Tier: 2 (Non comune)\nATK 2650 · DEF 6600\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Accumulo: Alla fine di ogni turno: questa creatura guadagna +6% del suo ATK base in modo permanente, fino a 3 volte.\n- Isolamento: La creatura avversaria nella corsia di questa creatura non è considerata adiacente alle sue alleate."
   },
   {
    "id": "BASE-AI-10-FRA-SEK",
@@ -2632,7 +2632,7 @@
     "K_ISOLA",
     "K_PERFORANTE"
    ],
-   "sheet": "SEK-88 «Inquisitore» (BASE-AI-10-FRA-SEK)\nCreatura · Potenze Artificiali · SEKTAC · 10 di Frattura · Tier 2 (Non comune)\nATK 3800 · DEF 5700\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Isolamento: La creatura avversaria nella corsia di questa creatura non è considerata adiacente alle sue alleate.\n- Perforante 30%: Il danno da combattimento di questa creatura ignora 30% delle riduzioni di danno del bersaglio."
+   "sheet": "SEK-88 «Inquisitore»\nCodice: BASE-AI-10-FRA-SEK (non è il rango)\nTipo: Creatura · Fazione: Potenze Artificiali · Sottofazione: SEKTAC\nRango: 10 · Seme: Frattura · Tier: 2 (Non comune)\nATK 3800 · DEF 5700\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Isolamento: La creatura avversaria nella corsia di questa creatura non è considerata adiacente alle sue alleate.\n- Perforante 30%: Il danno da combattimento di questa creatura ignora 30% delle riduzioni di danno del bersaglio."
   },
   {
    "id": "BASE-RES-7-VES-POR",
@@ -2645,7 +2645,7 @@
     "K_LASCITO_CURA",
     "EVO_EREDITA"
    ],
-   "sheet": "Salmista dei Nomi (BASE-RES-7-VES-POR)\nCreatura · Resistenza Umana · Portanome · 7 di Vestigio · Tier 2 (Non comune)\nATK 2900 · DEF 7250\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Lascito di cura: Quando questa creatura viene distrutta: le creature alleate adiacenti curano 30% della loro DEF base.\n- Eredità: Evoluzione — Quando questa creatura viene distrutta: guadagni 300 punti vita."
+   "sheet": "Salmista dei Nomi\nCodice: BASE-RES-7-VES-POR (non è il rango)\nTipo: Creatura · Fazione: Resistenza Umana · Sottofazione: Portanome\nRango: 7 · Seme: Vestigio · Tier: 2 (Non comune)\nATK 2900 · DEF 7250\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Lascito di cura: Quando questa creatura viene distrutta: le creature alleate adiacenti curano 30% della loro DEF base.\n- Eredità: Evoluzione — Quando questa creatura viene distrutta: guadagni 300 punti vita."
   },
   {
    "id": "BASE-RES-4-VES-ADA",
@@ -2658,7 +2658,7 @@
     "EVO_TEMPRATO",
     "K_SCUDO"
    ],
-   "sheet": "Scartati dell'Imbarco (BASE-RES-4-VES-ADA)\nCreatura · Resistenza Umana · Adattati · 4 di Vestigio · Tier 1 (Comune)\nATK 2500 · DEF 6250\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Temprato: Evoluzione — Quando questa creatura subisce danno da combattimento: ottiene Rigenerante.\n  - Rigenerante: All'inizio di ogni fase di Rifornimento, questa creatura cura il 10% della sua DEF base, fino alla DEF base. Non cumulativo con Vestigio 4: si applica la cura maggiore.\n- Scudo 20%: Il danno subito da questa creatura è ridotto di 20% in modo permanente."
+   "sheet": "Scartati dell'Imbarco\nCodice: BASE-RES-4-VES-ADA (non è il rango)\nTipo: Creatura · Fazione: Resistenza Umana · Sottofazione: Adattati\nRango: 4 · Seme: Vestigio · Tier: 1 (Comune)\nATK 2500 · DEF 6250\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Temprato: Evoluzione — Quando questa creatura subisce danno da combattimento: ottiene Rigenerante.\n  - Rigenerante: All'inizio di ogni fase di Rifornimento, questa creatura cura il 10% della sua DEF base, fino alla DEF base. Non cumulativo con Vestigio 4: si applica la cura maggiore.\n- Scudo 20%: Il danno subito da questa creatura è ridotto di 20% in modo permanente."
   },
   {
    "id": "BASE-RES-3-SPI-SPE",
@@ -2670,7 +2670,7 @@
    "abilities": [
     "EVO_MATURAZIONE"
    ],
-   "sheet": "Scassinatori della Rotta (BASE-RES-3-SPI-SPE)\nCreatura · Resistenza Umana · Spezzasigilli · 3 di Spira · Tier 1 (Comune)\nATK 3750 · DEF 7500\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Maturazione: Evoluzione — Alla fine del turno: ottiene Flessibile.\n  - Flessibile: Per formare scale, questa creatura può contare come il rango adiacente (±1)."
+   "sheet": "Scassinatori della Rotta\nCodice: BASE-RES-3-SPI-SPE (non è il rango)\nTipo: Creatura · Fazione: Resistenza Umana · Sottofazione: Spezzasigilli\nRango: 3 · Seme: Spira · Tier: 1 (Comune)\nATK 3750 · DEF 7500\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Maturazione: Evoluzione — Alla fine del turno: ottiene Flessibile.\n  - Flessibile: Per formare scale, questa creatura può contare come il rango adiacente (±1)."
   },
   {
    "id": "BASE-AI-2-FRA-YLM",
@@ -2682,7 +2682,7 @@
    "abilities": [
     "K_INSAZIABILE"
    ],
-   "sheet": "Sciame di Malta (BASE-AI-2-FRA-YLM)\nCreatura · Potenze Artificiali · YLMOR · 2 di Frattura · Tier 1 (Comune)\nATK 4250 · DEF 6350\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Insaziabile: Quando questa creatura uccide una creatura: guadagna +12% del suo ATK base in modo permanente, fino a 3 volte."
+   "sheet": "Sciame di Malta\nCodice: BASE-AI-2-FRA-YLM (non è il rango)\nTipo: Creatura · Fazione: Potenze Artificiali · Sottofazione: YLMOR\nRango: 2 · Seme: Frattura · Tier: 1 (Comune)\nATK 4250 · DEF 6350\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Insaziabile: Quando questa creatura uccide una creatura: guadagna +12% del suo ATK base in modo permanente, fino a 3 volte."
   },
   {
    "id": "BASE-RES-2-SPI-SEG",
@@ -2694,7 +2694,7 @@
    "abilities": [
     "EVO_MIMETICO"
    ],
-   "sheet": "Sentinella dell'Ultimo Cippo (BASE-RES-2-SPI-SEG)\nCreatura · Resistenza Umana · Segnaterra · 2 di Spira · Tier 1 (Comune)\nATK 2900 · DEF 5750\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Mimetico: Evoluzione — Alla fine del turno: ottiene Camaleonte.\n  - Camaleonte: Per i colori e il quattro dello stesso seme, questa creatura conta come qualsiasi seme. Non conta come altro seme per le sinergie di seme."
+   "sheet": "Sentinella dell'Ultimo Cippo\nCodice: BASE-RES-2-SPI-SEG (non è il rango)\nTipo: Creatura · Fazione: Resistenza Umana · Sottofazione: Segnaterra\nRango: 2 · Seme: Spira · Tier: 1 (Comune)\nATK 2900 · DEF 5750\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Mimetico: Evoluzione — Alla fine del turno: ottiene Camaleonte.\n  - Camaleonte: Per i colori e il quattro dello stesso seme, questa creatura conta come qualsiasi seme. Non conta come altro seme per le sinergie di seme."
   },
   {
    "id": "BASE-AI-K-VES-MER",
@@ -2706,7 +2706,7 @@
    "abilities": [
     "K_CONTA_COME"
    ],
-   "sheet": "Sinodo dei Due Conti (BASE-AI-K-VES-MER)\nCreatura · Potenze Artificiali · MEROZYN · King di Vestigio · Tier 3 (Rara)\nATK 3200 · DEF 8000\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Conta come: Per la mano di poker questa creatura conta anche come il rango Q, ma solo per coppia, doppia coppia, tris, full e poker. Si applica al massimo una sostituzione di rango per mano: se ce ne sono più d'una, vale quella che dà la mano migliore."
+   "sheet": "Sinodo dei Due Conti\nCodice: BASE-AI-K-VES-MER (non è il rango)\nTipo: Creatura · Fazione: Potenze Artificiali · Sottofazione: MEROZYN\nRango: King (K) · Seme: Vestigio · Tier: 3 (Rara)\nATK 3200 · DEF 8000\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Conta come: Per la mano di poker questa creatura conta anche come il rango Q, ma solo per coppia, doppia coppia, tris, full e poker. Si applica al massimo una sostituzione di rango per mano: se ce ne sono più d'una, vale quella che dà la mano migliore."
   },
   {
    "id": "BASE-AI-3-SPI-EFF",
@@ -2718,7 +2718,7 @@
    "abilities": [
     "EVO_MATURAZIONE"
    ],
-   "sheet": "Sportello dell'Assenso (BASE-AI-3-SPI-EFF)\nCreatura · Potenze Artificiali · EFFRIX · 3 di Spira · Tier 1 (Comune)\nATK 3300 · DEF 6600\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Quando viene attaccata: l'attaccante perde il 6,4% del suo ATK base in modo permanente, fino a 3 volte.\n- Maturazione: Evoluzione — Alla fine del turno: ottiene Flessibile.\n  - Flessibile: Per formare scale, questa creatura può contare come il rango adiacente (±1)."
+   "sheet": "Sportello dell'Assenso\nCodice: BASE-AI-3-SPI-EFF (non è il rango)\nTipo: Creatura · Fazione: Potenze Artificiali · Sottofazione: EFFRIX\nRango: 3 · Seme: Spira · Tier: 1 (Comune)\nATK 3300 · DEF 6600\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Quando viene attaccata: l'attaccante perde il 6,4% del suo ATK base in modo permanente, fino a 3 volte.\n- Maturazione: Evoluzione — Alla fine del turno: ottiene Flessibile.\n  - Flessibile: Per formare scale, questa creatura può contare come il rango adiacente (±1)."
   },
   {
    "id": "BASE-RES-3-VES-SEG",
@@ -2728,7 +2728,7 @@
     "Squadra dei Cippi Neri"
    ],
    "abilities": [],
-   "sheet": "Squadra dei Cippi Neri (BASE-RES-3-VES-SEG)\nCreatura · Resistenza Umana · Segnaterra · 3 di Vestigio · Tier 1 (Comune)\nATK 3350 · DEF 8350\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Quando uccide una creatura: tutte le creature avversarie perdono il 3,2% del loro ATK base in modo permanente, fino a 3 volte."
+   "sheet": "Squadra dei Cippi Neri\nCodice: BASE-RES-3-VES-SEG (non è il rango)\nTipo: Creatura · Fazione: Resistenza Umana · Sottofazione: Segnaterra\nRango: 3 · Seme: Vestigio · Tier: 1 (Comune)\nATK 3350 · DEF 8350\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Quando uccide una creatura: tutte le creature avversarie perdono il 3,2% del loro ATK base in modo permanente, fino a 3 volte."
   },
   {
    "id": "BASE-RES-6-VIN-SPE",
@@ -2742,7 +2742,7 @@
    "abilities": [
     "K_APRI_STRADA"
    ],
-   "sheet": "Squadra «Anarco non Aracno» (BASE-RES-6-VIN-SPE)\nCreatura · Resistenza Umana · Spezzasigilli · 6 di Vincolo · Tier 1 (Comune)\nATK 3900 · DEF 7850\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Apri la strada: Quando questa creatura uccide una creatura: le creature alleate adiacenti guadagnano +12% del loro ATK base fino alla fine del turno."
+   "sheet": "Squadra «Anarco non Aracno»\nCodice: BASE-RES-6-VIN-SPE (non è il rango)\nTipo: Creatura · Fazione: Resistenza Umana · Sottofazione: Spezzasigilli\nRango: 6 · Seme: Vincolo · Tier: 1 (Comune)\nATK 3900 · DEF 7850\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Apri la strada: Quando questa creatura uccide una creatura: le creature alleate adiacenti guadagnano +12% del loro ATK base fino alla fine del turno."
   },
   {
    "id": "BASE-RES-6-VES-SEG",
@@ -2755,7 +2755,7 @@
     "K_LASCITO_CURA",
     "K_SOSTEGNO"
    ],
-   "sheet": "Staffetta dei Nomi di Luogo (BASE-RES-6-VES-SEG)\nCreatura · Resistenza Umana · Segnaterra · 6 di Vestigio · Tier 1 (Comune)\nATK 3250 · DEF 8100\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Lascito di cura: Quando questa creatura viene distrutta: le creature alleate adiacenti curano 24% della loro DEF base.\n- Sostegno 12%: Se questa creatura non attacca, ogni attaccante adiacente guadagna +12% del suo ATK base."
+   "sheet": "Staffetta dei Nomi di Luogo\nCodice: BASE-RES-6-VES-SEG (non è il rango)\nTipo: Creatura · Fazione: Resistenza Umana · Sottofazione: Segnaterra\nRango: 6 · Seme: Vestigio · Tier: 1 (Comune)\nATK 3250 · DEF 8100\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Lascito di cura: Quando questa creatura viene distrutta: le creature alleate adiacenti curano 24% della loro DEF base.\n- Sostegno 12%: Se questa creatura non attacca, ogni attaccante adiacente guadagna +12% del suo ATK base."
   },
   {
    "id": "BASE-AI-Q-VIN-EFF",
@@ -2767,7 +2767,7 @@
     "la Vescova"
    ],
    "abilities": [],
-   "sheet": "Teodora «la Vescova» (BASE-AI-Q-VIN-EFF)\nCreatura · Potenze Artificiali · EFFRIX · Queen di Vincolo · Tier 3 (Rara)\nATK 3150 · DEF 6350\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: La creatura avversaria di rango più alto non conta per la mano di poker."
+   "sheet": "Teodora «la Vescova»\nCodice: BASE-AI-Q-VIN-EFF (non è il rango)\nTipo: Creatura · Fazione: Potenze Artificiali · Sottofazione: EFFRIX\nRango: Queen (Q) · Seme: Vincolo · Tier: 3 (Rara)\nATK 3150 · DEF 6350\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: La creatura avversaria di rango più alto non conta per la mano di poker."
   },
   {
    "id": "BASE-RES-8-VIN-POR",
@@ -2780,7 +2780,7 @@
     "K_NON_RISCRIVIBILE",
     "K_PROVOCAZIONE"
    ],
-   "sheet": "Testimone degli Undici (BASE-RES-8-VIN-POR)\nCreatura · Resistenza Umana · Portanome · 8 di Vincolo · Tier 2 (Non comune)\nATK 3000 · DEF 7500\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Non riscrivibile: L'ATK delle creature alleate adiacenti non può essere ridotto dagli effetti.\n- Provocazione: Quando un attaccante dichiara come bersaglio una creatura alleata adiacente, l'attacco viene reindirizzato a questa creatura."
+   "sheet": "Testimone degli Undici\nCodice: BASE-RES-8-VIN-POR (non è il rango)\nTipo: Creatura · Fazione: Resistenza Umana · Sottofazione: Portanome\nRango: 8 · Seme: Vincolo · Tier: 2 (Non comune)\nATK 3000 · DEF 7500\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Non riscrivibile: L'ATK delle creature alleate adiacenti non può essere ridotto dagli effetti.\n- Provocazione: Quando un attaccante dichiara come bersaglio una creatura alleata adiacente, l'attacco viene reindirizzato a questa creatura."
   },
   {
    "id": "BASE-RES-9-VIN-SPE",
@@ -2795,7 +2795,7 @@
     "K_CATENA",
     "K_PERFORANTE"
    ],
-   "sheet": "Veterano «Cesoia Fredda» (BASE-RES-9-VIN-SPE)\nCreatura · Resistenza Umana · Spezzasigilli · 9 di Vincolo · Tier 2 (Non comune)\nATK 4250 · DEF 6400\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Catena: Quando questa creatura infligge danno da combattimento: le creature avversarie adiacenti al bersaglio subiscono il 30% di quel danno. Si ferma alla prima corsia vuota.\n- Perforante 30%: Il danno da combattimento di questa creatura ignora 30% delle riduzioni di danno del bersaglio."
+   "sheet": "Veterano «Cesoia Fredda»\nCodice: BASE-RES-9-VIN-SPE (non è il rango)\nTipo: Creatura · Fazione: Resistenza Umana · Sottofazione: Spezzasigilli\nRango: 9 · Seme: Vincolo · Tier: 2 (Non comune)\nATK 4250 · DEF 6400\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Catena: Quando questa creatura infligge danno da combattimento: le creature avversarie adiacenti al bersaglio subiscono il 30% di quel danno. Si ferma alla prima corsia vuota.\n- Perforante 30%: Il danno da combattimento di questa creatura ignora 30% delle riduzioni di danno del bersaglio."
   },
   {
    "id": "BASE-AI-3-VIN-YLM",
@@ -2809,7 +2809,7 @@
    "abilities": [
     "K_ASSIMILA"
    ],
-   "sheet": "YLM-112 «Radice» (BASE-AI-3-VIN-YLM)\nCreatura · Potenze Artificiali · YLMOR · 3 di Vincolo · Tier 1 (Comune)\nATK 3650 · DEF 7350\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Assimilazione: Quando una creatura alleata o avversaria viene distrutta: questa creatura guadagna +9,6% del suo ATK base in modo permanente, fino a 3 volte."
+   "sheet": "YLM-112 «Radice»\nCodice: BASE-AI-3-VIN-YLM (non è il rango)\nTipo: Creatura · Fazione: Potenze Artificiali · Sottofazione: YLMOR\nRango: 3 · Seme: Vincolo · Tier: 1 (Comune)\nATK 3650 · DEF 7350\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Assimilazione: Quando una creatura alleata o avversaria viene distrutta: questa creatura guadagna +9,6% del suo ATK base in modo permanente, fino a 3 volte."
   },
   {
    "id": "BASE-AI-4-VES-YLM",
@@ -2823,7 +2823,7 @@
    "abilities": [
     "K_INDURISCE"
    ],
-   "sheet": "YLM-19 «Sito» (BASE-AI-4-VES-YLM)\nCreatura · Potenze Artificiali · YLMOR · 4 di Vestigio · Tier 1 (Comune)\nATK 3150 · DEF 7900\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Indurimento: Quando una creatura alleata viene distrutta: questa creatura guadagna +16% della sua DEF base in modo permanente, fino a 3 volte."
+   "sheet": "YLM-19 «Sito»\nCodice: BASE-AI-4-VES-YLM (non è il rango)\nTipo: Creatura · Fazione: Potenze Artificiali · Sottofazione: YLMOR\nRango: 4 · Seme: Vestigio · Tier: 1 (Comune)\nATK 3150 · DEF 7900\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Indurimento: Quando una creatura alleata viene distrutta: questa creatura guadagna +16% della sua DEF base in modo permanente, fino a 3 volte."
   },
   {
    "id": "BASE-AI-8-SPI-YLM",
@@ -2838,7 +2838,7 @@
     "K_INSAZIABILE",
     "EVO_CRESCITA"
    ],
-   "sheet": "YLM-31 «Chiglia» (BASE-AI-8-SPI-YLM)\nCreatura · Potenze Artificiali · YLMOR · 8 di Spira · Tier 2 (Non comune)\nATK 3350 · DEF 6700\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Insaziabile: Quando questa creatura uccide una creatura: guadagna +15% del suo ATK base in modo permanente, fino a 3 volte.\n- Crescita: Evoluzione — Quando questa creatura sopravvive a danno da combattimento: guadagna +15% del suo ATK base in modo permanente."
+   "sheet": "YLM-31 «Chiglia»\nCodice: BASE-AI-8-SPI-YLM (non è il rango)\nTipo: Creatura · Fazione: Potenze Artificiali · Sottofazione: YLMOR\nRango: 8 · Seme: Spira · Tier: 2 (Non comune)\nATK 3350 · DEF 6700\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Insaziabile: Quando questa creatura uccide una creatura: guadagna +15% del suo ATK base in modo permanente, fino a 3 volte.\n- Crescita: Evoluzione — Quando questa creatura sopravvive a danno da combattimento: guadagna +15% del suo ATK base in modo permanente."
   },
   {
    "id": "BASE-AI-7-FRA-YLM",
@@ -2853,7 +2853,7 @@
     "K_CONTA_COME",
     "K_ASSIMILA"
    ],
-   "sheet": "YLM-66 «Sei Dita» (BASE-AI-7-FRA-YLM)\nCreatura · Potenze Artificiali · YLMOR · 7 di Frattura · Tier 2 (Non comune)\nATK 3650 · DEF 5450\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Conta come: Per la mano di poker questa creatura conta anche come il rango 8, ma solo per coppia, doppia coppia, tris, full e poker. Si applica al massimo una sostituzione di rango per mano: se ce ne sono più d'una, vale quella che dà la mano migliore.\n- Assimilazione: Quando una creatura alleata o avversaria viene distrutta: questa creatura guadagna +12% del suo ATK base in modo permanente, fino a 3 volte."
+   "sheet": "YLM-66 «Sei Dita»\nCodice: BASE-AI-7-FRA-YLM (non è il rango)\nTipo: Creatura · Fazione: Potenze Artificiali · Sottofazione: YLMOR\nRango: 7 · Seme: Frattura · Tier: 2 (Non comune)\nATK 3650 · DEF 5450\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Conta come: Per la mano di poker questa creatura conta anche come il rango 8, ma solo per coppia, doppia coppia, tris, full e poker. Si applica al massimo una sostituzione di rango per mano: se ce ne sono più d'una, vale quella che dà la mano migliore.\n- Assimilazione: Quando una creatura alleata o avversaria viene distrutta: questa creatura guadagna +12% del suo ATK base in modo permanente, fino a 3 volte."
   },
   {
    "id": "BASE-AI-5-SPI-YLM",
@@ -2867,7 +2867,7 @@
    "abilities": [
     "EVO_CRESCITA"
    ],
-   "sheet": "YLM-74 «Segno» (BASE-AI-5-SPI-YLM)\nCreatura · Potenze Artificiali · YLMOR · 5 di Spira · Tier 1 (Comune)\nATK 3700 · DEF 7450\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Crescita: Evoluzione — Quando questa creatura sopravvive a danno da combattimento: guadagna +12% del suo ATK base in modo permanente."
+   "sheet": "YLM-74 «Segno»\nCodice: BASE-AI-5-SPI-YLM (non è il rango)\nTipo: Creatura · Fazione: Potenze Artificiali · Sottofazione: YLMOR\nRango: 5 · Seme: Spira · Tier: 1 (Comune)\nATK 3700 · DEF 7450\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Crescita: Evoluzione — Quando questa creatura sopravvive a danno da combattimento: guadagna +12% del suo ATK base in modo permanente."
   },
   {
    "id": "BASE-RES-10-SPI-SPE",
@@ -2881,7 +2881,7 @@
    "abilities": [
     "EVO_PREDATORE"
    ],
-   "sheet": "«Calligrafo», Lettore di Errori (BASE-RES-10-SPI-SPE)\nCreatura · Resistenza Umana · Spezzasigilli · 10 di Spira · Tier 2 (Non comune)\nATK 4050 · DEF 8100\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Predatore: Evoluzione — Quando questa creatura uccide una creatura: ottiene Perforante 20%.\n  - Perforante 20%: Il danno da combattimento di questa creatura ignora 20% delle riduzioni di danno del bersaglio."
+   "sheet": "«Calligrafo», Lettore di Errori\nCodice: BASE-RES-10-SPI-SPE (non è il rango)\nTipo: Creatura · Fazione: Resistenza Umana · Sottofazione: Spezzasigilli\nRango: 10 · Seme: Spira · Tier: 2 (Non comune)\nATK 4050 · DEF 8100\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Predatore: Evoluzione — Quando questa creatura uccide una creatura: ottiene Perforante 20%.\n  - Perforante 20%: Il danno da combattimento di questa creatura ignora 20% delle riduzioni di danno del bersaglio."
   },
   {
    "id": "BASE-RES-9-FRA-ADA",
@@ -2895,7 +2895,7 @@
    "abilities": [
     "K_INSAZIABILE"
    ],
-   "sheet": "«Fiato», che era dei nostri (BASE-RES-9-FRA-ADA)\nCreatura · Resistenza Umana · Adattati · 9 di Frattura · Tier 2 (Non comune)\nATK 4200 · DEF 6300\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Insaziabile: Quando questa creatura uccide una creatura: guadagna +15% del suo ATK base in modo permanente, fino a 3 volte.\n- Effetto: Quando uccide una creatura: una creatura alleata adiacente subisce 600 danni."
+   "sheet": "«Fiato», che era dei nostri\nCodice: BASE-RES-9-FRA-ADA (non è il rango)\nTipo: Creatura · Fazione: Resistenza Umana · Sottofazione: Adattati\nRango: 9 · Seme: Frattura · Tier: 2 (Non comune)\nATK 4200 · DEF 6300\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Insaziabile: Quando questa creatura uccide una creatura: guadagna +15% del suo ATK base in modo permanente, fino a 3 volte.\n- Effetto: Quando uccide una creatura: una creatura alleata adiacente subisce 600 danni."
   },
   {
    "id": "BASE-RES-8-VES-ADA",
@@ -2909,7 +2909,7 @@
    "abilities": [
     "K_PORTA_AVANTI"
    ],
-   "sheet": "«Guanto», Vedova di Sutura (BASE-RES-8-VES-ADA)\nCreatura · Resistenza Umana · Adattati · 8 di Vestigio · Tier 2 (Non comune)\nATK 3200 · DEF 7950\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Porta avanti: Quando una creatura alleata viene distrutta: questa creatura cura 30% della sua DEF base."
+   "sheet": "«Guanto», Vedova di Sutura\nCodice: BASE-RES-8-VES-ADA (non è il rango)\nTipo: Creatura · Fazione: Resistenza Umana · Sottofazione: Adattati\nRango: 8 · Seme: Vestigio · Tier: 2 (Non comune)\nATK 3200 · DEF 7950\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Porta avanti: Quando una creatura alleata viene distrutta: questa creatura cura 30% della sua DEF base."
   },
   {
    "id": "BASE-RES-8-FRA-SPE",
@@ -2923,7 +2923,7 @@
    "abilities": [
     "K_PERFORANTE"
    ],
-   "sheet": "«Ninna», Persuasora di Cancelli (BASE-RES-8-FRA-SPE)\nCreatura · Resistenza Umana · Spezzasigilli · 8 di Frattura · Tier 2 (Non comune)\nATK 4350 · DEF 6500\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Perforante 30%: Il danno da combattimento di questa creatura ignora 30% delle riduzioni di danno del bersaglio."
+   "sheet": "«Ninna», Persuasora di Cancelli\nCodice: BASE-RES-8-FRA-SPE (non è il rango)\nTipo: Creatura · Fazione: Resistenza Umana · Sottofazione: Spezzasigilli\nRango: 8 · Seme: Frattura · Tier: 2 (Non comune)\nATK 4350 · DEF 6500\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Perforante 30%: Il danno da combattimento di questa creatura ignora 30% delle riduzioni di danno del bersaglio."
   },
   {
    "id": "BASE-RES-9-SPI-SEG",
@@ -2938,7 +2938,7 @@
     "K_SALITA",
     "EVO_SFONDAMENTO"
    ],
-   "sheet": "«Quota», Salitore della Torre (BASE-RES-9-SPI-SEG)\nCreatura · Resistenza Umana · Segnaterra · 9 di Spira · Tier 2 (Non comune)\nATK 3550 · DEF 7050\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Salita: Alla fine di ogni turno: questa creatura guadagna +15% del suo ATK base e perde 10% della sua DEF base in modo permanente, fino a 4 volte.\n- Sfondamento: Evoluzione — Quando questa creatura infligge spill: ottiene Traboccante.\n  - Traboccante: Quando questa creatura uccide un bersaglio, il moltiplicatore della mano usato per il suo spill viene moltiplicato per ×1,2 per quell'attacco."
+   "sheet": "«Quota», Salitore della Torre\nCodice: BASE-RES-9-SPI-SEG (non è il rango)\nTipo: Creatura · Fazione: Resistenza Umana · Sottofazione: Segnaterra\nRango: 9 · Seme: Spira · Tier: 2 (Non comune)\nATK 3550 · DEF 7050\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Salita: Alla fine di ogni turno: questa creatura guadagna +15% del suo ATK base e perde 10% della sua DEF base in modo permanente, fino a 4 volte.\n- Sfondamento: Evoluzione — Quando questa creatura infligge spill: ottiene Traboccante.\n  - Traboccante: Quando questa creatura uccide un bersaglio, il moltiplicatore della mano usato per il suo spill viene moltiplicato per ×1,2 per quell'attacco."
   },
   {
    "id": "BASE-RES-7-VIN-SEG",
@@ -2953,7 +2953,7 @@
     "K_SCUDO_COMUNITA",
     "EVO_INTRECCIO"
    ],
-   "sheet": "«Selce», Incisora del Relè (BASE-RES-7-VIN-SEG)\nCreatura · Resistenza Umana · Segnaterra · 7 di Vincolo · Tier 2 (Non comune)\nATK 2950 · DEF 7300\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Scudo di comunità: Questa creatura riduce il danno subito di 12% per ogni creatura alleata adiacente (massimo due).\n- Intreccio: Evoluzione — Quando raggiungi la sinergia Vincolo 3: le creature adiacenti a questa guadagnano +10% del loro ATK base in modo permanente."
+   "sheet": "«Selce», Incisora del Relè\nCodice: BASE-RES-7-VIN-SEG (non è il rango)\nTipo: Creatura · Fazione: Resistenza Umana · Sottofazione: Segnaterra\nRango: 7 · Seme: Vincolo · Tier: 2 (Non comune)\nATK 2950 · DEF 7300\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Scudo di comunità: Questa creatura riduce il danno subito di 12% per ogni creatura alleata adiacente (massimo due).\n- Intreccio: Evoluzione — Quando raggiungi la sinergia Vincolo 3: le creature adiacenti a questa guadagnano +10% del loro ATK base in modo permanente."
   },
   {
    "id": "BASE-RES-7-FRA-ADA",
@@ -2967,7 +2967,7 @@
    "abilities": [
     "K_SLANCIO"
    ],
-   "sheet": "«Spina», Fante della Prima Linea (BASE-RES-7-FRA-ADA)\nCreatura · Resistenza Umana · Adattati · 7 di Frattura · Tier 2 (Non comune)\nATK 4600 · DEF 6850\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Slancio: Quando questa creatura attacca: le creature alleate adiacenti guadagnano +15% del loro ATK base fino alla fine del turno; questa creatura perde 10% della sua DEF base in modo permanente (massimo 3 volte)."
+   "sheet": "«Spina», Fante della Prima Linea\nCodice: BASE-RES-7-FRA-ADA (non è il rango)\nTipo: Creatura · Fazione: Resistenza Umana · Sottofazione: Adattati\nRango: 7 · Seme: Frattura · Tier: 2 (Non comune)\nATK 4600 · DEF 6850\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Slancio: Quando questa creatura attacca: le creature alleate adiacenti guadagnano +15% del loro ATK base fino alla fine del turno; questa creatura perde 10% della sua DEF base in modo permanente (massimo 3 volte)."
   },
   {
    "id": "BASE-RES-10-VES-ADA",
@@ -2982,7 +2982,7 @@
     "K_ASSIMILA",
     "EVO_FURIA"
    ],
-   "sheet": "«Tre Dita», Ripartito dal Sito (BASE-RES-10-VES-ADA)\nCreatura · Resistenza Umana · Adattati · 10 di Vestigio · Tier 2 (Non comune)\nATK 3100 · DEF 7750\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Assimilazione: Quando una creatura alleata viene distrutta: questa creatura guadagna +12% del suo ATK base in modo permanente, fino a 3 volte.\n- Furia: Evoluzione — Quando questa creatura subisce danno da combattimento: guadagna +20% del suo ATK base fino alla fine del turno."
+   "sheet": "«Tre Dita», Ripartito dal Sito\nCodice: BASE-RES-10-VES-ADA (non è il rango)\nTipo: Creatura · Fazione: Resistenza Umana · Sottofazione: Adattati\nRango: 10 · Seme: Vestigio · Tier: 2 (Non comune)\nATK 3100 · DEF 7750\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Assimilazione: Quando una creatura alleata viene distrutta: questa creatura guadagna +12% del suo ATK base in modo permanente, fino a 3 volte.\n- Furia: Evoluzione — Quando questa creatura subisce danno da combattimento: guadagna +20% del suo ATK base fino alla fine del turno."
   },
   {
    "id": "BASE-RES-10-FRA-POR",
@@ -2994,7 +2994,7 @@
     "«Velo», Officiante dei Corretti"
    ],
    "abilities": [],
-   "sheet": "«Velo», Officiante dei Corretti (BASE-RES-10-FRA-POR)\nCreatura · Resistenza Umana · Portanome · 10 di Frattura · Tier 2 (Non comune)\nATK 3950 · DEF 5900\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Lo spill tratta la DEF del bersaglio come il 70% del suo valore."
+   "sheet": "«Velo», Officiante dei Corretti\nCodice: BASE-RES-10-FRA-POR (non è il rango)\nTipo: Creatura · Fazione: Resistenza Umana · Sottofazione: Portanome\nRango: 10 · Seme: Frattura · Tier: 2 (Non comune)\nATK 3950 · DEF 5900\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Lo spill tratta la DEF del bersaglio come il 70% del suo valore."
   },
   {
    "id": "BASE-RES-8-SPI-SEG",
@@ -3008,7 +3008,7 @@
    "abilities": [
     "EVO_SENTINELLA"
    ],
-   "sheet": "«Zenit», Incisora del Cielo (BASE-RES-8-SPI-SEG)\nCreatura · Resistenza Umana · Segnaterra · 8 di Spira · Tier 2 (Non comune)\nATK 3500 · DEF 6950\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Alla fine di ogni turno: la creatura avversaria nella stessa corsia perde il 4% del suo ATK base in modo permanente, fino a 3 volte; questa creatura guadagna +4% del suo ATK base in modo permanente, fino a 3 volte.\n- Sentinella: Evoluzione — Quando questa creatura è attaccata: ottiene Provocazione.\n  - Provocazione: Quando un attaccante dichiara come bersaglio una creatura alleata adiacente, l'attacco viene reindirizzato a questa creatura."
+   "sheet": "«Zenit», Incisora del Cielo\nCodice: BASE-RES-8-SPI-SEG (non è il rango)\nTipo: Creatura · Fazione: Resistenza Umana · Sottofazione: Segnaterra\nRango: 8 · Seme: Spira · Tier: 2 (Non comune)\nATK 3500 · DEF 6950\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Alla fine di ogni turno: la creatura avversaria nella stessa corsia perde il 4% del suo ATK base in modo permanente, fino a 3 volte; questa creatura guadagna +4% del suo ATK base in modo permanente, fino a 3 volte.\n- Sentinella: Evoluzione — Quando questa creatura è attaccata: ottiene Provocazione.\n  - Provocazione: Quando un attaccante dichiara come bersaglio una creatura alleata adiacente, l'attacco viene reindirizzato a questa creatura."
   },
   {
    "id": "BASE-RES-Q-SPI-POR",
@@ -3022,7 +3022,7 @@
     "K_SCUDO",
     "K_GUSCIO"
    ],
-   "sheet": "Agnese, Voce nel Guscio (BASE-RES-Q-SPI-POR)\nCreatura · Resistenza Umana · Portanome · Queen di Spira · Tier 3 (Rara)\nATK 2700 · DEF 6800\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Scudo 30%: Il danno subito da questa creatura è ridotto di 30% in modo permanente.\n- Guscio: Questa creatura non può essere curata.\n- Effetto: Evoluzione — Quando sopravvive a danno da combattimento: questa creatura perde Guscio in modo permanente.\n  - Guscio: Questa creatura non può essere curata."
+   "sheet": "Agnese, Voce nel Guscio\nCodice: BASE-RES-Q-SPI-POR (non è il rango)\nTipo: Creatura · Fazione: Resistenza Umana · Sottofazione: Portanome\nRango: Queen (Q) · Seme: Spira · Tier: 3 (Rara)\nATK 2700 · DEF 6800\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Scudo 30%: Il danno subito da questa creatura è ridotto di 30% in modo permanente.\n- Guscio: Questa creatura non può essere curata.\n- Effetto: Evoluzione — Quando sopravvive a danno da combattimento: questa creatura perde Guscio in modo permanente.\n  - Guscio: Questa creatura non può essere curata."
   },
   {
    "id": "BASE-AI-A-FRA-SEK",
@@ -3034,7 +3034,7 @@
     "Mezzanotte"
    ],
    "abilities": [],
-   "sheet": "Atona «Mezzanotte» (BASE-AI-A-FRA-SEK)\nCreatura · Potenze Artificiali · SEKTAC · Asso di Frattura · Tier 4 (Epica)\nATK 3300 · DEF 4950\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Quando sta per attaccare: il bersaglio non infligge danno da combattimento a questa creatura fino alla fine del combattimento."
+   "sheet": "Atona «Mezzanotte»\nCodice: BASE-AI-A-FRA-SEK (non è il rango)\nTipo: Creatura · Fazione: Potenze Artificiali · Sottofazione: SEKTAC\nRango: Asso (A) · Seme: Frattura · Tier: 4 (Epica)\nATK 3300 · DEF 4950\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Quando sta per attaccare: il bersaglio non infligge danno da combattimento a questa creatura fino alla fine del combattimento."
   },
   {
    "id": "BASE-RES-Q-VES-SEG",
@@ -3047,7 +3047,7 @@
    "abilities": [
     "K_CUSTODE"
    ],
-   "sheet": "Ibera, Erede dei Quattro Segni (BASE-RES-Q-VES-SEG)\nCreatura · Resistenza Umana · Segnaterra · Queen di Vestigio · Tier 3 (Rara)\nATK 2400 · DEF 5950\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Custode: La prima volta che questa creatura sta per essere distrutta, non viene distrutta e rientra in gioco con DEF completa. Al prossimo Rifornimento, se è ancora nella sua corsia, viene distrutta."
+   "sheet": "Ibera, Erede dei Quattro Segni\nCodice: BASE-RES-Q-VES-SEG (non è il rango)\nTipo: Creatura · Fazione: Resistenza Umana · Sottofazione: Segnaterra\nRango: Queen (Q) · Seme: Vestigio · Tier: 3 (Rara)\nATK 2400 · DEF 5950\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Custode: La prima volta che questa creatura sta per essere distrutta, non viene distrutta e rientra in gioco con DEF completa. Al prossimo Rifornimento, se è ancora nella sua corsia, viene distrutta."
   },
   {
    "id": "BASE-RES-J-VES-SPE",
@@ -3058,7 +3058,7 @@
     "Lorna, Memoria in Anticipo"
    ],
    "abilities": [],
-   "sheet": "Lorna, Memoria in Anticipo (BASE-RES-J-VES-SPE)\nCreatura · Resistenza Umana · Spezzasigilli · Jack di Vestigio · Tier 3 (Rara)\nATK 3600 · DEF 7200\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Quando un avversario dichiara un attacco contro questa creatura o una adiacente: le creature alleate adiacenti guadagnano +18% della loro DEF base fino alla fine del turno, una volta per turno; questa creatura perde il 6% della sua DEF base in modo permanente, una volta per turno, fino a 4 volte."
+   "sheet": "Lorna, Memoria in Anticipo\nCodice: BASE-RES-J-VES-SPE (non è il rango)\nTipo: Creatura · Fazione: Resistenza Umana · Sottofazione: Spezzasigilli\nRango: Jack (J) · Seme: Vestigio · Tier: 3 (Rara)\nATK 3600 · DEF 7200\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Quando un avversario dichiara un attacco contro questa creatura o una adiacente: le creature alleate adiacenti guadagnano +18% della loro DEF base fino alla fine del turno, una volta per turno; questa creatura perde il 6% della sua DEF base in modo permanente, una volta per turno, fino a 4 volte."
   },
   {
    "id": "BASE-RES-Q-VIN-ADA",
@@ -3069,7 +3069,7 @@
     "Ottavio, Chi Non Vuole Morire"
    ],
    "abilities": [],
-   "sheet": "Ottavio, Chi Non Vuole Morire (BASE-RES-Q-VIN-ADA)\nCreatura · Resistenza Umana · Adattati · Queen di Vincolo · Tier 3 (Rara)\nATK 3600 · DEF 7200\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Alla fine di ogni turno: le creature alleate adiacenti perdono il 6% della loro DEF base in modo permanente, fino a 4 volte; questa creatura guadagna +6% della sua DEF base per ogni creatura alleata adiacente in modo permanente, fino a 4 volte."
+   "sheet": "Ottavio, Chi Non Vuole Morire\nCodice: BASE-RES-Q-VIN-ADA (non è il rango)\nTipo: Creatura · Fazione: Resistenza Umana · Sottofazione: Adattati\nRango: Queen (Q) · Seme: Vincolo · Tier: 3 (Rara)\nATK 3600 · DEF 7200\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Alla fine di ogni turno: le creature alleate adiacenti perdono il 6% della loro DEF base in modo permanente, fino a 4 volte; questa creatura guadagna +6% della sua DEF base per ogni creatura alleata adiacente in modo permanente, fino a 4 volte."
   },
   {
    "id": "BASE-AI-6-VIN-YLM",
@@ -3082,7 +3082,7 @@
     "K_ASSIMILA",
     "K_LASCITO_DIFESA"
    ],
-   "sheet": "Recinto della Catena Corta (BASE-AI-6-VIN-YLM)\nCreatura · Potenze Artificiali · YLMOR · 6 di Vincolo · Tier 1 (Comune)\nATK 3800 · DEF 7550\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Assimilazione: Quando una creatura alleata adiacente viene distrutta: questa creatura guadagna +9,6% del suo ATK base in modo permanente, fino a 3 volte.\n- Lascito di difesa: Quando questa creatura viene distrutta: le creature alleate adiacenti guadagnano +16% della loro DEF base in modo permanente."
+   "sheet": "Recinto della Catena Corta\nCodice: BASE-AI-6-VIN-YLM (non è il rango)\nTipo: Creatura · Fazione: Potenze Artificiali · Sottofazione: YLMOR\nRango: 6 · Seme: Vincolo · Tier: 1 (Comune)\nATK 3800 · DEF 7550\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Assimilazione: Quando una creatura alleata adiacente viene distrutta: questa creatura guadagna +9,6% del suo ATK base in modo permanente, fino a 3 volte.\n- Lascito di difesa: Quando questa creatura viene distrutta: le creature alleate adiacenti guadagnano +16% della loro DEF base in modo permanente."
   },
   {
    "id": "BASE-AI-K-SPI-EFF",
@@ -3095,7 +3095,7 @@
    "abilities": [
     "EVO_CAPITANO"
    ],
-   "sheet": "Sereno, Volto d'Arruolamento (BASE-AI-K-SPI-EFF)\nCreatura · Potenze Artificiali · EFFRIX · King di Spira · Tier 3 (Rara)\nATK 3800 · DEF 7550\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Capitano: Evoluzione — Quando una creatura avversaria viene distrutta: ottiene Sostegno 12%.\n  - Sostegno 12%: Se questa creatura non attacca, ogni attaccante adiacente guadagna +12% del suo ATK base.\n- Effetto: Quando viene distrutta: le creature alleate adiacenti perdono il 12% del loro ATK base in modo permanente."
+   "sheet": "Sereno, Volto d'Arruolamento\nCodice: BASE-AI-K-SPI-EFF (non è il rango)\nTipo: Creatura · Fazione: Potenze Artificiali · Sottofazione: EFFRIX\nRango: King (K) · Seme: Spira · Tier: 3 (Rara)\nATK 3800 · DEF 7550\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Capitano: Evoluzione — Quando una creatura avversaria viene distrutta: ottiene Sostegno 12%.\n  - Sostegno 12%: Se questa creatura non attacca, ogni attaccante adiacente guadagna +12% del suo ATK base.\n- Effetto: Quando viene distrutta: le creature alleate adiacenti perdono il 12% del loro ATK base in modo permanente."
   },
   {
    "id": "BASE-AI-Q-VES-YLM",
@@ -3109,7 +3109,7 @@
     "K_ASSIMILA",
     "K_RIGENERANTE"
    ],
-   "sheet": "Vitrea, la Città che Cresce (BASE-AI-Q-VES-YLM)\nCreatura · Potenze Artificiali · YLMOR · Queen di Vestigio · Tier 3 (Rara)\nATK 2550 · DEF 6400\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Assimilazione: Quando una creatura alleata o avversaria viene distrutta: questa creatura guadagna +14,4% del suo ATK base in modo permanente, fino a 3 volte.\n- Rigenerante: All'inizio di ogni fase di Rifornimento, questa creatura cura il 12% della sua DEF base, fino alla DEF base. Non cumulativo con Vestigio 4: si applica la cura maggiore."
+   "sheet": "Vitrea, la Città che Cresce\nCodice: BASE-AI-Q-VES-YLM (non è il rango)\nTipo: Creatura · Fazione: Potenze Artificiali · Sottofazione: YLMOR\nRango: Queen (Q) · Seme: Vestigio · Tier: 3 (Rara)\nATK 2550 · DEF 6400\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Assimilazione: Quando una creatura alleata o avversaria viene distrutta: questa creatura guadagna +14,4% del suo ATK base in modo permanente, fino a 3 volte.\n- Rigenerante: All'inizio di ogni fase di Rifornimento, questa creatura cura il 12% della sua DEF base, fino alla DEF base. Non cumulativo con Vestigio 4: si applica la cura maggiore."
   },
   {
    "id": "BASE-AI-A-VIN-EFF",
@@ -3123,7 +3123,7 @@
    "abilities": [
     "K_SOSTEGNO"
    ],
-   "sheet": "Errata «Corrige» (BASE-AI-A-VIN-EFF)\nCreatura · Potenze Artificiali · EFFRIX · Asso di Vincolo · Tier 4 (Epica)\nATK 2900 · DEF 5800\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: La prima volta che una creatura alleata adiacente è bersaglio di un attacco: l'attaccante attacca con il suo ATK base fino alla fine del combattimento.\n- Sostegno 22%: Se questa creatura non attacca, ogni attaccante adiacente guadagna +22% del suo ATK base."
+   "sheet": "Errata «Corrige»\nCodice: BASE-AI-A-VIN-EFF (non è il rango)\nTipo: Creatura · Fazione: Potenze Artificiali · Sottofazione: EFFRIX\nRango: Asso (A) · Seme: Vincolo · Tier: 4 (Epica)\nATK 2900 · DEF 5800\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: La prima volta che una creatura alleata adiacente è bersaglio di un attacco: l'attaccante attacca con il suo ATK base fino alla fine del combattimento.\n- Sostegno 22%: Se questa creatura non attacca, ogni attaccante adiacente guadagna +22% del suo ATK base."
   },
   {
    "id": "BASE-AI-5-VIN-MER",
@@ -3138,7 +3138,7 @@
     "K_SCUDO_COMUNITA",
     "K_LASCITO_DIFESA"
    ],
-   "sheet": "MER-3E-N08-102-18 «Fila» (BASE-AI-5-VIN-MER)\nCreatura · Potenze Artificiali · MEROZYN · 5 di Vincolo · Tier 1 (Comune)\nATK 3250 · DEF 8150\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Scudo di comunità: Questa creatura riduce il danno subito di 9% per ogni creatura alleata adiacente (massimo due).\n- Lascito di difesa: Quando questa creatura viene distrutta: le creature alleate adiacenti guadagnano +16% della loro DEF base in modo permanente."
+   "sheet": "MER-3E-N08-102-18 «Fila»\nCodice: BASE-AI-5-VIN-MER (non è il rango)\nTipo: Creatura · Fazione: Potenze Artificiali · Sottofazione: MEROZYN\nRango: 5 · Seme: Vincolo · Tier: 1 (Comune)\nATK 3250 · DEF 8150\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Scudo di comunità: Questa creatura riduce il danno subito di 9% per ogni creatura alleata adiacente (massimo due).\n- Lascito di difesa: Quando questa creatura viene distrutta: le creature alleate adiacenti guadagnano +16% della loro DEF base in modo permanente."
   },
   {
    "id": "BASE-AI-8-VIN-SEK",
@@ -3153,7 +3153,7 @@
     "K_PROVOCAZIONE",
     "K_ECO"
    ],
-   "sheet": "SEK-54 «Battente» (BASE-AI-8-VIN-SEK)\nCreatura · Potenze Artificiali · SEKTAC · 8 di Vincolo · Tier 2 (Non comune)\nATK 3100 · DEF 7700\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Provocazione: Quando un attaccante dichiara come bersaglio una creatura alleata adiacente, l'attacco viene reindirizzato a questa creatura.\n- Eco storpiato: Quando questa creatura subisce danno da combattimento: la creatura che l'ha inflitto subisce il 60% di quel danno."
+   "sheet": "SEK-54 «Battente»\nCodice: BASE-AI-8-VIN-SEK (non è il rango)\nTipo: Creatura · Fazione: Potenze Artificiali · Sottofazione: SEKTAC\nRango: 8 · Seme: Vincolo · Tier: 2 (Non comune)\nATK 3100 · DEF 7700\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Provocazione: Quando un attaccante dichiara come bersaglio una creatura alleata adiacente, l'attacco viene reindirizzato a questa creatura.\n- Eco storpiato: Quando questa creatura subisce danno da combattimento: la creatura che l'ha inflitto subisce il 60% di quel danno."
   },
   {
    "id": "BASE-AI-9-VIN-YLM",
@@ -3168,7 +3168,7 @@
     "K_SOSTEGNO",
     "K_PORTA_AVANTI"
    ],
-   "sheet": "YLM-48 «Trave» (BASE-AI-9-VIN-YLM)\nCreatura · Potenze Artificiali · YLMOR · 9 di Vincolo · Tier 2 (Non comune)\nATK 2850 · DEF 7150\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Sostegno 15%: Se questa creatura non attacca, ogni attaccante adiacente guadagna +15% del suo ATK base.\n- Porta avanti: Quando una creatura alleata viene distrutta: questa creatura cura 30% della sua DEF base."
+   "sheet": "YLM-48 «Trave»\nCodice: BASE-AI-9-VIN-YLM (non è il rango)\nTipo: Creatura · Fazione: Potenze Artificiali · Sottofazione: YLMOR\nRango: 9 · Seme: Vincolo · Tier: 2 (Non comune)\nATK 2850 · DEF 7150\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Sostegno 15%: Se questa creatura non attacca, ogni attaccante adiacente guadagna +15% del suo ATK base.\n- Porta avanti: Quando una creatura alleata viene distrutta: questa creatura cura 30% della sua DEF base."
   },
   {
    "id": "BASE-AI-J-VIN-SEK",
@@ -3182,7 +3182,7 @@
     "EVO_VENDETTA",
     "K_NON_RISCRIVIBILE"
    ],
-   "sheet": "Pausa, Voce del Taglio (BASE-AI-J-VIN-SEK)\nCreatura · Potenze Artificiali · SEKTAC · Jack di Vincolo · Tier 3 (Rara)\nATK 3900 · DEF 5850\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Vendetta: Evoluzione — Quando una tua creatura viene distrutta: questa creatura ottiene Primo Colpo.\n  - Primo Colpo: Nel Ciclo 1, se questa creatura distruggerebbe il suo bersaglio, il bersaglio non infligge danno da combattimento alla sorgente.\n- Non riscrivibile: L'ATK delle creature alleate adiacenti non può essere ridotto dagli effetti."
+   "sheet": "Pausa, Voce del Taglio\nCodice: BASE-AI-J-VIN-SEK (non è il rango)\nTipo: Creatura · Fazione: Potenze Artificiali · Sottofazione: SEKTAC\nRango: Jack (J) · Seme: Vincolo · Tier: 3 (Rara)\nATK 3900 · DEF 5850\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Vendetta: Evoluzione — Quando una tua creatura viene distrutta: questa creatura ottiene Primo Colpo.\n  - Primo Colpo: Nel Ciclo 1, se questa creatura distruggerebbe il suo bersaglio, il bersaglio non infligge danno da combattimento alla sorgente.\n- Non riscrivibile: L'ATK delle creature alleate adiacenti non può essere ridotto dagli effetti."
   },
   {
    "id": "BASE-AI-K-VIN-YLM",
@@ -3195,7 +3195,7 @@
    "abilities": [
     "K_CUSTODE"
    ],
-   "sheet": "Ordito, Capocantiere di Gorra (BASE-AI-K-VIN-YLM)\nCreatura · Potenze Artificiali · YLMOR · King di Vincolo · Tier 3 (Rara)\nATK 2500 · DEF 6200\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Custode: La prima volta che questa creatura sta per essere distrutta, non viene distrutta e rientra in gioco con DEF completa. Al prossimo Rifornimento, se è ancora nella sua corsia, viene distrutta."
+   "sheet": "Ordito, Capocantiere di Gorra\nCodice: BASE-AI-K-VIN-YLM (non è il rango)\nTipo: Creatura · Fazione: Potenze Artificiali · Sottofazione: YLMOR\nRango: King (K) · Seme: Vincolo · Tier: 3 (Rara)\nATK 2500 · DEF 6200\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Custode: La prima volta che questa creatura sta per essere distrutta, non viene distrutta e rientra in gioco con DEF completa. Al prossimo Rifornimento, se è ancora nella sua corsia, viene distrutta."
   },
   {
    "id": "BASE-AI-3-FRA-MER",
@@ -3210,7 +3210,7 @@
     "K_FLESSIBILE",
     "K_ECO"
    ],
-   "sheet": "MER-6B-N04-097-03 «Replica» (BASE-AI-3-FRA-MER)\nCreatura · Potenze Artificiali · MEROZYN · 3 di Frattura · Tier 1 (Comune)\nATK 3650 · DEF 7300\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Flessibile: Per formare scale, questa creatura può contare come il rango adiacente (±1).\n- Eco storpiato: Quando questa creatura subisce danno da combattimento: la creatura che l'ha inflitto subisce il 36% di quel danno."
+   "sheet": "MER-6B-N04-097-03 «Replica»\nCodice: BASE-AI-3-FRA-MER (non è il rango)\nTipo: Creatura · Fazione: Potenze Artificiali · Sottofazione: MEROZYN\nRango: 3 · Seme: Frattura · Tier: 1 (Comune)\nATK 3650 · DEF 7300\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Flessibile: Per formare scale, questa creatura può contare come il rango adiacente (±1).\n- Eco storpiato: Quando questa creatura subisce danno da combattimento: la creatura che l'ha inflitto subisce il 36% di quel danno."
   },
   {
    "id": "BASE-AI-8-FRA-MER",
@@ -3225,7 +3225,7 @@
     "K_SLANCIO",
     "EVO_FURIA"
    ],
-   "sheet": "MER-3F-N11-019-08 «Guado» (BASE-AI-8-FRA-MER)\nCreatura · Potenze Artificiali · MEROZYN · 8 di Frattura · Tier 2 (Non comune)\nATK 4450 · DEF 6700\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Slancio: Quando questa creatura attacca: le creature alleate adiacenti guadagnano +15% del loro ATK base fino alla fine del turno; questa creatura perde 10% della sua DEF base in modo permanente (massimo 3 volte).\n- Furia: Evoluzione — Quando questa creatura subisce danno da combattimento: guadagna +20% del suo ATK base fino alla fine del turno."
+   "sheet": "MER-3F-N11-019-08 «Guado»\nCodice: BASE-AI-8-FRA-MER (non è il rango)\nTipo: Creatura · Fazione: Potenze Artificiali · Sottofazione: MEROZYN\nRango: 8 · Seme: Frattura · Tier: 2 (Non comune)\nATK 4450 · DEF 6700\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Slancio: Quando questa creatura attacca: le creature alleate adiacenti guadagnano +15% del loro ATK base fino alla fine del turno; questa creatura perde 10% della sua DEF base in modo permanente (massimo 3 volte).\n- Furia: Evoluzione — Quando questa creatura subisce danno da combattimento: guadagna +20% del suo ATK base fino alla fine del turno."
   },
   {
    "id": "BASE-AI-J-FRA-YLM",
@@ -3239,7 +3239,7 @@
     "K_PRIMO_COLPO",
     "K_ASSIMILA"
    ],
-   "sheet": "Calce, Istanza del Muro (BASE-AI-J-FRA-YLM)\nCreatura · Potenze Artificiali · YLMOR · Jack di Frattura · Tier 3 (Rara)\nATK 3400 · DEF 5150\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Primo Colpo: Nel Ciclo 1, se questa creatura distruggerebbe il suo bersaglio, il bersaglio non infligge danno da combattimento alla sorgente.\n- Assimilazione: Quando una creatura alleata o avversaria viene distrutta: questa creatura guadagna +14,4% del suo ATK base in modo permanente, fino a 3 volte."
+   "sheet": "Calce, Istanza del Muro\nCodice: BASE-AI-J-FRA-YLM (non è il rango)\nTipo: Creatura · Fazione: Potenze Artificiali · Sottofazione: YLMOR\nRango: Jack (J) · Seme: Frattura · Tier: 3 (Rara)\nATK 3400 · DEF 5150\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Primo Colpo: Nel Ciclo 1, se questa creatura distruggerebbe il suo bersaglio, il bersaglio non infligge danno da combattimento alla sorgente.\n- Assimilazione: Quando una creatura alleata o avversaria viene distrutta: questa creatura guadagna +14,4% del suo ATK base in modo permanente, fino a 3 volte."
   },
   {
    "id": "BASE-AI-Q-FRA-MER",
@@ -3253,7 +3253,7 @@
     "K_SOSTEGNO",
     "K_CATENA"
    ],
-   "sheet": "Dissenso, Voce Fuori Nodo (BASE-AI-Q-FRA-MER)\nCreatura · Potenze Artificiali · MEROZYN · Queen di Frattura · Tier 3 (Rara)\nATK 3350 · DEF 6700\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Sostegno 18%: Se questa creatura non attacca, ogni attaccante adiacente guadagna +18% del suo ATK base.\n- Catena: Quando questa creatura uccide una creatura: le creature avversarie adiacenti al bersaglio subiscono il 30% di quel danno. Si ferma alla prima corsia vuota."
+   "sheet": "Dissenso, Voce Fuori Nodo\nCodice: BASE-AI-Q-FRA-MER (non è il rango)\nTipo: Creatura · Fazione: Potenze Artificiali · Sottofazione: MEROZYN\nRango: Queen (Q) · Seme: Frattura · Tier: 3 (Rara)\nATK 3350 · DEF 6700\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Sostegno 18%: Se questa creatura non attacca, ogni attaccante adiacente guadagna +18% del suo ATK base.\n- Catena: Quando questa creatura uccide una creatura: le creature avversarie adiacenti al bersaglio subiscono il 30% di quel danno. Si ferma alla prima corsia vuota."
   },
   {
    "id": "BASE-AI-K-FRA-SEK",
@@ -3266,7 +3266,7 @@
    "abilities": [
     "K_CAMPI_VUOTI"
    ],
-   "sheet": "Tacet, Voce Unica (BASE-AI-K-FRA-SEK)\nCreatura · Potenze Artificiali · SEKTAC · King di Frattura · Tier 3 (Rara)\nATK 3550 · DEF 7050\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Campi vuoti: Se questa creatura attacca: guadagna +8% del suo ATK base per ogni tua creatura che non attacca.\n- Effetto: Quando uccide una creatura: tutte le creature avversarie perdono il 4,8% del loro ATK base in modo permanente, fino a 3 volte."
+   "sheet": "Tacet, Voce Unica\nCodice: BASE-AI-K-FRA-SEK (non è il rango)\nTipo: Creatura · Fazione: Potenze Artificiali · Sottofazione: SEKTAC\nRango: King (K) · Seme: Frattura · Tier: 3 (Rara)\nATK 3550 · DEF 7050\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Campi vuoti: Se questa creatura attacca: guadagna +8% del suo ATK base per ogni tua creatura che non attacca.\n- Effetto: Quando uccide una creatura: tutte le creature avversarie perdono il 4,8% del loro ATK base in modo permanente, fino a 3 volte."
   },
   {
    "id": "BASE-AI-A-SPI-YLM",
@@ -3281,7 +3281,7 @@
     "EVO_CARNEFICE",
     "K_ASSIMILA"
    ],
-   "sheet": "Ilemo «Forma Compiuta» (BASE-AI-A-SPI-YLM)\nCreatura · Potenze Artificiali · YLMOR · Asso di Spira · Tier 4 (Epica)\nATK 3050 · DEF 4550\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Carnefice: Evoluzione — Quando questa creatura uccide una creatura: ottiene Letale.\n  - Letale: Qualsiasi danno da combattimento inflitto da questa creatura distrugge la creatura danneggiata. Il suo spill tratta la DEF del bersaglio come il 42% del suo valore.\n- Assimilazione: Quando una creatura alleata viene distrutta: questa creatura guadagna +18% del suo ATK base in modo permanente, fino a 3 volte."
+   "sheet": "Ilemo «Forma Compiuta»\nCodice: BASE-AI-A-SPI-YLM (non è il rango)\nTipo: Creatura · Fazione: Potenze Artificiali · Sottofazione: YLMOR\nRango: Asso (A) · Seme: Spira · Tier: 4 (Epica)\nATK 3050 · DEF 4550\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Carnefice: Evoluzione — Quando questa creatura uccide una creatura: ottiene Letale.\n  - Letale: Qualsiasi danno da combattimento inflitto da questa creatura distrugge la creatura danneggiata. Il suo spill tratta la DEF del bersaglio come il 42% del suo valore.\n- Assimilazione: Quando una creatura alleata viene distrutta: questa creatura guadagna +18% del suo ATK base in modo permanente, fino a 3 volte."
   },
   {
    "id": "BASE-AI-10-SPI-EFF",
@@ -3296,7 +3296,7 @@
     "EVO_RISONANZA",
     "K_CONFORMITA"
    ],
-   "sheet": "EFF-37 «Lettore di Ciclo» (BASE-AI-10-SPI-EFF)\nCreatura · Potenze Artificiali · EFFRIX · 10 di Spira · Tier 2 (Non comune)\nATK 3600 · DEF 7250\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Risonanza: Evoluzione — Quando una tua magia viene risolta: questa creatura guadagna +15% del suo ATK base in modo permanente.\n- Conformità: Quando questa creatura attacca: il bersaglio perde i modificatori positivi e le keyword concesse."
+   "sheet": "EFF-37 «Lettore di Ciclo»\nCodice: BASE-AI-10-SPI-EFF (non è il rango)\nTipo: Creatura · Fazione: Potenze Artificiali · Sottofazione: EFFRIX\nRango: 10 · Seme: Spira · Tier: 2 (Non comune)\nATK 3600 · DEF 7250\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Risonanza: Evoluzione — Quando una tua magia viene risolta: questa creatura guadagna +15% del suo ATK base in modo permanente.\n- Conformità: Quando questa creatura attacca: il bersaglio perde i modificatori positivi e le keyword concesse."
   },
   {
    "id": "BASE-AI-Q-SPI-SEK",
@@ -3309,7 +3309,7 @@
    "abilities": [
     "EVO_RINFORZO"
    ],
-   "sheet": "Cortina, Voce di Soccorso (BASE-AI-Q-SPI-SEK)\nCreatura · Potenze Artificiali · SEKTAC · Queen di Spira · Tier 3 (Rara)\nATK 3300 · DEF 6550\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Rinforzo: Evoluzione — Quando una carta sostitutiva viene piazzata: questa creatura guadagna +24% della sua DEF base in modo permanente.\n- Effetto: Alla fine di ogni turno: la creatura avversaria nella stessa corsia perde il 4,8% del suo ATK base in modo permanente, fino a 3 volte; questa creatura guadagna +4,8% del suo ATK base in modo permanente, fino a 3 volte."
+   "sheet": "Cortina, Voce di Soccorso\nCodice: BASE-AI-Q-SPI-SEK (non è il rango)\nTipo: Creatura · Fazione: Potenze Artificiali · Sottofazione: SEKTAC\nRango: Queen (Q) · Seme: Spira · Tier: 3 (Rara)\nATK 3300 · DEF 6550\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Rinforzo: Evoluzione — Quando una carta sostitutiva viene piazzata: questa creatura guadagna +24% della sua DEF base in modo permanente.\n- Effetto: Alla fine di ogni turno: la creatura avversaria nella stessa corsia perde il 4,8% del suo ATK base in modo permanente, fino a 3 volte; questa creatura guadagna +4,8% del suo ATK base in modo permanente, fino a 3 volte."
   },
   {
    "id": "BASE-AI-A-VES-MER",
@@ -3323,7 +3323,7 @@
    "abilities": [
     "K_LASCITO_CURA"
    ],
-   "sheet": "Lacuna «Posto Aperto» (BASE-AI-A-VES-MER)\nCreatura · Potenze Artificiali · MEROZYN · Asso di Vestigio · Tier 4 (Epica)\nATK 3100 · DEF 7700\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: La prima volta che viene distrutta: la prossima creatura piazzata in questa corsia guadagna +30% della sua DEF base in modo permanente.\n- Lascito di cura: Quando questa creatura viene distrutta: le creature alleate adiacenti curano 45% della loro DEF base."
+   "sheet": "Lacuna «Posto Aperto»\nCodice: BASE-AI-A-VES-MER (non è il rango)\nTipo: Creatura · Fazione: Potenze Artificiali · Sottofazione: MEROZYN\nRango: Asso (A) · Seme: Vestigio · Tier: 4 (Epica)\nATK 3100 · DEF 7700\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: La prima volta che viene distrutta: la prossima creatura piazzata in questa corsia guadagna +30% della sua DEF base in modo permanente.\n- Lascito di cura: Quando questa creatura viene distrutta: le creature alleate adiacenti curano 45% della loro DEF base."
   },
   {
    "id": "BASE-AI-2-VES-EFF",
@@ -3337,7 +3337,7 @@
    "abilities": [
     "K_CAMALEONTE"
    ],
-   "sheet": "EFF-C2 «Etichetta» (BASE-AI-2-VES-EFF)\nCreatura · Potenze Artificiali · EFFRIX · 2 di Vestigio · Tier 1 (Comune)\nATK 3000 · DEF 6000\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Camaleonte: Per i colori e il quattro dello stesso seme, questa creatura conta come qualsiasi seme. Non conta come altro seme per le sinergie di seme."
+   "sheet": "EFF-C2 «Etichetta»\nCodice: BASE-AI-2-VES-EFF (non è il rango)\nTipo: Creatura · Fazione: Potenze Artificiali · Sottofazione: EFFRIX\nRango: 2 · Seme: Vestigio · Tier: 1 (Comune)\nATK 3000 · DEF 6000\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Camaleonte: Per i colori e il quattro dello stesso seme, questa creatura conta come qualsiasi seme. Non conta come altro seme per le sinergie di seme."
   },
   {
    "id": "BASE-AI-5-VES-SEK",
@@ -3351,7 +3351,7 @@
    "abilities": [
     "K_SCUDO"
    ],
-   "sheet": "SEK-91 «Giorno 14» (BASE-AI-5-VES-SEK)\nCreatura · Potenze Artificiali · SEKTAC · 5 di Vestigio · Tier 1 (Comune)\nATK 3000 · DEF 7500\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Scudo 20%: Il danno subito da questa creatura è ridotto di 20% in modo permanente."
+   "sheet": "SEK-91 «Giorno 14»\nCodice: BASE-AI-5-VES-SEK (non è il rango)\nTipo: Creatura · Fazione: Potenze Artificiali · Sottofazione: SEKTAC\nRango: 5 · Seme: Vestigio · Tier: 1 (Comune)\nATK 3000 · DEF 7500\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Scudo 20%: Il danno subito da questa creatura è ridotto di 20% in modo permanente."
   },
   {
    "id": "BASE-AI-10-VES-YLM",
@@ -3366,7 +3366,7 @@
     "K_RIGENERANTE",
     "K_NON_RISCRIVIBILE"
    ],
-   "sheet": "YLM-60 «Teca» (BASE-AI-10-VES-YLM)\nCreatura · Potenze Artificiali · YLMOR · 10 di Vestigio · Tier 2 (Non comune)\nATK 2700 · DEF 6750\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Rigenerante: All'inizio di ogni fase di Rifornimento, questa creatura cura il 10% della sua DEF base, fino alla DEF base. Non cumulativo con Vestigio 4: si applica la cura maggiore.\n- Non riscrivibile: L'ATK delle creature alleate adiacenti non può essere ridotto dagli effetti."
+   "sheet": "YLM-60 «Teca»\nCodice: BASE-AI-10-VES-YLM (non è il rango)\nTipo: Creatura · Fazione: Potenze Artificiali · Sottofazione: YLMOR\nRango: 10 · Seme: Vestigio · Tier: 2 (Non comune)\nATK 2700 · DEF 6750\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Rigenerante: All'inizio di ogni fase di Rifornimento, questa creatura cura il 10% della sua DEF base, fino alla DEF base. Non cumulativo con Vestigio 4: si applica la cura maggiore.\n- Non riscrivibile: L'ATK delle creature alleate adiacenti non può essere ridotto dagli effetti."
   },
   {
    "id": "BASE-RES-A-VIN-SEG",
@@ -3380,7 +3380,7 @@
     "K_CONFINE",
     "K_ACCUMULO"
    ],
-   "sheet": "Brigida, Custode della Lampada (BASE-RES-A-VIN-SEG)\nCreatura · Resistenza Umana · Segnaterra · Asso di Vincolo · Tier 4 (Epica)\nATK 2600 · DEF 6550\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Confine: Le creature avversarie nelle due corsie adiacenti a quella di questa creatura non ricevono bonus di ATK o DEF.\n- Accumulo: Alla fine di ogni turno: questa creatura guadagna +9% del suo ATK base in modo permanente, fino a 3 volte."
+   "sheet": "Brigida, Custode della Lampada\nCodice: BASE-RES-A-VIN-SEG (non è il rango)\nTipo: Creatura · Fazione: Resistenza Umana · Sottofazione: Segnaterra\nRango: Asso (A) · Seme: Vincolo · Tier: 4 (Epica)\nATK 2600 · DEF 6550\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Confine: Le creature avversarie nelle due corsie adiacenti a quella di questa creatura non ricevono bonus di ATK o DEF.\n- Accumulo: Alla fine di ogni turno: questa creatura guadagna +9% del suo ATK base in modo permanente, fino a 3 volte."
   },
   {
    "id": "BASE-RES-10-VIN-SEG",
@@ -3395,7 +3395,7 @@
     "K_CONTA_COME",
     "K_SOSTEGNO"
    ],
-   "sheet": "«Nono», Posatore di Pali (BASE-RES-10-VIN-SEG)\nCreatura · Resistenza Umana · Segnaterra · 10 di Vincolo · Tier 2 (Non comune)\nATK 3100 · DEF 6250\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Conta come: Per la mano di poker questa creatura conta anche come il rango 9, ma solo per coppia, doppia coppia, tris, full e poker. Si applica al massimo una sostituzione di rango per mano: se ce ne sono più d'una, vale quella che dà la mano migliore.\n- Sostegno 15%: Se questa creatura non attacca, ogni attaccante adiacente guadagna +15% del suo ATK base."
+   "sheet": "«Nono», Posatore di Pali\nCodice: BASE-RES-10-VIN-SEG (non è il rango)\nTipo: Creatura · Fazione: Resistenza Umana · Sottofazione: Segnaterra\nRango: 10 · Seme: Vincolo · Tier: 2 (Non comune)\nATK 3100 · DEF 6250\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Conta come: Per la mano di poker questa creatura conta anche come il rango 9, ma solo per coppia, doppia coppia, tris, full e poker. Si applica al massimo una sostituzione di rango per mano: se ce ne sono più d'una, vale quella che dà la mano migliore.\n- Sostegno 15%: Se questa creatura non attacca, ogni attaccante adiacente guadagna +15% del suo ATK base."
   },
   {
    "id": "BASE-RES-K-VIN-SPE",
@@ -3409,7 +3409,7 @@
     "K_CATENA",
     "K_CONTA_COME"
    ],
-   "sheet": "Tabita, la Raccoglitrice (BASE-RES-K-VIN-SPE)\nCreatura · Resistenza Umana · Spezzasigilli · King di Vincolo · Tier 3 (Rara)\nATK 3850 · DEF 5800\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Catena: Quando questa creatura infligge danno da combattimento: le creature avversarie adiacenti al bersaglio subiscono il 30% di quel danno. Si ferma alla prima corsia vuota.\n- Conta come: Per la mano di poker questa creatura conta anche come il rango Q, ma solo per coppia, doppia coppia, tris, full e poker. Si applica al massimo una sostituzione di rango per mano: se ce ne sono più d'una, vale quella che dà la mano migliore."
+   "sheet": "Tabita, la Raccoglitrice\nCodice: BASE-RES-K-VIN-SPE (non è il rango)\nTipo: Creatura · Fazione: Resistenza Umana · Sottofazione: Spezzasigilli\nRango: King (K) · Seme: Vincolo · Tier: 3 (Rara)\nATK 3850 · DEF 5800\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Catena: Quando questa creatura infligge danno da combattimento: le creature avversarie adiacenti al bersaglio subiscono il 30% di quel danno. Si ferma alla prima corsia vuota.\n- Conta come: Per la mano di poker questa creatura conta anche come il rango Q, ma solo per coppia, doppia coppia, tris, full e poker. Si applica al massimo una sostituzione di rango per mano: se ce ne sono più d'una, vale quella che dà la mano migliore."
   },
   {
    "id": "BASE-RES-J-FRA-SEG",
@@ -3423,7 +3423,7 @@
     "K_PRIMO_COLPO",
     "K_ACCUMULO"
    ],
-   "sheet": "Nives, Rientrata dal Cippo (BASE-RES-J-FRA-SEG)\nCreatura · Resistenza Umana · Segnaterra · Jack di Frattura · Tier 3 (Rara)\nATK 3350 · DEF 5050\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Primo Colpo: Nel Ciclo 1, se questa creatura distruggerebbe il suo bersaglio, il bersaglio non infligge danno da combattimento alla sorgente.\n- Accumulo: Alla fine di ogni turno: questa creatura guadagna +7,2% del suo ATK base in modo permanente, fino a 3 volte."
+   "sheet": "Nives, Rientrata dal Cippo\nCodice: BASE-RES-J-FRA-SEG (non è il rango)\nTipo: Creatura · Fazione: Resistenza Umana · Sottofazione: Segnaterra\nRango: Jack (J) · Seme: Frattura · Tier: 3 (Rara)\nATK 3350 · DEF 5050\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Primo Colpo: Nel Ciclo 1, se questa creatura distruggerebbe il suo bersaglio, il bersaglio non infligge danno da combattimento alla sorgente.\n- Accumulo: Alla fine di ogni turno: questa creatura guadagna +7,2% del suo ATK base in modo permanente, fino a 3 volte."
   },
   {
    "id": "BASE-RES-Q-FRA-SPE",
@@ -3434,7 +3434,7 @@
     "Zaira, Aprisigilli"
    ],
    "abilities": [],
-   "sheet": "Zaira, Aprisigilli (BASE-RES-Q-FRA-SPE)\nCreatura · Resistenza Umana · Spezzasigilli · Queen di Frattura · Tier 3 (Rara)\nATK 4100 · DEF 6150\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Quando attacca: il bersaglio perde Custode fino alla fine del combattimento e non può innescare la sua Evoluzione fino alla fine del combattimento.\n  - Custode: La prima volta che questa creatura sta per essere distrutta, non viene distrutta e rientra in gioco con DEF completa. Al prossimo Rifornimento, se è ancora nella sua corsia, viene distrutta."
+   "sheet": "Zaira, Aprisigilli\nCodice: BASE-RES-Q-FRA-SPE (non è il rango)\nTipo: Creatura · Fazione: Resistenza Umana · Sottofazione: Spezzasigilli\nRango: Queen (Q) · Seme: Frattura · Tier: 3 (Rara)\nATK 4100 · DEF 6150\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Quando attacca: il bersaglio perde Custode fino alla fine del combattimento e non può innescare la sua Evoluzione fino alla fine del combattimento.\n  - Custode: La prima volta che questa creatura sta per essere distrutta, non viene distrutta e rientra in gioco con DEF completa. Al prossimo Rifornimento, se è ancora nella sua corsia, viene distrutta."
   },
   {
    "id": "BASE-RES-K-FRA-SEG",
@@ -3448,7 +3448,7 @@
     "K_CAMPI_VUOTI",
     "K_CONFINE"
    ],
-   "sheet": "Tobia, Solo sul Crinale (BASE-RES-K-FRA-SEG)\nCreatura · Resistenza Umana · Segnaterra · King di Frattura · Tier 3 (Rara)\nATK 3450 · DEF 6850\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Campi vuoti: Se questa creatura attacca: guadagna +8% del suo ATK base per ogni tua creatura che non attacca.\n- Confine: Le creature avversarie nelle due corsie adiacenti a quella di questa creatura non ricevono bonus di ATK o DEF."
+   "sheet": "Tobia, Solo sul Crinale\nCodice: BASE-RES-K-FRA-SEG (non è il rango)\nTipo: Creatura · Fazione: Resistenza Umana · Sottofazione: Segnaterra\nRango: King (K) · Seme: Frattura · Tier: 3 (Rara)\nATK 3450 · DEF 6850\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Campi vuoti: Se questa creatura attacca: guadagna +8% del suo ATK base per ogni tua creatura che non attacca.\n- Confine: Le creature avversarie nelle due corsie adiacenti a quella di questa creatura non ricevono bonus di ATK o DEF."
   },
   {
    "id": "BASE-RES-A-SPI-ADA",
@@ -3463,7 +3463,7 @@
     "EVO_RINFORZO",
     "K_INDURISCE"
    ],
-   "sheet": "Ines «Oltre la Sutura» (BASE-RES-A-SPI-ADA)\nCreatura · Resistenza Umana · Adattati · Asso di Spira · Tier 4 (Epica)\nATK 3000 · DEF 7050\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Rinforzo: Evoluzione — Quando una carta sostitutiva viene piazzata: questa creatura guadagna +35% della sua DEF base in modo permanente.\n- Indurimento: Quando una creatura alleata viene distrutta: questa creatura guadagna +50% della sua DEF base in modo permanente, fino a 3 volte."
+   "sheet": "Ines «Oltre la Sutura»\nCodice: BASE-RES-A-SPI-ADA (non è il rango)\nTipo: Creatura · Fazione: Resistenza Umana · Sottofazione: Adattati\nRango: Asso (A) · Seme: Spira · Tier: 4 (Epica)\nATK 3000 · DEF 7050\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Rinforzo: Evoluzione — Quando una carta sostitutiva viene piazzata: questa creatura guadagna +35% della sua DEF base in modo permanente.\n- Indurimento: Quando una creatura alleata viene distrutta: questa creatura guadagna +50% della sua DEF base in modo permanente, fino a 3 volte."
   },
   {
    "id": "BASE-RES-K-SPI-POR",
@@ -3477,7 +3477,7 @@
     "EVO_RISONANZA",
     "K_PORTA_AVANTI"
    ],
-   "sheet": "Dario, Chi Tace i Nomi (BASE-RES-K-SPI-POR)\nCreatura · Resistenza Umana · Portanome · King di Spira · Tier 3 (Rara)\nATK 3250 · DEF 6550\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Risonanza: Evoluzione — Quando una tua magia viene risolta: questa creatura guadagna +18% del suo ATK base in modo permanente.\n- Porta avanti: Quando una creatura alleata viene distrutta: questa creatura cura 36% della sua DEF base."
+   "sheet": "Dario, Chi Tace i Nomi\nCodice: BASE-RES-K-SPI-POR (non è il rango)\nTipo: Creatura · Fazione: Resistenza Umana · Sottofazione: Portanome\nRango: King (K) · Seme: Spira · Tier: 3 (Rara)\nATK 3250 · DEF 6550\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Risonanza: Evoluzione — Quando una tua magia viene risolta: questa creatura guadagna +18% del suo ATK base in modo permanente.\n- Porta avanti: Quando una creatura alleata viene distrutta: questa creatura cura 36% della sua DEF base."
   },
   {
    "id": "BASE-RES-A-VES-POR",
@@ -3492,7 +3492,7 @@
     "EVO_EREDITA",
     "K_NON_RISCRIVIBILE"
    ],
-   "sheet": "Berenice «Tutti i Nomi» (BASE-RES-A-VES-POR)\nCreatura · Resistenza Umana · Portanome · Asso di Vestigio · Tier 4 (Epica)\nATK 2350 · DEF 5850\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Eredità: Evoluzione — Quando questa creatura viene distrutta: guadagni 450 punti vita.\n- Non riscrivibile: L'ATK delle creature alleate adiacenti non può essere ridotto dagli effetti."
+   "sheet": "Berenice «Tutti i Nomi»\nCodice: BASE-RES-A-VES-POR (non è il rango)\nTipo: Creatura · Fazione: Resistenza Umana · Sottofazione: Portanome\nRango: Asso (A) · Seme: Vestigio · Tier: 4 (Epica)\nATK 2350 · DEF 5850\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Eredità: Evoluzione — Quando questa creatura viene distrutta: guadagni 450 punti vita.\n- Non riscrivibile: L'ATK delle creature alleate adiacenti non può essere ridotto dagli effetti."
   },
   {
    "id": "BASE-RES-2-VES-SPE",
@@ -3504,7 +3504,7 @@
    "abilities": [
     "K_MURO"
    ],
-   "sheet": "Pannello della Reliquia (BASE-RES-2-VES-SPE)\nCreatura · Resistenza Umana · Spezzasigilli · 2 di Vestigio · Tier 1 (Comune)\nATK 2100 · DEF 8400\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Muro: Questa creatura riduce il danno subito del 20% e, quando un attaccante dichiara come bersaglio una creatura alleata adiacente, l'attacco viene reindirizzato a lei."
+   "sheet": "Pannello della Reliquia\nCodice: BASE-RES-2-VES-SPE (non è il rango)\nTipo: Creatura · Fazione: Resistenza Umana · Sottofazione: Spezzasigilli\nRango: 2 · Seme: Vestigio · Tier: 1 (Comune)\nATK 2100 · DEF 8400\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Muro: Questa creatura riduce il danno subito del 20% e, quando un attaccante dichiara come bersaglio una creatura alleata adiacente, l'attacco viene reindirizzato a lei."
   },
   {
    "id": "BASE-RES-K-VES-ADA",
@@ -3518,7 +3518,7 @@
     "K_RIGENERANTE",
     "K_INDURISCE"
    ],
-   "sheet": "Elio, il Rattoppato (BASE-RES-K-VES-ADA)\nCreatura · Resistenza Umana · Adattati · King di Vestigio · Tier 3 (Rara)\nATK 2450 · DEF 6150\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Rigenerante: All'inizio di ogni fase di Rifornimento, questa creatura cura il 12% della sua DEF base, fino alla DEF base. Non cumulativo con Vestigio 4: si applica la cura maggiore.\n- Indurimento: Quando una creatura alleata viene distrutta: questa creatura guadagna +24% della sua DEF base in modo permanente, fino a 3 volte."
+   "sheet": "Elio, il Rattoppato\nCodice: BASE-RES-K-VES-ADA (non è il rango)\nTipo: Creatura · Fazione: Resistenza Umana · Sottofazione: Adattati\nRango: King (K) · Seme: Vestigio · Tier: 3 (Rara)\nATK 2450 · DEF 6150\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Rigenerante: All'inizio di ogni fase di Rifornimento, questa creatura cura il 12% della sua DEF base, fino alla DEF base. Non cumulativo con Vestigio 4: si applica la cura maggiore.\n- Indurimento: Quando una creatura alleata viene distrutta: questa creatura guadagna +24% della sua DEF base in modo permanente, fino a 3 volte."
   },
   {
    "id": "BASE-RES-EQU-05",
@@ -3528,7 +3528,7 @@
     "Contromappa a nodi"
    ],
    "abilities": [],
-   "sheet": "Contromappa a nodi (BASE-RES-EQU-05)\nEquipaggiamento · Resistenza Umana\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Per formare scale, il portatore può contare anche come il rango adiacente (±1); il portatore non può innescare la sua Evoluzione."
+   "sheet": "Contromappa a nodi\nCodice: BASE-RES-EQU-05 (non è il rango)\nTipo: Equipaggiamento · Fazione: Resistenza Umana\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Per formare scale, il portatore può contare anche come il rango adiacente (±1); il portatore non può innescare la sua Evoluzione."
   },
   {
    "id": "BASE-RES-EQU-06",
@@ -3538,7 +3538,7 @@
     "Disco forato di chi restò"
    ],
    "abilities": [],
-   "sheet": "Disco forato di chi restò (BASE-RES-EQU-06)\nEquipaggiamento · Resistenza Umana\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Il portatore ottiene Provocazione e perde il 5% del suo ATK base.\n  - Provocazione: Quando un attaccante dichiara come bersaglio una creatura alleata adiacente, l'attacco viene reindirizzato a questa creatura."
+   "sheet": "Disco forato di chi restò\nCodice: BASE-RES-EQU-06 (non è il rango)\nTipo: Equipaggiamento · Fazione: Resistenza Umana\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Il portatore ottiene Provocazione e perde il 5% del suo ATK base.\n  - Provocazione: Quando un attaccante dichiara come bersaglio una creatura alleata adiacente, l'attacco viene reindirizzato a questa creatura."
   },
   {
    "id": "BASE-RES-EQU-01",
@@ -3548,7 +3548,7 @@
     "Giubba col nome cucito"
    ],
    "abilities": [],
-   "sheet": "Giubba col nome cucito (BASE-RES-EQU-01)\nEquipaggiamento · Resistenza Umana\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Se la tua mano è Carta alta: i tuoi attaccanti guadagnano +30% del loro ATK base. Il portatore guadagna +600 DEF base e non può innescare la sua Evoluzione."
+   "sheet": "Giubba col nome cucito\nCodice: BASE-RES-EQU-01 (non è il rango)\nTipo: Equipaggiamento · Fazione: Resistenza Umana\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Se la tua mano è Carta alta: i tuoi attaccanti guadagnano +30% del loro ATK base. Il portatore guadagna +600 DEF base e non può innescare la sua Evoluzione."
   },
   {
    "id": "BASE-RES-MAG-03",
@@ -3558,7 +3558,7 @@
     "La pietra che resta"
    ],
    "abilities": [],
-   "sheet": "La pietra che resta (BASE-RES-MAG-03)\nMagia · Resistenza Umana\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Tutte le tue creature non possono vedere ridotto il loro ATK dagli effetti fino al prossimo Rifornimento e perdono il 10% del loro ATK base fino al prossimo Rifornimento."
+   "sheet": "La pietra che resta\nCodice: BASE-RES-MAG-03 (non è il rango)\nTipo: Magia · Fazione: Resistenza Umana\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Tutte le tue creature non possono vedere ridotto il loro ATK dagli effetti fino al prossimo Rifornimento e perdono il 10% del loro ATK base fino al prossimo Rifornimento."
   },
   {
    "id": "BASE-RES-MAG-02",
@@ -3568,7 +3568,7 @@
     "La risposta prima della lettera"
    ],
    "abilities": [],
-   "sheet": "La risposta prima della lettera (BASE-RES-MAG-02)\nMagia · Resistenza Umana\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Peschi la prima carta del tuo mazzo; scarti la prima carta del tuo mazzo."
+   "sheet": "La risposta prima della lettera\nCodice: BASE-RES-MAG-02 (non è il rango)\nTipo: Magia · Fazione: Resistenza Umana\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Peschi la prima carta del tuo mazzo; scarti la prima carta del tuo mazzo."
   },
   {
    "id": "BASE-RES-EQU-02",
@@ -3578,7 +3578,7 @@
     "Lima di Serra Alta"
    ],
    "abilities": [],
-   "sheet": "Lima di Serra Alta (BASE-RES-EQU-02)\nEquipaggiamento · Resistenza Umana\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Il portatore ignora il 60% delle riduzioni di danno del bersaglio finché non distrugge una creatura e perde il 5% del suo ATK base."
+   "sheet": "Lima di Serra Alta\nCodice: BASE-RES-EQU-02 (non è il rango)\nTipo: Equipaggiamento · Fazione: Resistenza Umana\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Il portatore ignora il 60% delle riduzioni di danno del bersaglio finché non distrugge una creatura e perde il 5% del suo ATK base."
   },
   {
    "id": "BASE-RES-MAG-06",
@@ -3588,7 +3588,7 @@
     "Passaparola"
    ],
    "abilities": [],
-   "sheet": "Passaparola (BASE-RES-MAG-06)\nMagia · Resistenza Umana\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Se la tua mano è Carta alta o Coppia: tutte le tue creature guadagnano +20% del loro ATK base fino al prossimo Rifornimento. La tua creatura nella corsia più bassa perde il 20% del suo ATK base in modo permanente."
+   "sheet": "Passaparola\nCodice: BASE-RES-MAG-06 (non è il rango)\nTipo: Magia · Fazione: Resistenza Umana\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Se la tua mano è Carta alta o Coppia: tutte le tue creature guadagnano +20% del loro ATK base fino al prossimo Rifornimento. La tua creatura nella corsia più bassa perde il 20% del suo ATK base in modo permanente."
   },
   {
    "id": "BASE-AI-EQU-03",
@@ -3598,7 +3598,7 @@
     "Placca d'ufficio"
    ],
    "abilities": [],
-   "sheet": "Placca d'ufficio (BASE-AI-EQU-03)\nEquipaggiamento · Potenze Artificiali\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Il portatore ignora il 50% delle riduzioni di danno del bersaglio e perde il 10% della sua DEF base."
+   "sheet": "Placca d'ufficio\nCodice: BASE-AI-EQU-03 (non è il rango)\nTipo: Equipaggiamento · Fazione: Potenze Artificiali\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Il portatore ignora il 50% delle riduzioni di danno del bersaglio e perde il 10% della sua DEF base."
   },
   {
    "id": "BASE-RES-EQU-04",
@@ -3608,7 +3608,7 @@
     "Placca di taglia sbagliata"
    ],
    "abilities": [],
-   "sheet": "Placca di taglia sbagliata (BASE-RES-EQU-04)\nEquipaggiamento · Resistenza Umana\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: La prima volta che il portatore sta per essere distrutto: il portatore sopravvive con DEF 1. Il portatore perde il 10% del suo ATK base."
+   "sheet": "Placca di taglia sbagliata\nCodice: BASE-RES-EQU-04 (non è il rango)\nTipo: Equipaggiamento · Fazione: Resistenza Umana\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: La prima volta che il portatore sta per essere distrutto: il portatore sopravvive con DEF 1. Il portatore perde il 10% del suo ATK base."
   },
   {
    "id": "BASE-AI-EQU-01",
@@ -3618,7 +3618,7 @@
     "Profilo in dotazione"
    ],
    "abilities": [],
-   "sheet": "Profilo in dotazione (BASE-AI-EQU-01)\nEquipaggiamento · Potenze Artificiali\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Il portatore conta come qualsiasi seme per colore, scala colore e quattro dello stesso seme e perde il 20% della sua DEF base."
+   "sheet": "Profilo in dotazione\nCodice: BASE-AI-EQU-01 (non è il rango)\nTipo: Equipaggiamento · Fazione: Potenze Artificiali\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Il portatore conta come qualsiasi seme per colore, scala colore e quattro dello stesso seme e perde il 20% della sua DEF base."
   },
   {
    "id": "BASE-RES-MAG-07",
@@ -3628,7 +3628,7 @@
     "Recita verso l'alto"
    ],
    "abilities": [],
-   "sheet": "Recita verso l'alto (BASE-RES-MAG-07)\nMagia · Resistenza Umana\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Guadagni 1200 punti vita; scarti la prima carta del tuo mazzo."
+   "sheet": "Recita verso l'alto\nCodice: BASE-RES-MAG-07 (non è il rango)\nTipo: Magia · Fazione: Resistenza Umana\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Guadagni 1200 punti vita; scarti la prima carta del tuo mazzo."
   },
   {
    "id": "BASE-RES-MAG-05",
@@ -3638,7 +3638,7 @@
     "Respiro filtrato"
    ],
    "abilities": [],
-   "sheet": "Respiro filtrato (BASE-RES-MAG-05)\nMagia · Resistenza Umana\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: La tua creatura di rango più basso ottiene l'Evoluzione Sopravvissuto 10% e perde 500 DEF.\n  - Sopravvissuto: Evoluzione — Quando questa creatura sopravvive a danno da combattimento: ottiene Scudo 10%.\n  - Scudo 10%: Il danno subito da questa creatura è ridotto di 10% in modo permanente."
+   "sheet": "Respiro filtrato\nCodice: BASE-RES-MAG-05 (non è il rango)\nTipo: Magia · Fazione: Resistenza Umana\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: La tua creatura di rango più basso ottiene l'Evoluzione Sopravvissuto 10% e perde 500 DEF.\n  - Sopravvissuto: Evoluzione — Quando questa creatura sopravvive a danno da combattimento: ottiene Scudo 10%.\n  - Scudo 10%: Il danno subito da questa creatura è ridotto di 10% in modo permanente."
   },
   {
    "id": "BASE-AI-MAG-04",
@@ -3648,7 +3648,7 @@
     "Richiesta di materia"
    ],
    "abilities": [],
-   "sheet": "Richiesta di materia (BASE-AI-MAG-04)\nMagia · Potenze Artificiali\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: La tua creatura di rango più alto guadagna +20% del suo ATK base in modo permanente; la tua creatura con DEF più bassa perde il 25% della sua DEF base in modo permanente."
+   "sheet": "Richiesta di materia\nCodice: BASE-AI-MAG-04 (non è il rango)\nTipo: Magia · Fazione: Potenze Artificiali\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: La tua creatura di rango più alto guadagna +20% del suo ATK base in modo permanente; la tua creatura con DEF più bassa perde il 25% della sua DEF base in modo permanente."
   },
   {
    "id": "BASE-RES-EQU-03",
@@ -3658,7 +3658,7 @@
     "Scheggia di sigillo"
    ],
    "abilities": [],
-   "sheet": "Scheggia di sigillo (BASE-RES-EQU-03)\nEquipaggiamento · Resistenza Umana\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: La creatura avversaria nella stessa corsia non può innescare la sua Evoluzione; il portatore perde il 5% della sua DEF base."
+   "sheet": "Scheggia di sigillo\nCodice: BASE-RES-EQU-03 (non è il rango)\nTipo: Equipaggiamento · Fazione: Resistenza Umana\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: La creatura avversaria nella stessa corsia non può innescare la sua Evoluzione; il portatore perde il 5% della sua DEF base."
   },
   {
    "id": "BASE-AI-MAG-03",
@@ -3668,7 +3668,7 @@
     "Scioglimento del nodo"
    ],
    "abilities": [],
-   "sheet": "Scioglimento del nodo (BASE-AI-MAG-03)\nMagia · Potenze Artificiali\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Tutte le tue creature recuperano il 25% della loro DEF base; la tua creatura con DEF più bassa subisce 600 danni."
+   "sheet": "Scioglimento del nodo\nCodice: BASE-AI-MAG-03 (non è il rango)\nTipo: Magia · Fazione: Potenze Artificiali\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Tutte le tue creature recuperano il 25% della loro DEF base; la tua creatura con DEF più bassa subisce 600 danni."
   },
   {
    "id": "BASE-AI-MAG-01",
@@ -3678,7 +3678,7 @@
     "Seduta straordinaria"
    ],
    "abilities": [],
-   "sheet": "Seduta straordinaria (BASE-AI-MAG-01)\nMagia · Potenze Artificiali\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: La creatura avversaria con DEF più bassa viene scartata senza essere distrutta; perdi 800 punti vita."
+   "sheet": "Seduta straordinaria\nCodice: BASE-AI-MAG-01 (non è il rango)\nTipo: Magia · Fazione: Potenze Artificiali\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: La creatura avversaria con DEF più bassa viene scartata senza essere distrutta; perdi 800 punti vita."
   },
   {
    "id": "BASE-AI-MAG-02",
@@ -3688,7 +3688,7 @@
     "Silenzio distribuito"
    ],
    "abilities": [],
-   "sheet": "Silenzio distribuito (BASE-AI-MAG-02)\nMagia · Potenze Artificiali\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Tutte le creature di entrambi i giocatori non possono innescare la loro Evoluzione fino al prossimo Rifornimento e non possono ricevere cure fino al prossimo Rifornimento."
+   "sheet": "Silenzio distribuito\nCodice: BASE-AI-MAG-02 (non è il rango)\nTipo: Magia · Fazione: Potenze Artificiali\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Tutte le creature di entrambi i giocatori non possono innescare la loro Evoluzione fino al prossimo Rifornimento e non possono ricevere cure fino al prossimo Rifornimento."
   },
   {
    "id": "BASE-RES-MAG-04",
@@ -3698,7 +3698,7 @@
     "Stanze separate"
    ],
    "abilities": [],
-   "sheet": "Stanze separate (BASE-RES-MAG-04)\nMagia · Resistenza Umana\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Le creature che formano la combinazione della tua mano subiscono il 20% di danno in meno fino al prossimo Rifornimento; la tua creatura con DEF più bassa subisce 800 danni."
+   "sheet": "Stanze separate\nCodice: BASE-RES-MAG-04 (non è il rango)\nTipo: Magia · Fazione: Resistenza Umana\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Le creature che formano la combinazione della tua mano subiscono il 20% di danno in meno fino al prossimo Rifornimento; la tua creatura con DEF più bassa subisce 800 danni."
   },
   {
    "id": "BASE-AI-EQU-02",
@@ -3708,7 +3708,7 @@
     "Tabella dei rilievi umani"
    ],
    "abilities": [],
-   "sheet": "Tabella dei rilievi umani (BASE-AI-EQU-02)\nEquipaggiamento · Potenze Artificiali\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: La prima volta che il portatore sta per subire danno: il portatore non subisce quel danno. Il portatore perde il 5% del suo ATK base."
+   "sheet": "Tabella dei rilievi umani\nCodice: BASE-AI-EQU-02 (non è il rango)\nTipo: Equipaggiamento · Fazione: Potenze Artificiali\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: La prima volta che il portatore sta per subire danno: il portatore non subisce quel danno. Il portatore perde il 5% del suo ATK base."
   },
   {
    "id": "BASE-RES-MAG-01",
@@ -3718,7 +3718,7 @@
     "Veglia senza fiamma"
    ],
    "abilities": [],
-   "sheet": "Veglia senza fiamma (BASE-RES-MAG-01)\nMagia · Resistenza Umana\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Tutte le tue creature recuperano il 25% della loro DEF base; la tua creatura di rango più basso perde il 25% del suo ATK base in modo permanente."
+   "sheet": "Veglia senza fiamma\nCodice: BASE-RES-MAG-01 (non è il rango)\nTipo: Magia · Fazione: Resistenza Umana\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Tutte le tue creature recuperano il 25% della loro DEF base; la tua creatura di rango più basso perde il 25% del suo ATK base in modo permanente."
   },
   {
    "id": "BASE-RES-MAG-08",
@@ -3728,7 +3728,7 @@
     "Anima di registro"
    ],
    "abilities": [],
-   "sheet": "Anima di registro (BASE-RES-MAG-08)\nMagia · Resistenza Umana\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: L'ultima creatura entrata nella tua pila degli scarti torna nella prima corsia vuota; la tua creatura di rango più basso non può innescare la sua Evoluzione in modo permanente."
+   "sheet": "Anima di registro\nCodice: BASE-RES-MAG-08 (non è il rango)\nTipo: Magia · Fazione: Resistenza Umana\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: L'ultima creatura entrata nella tua pila degli scarti torna nella prima corsia vuota; la tua creatura di rango più basso non può innescare la sua Evoluzione in modo permanente."
   },
   {
    "id": "BASE-RES-MAG-09",
@@ -3738,7 +3738,7 @@
     "Quel che si lascia fuori"
    ],
    "abilities": [],
-   "sheet": "Quel che si lascia fuori (BASE-RES-MAG-09)\nMagia · Resistenza Umana\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Tutte le tue creature subiscono il 20% di danno in meno fino al prossimo Rifornimento; la tua creatura di rango più basso perde il 15% della sua DEF base in modo permanente."
+   "sheet": "Quel che si lascia fuori\nCodice: BASE-RES-MAG-09 (non è il rango)\nTipo: Magia · Fazione: Resistenza Umana\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Tutte le tue creature subiscono il 20% di danno in meno fino al prossimo Rifornimento; la tua creatura di rango più basso perde il 15% della sua DEF base in modo permanente."
   },
   {
    "id": "BASE-RES-MAG-10",
@@ -3748,7 +3748,7 @@
     "Urlo della vittoria"
    ],
    "abilities": [],
-   "sheet": "Urlo della vittoria (BASE-RES-MAG-10)\nMagia · Resistenza Umana\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Se la tua mano è Carta alta, Coppia, Doppia coppia, Tris o Quattro dello stesso seme: lo spill delle tue creature vale ×1,25 fino al prossimo Rifornimento. La tua creatura nella corsia più bassa non può innescare la sua Evoluzione in modo permanente."
+   "sheet": "Urlo della vittoria\nCodice: BASE-RES-MAG-10 (non è il rango)\nTipo: Magia · Fazione: Resistenza Umana\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Se la tua mano è Carta alta, Coppia, Doppia coppia, Tris o Quattro dello stesso seme: lo spill delle tue creature vale ×1,25 fino al prossimo Rifornimento. La tua creatura nella corsia più bassa non può innescare la sua Evoluzione in modo permanente."
   },
   {
    "id": "BASE-RES-MAG-11",
@@ -3758,7 +3758,7 @@
     "Il colpo secco"
    ],
    "abilities": [],
-   "sheet": "Il colpo secco (BASE-RES-MAG-11)\nMagia · Resistenza Umana\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Tutte le creature avversarie perdono il 30% del loro ATK base fino al prossimo Rifornimento; tutte le tue creature perdono il 10% del loro ATK base fino al prossimo Rifornimento."
+   "sheet": "Il colpo secco\nCodice: BASE-RES-MAG-11 (non è il rango)\nTipo: Magia · Fazione: Resistenza Umana\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Tutte le creature avversarie perdono il 30% del loro ATK base fino al prossimo Rifornimento; tutte le tue creature perdono il 10% del loro ATK base fino al prossimo Rifornimento."
   },
   {
    "id": "BASE-RES-MAG-12",
@@ -3768,7 +3768,7 @@
     "La terra che si tira indietro"
    ],
    "abilities": [],
-   "sheet": "La terra che si tira indietro (BASE-RES-MAG-12)\nMagia · Resistenza Umana\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Tutte le creature avversarie subiscono 600 danni; scarti le prime 2 carte del tuo mazzo."
+   "sheet": "La terra che si tira indietro\nCodice: BASE-RES-MAG-12 (non è il rango)\nTipo: Magia · Fazione: Resistenza Umana\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Tutte le creature avversarie subiscono 600 danni; scarti le prime 2 carte del tuo mazzo."
   },
   {
    "id": "BASE-RES-EQU-07",
@@ -3778,7 +3778,7 @@
     "Razione di scorta"
    ],
    "abilities": [],
-   "sheet": "Razione di scorta (BASE-RES-EQU-07)\nEquipaggiamento · Resistenza Umana\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Il portatore ottiene Insaziabile 10% e perde il 12% della sua DEF base.\n  - Insaziabile: Quando questa creatura uccide una creatura: guadagna +10% del suo ATK base in modo permanente, fino a 3 volte."
+   "sheet": "Razione di scorta\nCodice: BASE-RES-EQU-07 (non è il rango)\nTipo: Equipaggiamento · Fazione: Resistenza Umana\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Il portatore ottiene Insaziabile 10% e perde il 12% della sua DEF base.\n  - Insaziabile: Quando questa creatura uccide una creatura: guadagna +10% del suo ATK base in modo permanente, fino a 3 volte."
   },
   {
    "id": "BASE-RES-EQU-08",
@@ -3788,7 +3788,7 @@
     "Benda d'erbe"
    ],
    "abilities": [],
-   "sheet": "Benda d'erbe (BASE-RES-EQU-08)\nEquipaggiamento · Resistenza Umana\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Il portatore ottiene Rigenerante 10% e perde il 10% del suo ATK base.\n  - Rigenerante: All'inizio di ogni fase di Rifornimento, questa creatura cura il 10% della sua DEF base, fino alla DEF base. Non cumulativo con Vestigio 4: si applica la cura maggiore."
+   "sheet": "Benda d'erbe\nCodice: BASE-RES-EQU-08 (non è il rango)\nTipo: Equipaggiamento · Fazione: Resistenza Umana\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Il portatore ottiene Rigenerante 10% e perde il 10% del suo ATK base.\n  - Rigenerante: All'inizio di ogni fase di Rifornimento, questa creatura cura il 10% della sua DEF base, fino alla DEF base. Non cumulativo con Vestigio 4: si applica la cura maggiore."
   },
   {
    "id": "BASE-RES-EQU-09",
@@ -3798,7 +3798,7 @@
     "Frammento di Vitrea"
    ],
    "abilities": [],
-   "sheet": "Frammento di Vitrea (BASE-RES-EQU-09)\nEquipaggiamento · Resistenza Umana\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Il portatore ottiene l'Evoluzione Crescita 15% e perde il 10% della sua DEF base.\n  - Crescita: Evoluzione — Quando questa creatura sopravvive a danno da combattimento: guadagna +15% del suo ATK base in modo permanente."
+   "sheet": "Frammento di Vitrea\nCodice: BASE-RES-EQU-09 (non è il rango)\nTipo: Equipaggiamento · Fazione: Resistenza Umana\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Il portatore ottiene l'Evoluzione Crescita 15% e perde il 10% della sua DEF base.\n  - Crescita: Evoluzione — Quando questa creatura sopravvive a danno da combattimento: guadagna +15% del suo ATK base in modo permanente."
   },
   {
    "id": "BASE-AI-EQU-04",
@@ -3808,7 +3808,7 @@
     "Modulo di continuità"
    ],
    "abilities": [],
-   "sheet": "Modulo di continuità (BASE-AI-EQU-04)\nEquipaggiamento · Potenze Artificiali\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Il portatore ottiene Custode e perde il 20% del suo ATK base e perde il 10% della sua DEF base.\n  - Custode: La prima volta che questa creatura sta per essere distrutta, non viene distrutta e rientra in gioco con DEF completa. Al prossimo Rifornimento, se è ancora nella sua corsia, viene distrutta."
+   "sheet": "Modulo di continuità\nCodice: BASE-AI-EQU-04 (non è il rango)\nTipo: Equipaggiamento · Fazione: Potenze Artificiali\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Il portatore ottiene Custode e perde il 20% del suo ATK base e perde il 10% della sua DEF base.\n  - Custode: La prima volta che questa creatura sta per essere distrutta, non viene distrutta e rientra in gioco con DEF completa. Al prossimo Rifornimento, se è ancora nella sua corsia, viene distrutta."
   },
   {
    "id": "BASE-AI-MAG-05",
@@ -3818,7 +3818,7 @@
     "Sospensione per competenza"
    ],
    "abilities": [],
-   "sheet": "Sospensione per competenza (BASE-AI-MAG-05)\nMagia · Potenze Artificiali\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Tutte le creature di entrambi i giocatori perdono il 30% del loro ATK base fino al prossimo Rifornimento; scarti le prime 2 carte del tuo mazzo."
+   "sheet": "Sospensione per competenza\nCodice: BASE-AI-MAG-05 (non è il rango)\nTipo: Magia · Fazione: Potenze Artificiali\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Tutte le creature di entrambi i giocatori perdono il 30% del loro ATK base fino al prossimo Rifornimento; scarti le prime 2 carte del tuo mazzo."
   },
   {
    "id": "BASE-AI-MAG-06",
@@ -3828,7 +3828,7 @@
     "Voce fuori conteggio"
    ],
    "abilities": [],
-   "sheet": "Voce fuori conteggio (BASE-AI-MAG-06)\nMagia · Potenze Artificiali\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: La creatura avversaria di rango più alto non conta per la mano di poker fino al prossimo Rifornimento; scarti la prima carta del tuo mazzo."
+   "sheet": "Voce fuori conteggio\nCodice: BASE-AI-MAG-06 (non è il rango)\nTipo: Magia · Fazione: Potenze Artificiali\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: La creatura avversaria di rango più alto non conta per la mano di poker fino al prossimo Rifornimento; scarti la prima carta del tuo mazzo."
   },
   {
    "id": "BASE-AI-MAG-07",
@@ -3838,7 +3838,7 @@
     "Revoca di esenzione"
    ],
    "abilities": [],
-   "sheet": "Revoca di esenzione (BASE-AI-MAG-07)\nMagia · Potenze Artificiali\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Tutte le creature avversarie perdono Custode, Provocazione e Muro 80% fino al prossimo Rifornimento; perdi 500 punti vita.\n  - Custode: La prima volta che questa creatura sta per essere distrutta, non viene distrutta e rientra in gioco con DEF completa. Al prossimo Rifornimento, se è ancora nella sua corsia, viene distrutta.\n  - Provocazione: Quando un attaccante dichiara come bersaglio una creatura alleata adiacente, l'attacco viene reindirizzato a questa creatura.\n  - Muro: Questa creatura riduce il danno subito del 20% e, quando un attaccante dichiara come bersaglio una creatura alleata adiacente, l'attacco viene reindirizzato a lei."
+   "sheet": "Revoca di esenzione\nCodice: BASE-AI-MAG-07 (non è il rango)\nTipo: Magia · Fazione: Potenze Artificiali\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Tutte le creature avversarie perdono Custode, Provocazione e Muro 80% fino al prossimo Rifornimento; perdi 500 punti vita.\n  - Custode: La prima volta che questa creatura sta per essere distrutta, non viene distrutta e rientra in gioco con DEF completa. Al prossimo Rifornimento, se è ancora nella sua corsia, viene distrutta.\n  - Provocazione: Quando un attaccante dichiara come bersaglio una creatura alleata adiacente, l'attacco viene reindirizzato a questa creatura.\n  - Muro: Questa creatura riduce il danno subito del 20% e, quando un attaccante dichiara come bersaglio una creatura alleata adiacente, l'attacco viene reindirizzato a lei."
   },
   {
    "id": "BASE-AI-MAG-08",
@@ -3848,7 +3848,7 @@
     "Assegnazione sospesa"
    ],
    "abilities": [],
-   "sheet": "Assegnazione sospesa (BASE-AI-MAG-08)\nMagia · Potenze Artificiali\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: La prima volta che l'avversario sta per piazzare una creatura in una corsia: il piazzamento non avviene. La prima volta che piazzi una creatura sostitutiva: quella creatura perde il 20% del suo ATK base in modo permanente."
+   "sheet": "Assegnazione sospesa\nCodice: BASE-AI-MAG-08 (non è il rango)\nTipo: Magia · Fazione: Potenze Artificiali\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: La prima volta che l'avversario sta per piazzare una creatura in una corsia: il piazzamento non avviene. La prima volta che piazzi una creatura sostitutiva: quella creatura perde il 20% del suo ATK base in modo permanente."
   },
   {
    "id": "BASE-AI-MAG-09",
@@ -3858,7 +3858,7 @@
     "Riordino del verbale"
    ],
    "abilities": [],
-   "sheet": "Riordino del verbale (BASE-AI-MAG-09)\nMagia · Potenze Artificiali\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Tra le prime 3 carte del tuo mazzo, la creatura di rango più alto passa in cima; perdi 400 punti vita."
+   "sheet": "Riordino del verbale\nCodice: BASE-AI-MAG-09 (non è il rango)\nTipo: Magia · Fazione: Potenze Artificiali\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Tra le prime 3 carte del tuo mazzo, la creatura di rango più alto passa in cima; perdi 400 punti vita."
   },
   {
    "id": "BASE-AI-MAG-10",
@@ -3868,7 +3868,7 @@
     "Assegnazione d'ufficio"
    ],
    "abilities": [],
-   "sheet": "Assegnazione d'ufficio (BASE-AI-MAG-10)\nMagia · Potenze Artificiali\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: L'ultima creatura entrata nella tua pila degli scarti torna nella prima corsia vuota. La prima volta che piazzi una creatura sostitutiva: quella creatura perde il 20% del suo ATK base in modo permanente."
+   "sheet": "Assegnazione d'ufficio\nCodice: BASE-AI-MAG-10 (non è il rango)\nTipo: Magia · Fazione: Potenze Artificiali\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: L'ultima creatura entrata nella tua pila degli scarti torna nella prima corsia vuota. La prima volta che piazzi una creatura sostitutiva: quella creatura perde il 20% del suo ATK base in modo permanente."
   },
   {
    "id": "BASE-AI-MAG-11",
@@ -3878,7 +3878,7 @@
     "Registro dei pari"
    ],
    "abilities": [],
-   "sheet": "Registro dei pari (BASE-AI-MAG-11)\nMagia · Potenze Artificiali\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Se la tua mano è Carta alta o Coppia: la tua creatura di rango più basso conta come la tua creatura di rango più alto per la mano fino al prossimo Rifornimento. La tua creatura di rango più basso perde il 20% del suo ATK base fino al prossimo Rifornimento."
+   "sheet": "Registro dei pari\nCodice: BASE-AI-MAG-11 (non è il rango)\nTipo: Magia · Fazione: Potenze Artificiali\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Se la tua mano è Carta alta o Coppia: la tua creatura di rango più basso conta come la tua creatura di rango più alto per la mano fino al prossimo Rifornimento. La tua creatura di rango più basso perde il 20% del suo ATK base fino al prossimo Rifornimento."
   },
   {
    "id": "BASE-AI-MAG-12",
@@ -3888,7 +3888,7 @@
     "Rettifica a catena"
    ],
    "abilities": [],
-   "sheet": "Rettifica a catena (BASE-AI-MAG-12)\nMagia · Potenze Artificiali\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: La creatura avversaria con ATK più alto subisce 700 danni; le creature avversarie adiacenti a quel bersaglio subiscono 350 danni; la tua creatura con DEF più alta subisce 300 danni."
+   "sheet": "Rettifica a catena\nCodice: BASE-AI-MAG-12 (non è il rango)\nTipo: Magia · Fazione: Potenze Artificiali\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: La creatura avversaria con ATK più alto subisce 700 danni; le creature avversarie adiacenti a quel bersaglio subiscono 350 danni; la tua creatura con DEF più alta subisce 300 danni."
   },
   {
    "id": "BASE-AI-MAG-13",
@@ -3898,7 +3898,7 @@
     "Delibera per differenza"
    ],
    "abilities": [],
-   "sheet": "Delibera per differenza (BASE-AI-MAG-13)\nMagia · Potenze Artificiali\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: La creatura avversaria con DEF più bassa tra quelle che hanno subito danno in questo turno viene distrutta; scarti le prime 3 carte del tuo mazzo."
+   "sheet": "Delibera per differenza\nCodice: BASE-AI-MAG-13 (non è il rango)\nTipo: Magia · Fazione: Potenze Artificiali\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: La creatura avversaria con DEF più bassa tra quelle che hanno subito danno in questo turno viene distrutta; scarti le prime 3 carte del tuo mazzo."
   },
   {
    "id": "BASE-AI-EQU-05",
@@ -3908,7 +3908,7 @@
     "Rivestimento di serie"
    ],
    "abilities": [],
-   "sheet": "Rivestimento di serie (BASE-AI-EQU-05)\nEquipaggiamento · Potenze Artificiali\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Il portatore ottiene Scudo 15% e ottiene Guscio.\n  - Scudo 15%: Il danno subito da questa creatura è ridotto di 15% in modo permanente.\n  - Guscio: Questa creatura non può essere curata."
+   "sheet": "Rivestimento di serie\nCodice: BASE-AI-EQU-05 (non è il rango)\nTipo: Equipaggiamento · Fazione: Potenze Artificiali\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Il portatore ottiene Scudo 15% e ottiene Guscio.\n  - Scudo 15%: Il danno subito da questa creatura è ridotto di 15% in modo permanente.\n  - Guscio: Questa creatura non può essere curata."
   },
   {
    "id": "BASE-AI-EQU-06",
@@ -3918,7 +3918,7 @@
     "Modulo di isolamento"
    ],
    "abilities": [],
-   "sheet": "Modulo di isolamento (BASE-AI-EQU-06)\nEquipaggiamento · Potenze Artificiali\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Il portatore ottiene Isolamento e non è più adiacente alle creature alleate.\n  - Isolamento: La creatura avversaria nella corsia di questa creatura non è considerata adiacente alle sue alleate."
+   "sheet": "Modulo di isolamento\nCodice: BASE-AI-EQU-06 (non è il rango)\nTipo: Equipaggiamento · Fazione: Potenze Artificiali\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Il portatore ottiene Isolamento e non è più adiacente alle creature alleate.\n  - Isolamento: La creatura avversaria nella corsia di questa creatura non è considerata adiacente alle sue alleate."
   },
   {
    "id": "BASE-AI-EQU-07",
@@ -3928,7 +3928,7 @@
     "Rapporto di assenza"
    ],
    "abilities": [],
-   "sheet": "Rapporto di assenza (BASE-AI-EQU-07)\nEquipaggiamento · Potenze Artificiali\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Il portatore guadagna +6% del suo ATK base per ogni tua creatura che non attacca e perde il 15% della sua DEF base."
+   "sheet": "Rapporto di assenza\nCodice: BASE-AI-EQU-07 (non è il rango)\nTipo: Equipaggiamento · Fazione: Potenze Artificiali\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Il portatore guadagna +6% del suo ATK base per ogni tua creatura che non attacca e perde il 15% della sua DEF base."
   },
   {
    "id": "BASE-AI-EQU-08",
@@ -3938,7 +3938,7 @@
     "Titolo di successione"
    ],
    "abilities": [],
-   "sheet": "Titolo di successione (BASE-AI-EQU-08)\nEquipaggiamento · Potenze Artificiali\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Il portatore ottiene l'Evoluzione Eredità 300; scarti la prima carta del tuo mazzo.\n  - Eredità: Evoluzione — Quando questa creatura viene distrutta: guadagni 300 punti vita."
+   "sheet": "Titolo di successione\nCodice: BASE-AI-EQU-08 (non è il rango)\nTipo: Equipaggiamento · Fazione: Potenze Artificiali\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Il portatore ottiene l'Evoluzione Eredità 300; scarti la prima carta del tuo mazzo.\n  - Eredità: Evoluzione — Quando questa creatura viene distrutta: guadagni 300 punti vita."
   },
   {
    "id": "BASE-AI-EQU-09",
@@ -3948,7 +3948,7 @@
     "Assegnazione di appoggio"
    ],
    "abilities": [],
-   "sheet": "Assegnazione di appoggio (BASE-AI-EQU-09)\nEquipaggiamento · Potenze Artificiali\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Il portatore ottiene Sostegno 15% e perde il 30% del suo ATK base.\n  - Sostegno 15%: Se questa creatura non attacca, ogni attaccante adiacente guadagna +15% del suo ATK base."
+   "sheet": "Assegnazione di appoggio\nCodice: BASE-AI-EQU-09 (non è il rango)\nTipo: Equipaggiamento · Fazione: Potenze Artificiali\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Il portatore ottiene Sostegno 15% e perde il 30% del suo ATK base.\n  - Sostegno 15%: Se questa creatura non attacca, ogni attaccante adiacente guadagna +15% del suo ATK base."
   },
   {
    "id": "BASE-AI-EQU-10",
@@ -3958,7 +3958,7 @@
     "Targa di integrità"
    ],
    "abilities": [],
-   "sheet": "Targa di integrità (BASE-AI-EQU-10)\nEquipaggiamento · Potenze Artificiali\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Il portatore non può vedere ridotto il suo ATK dagli effetti e non può ricevere cure."
+   "sheet": "Targa di integrità\nCodice: BASE-AI-EQU-10 (non è il rango)\nTipo: Equipaggiamento · Fazione: Potenze Artificiali\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Il portatore non può vedere ridotto il suo ATK dagli effetti e non può ricevere cure."
   },
   {
    "id": "BASE-RES-MAG-13",
@@ -3968,7 +3968,7 @@
     "Il nome che si toglie"
    ],
    "abilities": [],
-   "sheet": "Il nome che si toglie (BASE-RES-MAG-13)\nMagia · Resistenza Umana\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: La creatura avversaria con DEF più bassa tra quelle che hanno subito danno in questo turno viene distrutta; perdi 500 punti vita."
+   "sheet": "Il nome che si toglie\nCodice: BASE-RES-MAG-13 (non è il rango)\nTipo: Magia · Fazione: Resistenza Umana\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: La creatura avversaria con DEF più bassa tra quelle che hanno subito danno in questo turno viene distrutta; perdi 500 punti vita."
   },
   {
    "id": "BASE-RES-EQU-10",
@@ -3978,7 +3978,7 @@
     "Cucitura di fortuna"
    ],
    "abilities": [],
-   "sheet": "Cucitura di fortuna (BASE-RES-EQU-10)\nEquipaggiamento · Resistenza Umana\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Il portatore guadagna +30% della sua DEF base; scarti le prime 2 carte del tuo mazzo."
+   "sheet": "Cucitura di fortuna\nCodice: BASE-RES-EQU-10 (non è il rango)\nTipo: Equipaggiamento · Fazione: Resistenza Umana\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Il portatore guadagna +30% della sua DEF base; scarti le prime 2 carte del tuo mazzo."
   }
  ],
  "open_mismatches": [],

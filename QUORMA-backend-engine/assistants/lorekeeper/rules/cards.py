@@ -47,18 +47,20 @@ def card_entries(src, reader) -> list[dict]:
     out = []
     for s in src.sets.values():
         for c in s.get("cards", []):
-            name = texts.get(f"card.{c['id']}.name", c["id"])
-            lines = [f"{name} ({c['id']})"]
+            name = texts.get(f"card.{c['id']}.name") or str(c["id"])
+            lines = [name, f"Codice: {c['id']} (non è il rango)"]
             kind = label("card_kind", c["kind"])
             if c["kind"] == "CREATURE":
                 code = RANK_CODE.get(c["rank"], str(c["rank"]))
                 tier = tier_of.get(code)
-                tier_text = f" · Tier {tier} ({label('tier', f'tier_{tier}')})" if tier else ""
-                lines.append(f"{kind} · {faction_of.get(c['subfaction'].upper(), '')} · {label('subfaction', c['subfaction'])}"
-                             f" · {RANK_NAME.get(code, code)} di {label('suit', c['suit'])}{tier_text}")
+                rank = f"{RANK_NAME[code]} ({code})" if code in RANK_NAME else code
+                lines.append(f"Tipo: {kind} · Fazione: {faction_of.get(c['subfaction'].upper(), '')}"
+                             f" · Sottofazione: {label('subfaction', c['subfaction'])}")
+                lines.append(f"Rango: {rank} · Seme: {label('suit', c['suit'])}"
+                             + (f" · Tier: {tier} ({label('tier', f'tier_{tier}')})" if tier else ""))
                 lines.append(f"ATK {c['atk']} · DEF {c['def']}")
             else:
-                lines.append(f"{kind} · {label('faction', c.get('faction', ''))}")
+                lines.append(f"Tipo: {kind} · Fazione: {label('faction', c.get('faction', ''))}")
             abilities = reader.card(c)
             if abilities:
                 lines.append(f"Abilità ({PRECEDENCE}):")

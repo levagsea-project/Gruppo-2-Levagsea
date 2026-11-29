@@ -153,6 +153,11 @@ def test_search_finds_the_rule(engine):
     assert engine.search("Cosa dice la 7.8?").hits[0].doc.id == "§7.8"
 
 
+def test_a_digit_finds_the_hand_and_not_the_rule_number(engine):
+    ids = [h.doc.id for h in engine.search("Quali carte attaccano in un 4 dello stesso seme?").hits]
+    assert "§7.8" in ids and "§9.4" not in ids          # the table of attackers; «4» is not the rule number 9.4
+
+
 def test_unknown_topic_is_silence(engine):
     s = engine.search("Come funzionano i draghi volanti?")
     assert not s.hits and not s.cards
@@ -169,7 +174,8 @@ def test_card_lookup_and_sheet(engine):
     assert [c.id for c in engine.card("berenice")] == [c.id for c in engine.card("Tutti i Nomi")]
     assert engine.card("BASE-RES-A-FRA-SPE")[0].name == "ARACNO «Anarco»"
     sheet = engine.card("ARACNO")[0].sheet
-    assert "Asso di Frattura" in sheet and "Tier 4" in sheet and "ha la precedenza sul regolamento" in sheet
+    assert "Rango: Asso (A) · Seme: Frattura" in sheet and "Tier: 4" in sheet and "ha la precedenza sul regolamento" in sheet
+    assert "Codice: BASE-RES-A-FRA-SPE (non è il rango)" in sheet
     assert "Letale:" in sheet and "ATK 3850" in sheet
 
 
