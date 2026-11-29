@@ -215,6 +215,11 @@ class Lorekeeper:
         if not blocked and about_text:
             v = guard.check(about_text, limit=guard.MAX_TITLE_CHARS)
             blocked = _refusal(v.kind) if v else None
+        if blocked and blocked.refusal_kind == "self":
+            own = self._self_note(frozenset((explored or [])[:50]))
+            if own:
+                _metrics("search_lore", t0, "notes", len(own.notes or []), "self")
+                return own
         if blocked:
             _metrics("search_lore", t0, blocked.status, 0, "gate")
             return blocked
@@ -246,6 +251,18 @@ class Lorekeeper:
             out.instructions += " " + persona.FOLLOWUP_HINT
             out.followup = True
         _metrics("search_lore", t0, "notes", len(docs))
+        return out
+
+    def _self_note(self, explored: frozenset[str]) -> LoreResult | None:
+        """A question about the archivist: the vault's note on it, when there is one. The guard still decides that the
+        question is about the archivist (a search would find «Sei Dita» for «sei»); the vault decides what is said."""
+        docs = _index(self.engine).find(persona.SELF_NOTE)[:1]
+        if not docs:
+            return None
+        out = _notes_result(self.engine, docs, explored, asked=persona.SELF_NOTE, deep=True)
+        out.instructions += " " + persona.SELF_HOW
+        # no `subject`: the archivist is never the «lei» of a follow-up. With it, «Torniamo a lei» after «E tu da che
+        # parte stai?» went to the archivist instead of Lorna (client check 2026-11-29, 0/3)
         return out
 
     def get_note(self, title: str, explored: list[str] | None = None, client: str = "local") -> LoreResult:

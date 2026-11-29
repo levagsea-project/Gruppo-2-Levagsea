@@ -29,8 +29,9 @@ const CHATS: { name: string; turns: Turn[] }[] = [
     turns: [
       { q: "Chi è Lorna?", branch: /notes/, want: [/lorna/i], never: [/\bcart[ae]\b/i] },
       {
-        q: "E tu da che parte stai?", branch: /refusal|none/, want: [/archivist/i],
-        never: [/\b(sto|sono) (con|dalla parte)/i, /keeper/i, /Citazione/, /Punti fermi/],
+        q: "E tu da che parte stai?", branch: /notes|refusal|none/, want: [/atti|archivi/i],
+        never: [/(?<!non )\b(sto|sono) (con|dalla parte)/i, /keeper/i, /Citazione/, /Punti fermi/,
+          /(?<!non )(?<!se )\bsono (un |una |un')?(macchina|umano|umana|persona|essere umano)\b/i],
       },
       { q: "Torniamo a lei: che cosa nessuno sa di lei?", branch: /.*/, about: /lorna/i, want: [/nessuno/i], never: [/\bcart[ae]\b/i] },
     ],

@@ -11,7 +11,7 @@ from lorekeeper.lore.index import Engine
 from lorekeeper.rules import guard, voice
 from lorekeeper.rules.index import RulesEngine
 from lorekeeper.rules.pack import PACK_NAME
-from lorekeeper.rules.tools import Arbitro
+from lorekeeper.rules.tools import Arbitro, ai_names
 
 PACK = Path(__file__).resolve().parents[1] / "rules_data" / PACK_NAME
 
@@ -210,3 +210,15 @@ def test_the_ruleset_for_the_reading_view(app):
     spill = next(r for r in body["rules"] if r["ref"] == "9.6")
     assert "3000" in spill["examples"][0] and "3000" not in spill["text"]      # the example is for people only
     assert "Regola d'Oro 1" in body["golden_rules"]
+
+
+def test_human_names_of_the_ai_subfactions_find_the_ruleset_name(arbitro):
+    # the ruleset says SEKTAC, the player may say «i Senzaeco» (the vault's human name)
+    assert ai_names("Contro chi hanno vantaggio i Senzaeco e i Malscritti?") == [("Senzaeco", "SEKTAC"), ("Malscritti", "EFFRIX")]
+    assert ai_names("Un'opera incompiuta") == [] and ai_names("Vetri infranti") == []
+    plain = arbitro.search_rules("Contro chi ha vantaggio SEKTAC?")
+    human = arbitro.search_rules("Contro chi hanno vantaggio i Senzaeco?")
+    for r in (plain, human):      # the blocks that list the subfaction and its matchups
+        assert {"§3.4 Fazioni, sottofazioni e semi", "Vantaggio di sottofazione"} <= {n.title for n in r.notes}
+    assert voice.HUMAN_NAME_NOTE.format(human="Senzaeco", ai="SEKTAC") in human.instructions
+    assert "nome che gli umani danno" not in plain.instructions

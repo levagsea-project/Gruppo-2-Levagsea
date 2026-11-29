@@ -34,6 +34,22 @@ FOLLOWUP_MARKERS = re.compile(r"^\W*(e|ed|ma|invece)\b|\b(su[oaie]|suoi|quest[ao
 # Two digits or more: the player's own values («se ho 3000 ATK»), not a count or a rule number («7.8» has one).
 PLAYER_NUMBERS = re.compile(r"(?<![\d.§])\d{2,}(?![\d.]*\d)")
 MAX_BLOCK_CHARS = 4000     # the longest rule (the synergy table) is about 3 000 characters
+# The human names of the AI subfactions (QUORMA-vault, Lore/Fazioni.md). The ruleset and the data use only the AI
+# names: «i Senzaeco» found the right blocks, but nothing in them says Senzaeco is SEKTAC, so the model could not
+# pick the row. The AI name joins the search text and the result says which subfaction it is (HUMAN_NAME_NOTE).
+HUMAN_NAMES = {"senzaeco": "SEKTAC", "frant": "MEROZYN", "malscritt": "EFFRIX", "incompiut": "YLMOR"}
+HUMAN_NAME_RE = re.compile(r"\b(senzaeco|frant[oi]|malscritt[oi]|incompiut[oi])\b", re.I)
+
+
+def ai_names(query: str) -> list[tuple[str, str]]:
+    """(human name as written, AI name) for each human name of an AI subfaction in the question, first seen first."""
+    out: list[tuple[str, str]] = []
+    for m in HUMAN_NAME_RE.finditer(query):
+        word = m.group(1)
+        ai = next(v for k, v in HUMAN_NAMES.items() if fold(word).startswith(k))
+        if ai not in (a for _, a in out):
+            out.append((word, ai))
+    return out
 
 
 class RuleView(BaseModel):
@@ -149,6 +165,9 @@ class Arbitro:
             return blocked
         if about_text and fold(about_text) not in fold(query):
             query = f"{query.strip()} ({about_text})"
+        names = [(h, a) for h, a in ai_names(query) if a.lower() not in query.lower()]
+        if names:
+            query = f"{query.strip()} ({' '.join(a for _, a in names)})"
         res = self.engine.search(query, k=MAX_RESULTS, explored=frozenset((explored or [])[:50]))
         cards = res.cards[:MAX_CARDS]
         # a keyword, Evolution or synergy named exactly: that entry and at most one other block. With four, the 7B
@@ -171,6 +190,8 @@ class Arbitro:
             out.followup = True
         if PLAYER_NUMBERS.search(query):
             out.instructions += " " + voice.CALC_NOTE
+        for human, ai in names:
+            out.instructions += " " + voice.HUMAN_NAME_NOTE.format(human=human, ai=ai)
         _metrics("search_rules", t0, "notes", len(docs) + len(cards))
         return out
 

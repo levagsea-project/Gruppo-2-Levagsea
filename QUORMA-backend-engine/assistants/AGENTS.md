@@ -52,7 +52,7 @@ The folder rules stay in code: `Strumenti/` and `Trame/` are not indexed (Trame 
 | `lorekeeper/lore/index.py` | FTS5 keyword index; `Engine` (live index, background vectors, hybrid `search`) |
 | `lorekeeper/lore/guard.py` | The lore's guard lists: rules/strategy (refusal `rules`, the hand-off) and questions about the archivist (`self`), on top of the core checks |
 | `lorekeeper/lore/tools.py` | Pydantic result schemas, note rendering, tiers, threads, mysteries |
-| `lorekeeper/lore/persona.py` | Persona prompt, wording of results and reminder (**voice is a proposal**, narrative team approves) |
+| `lorekeeper/lore/persona.py` | Persona prompt, wording of results and reminder (voice **approved by the narrative team** 2026-11-29; changes need its approval) |
 | `lorekeeper/lore/evalset.py` | The retrieval eval |
 | `lorekeeper/rules/` | **The rules domain** (l'Arbitro). Nothing in it states a rule or a number |
 | `lorekeeper/rules/pack.py` | Builds `rules_data/rules-pack.it.json` from the repository (and checks it is current) |
@@ -65,7 +65,7 @@ The folder rules stay in code: `Strumenti/` and `Trame/` are not indexed (Trame 
 | `lorekeeper/rules/checks.py` | The consistency check run before a pack is written |
 | `lorekeeper/rules/guard.py` | L'Arbitro's guard lists: advice and lore refusals (the hand-off), questions about itself, on top of the core checks |
 | `lorekeeper/rules/tools.py` | `RulesResult` and the three tools (`search_rules`, `get_rule`, `get_card`) |
-| `lorekeeper/rules/voice.py` | L'Arbitro's prompt, the reminder in every result and the lines it says as they are (a proposal, see below) |
+| `lorekeeper/rules/voice.py` | L'Arbitro's prompt, the reminder in every result and the lines it says as they are (approved by the rules owners 2026-11-29; changes need their approval) |
 | `lorekeeper/rules/index.py`, `evalset.py` | Runtime: `RulesEngine` loads the pack into an FTS5 index; the retrieval eval |
 | `rules_data/` | `balance-whitelist.yaml` and `rules-pack.it.json` (generated and committed: its diff is what changes for players) |
 | `web/scripts/export-ability-texts.mjs` | Writes `.cache/ability-texts.it.json` (not committed) by running the frontend's own ability composer |
@@ -122,7 +122,7 @@ The second assistant, out of the world: plain, exact, game words allowed, every 
 
 **The consistency check**, before every pack: the hand multipliers, starting life, subfaction advantage and matchups, and the suit synergies in the ruleset against the data, the synergy descriptions in the data against `balance.json`, the whitelist keys, every ability and vocabulary id a card uses, the export's freshness. Ruleset passages are found by what they contain (a table header, a phrase), so a renumbering keeps them checked; one not found is reported as `skipped`. An error or a stale export: no pack. A mismatch: no pack, unless `--allow-mismatch` (a rewrite in progress), which writes the mismatches into the pack, where `issues_for(doc_ids)` attaches them to the answers that touch them: l'Arbitro never picks a side. On the repository: no issues; the tests prove each check fires on a changed copy.
 
-**Search** (runtime, on the pack): SQLite FTS5 on the same Italian stemming, keyword only. The ruleset weighs more than the documents derived from the data unless a document is named exactly; a rule number in the question («la 7.8») finds that rule; question words such as «calcola», «quante», «funziona» are not searched; a question that names a card brings its abilities' entries and does not search the card's own name words («la pietra che resta» does not find «resta»). Rule numbers are not in the text index (only the exact lookup), so a «4» in a question no longer pulls §7.4 and §9.4; a digit from 1 to 5 also searches its word («un 4 dello stesso seme» finds «Quattro dello stesso seme»); a table's header cells («Attaccanti», «Moltiplicatore») weigh like aliases, so «quali carte attaccano…» reaches the table of attackers. **Retrieval eval: 45/45** (`eval/rules_questions.yaml`: expectations on a rule's text, not its number), measured on the ruleset rewritten with «In breve» summaries and a glossary (2026-11-29; before it, 44/45).
+**Search** (runtime, on the pack): SQLite FTS5 on the same Italian stemming, keyword only. The ruleset weighs more than the documents derived from the data unless a document is named exactly; a rule number in the question («la 7.8») finds that rule; question words such as «calcola», «quante», «funziona» are not searched; a question that names a card brings its abilities' entries and does not search the card's own name words («la pietra che resta» does not find «resta»). Rule numbers are not in the text index (only the exact lookup), so a «4» in a question no longer pulls §7.4 and §9.4; a digit from 1 to 5 also searches its word («un 4 dello stesso seme» finds «Quattro dello stesso seme»); a table's header cells («Attaccanti», «Moltiplicatore») weigh like aliases, so «quali carte attaccano…» reaches the table of attackers. **Retrieval eval: 45/45** (`eval/rules_questions.yaml`: expectations on a rule's text, not its number), measured on the ruleset rewritten with «In breve» summaries and a glossary (2026-11-29; before it, 44/45). A human name of an AI subfaction («i Senzaeco», «i Malscritti»: the vault's names, which the ruleset never uses) adds the ruleset's name to the search, and the result says they are the same subfaction (`HUMAN_NAME_NOTE`).
 
 **Tools** (endpoint `/rules/mcp`, JSON API `/api/rules/tools`, prompt `arbitro`; one rate limit shared with the archivist):
 
@@ -136,7 +136,7 @@ The second assistant, out of the world: plain, exact, game words allowed, every 
 
 **Guard** (`rules/guard.py`): **advice** (best deck or card, «conviene», «come vinco», «è forte?», strategy) → refusal `advice`; **lore** («Chi è …?» unless about the game's own words, a story, an origin, «raccontami di…») → refusal `lore`, with the page's hand-off button to the Archivio; **self** (the common patterns, now in `core/guard.py` and shared with the archivist) → a fixed line. A question in doubt goes to the search: «Cosa fa ARACNO?», «Contro chi è forte SEKTAC?», «Come si vince una partita?», «Chi è il giocatore A?» pass, and an unknown topic gets a silence that points to the Archivio. A title or a card name passed to `get_rule` / `get_card` meets only the shared checks («Dario, Chi Tace i Nomi» is a name). **Follow-ups**: flagged only when the question is short, names nothing and points back («E…», «ha», «fa», «suo», «questa»), because a rules topic can be one word («Come si calcola lo spill?»).
 
-**Server**: without a pack (or with an unreadable one) the archivist runs alone, `/health` says `"rules": {"status": "off"}` and `/api/rules/…` is a 404 (the page's fallback never answers an API or MCP path). `/reindex` also reloads the pack. The voice is a proposal: the rules owners should read `rules/voice.py` (it is out of the world, so not the narrative team's).
+**Server**: without a pack (or with an unreadable one) the archivist runs alone, `/health` says `"rules": {"status": "off"}` and `/api/rules/…` is a 404 (the page's fallback never answers an API or MCP path). `/reindex` also reloads the pack. The voice (`rules/voice.py`) is approved by the rules owners; it is out of the world, so it is theirs, not the narrative team's.
 
 **The page** (`web/README.md`): the Regole tab opens when `/health` reports the pack, with the version under the title; answers get the number check («Numeri da verificare») and «§» links to the ruleset view `/regole/testo`, which reads `GET /api/rules/ruleset` (the pack's rules, nothing else).
 
@@ -162,7 +162,8 @@ The lore is unapproved work in progress. Tool results go to **the player's model
 
 ## Persona and result wording
 
-- **The archivist has no name, no side, no place**: giving it any would add canon nobody approved. Plain archival words ("agli atti", "i registri tacciono"), not faction jargon. Instructions in English, voice and examples in Italian.
+- **Who the archivist is lives in the vault**: `Lore/Canone/L'Archivista.md` and `Atti.md` (approved 2026-11-29), plus a line in «Ciò che nessuno nel mondo sa». Epithets, no proper name; gender, side and nature (person or machine) never settled. **The answer is written nowhere**, not even in `%% %%`: everything a note says reaches the player's browser. A question the guard reads as about the archivist (kind `self`) gets that note with `SELF_HOW` instead of a refusal; `SELF_TEXT` is the fallback for a vault without it.
+- **Plain archival words** ("agli atti", "i registri tacciono"), not faction jargon. The AI currents by their own names (the human names only inside a voice, since the name says who speaks); «Telaio» only as what humans call it; a voice's origin (record of the Powers, testimony) said when the result says it, never judged. Instructions in English, voice in Italian.
 - **The prompt `lorekeeper`** = FIRST RULE (call `search_lore` first) + IDENTITY / OBJECTIVE / COMMUNICATION STYLE / CONSTRAINTS, **no examples and no quoted Italian phrases**. **The default** (user's decision), for the page and for MCP clients.
 - **`silence` and `refusal` are sayable lines**: small models repeat these fields word for word, so they are written in the archivist's voice, and how to use them is in `instructions`. Refusals and silence also say "do not search again" (a small model looped on the self-introduction).
 - **`REMINDER`** (in every result) carries what must not depend on the prompt: answer only from the results, no inference that joins notes, attribute quotes, keep mysteries open, no cards/rules/damage, stop after three searches. Settled canon comes from the vault («Punti fermi»), only when the question calls it.
@@ -196,7 +197,7 @@ The lore is unapproved work in progress. Tool results go to **the player's model
 
 ## What is still open
 
-- **Narrative team:** everything that is vault content is theirs to settle (approve the 2026-11-27 edits and the voice, thicker canon notes, matchup lines, Punti fermi, the archivist's identity, the meaning of *Rivela*).
+- **Narrative team:** everything that is vault content is theirs to settle (approve the 2026-11-27 edits, thicker canon notes, matchup lines, Punti fermi, the meaning of *Rivela*). The archivist's voice and notes and l'Arbitro's voice are approved; **the lorekeeper itself stays a side-project proposal**.
 - **Client check not run:** a desktop client with a cloud model.
 - **Embedding model:** bge-m3 was measured; another model needs `EMBED_MIN_SCORE` re-tuned on the eval. For a container without any Ollama, an in-process ONNX model is the alternative (not built: it would add a dependency and a model to the image).
 - Not ours to settle: confirm deterministic guards with no output guard.

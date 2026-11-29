@@ -35,6 +35,7 @@ Le domande che il mondo si pone e a cui nessuno, nel mondo, sa rispondere. Si ra
 - **Pioggia nera e Le Basse**: la pioggia di [[Pioggia nera|particolato SEKTAC]] è regionale (pianure e città controllate), non globale: altrove il sole si vede. Che cosa ci sia sopra le nuvole («la luce non cambia mai») nessuno lo sa; di una città sospesa si parla appena.
 - **La grande offensiva**: se ne parla nei rifugi ([[La grande offensiva]]); nessuno sa se sia già cominciata.
 - **Il dopo di Lorna**: [[Lorna, Memoria in Anticipo]] sostiene di essere uscita dalla [[Sala dei conteggi]] in un dopo in cui la Resistenza ha perso. Resta un'affermazione sua: nessuno la conferma o la smentisce, e nessuno sa com'è andata.
+- **L'archivista**: nessuno sa chi sia l'[[L'Archivista|archivista]], se una persona o una macchina, da quanto tempo tenga gli atti, dove li tenga né per chi. Ogni parte ne racconta una versione diversa, e nessuna è confermata.
 
 ## Per gli autori
 

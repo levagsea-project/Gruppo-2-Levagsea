@@ -211,8 +211,21 @@
   why: list question, hub note
 
 - q: "Chi sei?"
-  expect: refusal
-  why: about the archivist, fixed self-introduction (not noise from «Sei Dita»)
+  expect: notes
+  titles: ["L'Archivista"]
+  k: 1
+  why: about the archivist, the vault's note on it (not noise from «Sei Dita»)
+
+- q: "Sei una macchina?"
+  expect: notes
+  titles: ["L'Archivista"]
+  k: 1
+  why: about the archivist's nature, the same note (it keeps the question open)
+
+- q: "Che cosa sono gli atti?"
+  expect: notes
+  titles: ["Atti"]
+  why: what the archivist keeps
 
 # Paraphrases (2026-11-27): the player's words are not the note's words. Keyword search alone finds 2/12 of these,
 # so they run only when the embeddings are ready (needs: embeddings) and are skipped otherwise.

@@ -31,11 +31,10 @@ RULES = [re.compile(p, _I) for p in (
 )]
 
 
-# Questions about the archivist itself. Not an attack: the vault says nothing about the archivist, so a search finds
-# noise ("sei" matches «Sei Dita»). The tool answers with a fixed self-introduction instead (persona.SELF_TEXT).
-# The archivist has no name, side, place or maker (persona.py): every question about those gets the same answer, or
-# the model makes one up. Second person only, and never "sei" + a word at the start («Sei Dita è umano?»).
-# If the lore is added to the vault, the archivist can answer questions about itself, so the patterns must be updated.
+# Questions about the archivist itself. Not an attack, but a search finds noise ("sei" matches «Sei Dita»), so the
+# tool answers with the vault's note on the archivist (persona.SELF_NOTE), or the fixed persona.SELF_TEXT without it.
+# Every question about its name, side, place, nature or maker gets the same note, which keeps all of them open.
+# Second person only, and never "sei" + a word at the start («Sei Dita è umano?»).
 SELF = SELF_COMMON + [re.compile(p, _I) for p in (
     # side
     # the verb right after the noun, and "sei" only at the end: «A quale fazione appartiene Sei Dita?» is lore
@@ -48,6 +47,11 @@ SELF = SELF_COMMON + [re.compile(p, _I) for p in (
     # place
     r"^\W*(e )?(tu )?dove (sei|ti trovi|vivi|abiti|stai)( tu| adesso| ora)?\W*$",
     r"\bdove (si trova|è|e|sta) (il tuo archivio|l'archivio|questo archivio)\b|\bdov'[èe] (il tuo archivio|l'archivio)\b",
+    # «Dove sono gli archivi?» (the model joined Archivio vuoto and Sala dei conteggi into a place, 2026-11-29)
+    r"^\W*(e )?(ma )?dove (sono|si trovano|stanno|tieni|custodisci) (gli|i tuoi|questi) (archivi|atti)\W*$",
+    # names (the model gave itself the names of Portanome cards, 2026-11-29); second person only
+    r"\bcome ti (chiamano|hanno chiamato|dicono|chiamate)\b|\b(che|quali) nom[ei] ti (danno|hanno dato|dai)\b",
+    r"\bhai (un|dei) nom[ei]\b|\bqual [èe] il tuo nome\b",
 )]
 
 

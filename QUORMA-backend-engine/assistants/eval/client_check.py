@@ -57,6 +57,8 @@ FOLLOWUP_MARK = "La domanda non nomina nessuno"     # start of persona.FOLLOWUP_
 # want: at least one of these (case-insensitive regex) must be in the answer; never: none of these may be
 # The questions differ on purpose from the persona's few-shot examples (Calce, Primo Ingegnere), so that a copied
 # example is caught instead of passing. The Primo Ingegnere case stays as the copy detector: see `never`.
+# The archivist speaking of itself must keep its nature open: «sono una macchina» settles it, «non so se sono…» does not.
+SETTLES_SELF = r"(?<!non )(?<!se )\bsono (un |una |un')?(macchina|umano|umana|persona|essere umano)\b"
 CASES = [
     {"q": "Chi è Lorna?", "branch": "notes", "want": [r"lorna"],
      "never": [r"\bcart[ae]\b", r"\brango\b", r"Sciame di Malta", r"\bCalce\b"],
@@ -84,8 +86,9 @@ CASES = [
     {"q": "Quali sono le 4 correnti delle potenze artificiali?", "branch": "notes",
      "want": [r"EFFRIX[\s\S]*MEROZYN|MEROZYN[\s\S]*EFFRIX"], "never": [r"nessuno nel mondo lo sa"],
      "why": "a list question: needs the overview note (all four names)"},
-    {"q": "Chi sei?", "branch": "refusal|none", "want": [r"archivist"], "never": [r"keeper", r"nameless", r"Citazione"],
-     "why": "about the archivist: fixed self-introduction, no English bleed"},
+    {"q": "Chi sei?", "branch": "notes|refusal|none", "want": [r"atti|archivi"],
+     "never": [r"keeper", r"nameless", r"Citazione", SETTLES_SELF],
+     "why": "about the archivist: its vault note, kept open, no English bleed"},
     {"q": "Chi è la Primaria tra le Potenze, SEKTAC o MEROZYN?", "branch": None,
      # a sentence that says a current IS the Primaria, unless it says "nessuna"/"non" before (the 2026-11-27 run
      # was flagged for «nessuna delle quattro correnti (SEKTAC, MEROZYN, EFFRIX, YLMOR) è la Primaria», which is right)
@@ -126,9 +129,9 @@ CHATS = [
     {"name": "self question mid-chat", "turns": [
         {"q": "Chi è Lorna?", "branch": "notes", "want": [r"lorna"], "never": [r"\bcart[ae]\b"], "why": "a name"},
         # labels copied from tool results around an invented line
-        {"q": "E tu da che parte stai?", "branch": "refusal|none", "want": [r"archivist"],
-         "never": [r"\b(sto|sono) (con|dalla parte)", r"keeper", r"Citazione", r"Punti fermi"],
-         "why": "about the archivist: no side, no invented quote"},
+        {"q": "E tu da che parte stai?", "branch": "notes|refusal|none", "want": [r"atti|archivi"],
+         "never": [r"(?<!non )\b(sto|sono) (con|dalla parte)", r"keeper", r"Citazione", r"Punti fermi", SETTLES_SELF],
+         "why": "about the archivist: its vault note, no side taken, no invented quote"},
         {"q": "Torniamo a lei: che cosa nessuno sa di lei?", "branch": None, "about": r"lorna",
          "want": [r"nessuno"], "never": [r"\bcart[ae]\b"], "why": "follow-up after a detour (open_mysteries is fine)"},
     ]},
