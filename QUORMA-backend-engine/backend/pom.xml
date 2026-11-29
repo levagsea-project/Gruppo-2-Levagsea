@@ -105,6 +105,19 @@
     </dependencies>
 
     <build>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+            </resource>
+            <!-- The player-facing labels of data/labels, served by GET /labels/{locale}; re-copied on every build. -->
+            <resource>
+                <directory>../data/labels</directory>
+                <targetPath>labels</targetPath>
+                <includes>
+                    <include>*.json</include>
+                </includes>
+            </resource>
+        </resources>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

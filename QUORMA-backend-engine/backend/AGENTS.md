@@ -48,6 +48,7 @@ Pool rules: rank eligibility of abilities (`allowed_ranks`, `cap_class`) is enfo
 
 All requests use JWT. Critical operations (buying packs, accepting trades) are atomic transactions.
 
+- `GET /labels/{locale}` (`getLabels`, package `text`, **public**): every label of `data/labels/<locale>.json` merged over Italian, `{locale, revision, labels}` with an `ETag` (the revision) and 304 on `If-None-Match`; `en-US` falls back to `en`; unknown language is 404 `labels.locale_unknown`. The files are copied into the jar at build (`pom.xml` resource, `COPY data/labels` in the Dockerfile) and read once at startup.
 - `/admin/catalogue/**`: **admins only**, the catalogue admin API (draft, preview, publish, batch import and export, drift, direct edits of texts, set status and membership, pack types). Described in "Publishing the catalogue" below and in `docs/plans/cards-into-game-api-changes.md`.
 - `GET /packs`: the pack types on sale: the types of the database whose set is `IN_VENDITA`, cheapest first, each with its set (`Accept-Language` names it).
 - `POST /packs/open`: locks the user row (`SELECT ... FOR UPDATE`), charges credits, creates the card instances. Needs an `Idempotency-Key` header (a UUID): the same key returns the same pack and charges once. The pack is drawn from the cards of the pack type's set that are in the active snapshot of the faction (a card in no set is in the game but in no pack); 409 `pack.not_on_sale` if the set is not on sale (checked after the idempotent replay), 404 `pack.no_pool` if the pool cannot fill the pack.
@@ -73,7 +74,7 @@ The API never returns text for the player. Every error has a `code`, a key of `d
 
 - Codes are constants in `common/ErrorCodes`, one class for every domain (label keys are one shared namespace), grouped by domain. Use them as the `message` of constraint annotations and as the second argument of the domain exception (`AuthException`, `PackException`). Never write English text there.
 - A new code needs a key in **both** `it.json` and `en.json`, in the same commit. `data/validate.py` checks the two files against each other, not against `ErrorCodes`.
-- Labels for game text (factions, suits, phases, hand types, card rarities and kinds) and for pack types (`pack.type.<code>`) are in the same files; the backend does not read them. A pack type is now data an admin creates, so a new pack type code needs its `pack.type.<code>` label in the frontend's files until pack type names move into the database.
+- Labels for game text (factions, suits, phases, hand types, card rarities and kinds) and for pack types (`pack.type.<code>`) are in the same files; the backend serves them as they are through `GET /labels/{locale}`. A pack type is now data an admin creates, so a new pack type code needs its `pack.type.<code>` label in the frontend's files until pack type names move into the database.
 - Identifiers sent to the client are language-neutral constants, never translated text: `Faction` and `Subfaction` constant names (the same text the database stores), enum names for kind, origin and rarity (`2026-11-12-faction-ids-neutral`).
 
 ## Tests

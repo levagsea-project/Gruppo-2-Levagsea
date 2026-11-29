@@ -7,6 +7,7 @@ COPY engine-service/pom.xml engine-service/pom.xml
 COPY backend/pom.xml backend/pom.xml
 COPY game-engine/src game-engine/src
 COPY backend/src backend/src
+COPY data/labels data/labels
 # -am: the backend has game-engine as a test dependency (tests run the real card check), so the module is built too
 RUN mvn -q -B -pl backend -am package -DskipTests
 # The jar is named after the project version: copied under a fixed name so a version bump never breaks the image
