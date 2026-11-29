@@ -15,11 +15,11 @@ import java.util.Map;
  * @param handTypes       the poker hands with their spill multiplier
  * @param keywords        every live keyword with its default values
  * @param evolutions      every live Evolution with its default values
- * @param suitSynergies   the public numbers of each suit synergy, by id ({@code VINCOLO_3}), as the data writes them
+ * @param suitSynergies   the twelve suit synergies in order, each with the label of its sentence and its values
  */
 public record Glossary(String revision, String rulesetVersion, long startingLife, long mitigationFloorPermille,
                        Map<String, Long> subfactionAdvantage, List<HandType> handTypes, List<ResolvedAbility> keywords,
-                       List<ResolvedAbility> evolutions, Map<String, Map<String, Object>> suitSynergies) {
+                       List<ResolvedAbility> evolutions, List<SuitSynergy> suitSynergies) {
 
     /**
      * @param code               the engine's code, as the match log writes it ({@code FULL_HOUSE})
@@ -28,6 +28,18 @@ public record Glossary(String revision, String rulesetVersion, long startingLife
      * @param multiplier         the same, ready to show ({@code ×1,8})
      */
     public record HandType(String code, String labelKey, long multiplierPermille, String multiplier) {
+    }
+
+    /**
+     * A suit synergy (ruleset 7.4): {@code suit} and {@code tier} are the identity ({@code VINCOLO} 3: the name is the
+     * label of the suit and the tier), {@code replaces} the synergies that stop applying while it is active.
+     *
+     * @param id       {@code VINCOLO_3}
+     * @param textKey  label {@code game.synergy.<id>.text} with {@code {placeholders}}
+     * @param values   placeholder to text in the number format of the language ({@code atk} 600, {@code factor} 1,1,
+     *                 {@code def_pct} 90: a per-mille is shown as a percent)
+     */
+    public record SuitSynergy(String id, String suit, int tier, List<String> replaces, String textKey, Map<String, String> values) {
     }
 
     Glossary withRevision(String revision) {

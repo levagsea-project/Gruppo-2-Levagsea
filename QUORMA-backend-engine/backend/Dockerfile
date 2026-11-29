@@ -11,7 +11,7 @@ COPY data/labels data/labels
 # The rulebook is bundled into the jar (GET /ruleset)
 COPY docs/rules/regolamento-v*.md docs/rules/
 # The game text reads the public balance numbers and the params of each ability
-COPY data/balance.json data/keyword.json data/evolutions.json data/
+COPY data/balance.json data/keyword.json data/evolutions.json data/synergies.json data/
 # -am: the backend has game-engine as a test dependency (tests run the real card check), so the module is built too
 RUN mvn -q -B -pl backend -am package -DskipTests
 # The jar is named after the project version: copied under a fixed name so a version bump never breaks the image

@@ -1,6 +1,7 @@
 package quorma.backend.text;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -26,7 +27,10 @@ import java.util.Map;
  * @param text       the composed sentence of a written ability, null otherwise or if it cannot be described
  * @param shortText  the sentence of a written ability when at most 100 characters, null otherwise
  * @param textLocale the language of {@code text} and {@code shortText}; null for a keyword or Evolution
+ * @param related    the keywords and Evolutions this ability grants or removes, flat, with this card's values (what a popup
+ *                   explains); empty if none, and always empty inside a {@code related} entry
  */
 public record CardAbility(String id, String kind, String nameKey, String textKey, String shortKey, String variant,
-                          @Schema(nullable = true) Map<String, String> values, String text, String shortText, String textLocale) {
+                          @Schema(nullable = true) Map<String, String> values, String text, String shortText, String textLocale,
+                          List<CardAbility> related) {
 }

@@ -644,8 +644,8 @@ for undefined in sorted(referenced_sets - all_defined_sets):
     err("sets/", f"a card is in the set {undefined}, which no file in sets/ defines")
 
 # Labels (labels/<locale>.json): same keys and same {placeholders} in every locale, and every vocab constant has a label.
-# Ability labels (game.keyword.*, game.evolution.* and the pieces of a written ability, game.ability.*) may be missing from another locale: the API merges a locale over Italian.
-# Synergy labels do not exist yet.
+# Ability labels (game.keyword.*, game.evolution.*, the pieces of a written ability game.ability.*, game.synergy.* and
+# game.resolution_class.*) may be missing from another locale: the API merges a locale over Italian.
 labels_dir = root / "labels"
 if labels_dir.is_dir():
     placeholders = lambda s: set(re.findall(r"\{(\w+)\}", s))
@@ -661,7 +661,7 @@ if labels_dir.is_dir():
             if loc == base_name:
                 continue
             for k in sorted(base.keys() - table.keys()):
-                if k.startswith(("game.keyword.", "game.evolution.", "game.ability.")):
+                if k.startswith(("game.keyword.", "game.evolution.", "game.ability.", "game.synergy.", "game.resolution_class.")):
                     continue
                 err(f"labels/{loc}.json", f"missing key '{k}' (present in {base_name}.json)")
             for k in sorted(table.keys() - base.keys()):

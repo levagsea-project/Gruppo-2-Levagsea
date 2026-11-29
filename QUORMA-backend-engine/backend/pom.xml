@@ -134,6 +134,7 @@
                     <include>balance.json</include>
                     <include>keyword.json</include>
                     <include>evolutions.json</include>
+                    <include>synergies.json</include>
                 </includes>
             </resource>
         </resources>

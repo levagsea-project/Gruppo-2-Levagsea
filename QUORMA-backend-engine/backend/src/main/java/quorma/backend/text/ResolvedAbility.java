@@ -13,8 +13,10 @@ import java.util.Map;
  * @param textKey label of the full sentence
  * @param shortKey label of the short version for the front of the card
  * @param variant the value of the param that picks the wording ({@code attacked}, {@code flat}...), null if the ability has one wording
+ * @param resolutionClass {@code C}, {@code T} or {@code R} for a keyword (how its effect resolves: continuous, triggered,
+ *                        replacement), null for an Evolution; its name and rule are the labels {@code game.resolution_class.<C>.name|text}
  * @param values  placeholder name to text, already in the format of the language asked ({@code 15}, {@code ×1,2}, {@code A})
  */
 public record ResolvedAbility(String id, String kind, String nameKey, String textKey, String shortKey, String variant,
-                              Map<String, String> values) {
+                              String resolutionClass, Map<String, String> values) {
 }

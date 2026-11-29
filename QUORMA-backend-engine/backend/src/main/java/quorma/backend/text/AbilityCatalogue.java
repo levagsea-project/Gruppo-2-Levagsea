@@ -5,11 +5,16 @@ import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.math.BigDecimal;
 import java.text.NumberFormat;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 import tools.jackson.core.type.TypeReference;
@@ -21,7 +26,8 @@ import tools.jackson.databind.json.JsonMapper;
  * on the card wins over the default of {@code balance.json}, because some of them change with the Tier.
  *
  * <p>Reads only the public balance ({@link PublicBalance}) and, from {@code keyword.json} and {@code evolutions.json},
- * the shape of each ability's params (which are enums, their defaults); never the expansions.
+ * the shape of each ability's params (which are enums, their defaults), its resolution class and, only to find which other
+ * keywords and Evolutions it grants or removes, its expansions.
  */
 @Component
 public class AbilityCatalogue {
@@ -30,7 +36,8 @@ public class AbilityCatalogue {
     private static final List<String> PCT_KEYS = List.of("bonus_pct", "pct", "heal_pct", "bonus_pct_per_stack", "heal_pct_base_def");
 
     /** Param schema of one ability: name to enum default (null for a param that is not an enum). */
-    private record Shape(String kind, String table, Map<String, String> enumDefaults, String variantParam) {
+    private record Shape(String kind, String table, Map<String, String> enumDefaults, String variantParam,
+                         String resolutionClass, List<?> expansions) {
     }
 
     private final PublicBalance balance;
@@ -73,7 +80,8 @@ public class AbilityCatalogue {
                     throw new IllegalStateException("No label for " + label + " of " + id);
                 }
             }
-            shapes.put(id, new Shape(kind, table, enums, variantParam));
+            shapes.put(id, new Shape(kind, table, enums, variantParam, e.getValue().get("class") instanceof String c ? c : null,
+                    e.getValue().get("expands_to") instanceof List<?> x ? x : List.of()));
         }
     }
 
@@ -147,7 +155,70 @@ public class AbilityCatalogue {
         String variant = shape.variantParam() == null ? null : String.valueOf(merged.get(shape.variantParam()));
         String base = "game." + shape.kind() + "." + id;
         return Optional.of(new ResolvedAbility(id, shape.kind(), key(base, "name", variant), key(base, "text", variant),
-                key(base, "short", variant), variant, values));
+                key(base, "short", variant), variant, shape.resolutionClass(), values));
+    }
+
+    /**
+     * The keywords and Evolutions that a keyword or Evolution grants or removes (what the popup of a card explains), flat,
+     * with the values they have on this card.
+     */
+    public List<ResolvedAbility> related(String id, Map<String, ?> cardParams, Locale locale) {
+        List<ResolvedAbility> out = new ArrayList<>();
+        Shape shape = shapes.get(id);
+        if (shape != null) {
+            collectRelated(shape.expansions(), mergedParams(id, cardParams), locale, new HashSet<>(Set.of(id)), out);
+        }
+        return out;
+    }
+
+    /** The same for the expansions a card writes itself (a written ability). */
+    public List<ResolvedAbility> relatedToExpansions(List<?> expansions, Locale locale) {
+        List<ResolvedAbility> out = new ArrayList<>();
+        collectRelated(expansions, Map.of(), locale, new HashSet<>(), out);
+        return out;
+    }
+
+    private Map<String, Object> mergedParams(String id, Map<String, ?> cardParams) {
+        Map<String, Object> merged = new LinkedHashMap<>(balance.params(shapes.get(id).table(), id));
+        if (cardParams != null) {
+            merged.putAll(cardParams);
+        }
+        return merged;
+    }
+
+    private static final Pattern PARAM_REF = Pattern.compile("^\\$(?:param|tune\\.[^.]+)\\.(\\w+)$");
+
+    /** E14 and E15 name a keyword, E16 an Evolution; a param written as {@code $param.x} or {@code $tune.ID.x} is read from the ability's own params. */
+    private void collectRelated(List<?> expansions, Map<String, Object> merged, Locale locale, Set<String> seen, List<ResolvedAbility> out) {
+        for (Object o : expansions) {
+            if (!(o instanceof Map<?, ?> x) || !(x.get("effect_params") instanceof Map<?, ?> p)) {
+                continue;
+            }
+            boolean evolution = "E16".equals(x.get("effect_id"));
+            Object id = evolution ? p.get("evolution_id") : "E14".equals(x.get("effect_id")) || "E15".equals(x.get("effect_id")) ? p.get("keyword") : null;
+            if (!(id instanceof String ability) || !seen.add(ability)) {
+                continue;
+            }
+            Map<String, Object> params = new LinkedHashMap<>();
+            if ((evolution ? p.get("evolution_params") : p.get("keyword_params")) instanceof Map<?, ?> raw) {
+                raw.forEach((k, v) -> {
+                    Object value = v;
+                    if (v instanceof String s && PARAM_REF.matcher(s).matches()) {
+                        Matcher m = PARAM_REF.matcher(s);
+                        m.matches();
+                        value = merged.get(m.group(1));
+                    }
+                    if (value != null) {
+                        params.put(String.valueOf(k), value);
+                    }
+                });
+            }
+            Optional<ResolvedAbility> described = resolve(ability, params, locale);
+            if (described.isPresent()) {
+                out.add(described.get());
+                collectRelated(shapes.get(ability).expansions(), mergedParams(ability, params), locale, seen, out);
+            }
+        }
     }
 
     /**

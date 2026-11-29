@@ -123,8 +123,15 @@ class GlossaryTest {
         assertTrue(g.keywords().stream().allMatch(a -> a.kind().equals("keyword")));
         assertTrue(g.evolutions().stream().allMatch(a -> a.kind().equals("evolution")));
         assertEquals(abilities.ids().size(), g.keywords().size() + g.evolutions().size());
-        assertTrue(g.suitSynergies().containsKey("VINCOLO_3"));
-        assertEquals(600, ((Number) g.suitSynergies().get("VINCOLO_3").get("atk")).intValue());
+        assertEquals(12, g.suitSynergies().size());
+        Glossary.SuitSynergy vincolo3 = g.suitSynergies().get(0);
+        assertEquals("VINCOLO_3", vincolo3.id());
+        assertEquals("game.synergy.VINCOLO_3.text", vincolo3.textKey());
+        assertEquals("600", vincolo3.values().get("atk"));
+        Glossary.SuitSynergy frattura5 = g.suitSynergies().stream().filter(s -> s.id().equals("FRATTURA_5")).findFirst().orElseThrow();
+        assertEquals(List.of("FRATTURA_4"), frattura5.replaces());
+        assertEquals("70", frattura5.values().get("pct"));
+        assertEquals("1,2", frattura5.values().get("factor"));
         assertEquals("×1,8", full.multiplier());
         assertEquals("×1.8", service.glossary(EN).handTypes().stream().filter(h -> h.code().equals("FULL_HOUSE")).findFirst().orElseThrow().multiplier());
     }

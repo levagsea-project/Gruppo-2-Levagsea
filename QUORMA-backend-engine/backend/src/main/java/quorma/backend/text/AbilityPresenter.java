@@ -57,14 +57,24 @@ public class AbilityPresenter {
                 String text = composer.compose(expansions, kind, locale).orElse(null);
                 String shortText = text != null && text.length() <= SHORT_MAX ? text : null;
                 out.add(new CardAbility(null, "written", "game.ability.written.name", null, "game.ability.written.short",
-                        null, null, text, shortText, language));
+                        null, null, text, shortText, language, asRelated(abilities.relatedToExpansions(listOf(expansions), locale))));
             } else if (ability.path("id").isString()) {
-                abilities.resolve(ability.get("id").asString(), params(ability.path("params")), locale).ifPresent(a ->
+                Map<String, Object> params = params(ability.path("params"));
+                abilities.resolve(ability.get("id").asString(), params, locale).ifPresent(a ->
                         out.add(new CardAbility(a.id(), a.kind(), a.nameKey(), a.textKey(), a.shortKey(), a.variant(), a.values(),
-                                null, null, null)));
+                                null, null, null, asRelated(abilities.related(a.id(), params, locale)))));
             }
         }
         return out;
+    }
+
+    private static List<Object> listOf(List<JsonNode> expansions) {
+        return expansions.stream().map(n -> (Object) MAPPER.convertValue(n, Map.class)).toList();
+    }
+
+    private static List<CardAbility> asRelated(List<ResolvedAbility> related) {
+        return related.stream().map(a -> new CardAbility(a.id(), a.kind(), a.nameKey(), a.textKey(), a.shortKey(), a.variant(),
+                a.values(), null, null, null, List.of())).toList();
     }
 
     /** The first language asked for that has labels; Italian is always the last candidate. */

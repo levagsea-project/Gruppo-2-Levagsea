@@ -444,5 +444,25 @@
   "game.ability.effect.E49": "tra le prime {count} carte del tuo mazzo, la creatura di rango più alto passa in cima",
   "game.ability.effect.E21": "lo spill delle tue creature vale {factor}",
   "game.ability.effect.E22": "lo spill tratta la DEF del bersaglio come il {pct}% del suo valore",
-  "game.ability.effect.E64": "la prossima creatura piazzata in questa corsia guadagna +{pct}% della sua DEF base in modo permanente"
+  "game.ability.effect.E64": "la prossima creatura piazzata in questa corsia guadagna +{pct}% della sua DEF base in modo permanente",
+
+  "game.resolution_class.C.name": "Continuo / Statico",
+  "game.resolution_class.C.text": "Effetto sempre attivo. Non usa la pila. Si applica finché la sorgente è in gioco e la condizione è vera.",
+  "game.resolution_class.T.name": "Innescato",
+  "game.resolution_class.T.text": "Effetto che scatta quando la condizione di trigger è soddisfatta. Viene aggiunto alla pila e risolto in ordine LIFO.",
+  "game.resolution_class.R.name": "Sostituzione",
+  "game.resolution_class.R.text": "Effetto che modifica un evento mentre sta per avvenire. Non usa la pila. Se più sostituzioni sono applicabili, si applica quella della sorgente con corsia più bassa, poi Potenze Artificiali prima di Resistenza Umana; a parità di sorgente, prima le keyword, poi le sinergie di seme.",
+
+  "game.synergy.VINCOLO_3.text": "Ogni creatura Vincolo guadagna +{atk} ATK mentre è adiacente a un'altra creatura Vincolo.",
+  "game.synergy.VINCOLO_4.text": "Ogni creatura Vincolo concede +{atk} ATK a ogni attaccante adiacente, anche se è a sua volta un attaccante.",
+  "game.synergy.VINCOLO_5.text": "Ogni creatura Vincolo guadagna +{atk} ATK. Le creature Vincolo sono sempre considerate adiacenti tra loro per gli effetti delle carte.",
+  "game.synergy.FRATTURA_3.text": "Un attaccante Frattura guadagna +{atk} ATK quando attacca un bersaglio la cui DEF attuale è superiore al suo ATK attuale (valori presi all'inizio del ciclo).",
+  "game.synergy.FRATTURA_4.text": "Quando un attaccante Frattura uccide un bersaglio, il moltiplicatore della mano usato per il suo spill viene moltiplicato per {factor} per quell'attacco e il suo spill tratta la DEF del bersaglio prima del colpo mortale come il {def_pct}% del suo valore.",
+  "game.synergy.FRATTURA_5.text": "Quando un attaccante Frattura uccide un bersaglio, il moltiplicatore della mano usato per il suo spill viene moltiplicato per {factor} per quell'attacco e il suo spill tratta la DEF del bersaglio prima del colpo mortale come il {pct}% del suo valore. L'ATK attuale delle creature Frattura non può essere ridotto dagli effetti. Sostituisce il Tier 4.",
+  "game.synergy.SPIRA_3.text": "Per ogni Evoluzione innescata su una tua creatura, ogni tua creatura Spira guadagna +{atk_per_evolution} ATK.",
+  "game.synergy.SPIRA_4.text": "Ogni valore numerico sugli effetti Evoluzione delle creature Spira è moltiplicato per {factor} prima di essere usato.",
+  "game.synergy.SPIRA_5.text": "La keyword Evoluzione di ogni creatura Spira viene innescata (una sola volta) anche se la sua condizione di innesco non è soddisfatta.",
+  "game.synergy.VESTIGIO_3.text": "Quando una tua creatura Vestigio viene distrutta, la creatura (di qualsiasi seme) che la sostituisce in quella corsia guadagna +{atk} ATK fino a quando non distrugge una creatura.",
+  "game.synergy.VESTIGIO_4.text": "All'inizio di ogni fase di Rifornimento, ognuna delle tue creature Vestigio cura {heal} DEF, fino alla sua DEF base. Le creature distrutte non vengono curate.",
+  "game.synergy.VESTIGIO_5.text": "Quando una tua creatura Vestigio sta per essere distrutta, non viene distrutta e rientra in gioco con difesa completa. Durante il Rifornimento, se è ancora lì, viene distrutta. L'effetto resta disattivato finché non hai di nuovo meno di {reactivate_below} creature Vestigio dopo il Rifornimento. Sostituisce il Tier 3."
 }

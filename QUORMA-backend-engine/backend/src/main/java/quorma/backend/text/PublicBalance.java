@@ -50,7 +50,6 @@ public class PublicBalance {
     }
 
     /** Applies a whitelist to a tree (the tree of balance.json); package-visible for the tests. */
-    @SuppressWarnings("unchecked")
     static Map<String, Object> filter(Map<String, Object> raw, List<String> allowed) {
         Map<String, Object> out = new LinkedHashMap<>();
         for (String path : allowed) {
@@ -59,7 +58,6 @@ public class PublicBalance {
         return out;
     }
 
-    @SuppressWarnings("unchecked")
     private static void copy(Map<String, Object> src, Map<String, Object> dst, String[] parts, int i, String path, boolean tolerant) {
         String key = parts[i];
         boolean last = i == parts.length - 1;

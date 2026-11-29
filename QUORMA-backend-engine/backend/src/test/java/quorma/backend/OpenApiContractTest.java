@@ -32,6 +32,7 @@ class OpenApiContractTest extends ApiTest {
             "GET /admin/catalogue/sets",
             "GET /admin/telemetry/cards",
             "GET /avatars",
+            "GET /cards",
             "GET /challenges",
             "GET /challenges/{id}",
             "GET /collection",
