@@ -36,9 +36,11 @@ public class AbilityCatalogue {
     private final PublicBalance balance;
     private final Map<String, Shape> shapes = new LinkedHashMap<>();
     private final Map<String, String> italian;
+    private final LabelService labelService;
 
     public AbilityCatalogue(PublicBalance balance, LabelService labels) {
         this.balance = balance;
+        this.labelService = labels;
         this.italian = labels.find(LabelService.FALLBACK_LOCALE).orElseThrow().labels();
         load("keyword.json", "keyword", "keywords");
         load("evolutions.json", "evolution", "evolutions");
@@ -146,6 +148,35 @@ public class AbilityCatalogue {
         String base = "game." + shape.kind() + "." + id;
         return Optional.of(new ResolvedAbility(id, shape.kind(), key(base, "name", variant), key(base, "text", variant),
                 key(base, "short", variant), variant, values));
+    }
+
+    /**
+     * The name of a keyword or Evolution that an effect grants or removes, with the value it has on this card
+     * ({@code Scudo 25%}, {@code Crescita 15%}): the name label filled in when it has a placeholder, otherwise the name
+     * followed by its number. Empty if the id is not a live keyword or Evolution.
+     */
+    public Optional<String> grantedName(String id, Map<String, ?> cardParams, Locale locale) {
+        Optional<ResolvedAbility> found = resolve(id, cardParams, locale);
+        if (found.isEmpty()) {
+            return Optional.empty();
+        }
+        ResolvedAbility a = found.get();
+        Map<String, String> labels = labelService.find(locale.toLanguageTag()).orElseThrow().labels();
+        String name = labels.get(a.nameKey());
+        if (name.contains("{")) {
+            return Optional.of(Messages.fill(name, a.values()));
+        }
+        Map<String, Object> merged = new LinkedHashMap<>(balance.params(shapes.get(id).table(), id));
+        if (cardParams != null) {
+            merged.putAll(cardParams);
+        }
+        // The first number the card has: x, then a per-mille (shown as percent), then an amount.
+        for (String[] rule : new String[][] {{"x", "x", "pct"}, {"permille", "pct", "pct"}, {"amount", "life", "plain"}}) {
+            if (whole(merged.get(rule[0])) != null) {
+                return Optional.of(Messages.fill(labels.get("game.ability.grant." + rule[2]), Map.of("name", name, "value", a.values().get(rule[1]))));
+            }
+        }
+        return Optional.of(name);
     }
 
     /** The label of a part, in the variant's form when there is one (Scudo's name has only the {@code flat} form). */
