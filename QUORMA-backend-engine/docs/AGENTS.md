@@ -4,7 +4,7 @@
 
 | Path | Content | Status |
 |---|---|---|
-| `rules/` | Ruleset (Regolamento v1.0-alpha) as Markdown | **Authoritative source.** Contains the Vincolo 4 correction of 2026-11-01. The PDF in `pdf/` predates it. |
+| `rules/` | Ruleset (Regolamento v1.0-alpha) as Markdown | **Authoritative source.** Contains the Vincolo 4 correction of 2026-11-01. The PDF in `pdf/` predates it. The backend serves the highest `regolamento-v*.md` (`GET /ruleset`) and `RulesetConsistencyTest` fails the build when its numbers disagree with `data/`. |
 | `lore/` | LEVAGSEA lore dossier v2.0 as Markdown | Put the original source here when available. |
 | `architecture/` | Architecture proposal (`Proposta Architettura.md`) | Same. |
 | `pdf/` | External PDF exports for humans to share | **Read-only.** Never edit. Not an export copy of a `.md` in this folder. |

@@ -49,6 +49,7 @@ class OpenApiContractTest extends ApiTest {
             "GET /packs",
             "GET /rooms",
             "GET /rooms/mine",
+            "GET /ruleset",
             "GET /users/{username}/profile",
             "GET /users/{username}/stats",
             "GET /wallet",

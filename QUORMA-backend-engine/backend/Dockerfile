@@ -8,6 +8,8 @@ COPY backend/pom.xml backend/pom.xml
 COPY game-engine/src game-engine/src
 COPY backend/src backend/src
 COPY data/labels data/labels
+# The rulebook is bundled into the jar (GET /ruleset)
+COPY docs/rules/regolamento-v*.md docs/rules/
 # The game text reads the public balance numbers and the params of each ability
 COPY data/balance.json data/keyword.json data/evolutions.json data/
 # -am: the backend has game-engine as a test dependency (tests run the real card check), so the module is built too
