@@ -4761,7 +4761,6 @@
    "sheet": "Ottavio, Chi Non Vuole Morire\nCodice: BASE-RES-Q-VIN-ADA (non è il rango)\nTipo: Creatura · Fazione: Resistenza Umana · Sottofazione: Adattati\nRango: Queen (Q) · Seme: Vincolo · Tier: 3 (Rara)\nATK 3600 · DEF 7200\nAbilità (testo della carta: ha la precedenza sul regolamento):\n- Effetto: Alla fine di ogni turno: le creature alleate adiacenti perdono il 6% della loro DEF base in modo permanente, fino a 4 volte; questa creatura guadagna +6% della sua DEF base per ogni creatura alleata adiacente in modo permanente, fino a 4 volte."
   }
  ],
- "open_mismatches": [],
  "inputs": {
   "ruleset": "361982eae2b2b0805efee27a4ce7f4c8dea5e321e7a85a549601f5b078c92373",
   "labels": "b601c1f55995ad30",

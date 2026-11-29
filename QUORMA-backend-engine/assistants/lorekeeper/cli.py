@@ -111,8 +111,6 @@ def rules_main(argv: list[str]) -> int:
         docs = engine.rule(a.ref)
     for d in docs:
         print(f"\n== {d.title} [{d.kind}] ({d.source})\n{d.text}")
-        for warning in engine.issues_for([d.id]):
-            print(f"   ! {warning}")
     if not docs:
         print("nessuna regola trovata")
     print(f"\n({engine.stamp})")

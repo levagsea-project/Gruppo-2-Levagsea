@@ -36,7 +36,6 @@ def build(gt: GameText) -> dict:
         "golden_rules": golden,
         "documents": [d.to_dict() for d in docs],
         "cards": card_entries(gt),
-        "open_mismatches": [],
         "inputs": dict(gt.revisions),
     }
 

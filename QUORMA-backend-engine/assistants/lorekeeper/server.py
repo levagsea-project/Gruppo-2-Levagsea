@@ -75,7 +75,7 @@ def rules_health(rules: RulesEngine | None) -> dict:
         return {"status": "off", "reason": "no rules pack (python -m lorekeeper rules-pack)"}
     r = rules.report()
     return {"status": "ok", "stamp": r["stamp"], "documents": r["docs"], "cards": r["cards"],
-            "open_mismatches": r["open_mismatches"], "pack_loaded_at": rules.loaded_at}
+            "pack_loaded_at": rules.loaded_at}
 
 
 def build_rules_app(rules: RulesEngine, limiter: RateLimiter, nets: list, host: str = "127.0.0.1",
@@ -242,8 +242,7 @@ def load_rules() -> RulesEngine | None:
     except (OSError, ValueError, KeyError) as e:
         log.warning("l'Arbitro is off: %s", e)
         return None
-    log.info("rules pack loaded: %s, %d documents, %d cards, %d open mismatches", r["stamp"], r["docs"], r["cards"],
-             r["open_mismatches"])
+    log.info("rules pack loaded: %s, %d documents, %d cards", r["stamp"], r["docs"], r["cards"])
     return rules
 
 

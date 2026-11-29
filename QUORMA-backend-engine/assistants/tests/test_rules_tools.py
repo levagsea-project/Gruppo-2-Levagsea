@@ -138,17 +138,6 @@ def test_get_card_by_part_of_the_name_and_a_card_named_like_a_question(arbitro):
     assert arbitro.get_card("nessuna carta").silence == voice.NO_CARD_TEXT
 
 
-def test_an_open_mismatch_is_attached_to_the_answers_that_touch_it(tmp_path):
-    pack = json.loads(PACK.read_text(encoding="utf-8"))
-    pack["open_mismatches"] = [{"message": "§9.6 scrive 10, i dati 20", "refs": ["§9.6"]}]
-    f = tmp_path / "pack.json"
-    f.write_text(json.dumps(pack, ensure_ascii=False), encoding="utf-8")
-    e = RulesEngine(f)
-    e.build()
-    r = Arbitro(e).get_rule("9.6")
-    assert voice.MISMATCH_PREFIX + "§9.6 scrive 10, i dati 20" in r.instructions
-    assert voice.MISMATCH_PREFIX not in Arbitro(e).get_rule("9.5").instructions
-
 
 def test_the_rate_limit_is_shared(rules):
     a = Arbitro(rules, RateLimiter(max_calls=1))

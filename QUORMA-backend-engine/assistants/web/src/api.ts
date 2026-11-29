@@ -109,7 +109,6 @@ export async function callTool<T = LoreResult>(
 export type RulesHealth = {
   status: "ok" | "off";
   stamp?: string;
-  open_mismatches?: number;
 };
 export type Health = {
   status: string;

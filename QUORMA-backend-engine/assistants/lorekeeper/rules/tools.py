@@ -136,8 +136,6 @@ class Arbitro:
         parts = [voice.REMINDER, voice.DATA_NOTICE]
         if cards:
             parts.append(voice.CARD_NOTE)
-        ids = [d.id for d in docs] + [a for c in cards for a in c.abilities]
-        parts += [voice.MISMATCH_PREFIX + m for m in self.engine.issues_for(ids)]
         return RulesResult(status="notes", notes=views, instructions=" ".join(parts), version=self.engine.stamp)
 
     # -------------------------------------------------------------- gates

@@ -173,7 +173,6 @@ export function App() {
               <span className="foot-meta">
                 {" "}
                 · {rules.stamp}
-                {rules.open_mismatches ? ` · ${rules.open_mismatches} punti in revisione` : ""}
               </span>
             )}
           </>

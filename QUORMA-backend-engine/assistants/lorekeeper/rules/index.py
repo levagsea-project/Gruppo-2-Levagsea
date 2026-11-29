@@ -207,8 +207,7 @@ class RulesEngine:
         for d in idx.docs:
             kinds[d.kind] = kinds.get(d.kind, 0) + 1
         return {"stamp": self.stamp, "pack": self.pack_path.name, "docs": len(idx.docs), "kinds": kinds,
-                "cards": len(idx.cards.by_id), "open_mismatches": len(self.pack.get("open_mismatches", [])),
-                "load_seconds": self.load_seconds}
+                "cards": len(idx.cards.by_id), "load_seconds": self.load_seconds}
 
     def _idx(self) -> RulesIndex:
         if self.index is None:
@@ -223,9 +222,3 @@ class RulesEngine:
 
     def card(self, name: str) -> list[Card]:
         return self._idx().cards.find(name)
-
-    def issues_for(self, doc_ids: list[str]) -> list[str]:
-        """The open mismatches inside the pack (built with --allow-mismatch) that touch these documents, to attach to
-        an answer."""
-        ids = set(doc_ids)
-        return [m["message"] for m in self.pack.get("open_mismatches", []) if ids & set(m["refs"])]
