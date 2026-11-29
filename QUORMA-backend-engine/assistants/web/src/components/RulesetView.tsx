@@ -77,6 +77,11 @@ export function RulesetView() {
                   <a href={`#${anchorId(r.ref)}`}>{r.title}</a>
                 </h3>
                 <RuleText text={r.text} />
+                {r.examples?.map((e) => (
+                  <p key={e} className="rule-example">
+                    <strong>Esempio.</strong> {e}
+                  </p>
+                ))}
               </article>
             ),
           )}

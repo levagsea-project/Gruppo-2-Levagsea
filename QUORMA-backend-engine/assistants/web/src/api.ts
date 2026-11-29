@@ -36,7 +36,11 @@ export type ToolInfo = {
   output_schema: Record<string, unknown> | null;
 };
 
-export type ToolsInfo = { instructions: string; prompt: string; tools: ToolInfo[] };
+export type ToolsInfo = {
+  instructions: string;
+  prompt: string;
+  tools: ToolInfo[];
+};
 
 export class ApiError extends Error {
   constructor(
@@ -78,8 +82,13 @@ async function parse<T>(res: Response): Promise<T> {
 }
 
 /** Tool descriptions, server instructions and the persona prompt: fetched once, so they never drift from MCP. */
-export async function fetchTools(apiBase: string, signal?: AbortSignal): Promise<ToolsInfo> {
-  return parse(await fetch(`${apiBase}/tools`, { headers: await headers(false), signal }));
+export async function fetchTools(
+  apiBase: string,
+  signal?: AbortSignal,
+): Promise<ToolsInfo> {
+  return parse(
+    await fetch(`${apiBase}/tools`, { headers: await headers(false), signal }),
+  );
 }
 
 export async function callTool<T = LoreResult>(
@@ -97,17 +106,45 @@ export async function callTool<T = LoreResult>(
   return parse(res);
 }
 
-export type RulesHealth = { status: "ok" | "off"; stamp?: string; open_mismatches?: number };
-export type Health = { status: string; search: string; disclosure: string; documents: number; rules?: RulesHealth };
+export type RulesHealth = {
+  status: "ok" | "off";
+  stamp?: string;
+  open_mismatches?: number;
+};
+export type Health = {
+  status: string;
+  search: string;
+  disclosure: string;
+  documents: number;
+  rules?: RulesHealth;
+};
 
 export async function fetchHealth(signal?: AbortSignal): Promise<Health> {
-  return parse(await fetch("/health", { headers: await headers(false), signal }));
+  return parse(
+    await fetch("/health", { headers: await headers(false), signal }),
+  );
 }
 
-export type RuleText = { ref: string; title: string; section: string; text: string };
-export type Ruleset = { version: string; golden_rules: string; rules: RuleText[] };
+/** `examples`: the rule's «Esempio» blocks, shown to people only (never sent to the model). */
+export type RuleText = {
+  ref: string;
+  title: string;
+  section: string;
+  text: string;
+  examples?: string[];
+};
+export type Ruleset = {
+  version: string;
+  golden_rules: string;
+  rules: RuleText[];
+};
 
 /** The ruleset as l'Arbitro has it (its rules pack), for the reading view. */
 export async function fetchRuleset(signal?: AbortSignal): Promise<Ruleset> {
-  return parse(await fetch("/api/rules/ruleset", { headers: await headers(false), signal }));
+  return parse(
+    await fetch("/api/rules/ruleset", {
+      headers: await headers(false),
+      signal,
+    }),
+  );
 }

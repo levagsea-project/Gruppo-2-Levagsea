@@ -206,5 +206,7 @@ def test_the_ruleset_for_the_reading_view(app):
     body = TestClient(server.http_app(app), base_url="http://localhost").get("/api/rules/ruleset").json()
     refs = [r["ref"] for r in body["rules"]]
     assert "9.6" in refs and "7.3.1" in refs and body["version"].startswith("regolamento v")
-    assert all(set(r) == {"ref", "title", "section", "text"} for r in body["rules"])
+    assert all(set(r) == {"ref", "title", "section", "text", "examples"} for r in body["rules"])
+    spill = next(r for r in body["rules"] if r["ref"] == "9.6")
+    assert "3000" in spill["examples"][0] and "3000" not in spill["text"]      # the example is for people only
     assert "Regola d'Oro 1" in body["golden_rules"]

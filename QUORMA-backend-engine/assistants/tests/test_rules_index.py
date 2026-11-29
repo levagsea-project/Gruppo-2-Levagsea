@@ -81,6 +81,18 @@ def test_rules_are_numbered_from_the_file():
     assert rules["7.3.1"].parent.startswith("7.") and "|" in rules["7.3.1"].text      # the table stays with its item
 
 
+def test_examples_are_split_from_the_rule():
+    from lorekeeper.rules.documents import split_examples
+    text, examples = split_examples("Lo spill si calcola così.\n> **Esempio.** Con ATK 3000\n> e DEF 1800 avanzano 1200.\nAltro.")
+    assert text == "Lo spill si calcola così.\nAltro." and examples == ["Con ATK 3000 e DEF 1800 avanzano 1200."]
+
+
+def test_the_model_never_gets_the_examples(engine):
+    spill = engine.rule("9.6")[0]
+    assert spill.examples and "3000" in spill.examples[0] and "3000" not in spill.text
+    assert all("Esempio" not in d.text for d in engine.index.docs)
+
+
 def test_render_drops_file_references_and_marks_placeholders():
     out = ruleset.render("Le relazioni sono in `data/subfactions.json`; devono coincidere. Ogni giocatore ha [12 000] "
                          "punti vita e il [80]% della DEF. I dati (`data/*.json`) e il motore.")

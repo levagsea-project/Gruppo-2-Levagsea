@@ -23,6 +23,7 @@ class RuleDoc:
     ref: str | None = None  # the rule number, for §-lookups
     section: str = ""       # the top section's number and heading, for lookups by heading
     provisional: bool = False
+    examples: list[str] = field(default_factory=list)   # the rule's «Esempio» blocks: for people, never for the model
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -40,13 +41,38 @@ def _times(permille: int) -> str:
 
 
 # ---------------------------------------------------------------------------------------------- the ruleset
+_EXAMPLE = "> **Esempio.**"
+
+
+def split_examples(text: str) -> tuple[str, list[str]]:
+    """A rule's text without its «Esempio» blocks, and the blocks' text. An example is a quote line that starts with
+    «**Esempio.**», with the quote lines that follow it. They stay out of the text the model receives and out of the
+    search index: a worked example with numbers made the model work out the player's own case (measured
+    2026-11-29: the spill question passed 6/10 with the §9.6 example in the rule, 8/10 without it)."""
+    kept: list[str] = []
+    examples: list[str] = []
+    inside = False
+    for line in text.splitlines():
+        s = line.strip()
+        if s.startswith(_EXAMPLE):
+            examples.append(s[len(_EXAMPLE):].strip())
+            inside = True
+        elif inside and s.startswith(">"):
+            examples[-1] += " " + s.lstrip("> ").strip()
+        else:
+            inside = False
+            kept.append(line)
+    return "\n".join(kept).strip(), [e.replace("**", "") for e in examples]
+
+
 def ruleset_docs(src: Sources) -> tuple[list[RuleDoc], str]:
     """The numbered rules, and the text of the Regole d'Oro (attached to every answer)."""
     docs: list[RuleDoc] = []
     golden: list[str] = []
     v = src.ruleset_version
     for r in parse(src.ruleset):
-        text = render(r.text).replace("> ", "").replace("**", "")
+        body, examples = split_examples(r.text)
+        text = render(body).replace("> ", "").replace("**", "")
         if r.ref.startswith("0."):
             n = r.ref.split(".", 1)[1]
             title = f"Regola d'Oro {n}"
@@ -56,7 +82,7 @@ def ruleset_docs(src: Sources) -> tuple[list[RuleDoc], str]:
             title = f"§{r.ref} {r.heading}" if r.ref != "stato" else r.heading
             aliases = [r.ref, f"§{r.ref}"]
         docs.append(RuleDoc(f"§{r.ref}", title, "regola", f"regolamento §{r.ref}, v{v}", text, aliases, r.ref,
-                            r.parent, "provvisorio" in text))
+                            r.parent, "provvisorio" in text, [render(e) for e in examples]))
     return docs, "\n".join(golden)
 
 

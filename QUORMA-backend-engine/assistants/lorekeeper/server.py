@@ -218,7 +218,8 @@ def build_app(engine: Engine, host: str = "127.0.0.1", port: int = 8090, limiter
             """The ruleset as the pack holds it, for the page's reading view (§ links in answers open it)."""
             docs = rules.index.docs if rules.index else []
             return JSONResponse({"version": rules.stamp, "golden_rules": rules.golden,
-                                 "rules": [{"ref": d.ref, "title": d.title, "section": d.section, "text": d.text}
+                                 "rules": [{"ref": d.ref, "title": d.title, "section": d.section, "text": d.text,
+                                            "examples": d.examples}
                                            for d in docs if d.kind == "regola"]})
         mcp.rules_app = rules_mcp  # type: ignore[attr-defined]
     return mcp

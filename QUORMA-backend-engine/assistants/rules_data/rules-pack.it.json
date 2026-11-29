@@ -17,7 +17,8 @@
    ],
    "ref": "stato",
    "section": "Stato del regolamento",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§0",
@@ -31,7 +32,8 @@
    ],
    "ref": "0",
    "section": "0. Regole d'Oro",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§0.0",
@@ -45,7 +47,8 @@
    ],
    "ref": "0.0",
    "section": "0. Regole d'Oro",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§0.1",
@@ -59,7 +62,8 @@
    ],
    "ref": "0.1",
    "section": "0. Regole d'Oro",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§0.2",
@@ -73,7 +77,8 @@
    ],
    "ref": "0.2",
    "section": "0. Regole d'Oro",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§1",
@@ -87,7 +92,8 @@
    ],
    "ref": "1",
    "section": "1. La partita in breve",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§1.1",
@@ -101,7 +107,8 @@
    ],
    "ref": "1.1",
    "section": "1. La partita in breve",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§1.2",
@@ -115,7 +122,8 @@
    ],
    "ref": "1.2",
    "section": "1. La partita in breve",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§1.3",
@@ -129,7 +137,8 @@
    ],
    "ref": "1.3",
    "section": "1. La partita in breve",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§1.4",
@@ -143,7 +152,8 @@
    ],
    "ref": "1.4",
    "section": "1. La partita in breve",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§2",
@@ -157,7 +167,8 @@
    ],
    "ref": "2",
    "section": "2. Glossario",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§2.1",
@@ -171,7 +182,8 @@
    ],
    "ref": "2.1",
    "section": "2. Glossario",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§2.2",
@@ -185,7 +197,8 @@
    ],
    "ref": "2.2",
    "section": "2. Glossario",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§2.3",
@@ -199,7 +212,8 @@
    ],
    "ref": "2.3",
    "section": "2. Glossario",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§2.4",
@@ -213,7 +227,8 @@
    ],
    "ref": "2.4",
    "section": "2. Glossario",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§2.5",
@@ -227,7 +242,8 @@
    ],
    "ref": "2.5",
    "section": "2. Glossario",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§2.6",
@@ -241,7 +257,8 @@
    ],
    "ref": "2.6",
    "section": "2. Glossario",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§2.7",
@@ -255,7 +272,8 @@
    ],
    "ref": "2.7",
    "section": "2. Glossario",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§2.8",
@@ -269,7 +287,8 @@
    ],
    "ref": "2.8",
    "section": "2. Glossario",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§2.9",
@@ -283,7 +302,8 @@
    ],
    "ref": "2.9",
    "section": "2. Glossario",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§2.10",
@@ -297,7 +317,8 @@
    ],
    "ref": "2.10",
    "section": "2. Glossario",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§2.11",
@@ -311,7 +332,8 @@
    ],
    "ref": "2.11",
    "section": "2. Glossario",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§2.12",
@@ -325,7 +347,8 @@
    ],
    "ref": "2.12",
    "section": "2. Glossario",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§2.13",
@@ -339,7 +362,8 @@
    ],
    "ref": "2.13",
    "section": "2. Glossario",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§2.14",
@@ -353,7 +377,8 @@
    ],
    "ref": "2.14",
    "section": "2. Glossario",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§3",
@@ -367,7 +392,8 @@
    ],
    "ref": "3",
    "section": "3. Fazioni, sottofazioni e semi",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§3.1",
@@ -381,7 +407,8 @@
    ],
    "ref": "3.1",
    "section": "3. Fazioni, sottofazioni e semi",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§3.2",
@@ -395,7 +422,8 @@
    ],
    "ref": "3.2",
    "section": "3. Fazioni, sottofazioni e semi",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§3.3",
@@ -409,7 +437,8 @@
    ],
    "ref": "3.3",
    "section": "3. Fazioni, sottofazioni e semi",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§3.4",
@@ -423,7 +452,8 @@
    ],
    "ref": "3.4",
    "section": "3. Fazioni, sottofazioni e semi",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§4",
@@ -437,7 +467,8 @@
    ],
    "ref": "4",
    "section": "4. Carte",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§4.1.1",
@@ -451,7 +482,8 @@
    ],
    "ref": "4.1.1",
    "section": "4. Carte",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§4.1.2",
@@ -465,7 +497,8 @@
    ],
    "ref": "4.1.2",
    "section": "4. Carte",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§4.1.3",
@@ -479,7 +512,8 @@
    ],
    "ref": "4.1.3",
    "section": "4. Carte",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§4.1.4",
@@ -493,7 +527,8 @@
    ],
    "ref": "4.1.4",
    "section": "4. Carte",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§4.1.5",
@@ -507,7 +542,8 @@
    ],
    "ref": "4.1.5",
    "section": "4. Carte",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§4.2.1",
@@ -521,7 +557,8 @@
    ],
    "ref": "4.2.1",
    "section": "4. Carte",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§4.2.2",
@@ -535,7 +572,8 @@
    ],
    "ref": "4.2.2",
    "section": "4. Carte",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§4.2.3",
@@ -549,7 +587,8 @@
    ],
    "ref": "4.2.3",
    "section": "4. Carte",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§4.2.4",
@@ -563,7 +602,8 @@
    ],
    "ref": "4.2.4",
    "section": "4. Carte",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§4.2.5",
@@ -577,7 +617,8 @@
    ],
    "ref": "4.2.5",
    "section": "4. Carte",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§4.2.6",
@@ -591,7 +632,8 @@
    ],
    "ref": "4.2.6",
    "section": "4. Carte",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§4.2.7",
@@ -605,7 +647,8 @@
    ],
    "ref": "4.2.7",
    "section": "4. Carte",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§4.2.8",
@@ -619,7 +662,8 @@
    ],
    "ref": "4.2.8",
    "section": "4. Carte",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§4.2.9",
@@ -633,7 +677,8 @@
    ],
    "ref": "4.2.9",
    "section": "4. Carte",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§4.3.1",
@@ -647,7 +692,8 @@
    ],
    "ref": "4.3.1",
    "section": "4. Carte",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§4.3.2",
@@ -661,7 +707,8 @@
    ],
    "ref": "4.3.2",
    "section": "4. Carte",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§4.3.3",
@@ -675,7 +722,8 @@
    ],
    "ref": "4.3.3",
    "section": "4. Carte",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§4.4.1",
@@ -689,7 +737,8 @@
    ],
    "ref": "4.4.1",
    "section": "4. Carte",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§4.4.2",
@@ -703,7 +752,8 @@
    ],
    "ref": "4.4.2",
    "section": "4. Carte",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§4.4.3",
@@ -717,7 +767,8 @@
    ],
    "ref": "4.4.3",
    "section": "4. Carte",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§4.4.4",
@@ -731,7 +782,8 @@
    ],
    "ref": "4.4.4",
    "section": "4. Carte",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§4.4.5",
@@ -745,7 +797,8 @@
    ],
    "ref": "4.4.5",
    "section": "4. Carte",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§5",
@@ -759,7 +812,8 @@
    ],
    "ref": "5",
    "section": "5. Preparazione",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§5.1",
@@ -773,7 +827,8 @@
    ],
    "ref": "5.1",
    "section": "5. Preparazione",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§5.2",
@@ -787,7 +842,8 @@
    ],
    "ref": "5.2",
    "section": "5. Preparazione",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "§5.3",
@@ -801,7 +857,8 @@
    ],
    "ref": "5.3",
    "section": "5. Preparazione",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§5.4",
@@ -815,7 +872,8 @@
    ],
    "ref": "5.4",
    "section": "5. Preparazione",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§6",
@@ -829,7 +887,8 @@
    ],
    "ref": "6",
    "section": "6. Struttura del Turno",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§6.1",
@@ -843,7 +902,8 @@
    ],
    "ref": "6.1",
    "section": "6. Struttura del Turno",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§6.2",
@@ -857,7 +917,8 @@
    ],
    "ref": "6.2",
    "section": "6. Struttura del Turno",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§7",
@@ -871,7 +932,8 @@
    ],
    "ref": "7",
    "section": "7. Fase di Valutazione",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§7.1.1",
@@ -885,7 +947,8 @@
    ],
    "ref": "7.1.1",
    "section": "7. Fase di Valutazione",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§7.1.2",
@@ -899,7 +962,8 @@
    ],
    "ref": "7.1.2",
    "section": "7. Fase di Valutazione",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§7.1.3",
@@ -913,7 +977,8 @@
    ],
    "ref": "7.1.3",
    "section": "7. Fase di Valutazione",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§7.1.4",
@@ -927,7 +992,8 @@
    ],
    "ref": "7.1.4",
    "section": "7. Fase di Valutazione",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§7.1.5",
@@ -941,7 +1007,8 @@
    ],
    "ref": "7.1.5",
    "section": "7. Fase di Valutazione",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§7.2.1",
@@ -955,7 +1022,8 @@
    ],
    "ref": "7.2.1",
    "section": "7. Fase di Valutazione",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§7.2.2",
@@ -969,7 +1037,8 @@
    ],
    "ref": "7.2.2",
    "section": "7. Fase di Valutazione",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§7.2.3",
@@ -983,7 +1052,8 @@
    ],
    "ref": "7.2.3",
    "section": "7. Fase di Valutazione",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§7.2.4",
@@ -997,7 +1067,8 @@
    ],
    "ref": "7.2.4",
    "section": "7. Fase di Valutazione",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§7.2.5",
@@ -1011,7 +1082,8 @@
    ],
    "ref": "7.2.5",
    "section": "7. Fase di Valutazione",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§7.2.6",
@@ -1025,7 +1097,8 @@
    ],
    "ref": "7.2.6",
    "section": "7. Fase di Valutazione",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§7.3.1",
@@ -1039,7 +1112,8 @@
    ],
    "ref": "7.3.1",
    "section": "7. Fase di Valutazione",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "§7.3.2",
@@ -1053,7 +1127,8 @@
    ],
    "ref": "7.3.2",
    "section": "7. Fase di Valutazione",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§7.4.1",
@@ -1067,7 +1142,8 @@
    ],
    "ref": "7.4.1",
    "section": "7. Fase di Valutazione",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§7.4.2",
@@ -1081,7 +1157,8 @@
    ],
    "ref": "7.4.2",
    "section": "7. Fase di Valutazione",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§7.4.3",
@@ -1095,7 +1172,8 @@
    ],
    "ref": "7.4.3",
    "section": "7. Fase di Valutazione",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§7.4.4",
@@ -1109,7 +1187,8 @@
    ],
    "ref": "7.4.4",
    "section": "7. Fase di Valutazione",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§7.4.5",
@@ -1123,7 +1202,8 @@
    ],
    "ref": "7.4.5",
    "section": "7. Fase di Valutazione",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "§8",
@@ -1137,7 +1217,8 @@
    ],
    "ref": "8",
    "section": "8. Fase di Dichiarazione",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§8.1",
@@ -1151,21 +1232,25 @@
    ],
    "ref": "8.1",
    "section": "8. Fase di Dichiarazione",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§8.2",
    "title": "§8.2 Fase di Dichiarazione",
    "kind": "regola",
    "source": "regolamento §8.2, v1.0-alpha",
-   "text": "Se la corsia opposta è vuota (o la sua creatura non può essere bersaglio, per esempio perché è distrutta), l'attaccante controlla le corsie avversarie partendo dal numero della propria e salendo, in cerchio. Il bersaglio è la prima creatura avversaria non distrutta che trova.\nEsempio. Un attaccante nella corsia 4 controlla le corsie avversarie 4, 5, 1, 2, 3, in quest'ordine.",
+   "text": "Se la corsia opposta è vuota (o la sua creatura non può essere bersaglio, per esempio perché è distrutta), l'attaccante controlla le corsie avversarie partendo dal numero della propria e salendo, in cerchio. Il bersaglio è la prima creatura avversaria non distrutta che trova.",
    "aliases": [
     "8.2",
     "§8.2"
    ],
    "ref": "8.2",
    "section": "8. Fase di Dichiarazione",
-   "provisional": false
+   "provisional": false,
+   "examples": [
+    "Un attaccante nella corsia 4 controlla le corsie avversarie 4, 5, 1, 2, 3, in quest'ordine."
+   ]
   },
   {
    "id": "§8.3",
@@ -1179,7 +1264,8 @@
    ],
    "ref": "8.3",
    "section": "8. Fase di Dichiarazione",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§8.4",
@@ -1193,7 +1279,8 @@
    ],
    "ref": "8.4",
    "section": "8. Fase di Dichiarazione",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§9",
@@ -1207,7 +1294,8 @@
    ],
    "ref": "9",
    "section": "9. Fase di Combattimento",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§9.1",
@@ -1221,7 +1309,8 @@
    ],
    "ref": "9.1",
    "section": "9. Fase di Combattimento",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§9.2",
@@ -1235,7 +1324,8 @@
    ],
    "ref": "9.2",
    "section": "9. Fase di Combattimento",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "§9.3",
@@ -1249,7 +1339,8 @@
    ],
    "ref": "9.3",
    "section": "9. Fase di Combattimento",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§9.4",
@@ -1263,7 +1354,8 @@
    ],
    "ref": "9.4",
    "section": "9. Fase di Combattimento",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§9.5",
@@ -1277,21 +1369,25 @@
    ],
    "ref": "9.5",
    "section": "9. Fase di Combattimento",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§9.6",
    "title": "§9.6 Fase di Combattimento",
    "kind": "regola",
    "source": "regolamento §9.6, v1.0-alpha",
-   "text": "Spill. Se un colpo uccide il bersaglio, l'attaccante infligge danno da spill al giocatore avversario. Il danno da spill si calcola così: danno inflitto dal colpo mortale meno la DEF del bersaglio prima del colpo (minimo 0), moltiplicato per il moltiplicatore della mano e arrotondato per difetto. Il danno inflitto è l'ATK effettivo dopo le riduzioni del bersaglio (9.2). Le sinergie dei semi possono cambiare, per un attacco, la DEF usata e il moltiplicatore (7.4); i modificatori del moltiplicatore si moltiplicano tra loro.\nEsempio. Un attaccante con ATK effettivo 3000 colpisce un bersaglio senza riduzioni che ha 1800 di DEF. Il bersaglio è distrutto e avanzano 1200 danni. Con un moltiplicatore della mano ×2, lo spill toglie 2400 punti alla vita dell'avversario.",
+   "text": "Spill. Se un colpo uccide il bersaglio, l'attaccante infligge danno da spill al giocatore avversario. Il danno da spill si calcola così: danno inflitto dal colpo mortale meno la DEF del bersaglio prima del colpo (minimo 0), moltiplicato per il moltiplicatore della mano e arrotondato per difetto. Il danno inflitto è l'ATK effettivo dopo le riduzioni del bersaglio (9.2). Le sinergie dei semi possono cambiare, per un attacco, la DEF usata e il moltiplicatore (7.4); i modificatori del moltiplicatore si moltiplicano tra loro.",
    "aliases": [
     "9.6",
     "§9.6"
    ],
    "ref": "9.6",
    "section": "9. Fase di Combattimento",
-   "provisional": false
+   "provisional": false,
+   "examples": [
+    "Un attaccante con ATK effettivo 3000 colpisce un bersaglio senza riduzioni che ha 1800 di DEF. Il bersaglio è distrutto e avanzano 1200 danni. Con un moltiplicatore della mano ×2, lo spill toglie 2400 punti alla vita dell'avversario."
+   ]
   },
   {
    "id": "§9.7",
@@ -1305,7 +1401,8 @@
    ],
    "ref": "9.7",
    "section": "9. Fase di Combattimento",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§9.8",
@@ -1319,7 +1416,8 @@
    ],
    "ref": "9.8",
    "section": "9. Fase di Combattimento",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§10",
@@ -1333,7 +1431,8 @@
    ],
    "ref": "10",
    "section": "10. Fase di Rifornimento",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§10.1",
@@ -1347,7 +1446,8 @@
    ],
    "ref": "10.1",
    "section": "10. Fase di Rifornimento",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§10.2",
@@ -1361,7 +1461,8 @@
    ],
    "ref": "10.2",
    "section": "10. Fase di Rifornimento",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§10.3",
@@ -1375,7 +1476,8 @@
    ],
    "ref": "10.3",
    "section": "10. Fase di Rifornimento",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§10.4",
@@ -1389,7 +1491,8 @@
    ],
    "ref": "10.4",
    "section": "10. Fase di Rifornimento",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§10.5",
@@ -1403,7 +1506,8 @@
    ],
    "ref": "10.5",
    "section": "10. Fase di Rifornimento",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§10.6",
@@ -1417,7 +1521,8 @@
    ],
    "ref": "10.6",
    "section": "10. Fase di Rifornimento",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§10.7",
@@ -1431,7 +1536,8 @@
    ],
    "ref": "10.7",
    "section": "10. Fase di Rifornimento",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§10.8",
@@ -1445,7 +1551,8 @@
    ],
    "ref": "10.8",
    "section": "10. Fase di Rifornimento",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§10.9",
@@ -1459,7 +1566,8 @@
    ],
    "ref": "10.9",
    "section": "10. Fase di Rifornimento",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§11",
@@ -1473,7 +1581,8 @@
    ],
    "ref": "11",
    "section": "11. Fase di Fine Turno",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§11.1",
@@ -1487,7 +1596,8 @@
    ],
    "ref": "11.1",
    "section": "11. Fase di Fine Turno",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§11.2",
@@ -1501,7 +1611,8 @@
    ],
    "ref": "11.2",
    "section": "11. Fase di Fine Turno",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§11.3",
@@ -1515,7 +1626,8 @@
    ],
    "ref": "11.3",
    "section": "11. Fase di Fine Turno",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§11.4",
@@ -1529,7 +1641,8 @@
    ],
    "ref": "11.4",
    "section": "11. Fase di Fine Turno",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§12",
@@ -1543,7 +1656,8 @@
    ],
    "ref": "12",
    "section": "12. Pila (Stack)",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§12.1",
@@ -1557,7 +1671,8 @@
    ],
    "ref": "12.1",
    "section": "12. Pila (Stack)",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§12.2",
@@ -1571,7 +1686,8 @@
    ],
    "ref": "12.2",
    "section": "12. Pila (Stack)",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§12.3",
@@ -1585,7 +1701,8 @@
    ],
    "ref": "12.3",
    "section": "12. Pila (Stack)",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§12.4",
@@ -1599,7 +1716,8 @@
    ],
    "ref": "12.4",
    "section": "12. Pila (Stack)",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§12.5",
@@ -1613,7 +1731,8 @@
    ],
    "ref": "12.5",
    "section": "12. Pila (Stack)",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§12.6",
@@ -1627,7 +1746,8 @@
    ],
    "ref": "12.6",
    "section": "12. Pila (Stack)",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§13",
@@ -1641,7 +1761,8 @@
    ],
    "ref": "13",
    "section": "13. Regole Tecniche",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§13.1",
@@ -1655,7 +1776,8 @@
    ],
    "ref": "13.1",
    "section": "13. Regole Tecniche",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§13.2",
@@ -1669,7 +1791,8 @@
    ],
    "ref": "13.2",
    "section": "13. Regole Tecniche",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§13.3",
@@ -1683,7 +1806,8 @@
    ],
    "ref": "13.3",
    "section": "13. Regole Tecniche",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "§13.4",
@@ -1697,7 +1821,8 @@
    ],
    "ref": "13.4",
    "section": "13. Regole Tecniche",
-   "provisional": false
+   "provisional": false,
+   "examples": []
   },
   {
    "id": "K_SCUDO",
@@ -1712,7 +1837,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "K_TRABOCCANTE",
@@ -1727,7 +1853,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "K_INSAZIABILE",
@@ -1742,7 +1869,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "K_PERFORANTE",
@@ -1757,7 +1885,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "K_CAMALEONTE",
@@ -1772,7 +1901,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "K_LETALE",
@@ -1787,7 +1917,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "K_SOSTEGNO",
@@ -1802,7 +1933,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "K_PROVOCAZIONE",
@@ -1817,7 +1949,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "K_CUSTODE",
@@ -1832,7 +1965,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "K_RIGENERANTE",
@@ -1847,7 +1981,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "K_FLESSIBILE",
@@ -1862,7 +1997,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "K_PRIMO_COLPO",
@@ -1877,7 +2013,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "K_MURO",
@@ -1892,7 +2029,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "K_LASCITO_DIFESA",
@@ -1907,7 +2045,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "K_NON_RISCRIVIBILE",
@@ -1922,7 +2061,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "K_ACCUMULO",
@@ -1937,7 +2077,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "K_ECO",
@@ -1952,7 +2093,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "K_SCUDO_COMUNITA",
@@ -1967,7 +2109,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "K_LASCITO_CURA",
@@ -1982,7 +2125,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "K_CATENA",
@@ -1997,7 +2141,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "K_CONFORMITA",
@@ -2012,7 +2157,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "K_CONTA_COME",
@@ -2027,7 +2173,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "K_ALLONTANA",
@@ -2042,7 +2189,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "K_SCUDO_ADIACENTI",
@@ -2057,7 +2205,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "K_CONFINE",
@@ -2072,7 +2221,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "K_ASSIMILA",
@@ -2087,7 +2237,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "K_ULTIMO_GESTO",
@@ -2102,7 +2253,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "K_INDURISCE",
@@ -2117,7 +2269,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "K_CAMPI_VUOTI",
@@ -2132,7 +2285,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "K_ISOLA",
@@ -2147,7 +2301,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "K_APRI_STRADA",
@@ -2162,7 +2317,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "K_PORTA_AVANTI",
@@ -2177,7 +2333,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "K_SALITA",
@@ -2192,7 +2349,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "K_SLANCIO",
@@ -2207,7 +2365,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "K_GUSCIO",
@@ -2222,7 +2381,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "EVO_CRESCITA",
@@ -2237,7 +2397,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "EVO_TRINCEA",
@@ -2252,7 +2413,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "EVO_EREDITA",
@@ -2267,7 +2429,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "EVO_VENDETTA",
@@ -2282,7 +2445,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "EVO_TEMPRATO",
@@ -2297,7 +2461,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "EVO_INTRECCIO",
@@ -2312,7 +2477,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "EVO_SOPRAVVISSUTO",
@@ -2327,7 +2493,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "EVO_MATURAZIONE",
@@ -2342,7 +2509,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "EVO_MIMETICO",
@@ -2357,7 +2525,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "EVO_PREDATORE",
@@ -2372,7 +2541,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "EVO_SFONDAMENTO",
@@ -2387,7 +2557,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "EVO_FURIA",
@@ -2402,7 +2573,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "EVO_SENTINELLA",
@@ -2417,7 +2589,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "EVO_CAPITANO",
@@ -2432,7 +2605,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "EVO_CARNEFICE",
@@ -2447,7 +2621,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "EVO_RISONANZA",
@@ -2462,7 +2637,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "EVO_RINFORZO",
@@ -2477,7 +2653,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "VINCOLO_3",
@@ -2493,7 +2670,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "VINCOLO_4",
@@ -2509,7 +2687,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "VINCOLO_5",
@@ -2525,7 +2704,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "FRATTURA_3",
@@ -2541,7 +2721,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "FRATTURA_4",
@@ -2557,7 +2738,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "FRATTURA_5",
@@ -2573,7 +2755,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "SPIRA_3",
@@ -2589,7 +2772,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "SPIRA_4",
@@ -2605,7 +2789,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "SPIRA_5",
@@ -2621,7 +2806,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "VESTIGIO_3",
@@ -2637,7 +2823,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "VESTIGIO_4",
@@ -2653,7 +2840,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "VESTIGIO_5",
@@ -2669,7 +2857,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "valori:mani",
@@ -2683,7 +2872,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "valori:vantaggio",
@@ -2698,7 +2888,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   },
   {
    "id": "valori:generali",
@@ -2713,7 +2904,8 @@
    ],
    "ref": null,
    "section": "",
-   "provisional": true
+   "provisional": true,
+   "examples": []
   }
  ],
  "cards": [

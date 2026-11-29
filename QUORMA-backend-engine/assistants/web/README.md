@@ -91,11 +91,14 @@ Headless Edge on the built page (`python -m lorekeeper`, keyword-only), «Nessun
 | 1 | 18/24 | — |
 | 2 | 20/24 | Regole d'Oro no longer attached to every result; a line against computing when the question has the player's numbers |
 | 3 | **24/24** | a named keyword comes with at most one other block; the page marks a worked sum; `version` counts for the number check |
+| 4 (2026-11-29) | 22/24 | the ruleset rewritten («In breve», glossary, examples, new numbering); both misses on «no computing» |
+| 5 (2026-11-29) | **24/24** | the rules' «Esempio» blocks kept out of what the model receives (`examples` field, shown only in the reading view) |
 
 - **The Regole d'Oro attached to every result hurt.** The 7B model ended answers with «Regola d'Oro 1» and called other rules «Regola d'Oro §2.3» or «Regola d'Oro 3.1.1» (also seen by hand in the page). They are now searched like any rule: «In che ordine si applicano i modificatori?» finds Regola d'Oro 2 and answers from it.
 - **The model computes the player's case** («(3000 − 2000) × 1,1 = 1100») although the result says not to, and its numbers can happen to be in the sources (1000, 1100), so the number check alone does not see it. The page now marks any worked sum («Contiene un calcolo…»): marked in both runs.
 - **A keyword with four blocks**: the model said Letale «si trova nel paragrafo 4.6» because §4.6 came along. With the keyword and one other block, the answers cite the keyword.
 - **The number check caught an invention**: «la regola con il numero 3.8» for Letale (run 3) was marked «Numeri da verificare: 3.8».
+- **A worked example in a rule teaches the model to compute** (2026-11-29). With §9.6's example (3000 ATK, 1800 DEF, ×2) in the rule, «no computing» passed 6/10 and one sum went unmarked; without it, 8/10, every sum marked. The pack now keeps «Esempio» blocks in `examples`, which only the reading view shows. The misses left invent a subfaction advantage the question never gave (3000 × 1,1 = 3300).
 - Still seen: a follow-up answer adding an irrelevant line from the results; answers 2-7 s, the first about 7 s while the model loads.
 - **Not measured**: a cloud model (Gemini to try by hand in the page, with the user's key), and «whole ruleset in the prompt» against retrieval for large models.
 

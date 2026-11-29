@@ -176,6 +176,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .rule h3 a { color: var(--accent); text-decoration: none; }
 .rule-target { background: var(--bg-raised); outline: 1px solid var(--accent); }
 .rule-summary { margin-bottom: 0.4rem; border-left: 2px solid var(--accent); border-radius: 0; }
+.rule-example { margin: 0.4rem 0; padding: 0.4rem 0.6rem; font-size: 0.9rem; background: var(--bg-raised); border-radius: var(--radius); }
 .rule-text p { margin: 0.35rem 0; line-height: 1.55; }
 .rule-item { margin: 0.2rem 0; }
 .rule-table { border-collapse: collapse; margin: 0.6rem 0; font-size: 0.88rem; width: 100%; }
