@@ -42,7 +42,7 @@ import quorma.gameengine.model.Faction;
 
 /**
  * Checks a candidate card pool of one faction against the rules this engine plays: the single authority on what a
- * card may be (decision of {@code docs/plans/cards-into-game.md}). {@code data/validate.py} stays as the CI check of
+ * card may be (decision {@code 2026-11-19-catalogue-publishing-pipeline}). {@code data/validate.py} stays as the CI check of
  * the data files and must agree with it.
  *
  * <p><b>Request</b> (JSON): {@code schema_version} 1, {@code faction}, {@code cards} (cards as a deck lists them,

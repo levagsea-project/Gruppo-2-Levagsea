@@ -31,7 +31,7 @@ import tools.jackson.databind.JsonNode;
  * {@link CataloguePublisher}. Nothing here writes a snapshot.
  *
  * <p>An item is identified inside the draft by its key, so putting it twice replaces it: a CARD by its id, a SET by
- * its code, a TEXT by {@code kind:code:locale}. The payloads are described in {@code docs/plans/cards-into-game.md}
+ * its code, a TEXT by {@code kind:code:locale}. The payloads are described in {@code backend/AGENTS.md}, "Publishing the catalogue"
  * and checked by {@link DraftPlanner}.
  */
 @Service
