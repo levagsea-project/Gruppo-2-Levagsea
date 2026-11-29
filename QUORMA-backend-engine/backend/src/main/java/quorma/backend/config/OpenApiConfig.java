@@ -7,6 +7,8 @@ import io.swagger.v3.oas.models.responses.ApiResponse;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.security.SecurityScheme;
 import org.springdoc.core.customizers.OpenApiCustomizer;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.boot.info.BuildProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -16,12 +18,14 @@ public class OpenApiConfig {
 
     private static final String BEARER = "bearerAuth";
 
+    /** The version is the project version (the root pom), "dev" when run without a Maven build (from an IDE). */
     @Bean
-    OpenAPI openApi() {
+    OpenAPI openApi(ObjectProvider<BuildProperties> build) {
+        BuildProperties info = build.getIfAvailable();
         return new OpenAPI()
                 .info(new Info()
                         .title("QUORMA Backend API")
-                        .version("1.0.0")
+                        .version(info == null ? "dev" : info.getVersion())
                         .description("QUORMA game management API."))
                 .components(new Components().addSecuritySchemes(BEARER,
                         new SecurityScheme().type(SecurityScheme.Type.HTTP).scheme("bearer").bearerFormat("JWT")))
