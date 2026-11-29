@@ -22,19 +22,16 @@ def rules_engine():
     return RulesEngine(rules_pack_path())
 
 
-def rules_pack_sources() -> dict:
-    """Where `rules-pack` builds from (a repository checkout, never the container).
+def backend_url() -> str:
+    """QUORMA_BACKEND: the backend `rules-pack` reads the game text from (default http://localhost:8080). Never the container:
+    the server only reads the pack."""
+    return os.environ.get("QUORMA_BACKEND") or "http://localhost:8080"
 
-    RULES_ROOT       the folder with docs/rules/ and data/ (default: the QUORMA-backend-engine around this folder)
-    RULES_DATA       this folder's rules_data/ (the balance whitelist)
-    RULES_ABILITIES  the ability export (default .cache/ability-texts.it.json, written by `npm run export-abilities`)
-    RULES_FILE       a ruleset file instead of the highest regolamento-v*.md version
-    """
-    here = Path(__file__).resolve()
-    return {"root": Path(os.environ.get("RULES_ROOT") or here.parents[2]),
-            "extra": Path(os.environ.get("RULES_DATA") or here.parents[1] / "rules_data"),
-            "export": Path(os.environ.get("RULES_ABILITIES") or here.parents[1] / ".cache" / "ability-texts.it.json"),
-            "ruleset_override": os.environ.get("RULES_FILE") or None}
+
+def backend_token() -> str | None:
+    """QUORMA_TOKEN: a bearer token, sent only if set. The endpoints `rules-pack` reads are public today; if the backend
+    ever closes one, setting this is the whole change here."""
+    return os.environ.get("QUORMA_TOKEN") or None
 
 
 DISCLOSURES = ("full", "progressive", "surface")

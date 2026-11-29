@@ -1,8 +1,8 @@
 """Cards are looked up, not searched as text: exact data by name, part of the name, or id.
 
-`card_entries` runs when the pack is built: names from the set's texts, the vocabulary shown (faction, subfaction,
-suit, kind, tier names) from data/labels/it.json, the tier of a rank from data/ranks.json, the ability texts from the
-reader (abilities.py), all rendered into a sheet. `CardLookup` runs in the server, on the pack's entries.
+`card_entries` runs when the pack is built, on the backend's catalogue of released cards: its names, its labels for the
+vocabulary shown (faction, subfaction, suit, kind, tier names) and its resolved abilities, rendered into a sheet.
+`CardLookup` runs in the server, on the pack's entries.
 """
 from __future__ import annotations
 
@@ -34,46 +34,53 @@ def name_parts(name: str) -> set[str]:
 
 
 # ---------------------------------------------------------------------------------------------- pack time
-def card_entries(src, reader) -> list[dict]:
-    """One entry per card: id, name, the names it answers to, the ids of its keywords and Evolutions (their
-    glossary entries come with it), and the sheet a player's model reads."""
-    labels = src.labels
-    label = lambda kind, value: labels.get(f"game.{kind}.{value.lower()}", value.replace("_", " ").title())
-    texts: dict[str, str] = {}
-    for s in src.sets.values():
-        texts.update(s.get("texts", {}).get("it", {}))
-    faction_of = {k.upper(): v.get("faction", "") for k, v in src.data["subfactions"].get("subfactions", {}).items()}
-    tier_of = {r: int(t) for t, v in src.data["ranks"].get("tiers", {}).items() for r in v.get("ranks", [])}
+def card_entries(gt) -> list[dict]:
+    """One entry per card: id, name, the names it answers to, the ids of its keywords and Evolutions (their glossary
+    entries come with it), and the sheet a player's model reads. Every field comes from the backend's catalogue: the
+    vocabulary shown (faction, subfaction, suit, kind, tier names) from its labels, the abilities as it resolved them."""
+    label = lambda kind, value: gt.labels.get(f"game.{kind}.{value.lower()}", value.replace("_", " ").title())
     out = []
-    for s in src.sets.values():
-        for c in s.get("cards", []):
-            name = texts.get(f"card.{c['id']}.name") or str(c["id"])
-            lines = [name, f"Codice: {c['id']} (non è il rango)"]
-            kind = label("card_kind", c["kind"])
-            if c["kind"] == "CREATURE":
-                code = RANK_CODE.get(c["rank"], str(c["rank"]))
-                tier = tier_of.get(code)
-                rank = f"{RANK_NAME[code]} ({code})" if code in RANK_NAME else code
-                lines.append(f"Tipo: {kind} · Fazione: {faction_of.get(c['subfaction'].upper(), '')}"
-                             f" · Sottofazione: {label('subfaction', c['subfaction'])}")
-                lines.append(f"Rango: {rank} · Seme: {label('suit', c['suit'])}"
-                             + (f" · Tier: {tier} ({label('tier', f'tier_{tier}')})" if tier else ""))
-                lines.append(f"ATK {c['atk']} · DEF {c['def']}")
-            else:
-                lines.append(f"Tipo: {kind} · Fazione: {label('faction', c.get('faction', ''))}")
-            abilities = reader.card(c)
-            if abilities:
-                lines.append(f"Abilità ({PRECEDENCE}):")
-                for a in abilities:
-                    lines.append(f"- {a.name}: {a.text}{a.note()}")
-                    lines += [f"  - {r.name}: {r.text}" for r in a.related]
-            else:
-                lines.append("Nessuna abilità.")
-            out.append({"id": c["id"], "name": name, "kind": c["kind"],
-                        "aliases": sorted(name_parts(name)),
-                        "abilities": [a["id"] for a in c.get("abilities", []) if a.get("id")],
-                        "sheet": "\n".join(lines)})
+    for c in gt.cards:
+        name = c["name"] or str(c["cardCode"])
+        lines = [name, f"Codice: {c['cardCode']} (non è il rango)"]
+        kind = label("card_kind", c["kind"])
+        if c["kind"] == "CREATURE":
+            code = RANK_CODE.get(c["rank"], str(c["rank"]))
+            tier = int(c["tier"].split("_")[1]) if c.get("tier") else None
+            rank = f"{RANK_NAME[code]} ({code})" if code in RANK_NAME else code
+            lines.append(f"Tipo: {kind} · Fazione: {label('faction', c['faction'])}"
+                         f" · Sottofazione: {label('subfaction', c['subfaction'])}")
+            lines.append(f"Rango: {rank} · Seme: {label('suit', c['suit'])}"
+                         + (f" · Tier: {tier} ({label('tier', f'tier_{tier}')})" if tier else ""))
+            lines.append(f"ATK {c['atk']} · DEF {c['def']}")
+        else:
+            lines.append(f"Tipo: {kind} · Fazione: {label('faction', c['faction'])}")
+        shown = [a for a in (_ability(gt, a) for a in c["abilities"]) if a]
+        if shown:
+            lines.append(f"Abilità ({PRECEDENCE}):")
+            for a, related in shown:
+                lines.append(f"- {a}")
+                lines += [f"  - {r}" for r in related]
+        else:
+            lines.append("Nessuna abilità.")
+        out.append({"id": c["cardCode"], "name": name, "kind": c["kind"],
+                    "aliases": sorted(name_parts(name)),
+                    "abilities": [a["id"] for a in c["abilities"] if a.get("id")],
+                    "sheet": "\n".join(lines)})
     return out
+
+
+def _ability(gt, a: dict):
+    """«name: text» of an ability as the card shows it, with the same for what it grants or removes; None when the
+    backend has no sentence for it."""
+    if a["kind"] == "written":
+        if not a["text"]:
+            return None
+        head = f"{gt.label(a['nameKey'])}: {a['text']}"
+    else:
+        head = f"{gt.label(a['nameKey'], a['values'])}: {gt.label(a['textKey'], a['values'])}"
+    related = [f"{gt.label(r['nameKey'], r['values'])}: {gt.label(r['textKey'], r['values'])}" for r in a.get("related", [])]
+    return head, related
 
 
 # ---------------------------------------------------------------------------------------------- runtime

@@ -8,8 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "preview": "vite preview",
-    "export-abilities": "node scripts/export-ability-texts.mjs"
+    "preview": "vite preview"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "4.0.110",

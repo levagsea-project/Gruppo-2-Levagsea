@@ -49,20 +49,12 @@ def main(argv: list[str]) -> int:
     return 0
 
 
-def _print_issues(issues) -> None:
-    for i in issues:
-        print(f"  [{i.kind}] {i.message}" + (f"  ({', '.join(i.refs)})" if i.refs else ""))
-
-
 def rules_main(argv: list[str]) -> int:
     """L'Arbitro from the terminal: build or check the rules pack, then search it."""
     ap = argparse.ArgumentParser(prog="lorekeeper rules")
     sub = ap.add_subparsers(dest="cmd", required=True)
-    p = sub.add_parser("rules-pack", help="build rules_data/rules-pack.it.json from the repository")
+    p = sub.add_parser("rules-pack", help="build rules_data/rules-pack.it.json from a running backend (QUORMA_BACKEND)")
     p.add_argument("--check", action="store_true", help="only say whether the pack is current (exit 1 if not)")
-    p.add_argument("--allow-mismatch", action="store_true",
-                   help="write the pack even when the ruleset and the data disagree (the mismatches go inside)")
-    sub.add_parser("rules-report", help="the consistency check of the repository, without writing anything")
     q = sub.add_parser("rules-query", help="search the pack")
     q.add_argument("text")
     r = sub.add_parser("rules-rule", help="one rule by number or heading, or a keyword / Evolution / synergy")
@@ -72,32 +64,28 @@ def rules_main(argv: list[str]) -> int:
     sub.add_parser("rules-eval", help="retrieval eval on the pack (eval/rules_questions.yaml)")
     a = ap.parse_args(argv)
 
-    if a.cmd in ("rules-pack", "rules-report"):
-        from .rules import pack
-        src = config.rules_pack_sources()
+    if a.cmd == "rules-pack":
+        from .rules import backend, pack
         out = config.rules_pack_path()
-        if a.cmd == "rules-pack" and a.check:
+        try:
+            gt = backend.fetch(config.backend_url(), config.backend_token())
+        except backend.BackendError as e:
+            print(e)
+            return 1
+        if a.check:
             if not out.is_file():
                 print(f"{out} missing: python -m lorekeeper rules-pack")
                 return 1
-            changed = pack.stale_inputs(json.loads(out.read_text(encoding="utf-8")), src["root"], src["extra"])
+            changed = pack.stale_inputs(json.loads(out.read_text(encoding="utf-8")), gt)
             print("rules pack: current" if not changed else "rules pack out of date, changed: " + ", ".join(changed))
             return 1 if changed else 0
-        built = pack.build(**src, allow_mismatch=getattr(a, "allow_mismatch", False))
-        print(built.sources.stamp if built.sources else "")
-        _print_issues(built.issues)
-        if a.cmd == "rules-report":
-            print("consistency: ok" if not built.issues else f"{len(built.issues)} issues")
-            return 1 if any(i.kind in ("error", "mismatch", "stale") for i in built.issues) else 0
-        if built.pack is None:
-            print("rules pack NOT written: fix the issues above (or --allow-mismatch for mismatches only)")
-            return 1
-        pack.write(built.pack, out)
+        built = pack.build(gt)
+        pack.write(built, out)
         kinds: dict[str, int] = {}
-        for d in built.pack["documents"]:
+        for d in built["documents"]:
             kinds[d["kind"]] = kinds.get(d["kind"], 0) + 1
-        print(f"{out}: {len(built.pack['documents'])} documents {kinds}, {len(built.pack['cards'])} cards, "
-              f"{len(built.pack['open_mismatches'])} open mismatches")
+        print(gt.stamp)
+        print(f"{out}: {len(built['documents'])} documents {kinds}, {len(built['cards'])} cards")
         return 0
 
     engine = config.rules_engine()

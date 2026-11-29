@@ -134,7 +134,7 @@
 
   "game.keyword.K_SCUDO.name": "Scudo {x}%",
   "game.keyword.K_SCUDO.name.flat": "Scudo {x}",
-  "game.keyword.K_SCUDO.text.pct": "Il danno subito da questa creatura è ridotto del {x}% in modo permanente.",
+  "game.keyword.K_SCUDO.text.pct": "Il danno subito da questa creatura è ridotto di {x}% in modo permanente.",
   "game.keyword.K_SCUDO.text.flat": "Il danno subito da questa creatura è ridotto di {x} per colpo, minimo 1.",
   "game.keyword.K_SCUDO.short.pct": "−{x}% danno subito",
   "game.keyword.K_SCUDO.short.flat": "−{x} danno per colpo",

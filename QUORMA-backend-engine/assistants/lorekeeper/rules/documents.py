@@ -1,15 +1,19 @@
-"""Every source rendered into short Italian documents when the rules pack is built, each labelled with where it
-comes from. Kinds: `regola` (a numbered rule of the ruleset), `parola_chiave`, `evoluzione`, `sinergia` (from the
-data, with the texts the cards use), `valori` (the whitelisted balance values).
+"""The backend's game text rendered into short Italian documents when the rules pack is built, each labelled with where
+it comes from. Kinds: `regola` (a numbered rule of the ruleset), `parola_chiave`, `evoluzione`, `sinergia` (the labels
+the cards use, with the values filled in), `valori` (the public balance values of the glossary).
+
+Nothing here states a rule or a number: the backend resolved them (`backend.py`).
 """
 from __future__ import annotations
 
+import re
 from dataclasses import asdict, dataclass, field
 from typing import Any
 
-from .abilities import AbilityReader, with_accents
-from .ruleset import parse, render
-from .sources import Sources
+from .backend import GameText
+
+# A value in square brackets is a playtest value: the model reads «12 000 (provvisorio)».
+PLACEHOLDER = re.compile(r"\[(\d[\d.,\s]*)\](%?)")
 
 
 @dataclass
@@ -40,130 +44,112 @@ def _times(permille: int) -> str:
     return f"×{_num(permille / 1000)}" if permille % 1000 else f"×{permille // 1000}"
 
 
+def _plain(text: str) -> str:
+    """Markdown the model does not need (quotes and bold) removed, a bracketed value marked as provisional."""
+    text = text.replace("> ", "").replace("**", "")
+    return PLACEHOLDER.sub(lambda m: f"{m.group(1).strip()}{m.group(2)} (provvisorio)", text)
+
+
 # ---------------------------------------------------------------------------------------------- the ruleset
-_EXAMPLE = "> **Esempio.**"
-
-
-def split_examples(text: str) -> tuple[str, list[str]]:
-    """A rule's text without its «Esempio» blocks, and the blocks' text. An example is a quote line that starts with
-    «**Esempio.**», with the quote lines that follow it. They stay out of the text the model receives and out of the
-    search index: a worked example with numbers made the model work out the player's own case (measured
-    2026-11-29: the spill question passed 6/10 with the §9.6 example in the rule, 8/10 without it)."""
-    kept: list[str] = []
-    examples: list[str] = []
-    inside = False
-    for line in text.splitlines():
-        s = line.strip()
-        if s.startswith(_EXAMPLE):
-            examples.append(s[len(_EXAMPLE):].strip())
-            inside = True
-        elif inside and s.startswith(">"):
-            examples[-1] += " " + s.lstrip("> ").strip()
-        else:
-            inside = False
-            kept.append(line)
-    return "\n".join(kept).strip(), [e.replace("**", "") for e in examples]
-
-
-def ruleset_docs(src: Sources) -> tuple[list[RuleDoc], str]:
-    """The numbered rules, and the text of the Regole d'Oro (attached to every answer)."""
+def ruleset_docs(gt: GameText) -> tuple[list[RuleDoc], str]:
+    """The numbered rules, and the text of the Regole d'Oro (attached to a search on demand)."""
     docs: list[RuleDoc] = []
     golden: list[str] = []
-    v = src.ruleset_version
-    for r in parse(src.ruleset):
-        body, examples = split_examples(r.text)
-        text = render(body).replace("> ", "").replace("**", "")
-        if r.ref.startswith("0."):
-            n = r.ref.split(".", 1)[1]
-            title = f"Regola d'Oro {n}"
-            golden.append(f"{title}: {text}")
-            aliases = [r.ref, f"regola d'oro {n}"]
-        else:
-            title = f"§{r.ref} {r.heading}" if r.ref != "stato" else r.heading
-            aliases = [r.ref, f"§{r.ref}"]
-        docs.append(RuleDoc(f"§{r.ref}", title, "regola", f"regolamento §{r.ref}, v{v}", text, aliases, r.ref,
-                            r.parent, "provvisorio" in text, [render(e) for e in examples]))
+    v = gt.version
+    sections = gt.ruleset["sections"]
+    top = {s["number"]: f"{s['number']}. {s['title']}" for s in sections if s["parent"] is None}
+
+    if gt.ruleset.get("note"):
+        text = _plain(gt.ruleset["note"])
+        docs.append(RuleDoc("§stato", "Stato del regolamento", "regola", f"regolamento §stato, v{v}", text,
+                            ["stato", "§stato"], "stato", "Stato del regolamento", "provvisorio" in text))
+
+    for s in sections:
+        parent = top[s["parent"] or s["number"]]
+        rules = list(s["rules"])
+        # the «In breve» of a section is the text above its first item; a section without items has that and its own rule in one
+        own = next((r for r in rules if r["number"] == s["number"]), None)
+        if own:
+            rules.remove(own)
+        if s["summary"] or own:
+            brief = f"In breve: {s['summary']}" if s["summary"] else ""
+            text = _plain("\n\n".join(p for p in (brief, own["text"] if own else "") if p))
+            docs.append(RuleDoc(f"§{s['number']}", f"§{s['number']} {s['title']}", "regola", f"regolamento §{s['number']}, v{v}",
+                                text, [s["number"], f"§{s['number']}"], s["number"], parent, "provvisorio" in text,
+                                [_plain(e) for e in (own["examples"] if own else [])]))
+        for r in rules:
+            ref = r["number"]
+            text = _plain(r["text"])
+            if ref.startswith("0."):
+                n = ref.split(".", 1)[1]
+                title = f"Regola d'Oro {n}"
+                golden.append(f"{title}: {text}")
+                aliases = [ref, f"regola d'oro {n}"]
+            else:
+                title = f"§{ref} {s['title']}"
+                aliases = [ref, f"§{ref}"]
+            docs.append(RuleDoc(f"§{ref}", title, "regola", f"regolamento §{ref}, v{v}", text, aliases, ref, parent,
+                                "provvisorio" in text, [_plain(e) for e in r["examples"]]))
     return docs, "\n".join(golden)
 
 
 # ---------------------------------------------------------------------------------------------- glossary
-def glossary_docs(src: Sources, reader: AbilityReader) -> list[RuleDoc]:
+def _base_name(name: str) -> str:
+    """«Scudo {x}%» is the name on a card with its value; the glossary entry is «Scudo»."""
+    return re.sub(r"\s*\{\w+\}%?", "", name).strip()
+
+
+def glossary_docs(gt: GameText) -> list[RuleDoc]:
     docs: list[RuleDoc] = []
-    classes = src.data["vocab"].get("resolution_classes", {})
-    for file, kind, label in (("keyword", "parola_chiave", "parola chiave"), ("evolutions", "evoluzione", "Evoluzione")):
-        for aid, d in src.data[file].items():
-            if aid.startswith("_"):
-                continue
-            a = reader.definition(aid)
-            if a is None:
-                continue
-            name = with_accents(d["name"])
-            lines = [f"{a.name}: {a.text}{a.note()}"]
-            cls = classes.get(d.get("class", ""))
-            if cls:
-                lines.append(f"Tipo: {cls['name']}. {cls['description']}")
+    for entries, kind, label in ((gt.glossary["keywords"], "parola_chiave", "parola chiave"),
+                                 (gt.glossary["evolutions"], "evoluzione", "Evoluzione")):
+        for a in entries:
+            name = _base_name(gt.labels[a["nameKey"]])
+            lines = [f"{name}: {gt.label(a['textKey'], a['values'])}"]
+            if a.get("resolutionClass"):
+                c = a["resolutionClass"]
+                lines.append(f"Tipo: {gt.label(f'game.resolution_class.{c}.name')}. {gt.label(f'game.resolution_class.{c}.text')}")
             lines.append("I valori sono quelli di base (provvisori): una carta può scriverne altri, e vale quello "
                          "della carta.")
-            aliases = [aid, name, f"{label} {name}"]
-            docs.append(RuleDoc(aid, name, kind, f"{label} (dati di gioco)", "\n".join(lines), aliases,
-                                provisional=True))
-    for sid, s in src.data["synergies"].items():
-        if sid.startswith("_"):
-            continue
-        title = f"{s['suit']} {s['tier']}"
-        text = render(s.get("description", ""))
-        repl = [f"{r.split('_')[0].title()} {r.split('_')[1]}" for r in s.get("replaces", []) if "_" in r]
-        if repl:
-            text += f"\nMentre è attiva, {', '.join(repl)} smette di applicarsi."
-        aliases = [sid, title, f"{s['suit']} Tier {s['tier']}", f"sinergia {title}"]
-        docs.append(RuleDoc(sid, f"Sinergia {title}", "sinergia", "sinergia dei semi (dati di gioco)", text, aliases,
-                            provisional=True))
+            docs.append(RuleDoc(a["id"], name, kind, f"{label} (dati di gioco)", "\n".join(lines),
+                                [a["id"], name, f"{label} {name}"], provisional=True))
+    for s in gt.glossary["suitSynergies"]:
+        suit = gt.label(f"game.suit.{s['suit'].lower()}")
+        title = f"{suit} {s['tier']}"
+        text = gt.label(s["textKey"], s["values"])
+        replaced = [f"{gt.label('game.suit.' + r.split('_')[0].lower())} {r.split('_')[1]}" for r in s["replaces"] if "_" in r]
+        if replaced:
+            text += f"\nMentre è attiva, {', '.join(replaced)} smette di applicarsi."
+        docs.append(RuleDoc(s["id"], f"Sinergia {title}", "sinergia", "sinergia dei semi (dati di gioco)", text,
+                            [s["id"], title, f"{suit} Tier {s['tier']}", f"sinergia {title}"], provisional=True))
     return docs
 
 
 # ---------------------------------------------------------------------------------------------- balance values
-def values_docs(src: Sources, values: dict[str, Any]) -> list[RuleDoc]:
-    """The player-facing balance values, from the whitelist only. Groups without a renderer (a field added to the
-    whitelist later) still appear, as plain «campo: valore» lines."""
+def values_docs(gt: GameText) -> list[RuleDoc]:
+    """The public balance values of the glossary: the hands, the subfaction advantage, the starting life and the floor."""
+    g = gt.glossary
     docs: list[RuleDoc] = []
-    group = lambda prefix: {k[len(prefix) + 1:]: v for k, v in values.items() if k.startswith(prefix + ".")}
     src_label = "valori dei dati di gioco (provvisori)"
-    hands = group("hand_multipliers_permille")
-    if hands:
+    if g["handTypes"]:
         lines = []
-        for hand, pm in hands.items():
-            name = src.labels.get(f"game.hand_type.{hand.lower()}", hand)
+        for h in g["handTypes"]:
+            name = gt.label(h["labelKey"])
+            pm = h["multiplierPermille"]
             lines.append(f"- {name}: {_times(pm)} ({pm} per-mille)" if pm else f"- {name}: nessuno spill (moltiplicatore 0)")
         docs.append(RuleDoc("valori:mani", "Moltiplicatori dello spill per mano", "valori", src_label,
                             "Moltiplicatore del danno da traboccamento (spill) per mano di poker:\n" + "\n".join(lines),
                             ["moltiplicatori", "moltiplicatore spill"], provisional=True))
-    adv = group("subfaction_advantage_permille")
-    if adv:
+    if g["subfactionAdvantage"]:
         names = {"strong": "forte contro il difensore", "weak": "debole contro il difensore"}
-        lines = [f"- {names.get(k, k)}: ATK effettivo {_times(v)}" for k, v in adv.items()]
+        lines = [f"- {names.get(k, k)}: ATK effettivo {_times(v)}" for k, v in g["subfactionAdvantage"].items()]
         docs.append(RuleDoc("valori:vantaggio", "Vantaggio di sottofazione", "valori", src_label,
                             "Modificatore dell'attacco in base alle sottofazioni:\n" + "\n".join(lines),
                             ["vantaggio", "forte contro", "debole contro"], provisional=True))
-    g = group("globals")
-    lines = []
-    if "starting_life" in g:
-        lines.append(f"- Vita iniziale di ogni giocatore: {g['starting_life']}")
-    if "mitigation_floor_permille" in g:
-        pm = g["mitigation_floor_permille"]
-        lines.append(f"- Le riduzioni del danno non portano mai il danno sotto {_times(pm)} (al massimo "
-                     f"{_num((1000 - pm) / 10)}% di riduzione in tutto)")
-    if "mitigation_note" in g:
-        lines.append(f"- {with_accents(g['mitigation_note'])}")
-    lines += [f"- {k}: {v}" for k, v in g.items() if k not in ("starting_life", "mitigation_floor_permille", "mitigation_note")]
-    if values.get("status"):
-        lines.append(f"- Stato dei valori: {with_accents(str(values['status']))}")
-    if lines:
-        docs.append(RuleDoc("valori:generali", "Vita iniziale e riduzioni del danno", "valori", src_label,
-                            "\n".join(lines), ["vita iniziale", "punti vita", "riduzione del danno"], provisional=True))
-    known = ("hand_multipliers_permille", "subfaction_advantage_permille", "globals", "keywords", "evolutions",
-             "synergies", "ruleset_version", "status")
-    rest = {k: v for k, v in values.items() if k.split(".")[0] not in known}
-    if rest:
-        docs.append(RuleDoc("valori:altri", "Altri valori dei dati", "valori", src_label,
-                            "\n".join(f"- {k}: {v}" for k, v in rest.items()), provisional=True))
+    pm = g["mitigationFloorPermille"]
+    lines = [f"- Vita iniziale di ogni giocatore: {g['startingLife']}",
+             f"- Le riduzioni del danno non portano mai il danno sotto {_times(pm)} (al massimo "
+             f"{_num((1000 - pm) / 10)}% di riduzione in tutto)"]
+    docs.append(RuleDoc("valori:generali", "Vita iniziale e riduzioni del danno", "valori", src_label, "\n".join(lines),
+                        ["vita iniziale", "punti vita", "riduzione del danno"], provisional=True))
     return docs
