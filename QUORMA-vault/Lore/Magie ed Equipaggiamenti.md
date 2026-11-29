@@ -2,7 +2,7 @@
 tipo: lore
 categoria: ambientazione
 stato: Proposta
-fonte: regolamento v1.0-alpha (3.3, 3.4, 10), lore interna
+fonte: regolamento v1.0-alpha (4.3, 4.4, 10), lore interna
 ---
 
 # ✦ Magie ed Equipaggiamenti

@@ -129,7 +129,7 @@ public final class GameEngine {
         }
         if (input.rulesetHash().isPresent() && !input.rulesetHash().get().equals(rulesetHash)) {
             throw new MatchInputException("input.ruleset_hash: this engine plays the rule pack " + rulesetHash
-                    + ", got " + input.rulesetHash().get() + " (ruleset 12.6: a replay needs the same rules)");
+                    + ", got " + input.rulesetHash().get() + " (a replay needs the same rules: docs/rules/VERSIONING.md section 5)");
         }
         for (Side side : Side.values()) {
             MatchInput.Player player = input.player(side);

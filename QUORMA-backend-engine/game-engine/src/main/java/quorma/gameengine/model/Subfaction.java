@@ -1,6 +1,6 @@
 package quorma.gameengine.model;
 
-/** The eight subfactions (ruleset 2.2). {@link #dataName()} is the spelling used in {@code data/*.json}. */
+/** The eight subfactions (ruleset 3.2). {@link #dataName()} is the spelling used in {@code data/*.json}. */
 public enum Subfaction {
     ADATTATI("Adattati", Faction.RESISTENZA_UMANA),
     SPEZZASIGILLI("Spezzasigilli", Faction.RESISTENZA_UMANA),

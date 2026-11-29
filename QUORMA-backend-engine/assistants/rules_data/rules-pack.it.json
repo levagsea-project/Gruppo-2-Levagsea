@@ -3,14 +3,14 @@
  "format": 1,
  "stamp": "regolamento v1.0-alpha, dati del 2026-11-29",
  "ruleset_version": "1.0-alpha",
- "golden_rules": "Regola d'Oro 0: Il gioco non prevede decisioni da parte dei giocatori durante la partita. Il gioco è completamente deterministico e si svolgerà sempre allo stesso modo, a parità di mazzi e di seed (seme) casuale.\nRegola d'Oro 1: Se il testo di una carta contraddice il regolamento, il testo della carta ha la precedenza.\nRegola d'Oro 2: Quando vengono applicati più modificatori, quelli additivi vengono applicati per primi, poi quelli moltiplicativi in per-mille, infine il numero viene arrotondato per difetto all'intero più vicino. Se un effetto deve impostare un valore, viene applicato dopo tutti i modificatori. Se più effetti impostassero lo stesso valore, l'effetto che si verifica per ultimo sostituisce quello precedente.",
+ "golden_rules": "Regola d'Oro 0: Nessuna decisione. Durante la partita i giocatori non prendono decisioni. Il gioco è deterministico: con gli stessi mazzi e lo stesso seme casuale (seed) la partita si svolge sempre allo stesso modo.\nRegola d'Oro 1: Prima la carta. Se il testo di una carta contraddice il regolamento, vale il testo della carta.\nRegola d'Oro 2: Ordine dei modificatori. Quando più modificatori cambiano lo stesso numero, prima si applicano quelli additivi (come +600), poi quelli moltiplicativi (come ×1,1, calcolati in per-mille: vedi 13.1), infine il risultato si arrotonda per difetto all'intero. Un effetto che imposta un valore si applica dopo tutti i modificatori. Se più effetti impostano lo stesso valore, vale l'ultimo che si è verificato.",
  "documents": [
   {
    "id": "§stato",
    "title": "Stato del regolamento",
    "kind": "regola",
    "source": "regolamento §stato, v1.0-alpha",
-   "text": "Stato: in sviluppo, non rilasciato. La versione 1.0 è la versione di rilascio: fino ad allora regole, dati e motore possono cambiare. I numeri tra parentesi quadre sono segnaposto da impostare in fase di playtesting.",
+   "text": "Stato: in sviluppo, non rilasciato. La versione 1.0 sarà la versione di rilascio: fino ad allora regole, dati e motore possono cambiare. Dopo il rilascio ogni versione resterà immutabile (vedi 13). I numeri tra parentesi quadre sono provvisori: verranno fissati con il playtesting.",
    "aliases": [
     "stato",
     "§stato"
@@ -20,11 +20,25 @@
    "provisional": false
   },
   {
+   "id": "§0",
+   "title": "§0 Regole d'Oro",
+   "kind": "regola",
+   "source": "regolamento §0, v1.0-alpha",
+   "text": "In breve: durante la partita nessuno prende decisioni, il testo di una carta conta più del regolamento e i numeri si calcolano sempre nello stesso ordine.",
+   "aliases": [
+    "0",
+    "§0"
+   ],
+   "ref": "0",
+   "section": "0. Regole d'Oro",
+   "provisional": false
+  },
+  {
    "id": "§0.0",
    "title": "Regola d'Oro 0",
    "kind": "regola",
    "source": "regolamento §0.0, v1.0-alpha",
-   "text": "Il gioco non prevede decisioni da parte dei giocatori durante la partita. Il gioco è completamente deterministico e si svolgerà sempre allo stesso modo, a parità di mazzi e di seed (seme) casuale.",
+   "text": "Nessuna decisione. Durante la partita i giocatori non prendono decisioni. Il gioco è deterministico: con gli stessi mazzi e lo stesso seme casuale (seed) la partita si svolge sempre allo stesso modo.",
    "aliases": [
     "0.0",
     "regola d'oro 0"
@@ -38,7 +52,7 @@
    "title": "Regola d'Oro 1",
    "kind": "regola",
    "source": "regolamento §0.1, v1.0-alpha",
-   "text": "Se il testo di una carta contraddice il regolamento, il testo della carta ha la precedenza.",
+   "text": "Prima la carta. Se il testo di una carta contraddice il regolamento, vale il testo della carta.",
    "aliases": [
     "0.1",
     "regola d'oro 1"
@@ -52,7 +66,7 @@
    "title": "Regola d'Oro 2",
    "kind": "regola",
    "source": "regolamento §0.2, v1.0-alpha",
-   "text": "Quando vengono applicati più modificatori, quelli additivi vengono applicati per primi, poi quelli moltiplicativi in per-mille, infine il numero viene arrotondato per difetto all'intero più vicino. Se un effetto deve impostare un valore, viene applicato dopo tutti i modificatori. Se più effetti impostassero lo stesso valore, l'effetto che si verifica per ultimo sostituisce quello precedente.",
+   "text": "Ordine dei modificatori. Quando più modificatori cambiano lo stesso numero, prima si applicano quelli additivi (come +600), poi quelli moltiplicativi (come ×1,1, calcolati in per-mille: vedi 13.1), infine il risultato si arrotonda per difetto all'intero. Un effetto che imposta un valore si applica dopo tutti i modificatori. Se più effetti impostano lo stesso valore, vale l'ultimo che si è verificato.",
    "aliases": [
     "0.2",
     "regola d'oro 2"
@@ -63,441 +77,693 @@
   },
   {
    "id": "§1",
-   "title": "§1 Obiettivi",
+   "title": "§1 La partita in breve",
    "kind": "regola",
    "source": "regolamento §1, v1.0-alpha",
-   "text": "Ridurre la vita del proprio avversario a 0 o meno, oppure lasciarlo senza creature.",
+   "text": "In breve: una pagina per capire come gira una partita. Le regole precise sono nelle sezioni che seguono.",
    "aliases": [
     "1",
     "§1"
    ],
    "ref": "1",
-   "section": "1. Obiettivi",
+   "section": "1. La partita in breve",
+   "provisional": false
+  },
+  {
+   "id": "§1.1",
+   "title": "§1.1 La partita in breve",
+   "kind": "regola",
+   "source": "regolamento §1.1, v1.0-alpha",
+   "text": "Obiettivo. Vinci se porti la vita dell'avversario a 0 o meno, oppure se lo lasci senza creature in gioco (vedi 11).",
+   "aliases": [
+    "1.1",
+    "§1.1"
+   ],
+   "ref": "1.1",
+   "section": "1. La partita in breve",
+   "provisional": false
+  },
+  {
+   "id": "§1.2",
+   "title": "§1.2 La partita in breve",
+   "kind": "regola",
+   "source": "regolamento §1.2, v1.0-alpha",
+   "text": "Il tavolo. Ogni giocatore ha un mazzo di 32 carte e 5 corsie, una accanto all'altra. Ogni corsia ospita una creatura. Le magie e gli equipaggiamenti non occupano corsie: hanno effetto appena vengono pescati.",
+   "aliases": [
+    "1.2",
+    "§1.2"
+   ],
+   "ref": "1.2",
+   "section": "1. La partita in breve",
+   "provisional": false
+  },
+  {
+   "id": "§1.3",
+   "title": "§1.3 La partita in breve",
+   "kind": "regola",
+   "source": "regolamento §1.3, v1.0-alpha",
+   "text": "Il turno. I due giocatori giocano ogni turno insieme, in cinque fasi:\n1. Valutazione: le creature in gioco di ogni giocatore formano una mano di poker. La mano decide quali creature attaccano e quanto vale il danno che arriva al giocatore avversario.\n2. Dichiarazione: ogni creatura che attacca sceglie il bersaglio, di solito la creatura nella corsia di fronte.\n3. Combattimento: le creature colpiscono. Quando un colpo uccide il bersaglio, il danno in eccesso passa alla vita dell'avversario (lo spill), moltiplicato in base alla mano.\n4. Rifornimento: le creature distrutte lasciano il tavolo e le corsie vuote si riempiono pescando dal mazzo.\n5. Fine del turno: si controlla se qualcuno ha perso.",
+   "aliases": [
+    "1.3",
+    "§1.3"
+   ],
+   "ref": "1.3",
+   "section": "1. La partita in breve",
+   "provisional": false
+  },
+  {
+   "id": "§1.4",
+   "title": "§1.4 La partita in breve",
+   "kind": "regola",
+   "source": "regolamento §1.4, v1.0-alpha",
+   "text": "Come leggere il regolamento. Ogni sezione si apre con un riassunto «In breve»; valgono le regole numerate che lo seguono. Le parole del gioco sono spiegate nel Glossario (2). Gli esempi aiutano a capire, ma non aggiungono regole.",
+   "aliases": [
+    "1.4",
+    "§1.4"
+   ],
+   "ref": "1.4",
+   "section": "1. La partita in breve",
+   "provisional": false
+  },
+  {
+   "id": "§2",
+   "title": "§2 Glossario",
+   "kind": "regola",
+   "source": "regolamento §2, v1.0-alpha",
+   "text": "In breve: le parole che il regolamento usa con un significato preciso.",
+   "aliases": [
+    "2",
+    "§2"
+   ],
+   "ref": "2",
+   "section": "2. Glossario",
    "provisional": false
   },
   {
    "id": "§2.1",
-   "title": "§2.1 Fazioni",
+   "title": "§2.1 Glossario",
    "kind": "regola",
    "source": "regolamento §2.1, v1.0-alpha",
-   "text": "Ci sono due fazioni nel gioco: la Resistenza Umana e le Potenze Artificiali. Ogni fazione ha il proprio pool unico di carte.",
+   "text": "Corsia: uno dei 5 spazi di un giocatore, numerati da 1 a 5 da sinistra a destra. Ogni corsia contiene al massimo una creatura. Le corsie dei due giocatori sono una di fronte all'altra: la corsia 3 di un giocatore è opposta alla corsia 3 dell'altro.",
    "aliases": [
     "2.1",
     "§2.1"
    ],
    "ref": "2.1",
-   "section": "2. Fazioni",
+   "section": "2. Glossario",
    "provisional": false
   },
   {
    "id": "§2.2",
-   "title": "§2.2 Fazioni",
+   "title": "§2.2 Glossario",
    "kind": "regola",
    "source": "regolamento §2.2, v1.0-alpha",
-   "text": "Ogni fazione è divisa in sottofazioni. Ogni carta creatura appartiene a una sottofazione. Le sottofazioni sono le seguenti:\n- Resistenza Umana:\n    - Adattati\n    - Spezzasigilli\n    - Portanome\n    - Segnaterra\n- Potenze Artificiali:\n    - SEKTAC / Senzaeco\n    - MEROZYN / Franti\n    - EFFRIX / Malscritti\n    - YLMOR / Incompiuti",
+   "text": "In gioco: in una corsia di uno dei due giocatori. Se un effetto dice «tua» o «dell'avversario», conta solo quel giocatore.",
    "aliases": [
     "2.2",
     "§2.2"
    ],
    "ref": "2.2",
-   "section": "2. Fazioni",
+   "section": "2. Glossario",
    "provisional": false
   },
   {
    "id": "§2.3",
-   "title": "§2.3 Fazioni",
+   "title": "§2.3 Glossario",
    "kind": "regola",
    "source": "regolamento §2.3, v1.0-alpha",
-   "text": "Ogni carta creatura appartiene a un seme. I semi sono condivisi tra le fazioni. Ci sono quattro semi nel gioco:\n- Vincolo\n- Frattura\n- Spira\n- Vestigio",
+   "text": "Adiacente: due creature dello stesso giocatore sono adiacenti se i numeri delle loro corsie differiscono esattamente di 1. Le corsie 1 e 5 non sono adiacenti.",
    "aliases": [
     "2.3",
     "§2.3"
    ],
    "ref": "2.3",
-   "section": "2. Fazioni",
+   "section": "2. Glossario",
    "provisional": false
   },
   {
    "id": "§2.4",
-   "title": "§2.4 Fazioni",
+   "title": "§2.4 Glossario",
    "kind": "regola",
    "source": "regolamento §2.4, v1.0-alpha",
-   "text": "Ogni sottofazione è forte contro una sottofazione e debole contro un'altra. Le relazioni sono reciproche e formano due cicli tematici: il Ciclo del Mondo e il Ciclo dell'Identità (nomi del dossier lore). Le relazioni sono le seguenti:\n\n| Sottofazione | Forte Contro | Debole Contro |\n|---|---|---|\n| Adattati | MEROZYN | EFFRIX |\n| Spezzasigilli | SEKTAC | YLMOR |\n| Portanome | EFFRIX | MEROZYN |\n| Segnaterra | YLMOR | SEKTAC |\n| SEKTAC | Segnaterra | Spezzasigilli |\n| MEROZYN | Portanome | Adattati |\n| EFFRIX | Adattati | Portanome |\n| YLMOR | Spezzasigilli | Segnaterra |",
+   "text": "Attaccante: una creatura scelta dalla mano di poker per attaccare in questo turno (7.3). Una creatura non attaccante è ogni altra creatura dello stesso giocatore.",
    "aliases": [
     "2.4",
     "§2.4"
    ],
    "ref": "2.4",
-   "section": "2. Fazioni",
+   "section": "2. Glossario",
    "provisional": false
   },
   {
-   "id": "§3.1.1",
-   "title": "§3.1.1 Mazzo",
+   "id": "§2.5",
+   "title": "§2.5 Glossario",
    "kind": "regola",
-   "source": "regolamento §3.1.1, v1.0-alpha",
+   "source": "regolamento §2.5, v1.0-alpha",
+   "text": "ATK (Attacco): quanto colpisce una creatura. L'ATK base è quello stampato sulla carta; l'ATK attuale è l'ATK base con i modificatori in vigore (4.2); l'ATK effettivo è l'ATK attuale con il vantaggio di sottofazione (9.1).",
+   "aliases": [
+    "2.5",
+    "§2.5"
+   ],
+   "ref": "2.5",
+   "section": "2. Glossario",
+   "provisional": false
+  },
+  {
+   "id": "§2.6",
+   "title": "§2.6 Glossario",
+   "kind": "regola",
+   "source": "regolamento §2.6, v1.0-alpha",
+   "text": "DEF (Difesa): la salute di una creatura. La DEF base è la DEF stampata sulla carta, più gli effetti che aumentano la DEF base. La DEF attuale è quella che resta dopo i danni subiti.",
+   "aliases": [
+    "2.6",
+    "§2.6"
+   ],
+   "ref": "2.6",
+   "section": "2. Glossario",
+   "provisional": false
+  },
+  {
+   "id": "§2.7",
+   "title": "§2.7 Glossario",
+   "kind": "regola",
+   "source": "regolamento §2.7, v1.0-alpha",
+   "text": "Distrutta: una creatura con DEF 0 o meno. Resta nella sua corsia, segnata come distrutta, fino al Rifornimento. Una creatura distrutta non attacca più, non può essere scelta come bersaglio e non dà né riceve effetti, a meno che un effetto non dica il contrario.",
+   "aliases": [
+    "2.7",
+    "§2.7"
+   ],
+   "ref": "2.7",
+   "section": "2. Glossario",
+   "provisional": false
+  },
+  {
+   "id": "§2.8",
+   "title": "§2.8 Glossario",
+   "kind": "regola",
+   "source": "regolamento §2.8, v1.0-alpha",
+   "text": "Mano: la mano di poker formata dalle creature in gioco di un giocatore durante la Valutazione (7).",
+   "aliases": [
+    "2.8",
+    "§2.8"
+   ],
+   "ref": "2.8",
+   "section": "2. Glossario",
+   "provisional": false
+  },
+  {
+   "id": "§2.9",
+   "title": "§2.9 Glossario",
+   "kind": "regola",
+   "source": "regolamento §2.9, v1.0-alpha",
+   "text": "Spill (traboccamento): il danno in eccesso di un colpo che uccide, che passa alla vita del giocatore avversario dopo essere stato moltiplicato per il moltiplicatore della mano (9.6).",
+   "aliases": [
+    "2.9",
+    "§2.9"
+   ],
+   "ref": "2.9",
+   "section": "2. Glossario",
+   "provisional": false
+  },
+  {
+   "id": "§2.10",
+   "title": "§2.10 Glossario",
+   "kind": "regola",
+   "source": "regolamento §2.10, v1.0-alpha",
+   "text": "Tier: il livello di rarità di una creatura, che dipende dal suo rango (4.2).",
+   "aliases": [
+    "2.10",
+    "§2.10"
+   ],
+   "ref": "2.10",
+   "section": "2. Glossario",
+   "provisional": false
+  },
+  {
+   "id": "§2.11",
+   "title": "§2.11 Glossario",
+   "kind": "regola",
+   "source": "regolamento §2.11, v1.0-alpha",
+   "text": "Parola chiave: una regola con un nome, stampata sulla carta (per esempio Scudo o Letale).",
+   "aliases": [
+    "2.11",
+    "§2.11"
+   ],
+   "ref": "2.11",
+   "section": "2. Glossario",
+   "provisional": false
+  },
+  {
+   "id": "§2.12",
+   "title": "§2.12 Glossario",
+   "kind": "regola",
+   "source": "regolamento §2.12, v1.0-alpha",
+   "text": "Evoluzione: un effetto che una creatura di qualsiasi seme può avere. Dà alla creatura un effetto in più quando viene innescato (4.2).",
+   "aliases": [
+    "2.12",
+    "§2.12"
+   ],
+   "ref": "2.12",
+   "section": "2. Glossario",
+   "provisional": false
+  },
+  {
+   "id": "§2.13",
+   "title": "§2.13 Glossario",
+   "kind": "regola",
+   "source": "regolamento §2.13, v1.0-alpha",
+   "text": "Pila: l'elenco degli effetti innescati in attesa di risolversi (12).",
+   "aliases": [
+    "2.13",
+    "§2.13"
+   ],
+   "ref": "2.13",
+   "section": "2. Glossario",
+   "provisional": false
+  },
+  {
+   "id": "§2.14",
+   "title": "§2.14 Glossario",
+   "kind": "regola",
+   "source": "regolamento §2.14, v1.0-alpha",
+   "text": "Giocatore A e giocatore B: il giocatore A è quello che ha avviato la partita, il giocatore B è l'altro. Servono solo a decidere l'ordine quando tutto il resto è pari.",
+   "aliases": [
+    "2.14",
+    "§2.14"
+   ],
+   "ref": "2.14",
+   "section": "2. Glossario",
+   "provisional": false
+  },
+  {
+   "id": "§3",
+   "title": "§3 Fazioni, sottofazioni e semi",
+   "kind": "regola",
+   "source": "regolamento §3, v1.0-alpha",
+   "text": "In breve: due fazioni, ognuna con quattro sottofazioni. Ogni sottofazione è forte contro una sottofazione e debole contro un'altra. I quattro semi sono comuni alle due fazioni.",
+   "aliases": [
+    "3",
+    "§3"
+   ],
+   "ref": "3",
+   "section": "3. Fazioni, sottofazioni e semi",
+   "provisional": false
+  },
+  {
+   "id": "§3.1",
+   "title": "§3.1 Fazioni, sottofazioni e semi",
+   "kind": "regola",
+   "source": "regolamento §3.1, v1.0-alpha",
+   "text": "Ci sono due fazioni: la Resistenza Umana e le Potenze Artificiali. Ogni fazione ha il proprio insieme (pool) di carte.",
+   "aliases": [
+    "3.1",
+    "§3.1"
+   ],
+   "ref": "3.1",
+   "section": "3. Fazioni, sottofazioni e semi",
+   "provisional": false
+  },
+  {
+   "id": "§3.2",
+   "title": "§3.2 Fazioni, sottofazioni e semi",
+   "kind": "regola",
+   "source": "regolamento §3.2, v1.0-alpha",
+   "text": "Ogni fazione è divisa in quattro sottofazioni, e ogni creatura appartiene a una sottofazione:\n- Resistenza Umana: Adattati, Spezzasigilli, Portanome, Segnaterra.\n- Potenze Artificiali: SEKTAC (Senzaeco), MEROZYN (Franti), EFFRIX (Malscritti), YLMOR (Incompiuti).",
+   "aliases": [
+    "3.2",
+    "§3.2"
+   ],
+   "ref": "3.2",
+   "section": "3. Fazioni, sottofazioni e semi",
+   "provisional": false
+  },
+  {
+   "id": "§3.3",
+   "title": "§3.3 Fazioni, sottofazioni e semi",
+   "kind": "regola",
+   "source": "regolamento §3.3, v1.0-alpha",
+   "text": "Ogni creatura appartiene anche a un seme. I semi sono quattro e sono comuni alle due fazioni: Vincolo, Frattura, Spira e Vestigio. I semi contano per la mano di poker (7.1) e per le sinergie dei semi (7.4).",
+   "aliases": [
+    "3.3",
+    "§3.3"
+   ],
+   "ref": "3.3",
+   "section": "3. Fazioni, sottofazioni e semi",
+   "provisional": false
+  },
+  {
+   "id": "§3.4",
+   "title": "§3.4 Fazioni, sottofazioni e semi",
+   "kind": "regola",
+   "source": "regolamento §3.4, v1.0-alpha",
+   "text": "Ogni sottofazione è forte contro una sottofazione e debole contro un'altra; il vantaggio cambia l'ATK effettivo (9.1). Le relazioni sono reciproche: se A è forte contro B, B è debole contro A. Formano due cicli, in cui ogni sottofazione è forte contro la successiva:\n- Ciclo del Mondo: Spezzasigilli → SEKTAC → Segnaterra → YLMOR → di nuovo Spezzasigilli.\n- Ciclo dell'Identità: EFFRIX → Adattati → MEROZYN → Portanome → di nuovo EFFRIX.\n\n| Sottofazione | Forte contro | Debole contro |\n|---|---|---|\n| Adattati | MEROZYN | EFFRIX |\n| Spezzasigilli | SEKTAC | YLMOR |\n| Portanome | EFFRIX | MEROZYN |\n| Segnaterra | YLMOR | SEKTAC |\n| SEKTAC | Segnaterra | Spezzasigilli |\n| MEROZYN | Portanome | Adattati |\n| EFFRIX | Adattati | Portanome |\n| YLMOR | Spezzasigilli | Segnaterra |",
+   "aliases": [
+    "3.4",
+    "§3.4"
+   ],
+   "ref": "3.4",
+   "section": "3. Fazioni, sottofazioni e semi",
+   "provisional": false
+  },
+  {
+   "id": "§4",
+   "title": "§4 Carte",
+   "kind": "regola",
+   "source": "regolamento §4, v1.0-alpha",
+   "text": "In breve: ci sono tre tipi di carte. Le creature stanno nelle corsie e combattono; le magie e gli equipaggiamenti hanno effetto appena vengono pescati.",
+   "aliases": [
+    "4",
+    "§4"
+   ],
+   "ref": "4",
+   "section": "4. Carte",
+   "provisional": false
+  },
+  {
+   "id": "§4.1.1",
+   "title": "§4.1.1 Mazzo",
+   "kind": "regola",
+   "source": "regolamento §4.1.1, v1.0-alpha",
    "text": "Un mazzo ha esattamente 32 carte.",
    "aliases": [
-    "3.1.1",
-    "§3.1.1"
+    "4.1.1",
+    "§4.1.1"
    ],
-   "ref": "3.1.1",
-   "section": "3. Carte",
+   "ref": "4.1.1",
+   "section": "4. Carte",
    "provisional": false
   },
   {
-   "id": "§3.1.2",
-   "title": "§3.1.2 Mazzo",
+   "id": "§4.1.2",
+   "title": "§4.1.2 Mazzo",
    "kind": "regola",
-   "source": "regolamento §3.1.2, v1.0-alpha",
-   "text": "Un mazzo è costruito da esattamente un pool di una fazione principale.",
+   "source": "regolamento §4.1.2, v1.0-alpha",
+   "text": "Tutte le carte di un mazzo vengono dal pool di una sola fazione, la fazione principale.",
    "aliases": [
-    "3.1.2",
-    "§3.1.2"
+    "4.1.2",
+    "§4.1.2"
    ],
-   "ref": "3.1.2",
-   "section": "3. Carte",
+   "ref": "4.1.2",
+   "section": "4. Carte",
    "provisional": false
   },
   {
-   "id": "§3.1.3",
-   "title": "§3.1.3 Mazzo",
+   "id": "§4.1.3",
+   "title": "§4.1.3 Mazzo",
    "kind": "regola",
-   "source": "regolamento §3.1.3, v1.0-alpha",
-   "text": "A seconda della fazione principale, un mazzo deve rispettare i seguenti limiti:\n\n| Fazione Principale | Creature | Magie/Equipaggiamenti |\n|---|---|---|\n| Resistenza Umana | 20-23 | 9-12 |\n| Potenze Artificiali | 24-27 | 5-8 |",
+   "source": "regolamento §4.1.3, v1.0-alpha",
+   "text": "La fazione principale decide quante creature e quante magie ed equipaggiamenti contiene il mazzo:\n\n| Fazione principale | Creature | Magie ed equipaggiamenti |\n|---|---|---|\n| Resistenza Umana | 20-23 | 9-12 |\n| Potenze Artificiali | 24-27 | 5-8 |",
    "aliases": [
-    "3.1.3",
-    "§3.1.3"
+    "4.1.3",
+    "§4.1.3"
    ],
-   "ref": "3.1.3",
-   "section": "3. Carte",
+   "ref": "4.1.3",
+   "section": "4. Carte",
    "provisional": false
   },
   {
-   "id": "§3.1.4",
-   "title": "§3.1.4 Mazzo",
+   "id": "§4.1.4",
+   "title": "§4.1.4 Mazzo",
    "kind": "regola",
-   "source": "regolamento §3.1.4, v1.0-alpha",
-   "text": "Un mazzo contiene al massimo una carta creatura per ogni combinazione di rango e seme.",
+   "source": "regolamento §4.1.4, v1.0-alpha",
+   "text": "Un mazzo non può avere due creature dello stesso rango e dello stesso seme: al massimo una creatura per ogni combinazione di rango e seme (per esempio, un solo 7 di Spira).",
    "aliases": [
-    "3.1.4",
-    "§3.1.4"
+    "4.1.4",
+    "§4.1.4"
    ],
-   "ref": "3.1.4",
-   "section": "3. Carte",
+   "ref": "4.1.4",
+   "section": "4. Carte",
    "provisional": false
   },
   {
-   "id": "§3.1.5",
-   "title": "§3.1.5 Mazzo",
+   "id": "§4.1.5",
+   "title": "§4.1.5 Mazzo",
    "kind": "regola",
-   "source": "regolamento §3.1.5, v1.0-alpha",
-   "text": "Un mazzo può contenere solo una singola copia di ogni carta magia o equipaggiamento.",
+   "source": "regolamento §4.1.5, v1.0-alpha",
+   "text": "Un mazzo contiene al massimo una copia di ogni magia e di ogni equipaggiamento.",
    "aliases": [
-    "3.1.5",
-    "§3.1.5"
+    "4.1.5",
+    "§4.1.5"
    ],
-   "ref": "3.1.5",
-   "section": "3. Carte",
+   "ref": "4.1.5",
+   "section": "4. Carte",
    "provisional": false
   },
   {
-   "id": "§3.2.1",
-   "title": "§3.2.1 Carte Creatura",
+   "id": "§4.2.1",
+   "title": "§4.2.1 Creature",
    "kind": "regola",
-   "source": "regolamento §3.2.1, v1.0-alpha",
-   "text": "Una carta creatura ha i seguenti attributi:\n- Nome\n- Fazione (Resistenza Umana o Potenze Artificiali)\n- Sottofazione\n- Rango (Asso, 2, 3, 4, 5, 6, 7, 8, 9, 10, Jack, Queen, King)\n- Seme (Vincolo, Frattura, Spira, Vestigio)\n- Attacco (ATK)\n- Difesa (DEF)\n- Abilità Speciale (se presente)",
+   "source": "regolamento §4.2.1, v1.0-alpha",
+   "text": "Una creatura ha questi attributi:\n- Nome\n- Fazione (Resistenza Umana o Potenze Artificiali)\n- Sottofazione\n- Rango: Asso, 2, 3, 4, 5, 6, 7, 8, 9, 10, Jack, Queen, King\n- Seme: Vincolo, Frattura, Spira o Vestigio\n- Attacco (ATK) e Difesa (DEF)\n- Abilità (se ne ha)",
    "aliases": [
-    "3.2.1",
-    "§3.2.1"
+    "4.2.1",
+    "§4.2.1"
    ],
-   "ref": "3.2.1",
-   "section": "3. Carte",
+   "ref": "4.2.1",
+   "section": "4. Carte",
    "provisional": false
   },
   {
-   "id": "§3.2.2",
-   "title": "§3.2.2 Carte Creatura",
+   "id": "§4.2.2",
+   "title": "§4.2.2 Creature",
    "kind": "regola",
-   "source": "regolamento §3.2.2, v1.0-alpha",
-   "text": "Ogni carta ha un livello di rarità. Il Tier (livello) della carta è determinato dal suo rango:\n- 2-6: Tier 1\n- 7-10: Tier 2\n- Jack, Queen, King: Tier 3\n- Asso: Tier 4\nIl Tier non ha effetto sulle statistiche o sulla forza della carta, ma le carte di Tier più alto hanno un impatto maggiore sul gameplay e hanno più probabilità di avere abilità speciali.",
+   "source": "regolamento §4.2.2, v1.0-alpha",
+   "text": "Il Tier (livello di rarità) di una creatura dipende dal suo rango:\n- Tier 1: dal 2 al 6\n- Tier 2: dal 7 al 10\n- Tier 3: Jack, Queen, King\n- Tier 4: Asso\nIl Tier non cambia le statistiche e non rende una carta più forte di per sé, ma le carte di Tier più alto hanno più peso sul gioco e hanno più spesso abilità.",
    "aliases": [
-    "3.2.2",
-    "§3.2.2"
+    "4.2.2",
+    "§4.2.2"
    ],
-   "ref": "3.2.2",
-   "section": "3. Carte",
+   "ref": "4.2.2",
+   "section": "4. Carte",
    "provisional": false
   },
   {
-   "id": "§3.2.3",
-   "title": "§3.2.3 Carte Creatura",
+   "id": "§4.2.3",
+   "title": "§4.2.3 Creature",
    "kind": "regola",
-   "source": "regolamento §3.2.3, v1.0-alpha",
-   "text": "L'Attacco base non cambia mai. L'Attacco attuale di una creatura è pari al suo Attacco base più eventuali modificatori, nell'ordine indicato dalle Regole d'Oro.",
+   "source": "regolamento §4.2.3, v1.0-alpha",
+   "text": "L'ATK base non cambia mai. L'ATK attuale è l'ATK base più i modificatori in vigore, applicati nell'ordine della Regola d'Oro 2.",
    "aliases": [
-    "3.2.3",
-    "§3.2.3"
+    "4.2.3",
+    "§4.2.3"
    ],
-   "ref": "3.2.3",
-   "section": "3. Carte",
+   "ref": "4.2.3",
+   "section": "4. Carte",
    "provisional": false
   },
   {
-   "id": "§3.2.4",
-   "title": "§3.2.4 Carte Creatura",
+   "id": "§4.2.4",
+   "title": "§4.2.4 Creature",
    "kind": "regola",
-   "source": "regolamento §3.2.4, v1.0-alpha",
-   "text": "L'Attacco non può mai scendere sotto 0. Se l'Attacco di una creatura viene ridotto a 0, può comunque attaccare ma non infliggerà alcun danno.",
+   "source": "regolamento §4.2.4, v1.0-alpha",
+   "text": "L'ATK attuale non scende mai sotto 0. Una creatura con ATK 0 attacca comunque, ma non infligge danni.",
    "aliases": [
-    "3.2.4",
-    "§3.2.4"
+    "4.2.4",
+    "§4.2.4"
    ],
-   "ref": "3.2.4",
-   "section": "3. Carte",
+   "ref": "4.2.4",
+   "section": "4. Carte",
    "provisional": false
   },
   {
-   "id": "§3.2.5",
-   "title": "§3.2.5 Carte Creatura",
+   "id": "§4.2.5",
+   "title": "§4.2.5 Creature",
    "kind": "regola",
-   "source": "regolamento §3.2.5, v1.0-alpha",
-   "text": "La Difesa è la salute di una creatura. Quando una creatura subisce danni, la sua Difesa viene ridotta della quantità di danni subiti.",
+   "source": "regolamento §4.2.5, v1.0-alpha",
+   "text": "Quando una creatura subisce danni, la sua DEF scende della stessa quantità. I danni restano da un turno all'altro: la DEF non torna al valore pieno da sola.",
    "aliases": [
-    "3.2.5",
-    "§3.2.5"
+    "4.2.5",
+    "§4.2.5"
    ],
-   "ref": "3.2.5",
-   "section": "3. Carte",
+   "ref": "4.2.5",
+   "section": "4. Carte",
    "provisional": false
   },
   {
-   "id": "§3.2.6",
-   "title": "§3.2.6 Carte Creatura",
+   "id": "§4.2.6",
+   "title": "§4.2.6 Creature",
    "kind": "regola",
-   "source": "regolamento §3.2.6, v1.0-alpha",
-   "text": "Se la Difesa di una creatura raggiunge 0 o meno, viene distrutta e sarà scartata durante la fase di Rifornimento. I danni rimangono tra i turni, riducendo permanentemente la Difesa della creatura. Una creatura distrutta resta nella sua corsia, contrassegnata come distrutta, fino al Rifornimento: non può essere scelta come bersaglio, a meno che un effetto non lo permetta.",
+   "source": "regolamento §4.2.6, v1.0-alpha",
+   "text": "Quando la DEF di una creatura arriva a 0 o meno, la creatura è distrutta. Resta nella sua corsia, segnata come distrutta, fino al Rifornimento, quando va negli scarti. Nel frattempo non può essere scelta come bersaglio, a meno che un effetto non lo permetta.",
    "aliases": [
-    "3.2.6",
-    "§3.2.6"
+    "4.2.6",
+    "§4.2.6"
    ],
-   "ref": "3.2.6",
-   "section": "3. Carte",
+   "ref": "4.2.6",
+   "section": "4. Carte",
    "provisional": false
   },
   {
-   "id": "§3.2.7",
-   "title": "§3.2.7 Carte Creatura",
+   "id": "§4.2.7",
+   "title": "§4.2.7 Creature",
    "kind": "regola",
-   "source": "regolamento §3.2.7, v1.0-alpha",
-   "text": "Se una creatura viene curata, la sua Difesa aumenta della quantità di cura. La cura non può mai portare la Difesa al di sopra della DEF base della creatura (la sua DEF stampata). Un effetto che aumenta la DEF base di una creatura aumenta la Difesa massima che può avere, ma non la cura.",
+   "source": "regolamento §4.2.7, v1.0-alpha",
+   "text": "Una cura aumenta la DEF di una creatura della quantità indicata, ma mai oltre la sua DEF base. Una creatura distrutta non viene curata. Un effetto che aumenta la DEF base alza il massimo a cui si può arrivare con le cure, ma da solo non cura. Un effetto che aumenta la DEF senza essere una cura può portarla oltre la DEF base.",
    "aliases": [
-    "3.2.7",
-    "§3.2.7"
+    "4.2.7",
+    "§4.2.7"
    ],
-   "ref": "3.2.7",
-   "section": "3. Carte",
+   "ref": "4.2.7",
+   "section": "4. Carte",
    "provisional": false
   },
   {
-   "id": "§3.2.8",
-   "title": "§3.2.8 Carte Creatura",
+   "id": "§4.2.8",
+   "title": "§4.2.8 Creature",
    "kind": "regola",
-   "source": "regolamento §3.2.8, v1.0-alpha",
-   "text": "Una creatura può avere effetti keyword. Una keyword è una regola con un nome stampata sulla carta.",
+   "source": "regolamento §4.2.8, v1.0-alpha",
+   "text": "Una creatura può avere parole chiave. Una parola chiave è una regola con un nome stampata sulla carta.",
    "aliases": [
-    "3.2.8",
-    "§3.2.8"
+    "4.2.8",
+    "§4.2.8"
    ],
-   "ref": "3.2.8",
-   "section": "3. Carte",
+   "ref": "4.2.8",
+   "section": "4. Carte",
    "provisional": false
   },
   {
-   "id": "§3.2.9",
-   "title": "§3.2.9 Carte Creatura",
+   "id": "§4.2.9",
+   "title": "§4.2.9 Creature",
    "kind": "regola",
-   "source": "regolamento §3.2.9, v1.0-alpha",
-   "text": "Un effetto Evoluzione è un effetto che può essere applicato a qualsiasi creatura, qualunque sia il suo seme. Conferisce alla creatura un effetto extra se la sua condizione di innesco (trigger) è soddisfatta. Un'Evoluzione viene innescata quando la sua condizione di innesco è soddisfatta, oppure quando un effetto stabilisce che viene innescata indipendentemente dalla sua condizione.",
+   "source": "regolamento §4.2.9, v1.0-alpha",
+   "text": "Un'Evoluzione è un effetto che una creatura di qualsiasi seme può avere. Dà alla creatura un effetto in più quando viene innescata. Un'Evoluzione viene innescata quando la sua condizione di innesco è soddisfatta, oppure quando un effetto dice che viene innescata comunque.",
    "aliases": [
-    "3.2.9",
-    "§3.2.9"
+    "4.2.9",
+    "§4.2.9"
    ],
-   "ref": "3.2.9",
-   "section": "3. Carte",
+   "ref": "4.2.9",
+   "section": "4. Carte",
    "provisional": false
   },
   {
-   "id": "§3.3.1",
-   "title": "§3.3.1 Carte Magia",
+   "id": "§4.3.1",
+   "title": "§4.3.1 Magie",
    "kind": "regola",
-   "source": "regolamento §3.3.1, v1.0-alpha",
-   "text": "Una carta magia ha i seguenti attributi:\n- Nome\n- Fazione (Resistenza Umana o Potenze Artificiali)\n- Effetto",
+   "source": "regolamento §4.3.1, v1.0-alpha",
+   "text": "Una magia ha questi attributi: Nome, Fazione (Resistenza Umana o Potenze Artificiali), Effetto.",
    "aliases": [
-    "3.3.1",
-    "§3.3.1"
+    "4.3.1",
+    "§4.3.1"
    ],
-   "ref": "3.3.1",
-   "section": "3. Carte",
+   "ref": "4.3.1",
+   "section": "4. Carte",
    "provisional": false
   },
   {
-   "id": "§3.3.2",
-   "title": "§3.3.2 Carte Magia",
+   "id": "§4.3.2",
+   "title": "§4.3.2 Magie",
    "kind": "regola",
-   "source": "regolamento §3.3.2, v1.0-alpha",
-   "text": "Quando viene pescata una magia, risolvi immediatamente l'effetto della carta. Eventuali effetti innescati vengono aggiunti alla pila e si risolvono prima che venga pescata la carta successiva.",
+   "source": "regolamento §4.3.2, v1.0-alpha",
+   "text": "Quando viene pescata durante il Rifornimento, una magia ha effetto subito; poi viene scartata e il giocatore pesca un'altra carta per la stessa corsia (10.5). Gli effetti che innesca vanno nella pila e si risolvono prima che venga pescata la carta successiva.",
    "aliases": [
-    "3.3.2",
-    "§3.3.2"
+    "4.3.2",
+    "§4.3.2"
    ],
-   "ref": "3.3.2",
-   "section": "3. Carte",
+   "ref": "4.3.2",
+   "section": "4. Carte",
    "provisional": false
   },
   {
-   "id": "§3.4.1",
-   "title": "§3.4.1 Carte Equipaggiamento",
+   "id": "§4.3.3",
+   "title": "§4.3.3 Magie",
    "kind": "regola",
-   "source": "regolamento §3.4.1, v1.0-alpha",
-   "text": "Una carta equipaggiamento ha i seguenti attributi:\n- Nome\n- Fazione (Resistenza Umana o Potenze Artificiali)\n- Effetto",
+   "source": "regolamento §4.3.3, v1.0-alpha",
+   "text": "Una magia pescata durante la Preparazione non ha effetto (5.4).",
    "aliases": [
-    "3.4.1",
-    "§3.4.1"
+    "4.3.3",
+    "§4.3.3"
    ],
-   "ref": "3.4.1",
-   "section": "3. Carte",
+   "ref": "4.3.3",
+   "section": "4. Carte",
    "provisional": false
   },
   {
-   "id": "§3.4.2",
-   "title": "§3.4.2 Carte Equipaggiamento",
+   "id": "§4.4.1",
+   "title": "§4.4.1 Equipaggiamenti",
    "kind": "regola",
-   "source": "regolamento §3.4.2, v1.0-alpha",
-   "text": "Quando viene pescato un equipaggiamento, risolvi immediatamente l'effetto della carta. Eventuali effetti innescati vengono aggiunti alla pila e si risolvono prima che venga pescata la carta successiva.",
+   "source": "regolamento §4.4.1, v1.0-alpha",
+   "text": "Un equipaggiamento ha questi attributi: Nome, Fazione (Resistenza Umana o Potenze Artificiali), Effetto.",
    "aliases": [
-    "3.4.2",
-    "§3.4.2"
+    "4.4.1",
+    "§4.4.1"
    ],
-   "ref": "3.4.2",
-   "section": "3. Carte",
+   "ref": "4.4.1",
+   "section": "4. Carte",
    "provisional": false
   },
   {
-   "id": "§3.4.3",
-   "title": "§3.4.3 Carte Equipaggiamento",
+   "id": "§4.4.2",
+   "title": "§4.4.2 Equipaggiamenti",
    "kind": "regola",
-   "source": "regolamento §3.4.3, v1.0-alpha",
-   "text": "Gli effetti dell'equipaggiamento vengono applicati alla carta sostitutiva pescata. Se la carta sostitutiva è una magia o un equipaggiamento, l'effetto viene applicato alla successiva carta sostitutiva pescata.",
+   "source": "regolamento §4.4.2, v1.0-alpha",
+   "text": "Quando viene pescato durante il Rifornimento, un equipaggiamento resta in sospeso e il giocatore pesca un'altra carta per la stessa corsia (10.6). Gli effetti che innesca vanno nella pila e si risolvono prima che venga pescata la carta successiva.",
    "aliases": [
-    "3.4.3",
-    "§3.4.3"
+    "4.4.2",
+    "§4.4.2"
    ],
-   "ref": "3.4.3",
-   "section": "3. Carte",
+   "ref": "4.4.2",
+   "section": "4. Carte",
    "provisional": false
   },
   {
-   "id": "§3.4.4",
-   "title": "§3.4.4 Carte Equipaggiamento",
+   "id": "§4.4.3",
+   "title": "§4.4.3 Equipaggiamenti",
    "kind": "regola",
-   "source": "regolamento §3.4.4, v1.0-alpha",
-   "text": "Gli effetti degli equipaggiamenti sono additivi con tutti gli altri modificatori. Se due effetti di equipaggiamento impostassero lo stesso valore, l'effetto pescato per ultimo sostituisce quello precedente. Altrimenti, tutti gli effetti di equipaggiamento in sospeso si applicano.",
+   "source": "regolamento §4.4.3, v1.0-alpha",
+   "text": "Un equipaggiamento in sospeso si applica alla prossima creatura pescata in quella fase di Rifornimento. Se la carta pescata dopo è un'altra magia o un altro equipaggiamento, l'effetto aspetta la creatura successiva. Se nessuna creatura arriva, l'equipaggiamento è perso (10.7).",
    "aliases": [
-    "3.4.4",
-    "§3.4.4"
+    "4.4.3",
+    "§4.4.3"
    ],
-   "ref": "3.4.4",
-   "section": "3. Carte",
+   "ref": "4.4.3",
+   "section": "4. Carte",
    "provisional": false
   },
   {
-   "id": "§4.1",
-   "title": "§4.1 Pila (Stack)",
+   "id": "§4.4.4",
+   "title": "§4.4.4 Equipaggiamenti",
    "kind": "regola",
-   "source": "regolamento §4.1, v1.0-alpha",
-   "text": "La pila è un elenco di effetti in attesa di essere risolti. Gli effetti vengono aggiunti alla pila quando vengono innescati.",
+   "source": "regolamento §4.4.4, v1.0-alpha",
+   "text": "Gli effetti degli equipaggiamenti si sommano a tutti gli altri modificatori. Se più equipaggiamenti in sospeso si applicano alla stessa creatura, si applicano tutti; se due impostano lo stesso valore, vale quello pescato per ultimo.",
    "aliases": [
-    "4.1",
-    "§4.1"
+    "4.4.4",
+    "§4.4.4"
    ],
-   "ref": "4.1",
-   "section": "4. Pila (Stack)",
+   "ref": "4.4.4",
+   "section": "4. Carte",
    "provisional": false
   },
   {
-   "id": "§4.2",
-   "title": "§4.2 Pila (Stack)",
+   "id": "§4.4.5",
+   "title": "§4.4.5 Equipaggiamenti",
    "kind": "regola",
-   "source": "regolamento §4.2, v1.0-alpha",
-   "text": "Gli effetti vengono risolti in ordine LIFO (Last-In-First-Out): l'ultimo effetto aggiunto alla pila è il primo a essere risolto.",
+   "source": "regolamento §4.4.5, v1.0-alpha",
+   "text": "Un equipaggiamento pescato durante la Preparazione non ha effetto (5.4).",
    "aliases": [
-    "4.2",
-    "§4.2"
+    "4.4.5",
+    "§4.4.5"
    ],
-   "ref": "4.2",
-   "section": "4. Pila (Stack)",
+   "ref": "4.4.5",
+   "section": "4. Carte",
    "provisional": false
   },
   {
-   "id": "§4.3",
-   "title": "§4.3 Pila (Stack)",
+   "id": "§5",
+   "title": "§5 Preparazione",
    "kind": "regola",
-   "source": "regolamento §4.3, v1.0-alpha",
-   "text": "Se due effetti vengono innescati contemporaneamente, vengono aggiunti alla pila in ordine di corsia (da 1 a 5), aggiungendo prima gli effetti delle Potenze Artificiali e poi quelli della Resistenza Umana (il che significa che gli effetti della Resistenza Umana si risolveranno per primi). Se entrambi i giocatori hanno la stessa fazione, viene prima il giocatore A (quello che ha avviato la partita), poi il giocatore B.",
+   "source": "regolamento §5, v1.0-alpha",
+   "text": "In breve: si mescolano i mazzi e si riempiono le 5 corsie di creature. Le magie e gli equipaggiamenti pescati ora tornano nel mazzo.",
    "aliases": [
-    "4.3",
-    "§4.3"
+    "5",
+    "§5"
    ],
-   "ref": "4.3",
-   "section": "4. Pila (Stack)",
-   "provisional": false
-  },
-  {
-   "id": "§4.4",
-   "title": "§4.4 Pila (Stack)",
-   "kind": "regola",
-   "source": "regolamento §4.4, v1.0-alpha",
-   "text": "La pila si risolve quando non vengono più aggiunti effetti: dopo che tutti i colpi del Ciclo 1 sono stati inflitti, dopo ogni attacco del Ciclo 2 e dopo ogni carta pescata o piazzata. Il gioco prosegue solo quando la pila è vuota. Non ci sono priorità né risposte: i giocatori non prendono decisioni.",
-   "aliases": [
-    "4.4",
-    "§4.4"
-   ],
-   "ref": "4.4",
-   "section": "4. Pila (Stack)",
-   "provisional": false
-  },
-  {
-   "id": "§4.5",
-   "title": "§4.5 Pila (Stack)",
-   "kind": "regola",
-   "source": "regolamento §4.5, v1.0-alpha",
-   "text": "Un effetto innescato mentre un altro si risolve viene aggiunto in cima alla pila e si risolve subito dopo.",
-   "aliases": [
-    "4.5",
-    "§4.5"
-   ],
-   "ref": "4.5",
-   "section": "4. Pila (Stack)",
-   "provisional": false
-  },
-  {
-   "id": "§4.6",
-   "title": "§4.6 Pila (Stack)",
-   "kind": "regola",
-   "source": "regolamento §4.6, v1.0-alpha",
-   "text": "Se il bersaglio di un effetto è stato distrutto quando l'effetto si risolve, l'effetto non fa nulla (le creature distrutte non sono influenzate).",
-   "aliases": [
-    "4.6",
-    "§4.6"
-   ],
-   "ref": "4.6",
-   "section": "4. Pila (Stack)",
+   "ref": "5",
+   "section": "5. Preparazione",
    "provisional": false
   },
   {
    "id": "§5.1",
-   "title": "§5.1 Setup",
+   "title": "§5.1 Preparazione",
    "kind": "regola",
    "source": "regolamento §5.1, v1.0-alpha",
    "text": "Ogni mazzo viene mescolato.",
@@ -506,12 +772,12 @@
     "§5.1"
    ],
    "ref": "5.1",
-   "section": "5. Setup",
+   "section": "5. Preparazione",
    "provisional": false
   },
   {
    "id": "§5.2",
-   "title": "§5.2 Setup",
+   "title": "§5.2 Preparazione",
    "kind": "regola",
    "source": "regolamento §5.2, v1.0-alpha",
    "text": "Ogni giocatore inizia con 12 000 (provvisorio) punti vita.",
@@ -520,35 +786,49 @@
     "§5.2"
    ],
    "ref": "5.2",
-   "section": "5. Setup",
+   "section": "5. Preparazione",
    "provisional": true
   },
   {
    "id": "§5.3",
-   "title": "§5.3 Setup",
+   "title": "§5.3 Preparazione",
    "kind": "regola",
    "source": "regolamento §5.3, v1.0-alpha",
-   "text": "Le carte vengono pescate dalla cima del mazzo per riempire ogni corsia con una carta. Ogni giocatore ha 5 corsie, numerate da 1 a 5 da sinistra a destra.",
+   "text": "Ogni giocatore pesca dalla cima del proprio mazzo finché ognuna delle sue 5 corsie contiene una creatura.",
    "aliases": [
     "5.3",
     "§5.3"
    ],
    "ref": "5.3",
-   "section": "5. Setup",
+   "section": "5. Preparazione",
    "provisional": false
   },
   {
    "id": "§5.4",
-   "title": "§5.4 Setup",
+   "title": "§5.4 Preparazione",
    "kind": "regola",
    "source": "regolamento §5.4, v1.0-alpha",
-   "text": "Durante il setup, solo le carte creatura vengono piazzate nelle corsie. Le carte magia ed equipaggiamento vengono messe da parte senza alcun effetto; verranno rimescolate nel mazzo al termine del setup.",
+   "text": "Durante la Preparazione nelle corsie vanno solo le creature. Le magie e gli equipaggiamenti pescati vengono messi da parte senza effetto e, alla fine della Preparazione, rimescolati nel mazzo.",
    "aliases": [
     "5.4",
     "§5.4"
    ],
    "ref": "5.4",
-   "section": "5. Setup",
+   "section": "5. Preparazione",
+   "provisional": false
+  },
+  {
+   "id": "§6",
+   "title": "§6 Struttura del Turno",
+   "kind": "regola",
+   "source": "regolamento §6, v1.0-alpha",
+   "text": "In breve: i due giocatori giocano ogni turno insieme, una fase alla volta.",
+   "aliases": [
+    "6",
+    "§6"
+   ],
+   "ref": "6",
+   "section": "6. Struttura del Turno",
    "provisional": false
   },
   {
@@ -556,7 +836,7 @@
    "title": "§6.1 Struttura del Turno",
    "kind": "regola",
    "source": "regolamento §6.1, v1.0-alpha",
-   "text": "I turni sono simultanei. Ogni turno consiste nelle seguenti fasi:\n1. Valutazione (Evaluate)\n2. Dichiarazione (Declare)\n3. Combattimento (Inizio del combattimento, Ciclo 1, Ciclo 2, Fine del combattimento)\n4. Rifornimento (Refill)\n5. Fine del turno",
+   "text": "I turni sono simultanei: i due giocatori svolgono ogni fase insieme. Le fasi, in ordine, sono:\n1. Valutazione (7)\n2. Dichiarazione (8)\n3. Combattimento (9): inizio del combattimento, Ciclo 1, Ciclo 2, fine del combattimento\n4. Rifornimento (10)\n5. Fine del turno (11)",
    "aliases": [
     "6.1",
     "§6.1"
@@ -566,151 +846,305 @@
    "provisional": false
   },
   {
-   "id": "§7.1",
-   "title": "§7.1 Fase di Valutazione",
+   "id": "§6.2",
+   "title": "§6.2 Struttura del Turno",
    "kind": "regola",
-   "source": "regolamento §7.1, v1.0-alpha",
-   "text": "Le creature in gioco di ogni giocatore formano una mano di poker usando i ranghi e i semi delle creature.",
+   "source": "regolamento §6.2, v1.0-alpha",
+   "text": "La partita dura al massimo 50 turni (11.4).",
    "aliases": [
-    "7.1",
-    "§7.1"
+    "6.2",
+    "§6.2"
    ],
-   "ref": "7.1",
+   "ref": "6.2",
+   "section": "6. Struttura del Turno",
+   "provisional": false
+  },
+  {
+   "id": "§7",
+   "title": "§7 Fase di Valutazione",
+   "kind": "regola",
+   "source": "regolamento §7, v1.0-alpha",
+   "text": "In breve: le creature in gioco di ogni giocatore formano una mano di poker. La mano decide quali creature attaccano e il moltiplicatore dello spill; il numero di creature dello stesso seme attiva le sinergie. Tutto resta fisso fino alla Valutazione del turno dopo.",
+   "aliases": [
+    "7",
+    "§7"
+   ],
+   "ref": "7",
    "section": "7. Fase di Valutazione",
    "provisional": false
   },
   {
-   "id": "§7.2",
-   "title": "§7.2 Fase di Valutazione",
+   "id": "§7.1.1",
+   "title": "§7.1.1 La mano di poker",
    "kind": "regola",
-   "source": "regolamento §7.2, v1.0-alpha",
-   "text": "L'Asso conta come alto o basso. La scala più bassa è A-2-3-4-5 e la più alta è 10-J-Q-K-A (la scala reale, se dello stesso seme). Le scale non si avvolgono: Q-K-A-2-3 non è una scala.",
+   "source": "regolamento §7.1.1, v1.0-alpha",
+   "text": "Le creature in gioco di ogni giocatore formano una mano di poker usando i loro ranghi e semi.",
    "aliases": [
-    "7.2",
-    "§7.2"
+    "7.1.1",
+    "§7.1.1"
    ],
-   "ref": "7.2",
+   "ref": "7.1.1",
    "section": "7. Fase di Valutazione",
    "provisional": false
   },
   {
-   "id": "§7.3",
-   "title": "§7.3 Fase di Valutazione",
+   "id": "§7.1.2",
+   "title": "§7.1.2 La mano di poker",
    "kind": "regola",
-   "source": "regolamento §7.3, v1.0-alpha",
-   "text": "Se un giocatore ha meno di 5 creature, usa la migliore mano che quelle creature possono formare. Scale, colori, full, scale colore e five of a kind richiedono 5 creature. Una carta alta (high card) è una mano valida. Un giocatore senza creature non ha mano, il che conta come la mano peggiore: non ha attaccanti e il suo moltiplicatore di spill è 0.",
+   "source": "regolamento §7.1.2, v1.0-alpha",
+   "text": "L'Asso conta come carta alta o bassa. La scala più bassa è A-2-3-4-5, la più alta è 10-J-Q-K-A (la Scala reale, se dello stesso seme). Le scale non girano: Q-K-A-2-3 non è una scala.",
    "aliases": [
-    "7.3",
-    "§7.3"
+    "7.1.2",
+    "§7.1.2"
    ],
-   "ref": "7.3",
+   "ref": "7.1.2",
    "section": "7. Fase di Valutazione",
    "provisional": false
   },
   {
-   "id": "§7.4",
-   "title": "§7.4 Fase di Valutazione",
+   "id": "§7.1.3",
+   "title": "§7.1.3 La mano di poker",
    "kind": "regola",
-   "source": "regolamento §7.4, v1.0-alpha",
-   "text": "Le classifiche delle mani sono le seguenti (dalla migliore alla peggiore):\n1. Five of a kind (5 carte dello stesso rango)\n2. Scala reale\n3. Scala colore\n4. Poker (4 carte dello stesso rango)\n5. Full\n6. Colore\n7. Scala\n8. Tris\n9. Quattro dello stesso seme (Four of a suit)\n10. Doppia coppia\n11. Coppia\n12. Carta alta",
+   "source": "regolamento §7.1.3, v1.0-alpha",
+   "text": "Un giocatore con meno di 5 creature usa la miglior mano che quelle creature possono formare. Scala, Colore, Full, Scala colore, Scala reale e Five of a kind richiedono 5 creature. La Carta alta è una mano valida. Un giocatore senza creature non ha mano: è la mano peggiore, non ha attaccanti e il suo moltiplicatore dello spill è 0.",
    "aliases": [
-    "7.4",
-    "§7.4"
+    "7.1.3",
+    "§7.1.3"
    ],
-   "ref": "7.4",
+   "ref": "7.1.3",
    "section": "7. Fase di Valutazione",
    "provisional": false
   },
   {
-   "id": "§7.5",
-   "title": "§7.5 Fase di Valutazione",
+   "id": "§7.1.4",
+   "title": "§7.1.4 La mano di poker",
    "kind": "regola",
-   "source": "regolamento §7.5, v1.0-alpha",
-   "text": "Le mani dello stesso tipo vengono confrontate con le regole standard del poker: prima per i ranghi dei gruppi (ad esempio il rango della coppia, poi i kicker dal più alto al più basso). Una scala viene confrontata per la sua carta più alta (A-2-3-4-5 è una scala con 5 alto). Un \"Quattro dello stesso seme\" viene confrontato per i ranghi delle sue quattro creature, dal più alto al più basso, poi per il rango della quinta creatura (il kicker), se c'è; la quinta creatura non attacca. Un Five of a kind viene confrontato per il suo rango. Nei confronti l'Asso conta come alto, tranne nella scala A-2-3-4-5, che ha 5 come carta più alta. Se una mano ha meno creature dell'altra (meno kicker), ogni kicker mancante vale 0: un kicker di 5 batte una carta assente. I ranghi dei gruppi vengono sempre confrontati prima dei kicker. I semi e le corsie non rompono mai i pareggi.",
+   "source": "regolamento §7.1.4, v1.0-alpha",
+   "text": "Se le creature formano più mani, si usa la migliore in classifica (7.2).",
    "aliases": [
-    "7.5",
-    "§7.5"
+    "7.1.4",
+    "§7.1.4"
    ],
-   "ref": "7.5",
+   "ref": "7.1.4",
    "section": "7. Fase di Valutazione",
    "provisional": false
   },
   {
-   "id": "§7.6",
-   "title": "§7.6 Fase di Valutazione",
+   "id": "§7.1.5",
+   "title": "§7.1.5 La mano di poker",
    "kind": "regola",
-   "source": "regolamento §7.6, v1.0-alpha",
-   "text": "Un Five of a kind è composto da cinque creature dello stesso rango. Un mazzo ha una creatura per rango e seme, quindi può verificarsi solo quando gli effetti permettono alle creature di contare come un altro rango. Senza tali effetti, la migliore mano con lo stesso rango è un Poker.",
+   "source": "regolamento §7.1.5, v1.0-alpha",
+   "text": "Un Five of a kind è formato da cinque creature dello stesso rango. Poiché un mazzo ha una sola creatura per rango e seme, è possibile solo quando un effetto fa contare una creatura come un altro rango. Senza questi effetti, la miglior mano con lo stesso rango è il Poker.",
    "aliases": [
-    "7.6",
-    "§7.6"
+    "7.1.5",
+    "§7.1.5"
    ],
-   "ref": "7.6",
+   "ref": "7.1.5",
    "section": "7. Fase di Valutazione",
    "provisional": false
   },
   {
-   "id": "§7.7",
-   "title": "§7.7 Fase di Valutazione",
+   "id": "§7.2.1",
+   "title": "§7.2.1 Classifica e pareggi",
    "kind": "regola",
-   "source": "regolamento §7.7, v1.0-alpha",
-   "text": "Se la migliore mano di un giocatore corrisponde a più mani di poker, viene usata la mano migliore in classifica.",
+   "source": "regolamento §7.2.1, v1.0-alpha",
+   "text": "La classifica delle mani di poker, dalla migliore alla peggiore:\n1. Five of a kind (5 creature dello stesso rango)\n2. Scala reale\n3. Scala colore\n4. Poker (4 creature dello stesso rango)\n5. Full\n6. Colore\n7. Scala\n8. Tris\n9. Quattro dello stesso seme (4 creature dello stesso seme)\n10. Doppia coppia\n11. Coppia\n12. Carta alta",
    "aliases": [
-    "7.7",
-    "§7.7"
+    "7.2.1",
+    "§7.2.1"
    ],
-   "ref": "7.7",
+   "ref": "7.2.1",
    "section": "7. Fase di Valutazione",
    "provisional": false
   },
   {
-   "id": "§7.8",
-   "title": "§7.8 Fase di Valutazione",
+   "id": "§7.2.2",
+   "title": "§7.2.2 Classifica e pareggi",
    "kind": "regola",
-   "source": "regolamento §7.8, v1.0-alpha",
-   "text": "Ogni mano di poker ha un moltiplicatore per il danno da traboccamento (spill) e un numero di attaccanti.\n\n| Mano | Attaccanti | Moltiplicatore |\n|---|---|---|\n| Carta alta | La creatura con il rango più alto (l'Asso conta come alto) | 1.000 (provvisorio) |\n| Coppia | Le 2 creature accoppiate | 1.150 (provvisorio) |\n| Doppia coppia | Le 4 creature accoppiate | 1.340 (provvisorio) |\n| Quattro dello stesso seme | Le 3 creature più forti del seme (a parità di rango, quella nella casella più bassa); la quarta non attacca | 1.280 (provvisorio) |\n| Tris | Le 3 creature corrispondenti | 1.500 (provvisorio) |\n| Scala | Tutte e 5 | 1.600 (provvisorio) |\n| Colore | Tutte e 5 | 1.700 (provvisorio) |\n| Full | Tutte e 5 | 1.800 (provvisorio) |\n| Poker | Le 4 creature corrispondenti | 2.200 (provvisorio) |\n| Scala colore | Tutte e 5 | 2.600 (provvisorio) |\n| Scala reale | Tutte e 5 | 3.000 (provvisorio) |\n| Five of a kind | Tutte e 5 | 3.500 (provvisorio) |",
+   "source": "regolamento §7.2.2, v1.0-alpha",
+   "text": "Due mani dello stesso tipo si confrontano con le regole del poker: prima i ranghi dei gruppi (per esempio il rango della coppia), poi i kicker (le altre creature) dal più alto al più basso. I ranghi dei gruppi si confrontano sempre prima dei kicker.",
    "aliases": [
-    "7.8",
-    "§7.8"
+    "7.2.2",
+    "§7.2.2"
    ],
-   "ref": "7.8",
+   "ref": "7.2.2",
+   "section": "7. Fase di Valutazione",
+   "provisional": false
+  },
+  {
+   "id": "§7.2.3",
+   "title": "§7.2.3 Classifica e pareggi",
+   "kind": "regola",
+   "source": "regolamento §7.2.3, v1.0-alpha",
+   "text": "Nei confronti l'Asso conta come carta alta, tranne nella scala A-2-3-4-5, che ha il 5 come carta più alta. Una scala si confronta per la sua carta più alta.",
+   "aliases": [
+    "7.2.3",
+    "§7.2.3"
+   ],
+   "ref": "7.2.3",
+   "section": "7. Fase di Valutazione",
+   "provisional": false
+  },
+  {
+   "id": "§7.2.4",
+   "title": "§7.2.4 Classifica e pareggi",
+   "kind": "regola",
+   "source": "regolamento §7.2.4, v1.0-alpha",
+   "text": "Un Quattro dello stesso seme si confronta per i ranghi delle sue quattro creature, dal più alto al più basso, poi per il rango della quinta creatura (il kicker), se c'è. Un Five of a kind si confronta per il suo rango.",
+   "aliases": [
+    "7.2.4",
+    "§7.2.4"
+   ],
+   "ref": "7.2.4",
+   "section": "7. Fase di Valutazione",
+   "provisional": false
+  },
+  {
+   "id": "§7.2.5",
+   "title": "§7.2.5 Classifica e pareggi",
+   "kind": "regola",
+   "source": "regolamento §7.2.5, v1.0-alpha",
+   "text": "Se una mano ha meno creature dell'altra, ogni kicker mancante vale 0: un kicker di 5 batte una carta assente.",
+   "aliases": [
+    "7.2.5",
+    "§7.2.5"
+   ],
+   "ref": "7.2.5",
+   "section": "7. Fase di Valutazione",
+   "provisional": false
+  },
+  {
+   "id": "§7.2.6",
+   "title": "§7.2.6 Classifica e pareggi",
+   "kind": "regola",
+   "source": "regolamento §7.2.6, v1.0-alpha",
+   "text": "I semi e le corsie non rompono mai una parità tra mani.",
+   "aliases": [
+    "7.2.6",
+    "§7.2.6"
+   ],
+   "ref": "7.2.6",
+   "section": "7. Fase di Valutazione",
+   "provisional": false
+  },
+  {
+   "id": "§7.3.1",
+   "title": "§7.3.1 Attaccanti e moltiplicatore",
+   "kind": "regola",
+   "source": "regolamento §7.3.1, v1.0-alpha",
+   "text": "Ogni mano di poker decide quali creature attaccano (gli attaccanti) e il moltiplicatore del danno da spill (9.6):\n\n| Mano | Attaccanti | Moltiplicatore |\n|---|---|---|\n| Carta alta | La creatura con il rango più alto (l'Asso conta come alto) | ×1,000 (provvisorio) |\n| Coppia | Le 2 creature della coppia | ×1,150 (provvisorio) |\n| Doppia coppia | Le 4 creature delle due coppie | ×1,340 (provvisorio) |\n| Quattro dello stesso seme | Le 3 creature del seme con il rango più alto (a parità di rango, quella nella corsia più bassa); la quarta e la quinta creatura non attaccano | ×1,280 (provvisorio) |\n| Tris | Le 3 creature del tris | ×1,500 (provvisorio) |\n| Scala | Tutte e 5 | ×1,600 (provvisorio) |\n| Colore | Tutte e 5 | ×1,700 (provvisorio) |\n| Full | Tutte e 5 | ×1,800 (provvisorio) |\n| Poker | Le 4 creature del poker | ×2,200 (provvisorio) |\n| Scala colore | Tutte e 5 | ×2,600 (provvisorio) |\n| Scala reale | Tutte e 5 | ×3,000 (provvisorio) |\n| Five of a kind | Tutte e 5 | ×3,500 (provvisorio) |",
+   "aliases": [
+    "7.3.1",
+    "§7.3.1"
+   ],
+   "ref": "7.3.1",
    "section": "7. Fase di Valutazione",
    "provisional": true
   },
   {
-   "id": "§7.9",
-   "title": "§7.9 Fase di Valutazione",
+   "id": "§7.3.2",
+   "title": "§7.3.2 Attaccanti e moltiplicatore",
    "kind": "regola",
-   "source": "regolamento §7.9, v1.0-alpha",
-   "text": "La mano e il moltiplicatore sono fissi per il turno. Se una creatura viene distrutta durante il combattimento, conta comunque come parte della mano per quel turno.",
+   "source": "regolamento §7.3.2, v1.0-alpha",
+   "text": "La mano e il moltiplicatore restano fissi per tutto il turno. Una creatura distrutta durante il combattimento conta ancora come parte della mano fino alla Valutazione successiva.",
    "aliases": [
-    "7.9",
-    "§7.9"
+    "7.3.2",
+    "§7.3.2"
    ],
-   "ref": "7.9",
+   "ref": "7.3.2",
    "section": "7. Fase di Valutazione",
    "provisional": false
   },
   {
-   "id": "§7.10",
-   "title": "§7.10 Fase di Valutazione",
+   "id": "§7.4.1",
+   "title": "§7.4.1 Sinergie dei semi",
    "kind": "regola",
-   "source": "regolamento §7.10, v1.0-alpha",
-   "text": "Sinergie dei semi. Durante la fase di Valutazione, le creature di ogni giocatore vengono conteggiate per seme. Un seme con 3, 4 o 5 creature di un giocatore in gioco ha una sinergia. Gli effetti seguenti si applicano alle creature di quel giocatore di quel seme, a meno che il testo non dica diversamente.\n1. Gli effetti di sinergia sono cumulativi: con N creature di un seme in gioco, si applica ogni Tier dal 3 fino a N.\n2. Se un effetto dice \"Sostituisce l'effetto del Tier X\", l'effetto del Tier X smette di applicarsi mentre il Tier sostitutivo è attivo. Un Tier è attivo quando il suo conteggio di creature è soddisfatto, indipendentemente dal fatto che il suo effetto sia stato usato.\n3. Il conteggio di ogni seme è fisso per il turno, come la mano di poker. Una creatura distrutta durante il combattimento conta ancora per il Tier fino alla successiva fase di Valutazione. Le condizioni scritte all'interno di un effetto (adiacente, non attaccante, ecc.) vengono controllate in tempo reale, e una creatura distrutta durante il combattimento non soddisfa più tali condizioni.\n4. Definizioni usate dagli effetti:\n    - Adiacente: due creature dello stesso giocatore in corsie i cui numeri differiscono esattamente di 1. Le corsie 1 e 5 non sono adiacenti.\n    - Attaccante: una creatura selezionata dalla mano di poker. Una creatura non attaccante è qualsiasi creatura dello stesso giocatore che non è stata selezionata.\n    - In gioco: in una corsia di uno dei due giocatori, a meno che il testo non dica \"tua\" o \"dell'avversario\".\n    - DEF base: la DEF stampata di una creatura.\n5. Tutti i numeri tra parentesi quadre sono segnaposto da impostare in fase di playtesting.\n6. Gli effetti sono i seguenti:\n\n| Seme | Creature | Effetto |\n|---|---|---|\n| Vincolo | 3 | Ogni creatura Vincolo guadagna +600 (provvisorio) ATK mentre è adiacente a un'altra creatura Vincolo. |\n| Vincolo | 4 | Ogni creatura Vincolo concede +400 (provvisorio) ATK a ogni attaccante adiacente, anche se è a sua volta un attaccante. |\n| Vincolo | 5 | Ogni creatura Vincolo guadagna +1000 (provvisorio) ATK. Le creature Vincolo sono sempre considerate adiacenti tra loro per gli effetti delle carte. |\n| Frattura | 3 | Un attaccante Frattura guadagna +800 (provvisorio) ATK quando attacca un bersaglio la cui DEF attuale è superiore all'ATK attuale dell'attaccante (senza questo bonus). Entrambi i valori vengono presi all'inizio del ciclo in cui si risolve l'attacco. |\n| Frattura | 4 | Quando un attaccante Frattura uccide un bersaglio, il moltiplicatore della mano usato per il suo spill viene moltiplicato per 1.10 (provvisorio) per quell'attacco e il suo spill tratta la DEF del bersaglio prima del colpo mortale come l'90% (provvisorio) del suo valore. |\n| Frattura | 5 | Quando un attaccante Frattura uccide un bersaglio, il moltiplicatore della mano usato per il suo spill viene moltiplicato per 1.2 (provvisorio) per quell'attacco e il suo spill tratta la DEF del bersaglio prima del colpo mortale come il 70% (provvisorio) del suo valore. L'ATK attuale delle creature Frattura non può essere ridotto dagli effetti. Sostituisce l'effetto del Tier 4. |\n| Spira | 3 | Per ogni Evoluzione innescata su una tua creatura, ogni tua creatura Spira guadagna +350 (provvisorio) ATK. |\n| Spira | 4 | Ogni valore numerico sugli effetti Evoluzione delle creature Spira viene moltiplicato per 1.3 (provvisorio) prima di essere usato. |\n| Spira | 5 | La keyword Evoluzione di ogni creatura Spira viene innescata anche se la sua condizione di innesco non è soddisfatta. |\n| Vestigio | 3 | Quando una delle tue creature Vestigio viene distrutta, la creatura (di qualsiasi seme) che la sostituisce in quella corsia durante la fase di rifornimento guadagna +1000 (provvisorio) ATK fino a quando non distrugge una creatura. |\n| Vestigio | 4 | All'inizio di ogni fase di rifornimento, ognuna delle tue creature Vestigio cura 1400 (provvisorio) DEF, fino alla sua DEF base. Le creature distrutte non vengono curate. |\n| Vestigio | 5 | Quando una delle tue creature Vestigio sta per essere distrutta, non viene distrutta e rientra in gioco con la difesa completa. Durante la fase di rifornimento, se la carta è ancora lì, distruggila. Questo effetto viene quindi disattivato fino a quando non torni ad avere meno di 5 creature Vestigio in gioco dopo la fase di rifornimento. Sostituisce l'effetto del Tier 3. |",
+   "source": "regolamento §7.4.1, v1.0-alpha",
+   "text": "Durante la Valutazione si contano le creature in gioco di ogni giocatore per seme. Un seme con 3, 4 o 5 creature in gioco dello stesso giocatore attiva una sinergia: i suoi effetti valgono per le creature di quel giocatore di quel seme, a meno che il testo non dica diversamente.",
    "aliases": [
-    "7.10",
-    "§7.10"
+    "7.4.1",
+    "§7.4.1"
    ],
-   "ref": "7.10",
+   "ref": "7.4.1",
+   "section": "7. Fase di Valutazione",
+   "provisional": false
+  },
+  {
+   "id": "§7.4.2",
+   "title": "§7.4.2 Sinergie dei semi",
+   "kind": "regola",
+   "source": "regolamento §7.4.2, v1.0-alpha",
+   "text": "Le sinergie sono cumulative: con N creature di un seme in gioco, valgono tutti i livelli (Tier) da 3 fino a N.",
+   "aliases": [
+    "7.4.2",
+    "§7.4.2"
+   ],
+   "ref": "7.4.2",
+   "section": "7. Fase di Valutazione",
+   "provisional": false
+  },
+  {
+   "id": "§7.4.3",
+   "title": "§7.4.3 Sinergie dei semi",
+   "kind": "regola",
+   "source": "regolamento §7.4.3, v1.0-alpha",
+   "text": "Se un effetto dice «Sostituisce l'effetto del Tier X», l'effetto del Tier X smette di valere finché il Tier che lo sostituisce è attivo. Un Tier è attivo quando il numero di creature richiesto è raggiunto, anche se il suo effetto non è ancora stato usato.",
+   "aliases": [
+    "7.4.3",
+    "§7.4.3"
+   ],
+   "ref": "7.4.3",
+   "section": "7. Fase di Valutazione",
+   "provisional": false
+  },
+  {
+   "id": "§7.4.4",
+   "title": "§7.4.4 Sinergie dei semi",
+   "kind": "regola",
+   "source": "regolamento §7.4.4, v1.0-alpha",
+   "text": "Il conteggio dei semi resta fisso per tutto il turno, come la mano di poker: una creatura distrutta durante il combattimento conta ancora per il Tier fino alla Valutazione successiva. Le condizioni scritte dentro un effetto (adiacente, non attaccante e simili) invece si controllano nel momento in cui servono, e una creatura distrutta non le soddisfa più.",
+   "aliases": [
+    "7.4.4",
+    "§7.4.4"
+   ],
+   "ref": "7.4.4",
+   "section": "7. Fase di Valutazione",
+   "provisional": false
+  },
+  {
+   "id": "§7.4.5",
+   "title": "§7.4.5 Sinergie dei semi",
+   "kind": "regola",
+   "source": "regolamento §7.4.5, v1.0-alpha",
+   "text": "Gli effetti delle sinergie sono questi:\n\n| Seme | Creature | Effetto |\n|---|---|---|\n| Vincolo | 3 | Ogni creatura Vincolo guadagna +600 (provvisorio) ATK mentre è adiacente a un'altra creatura Vincolo. |\n| Vincolo | 4 | Ogni creatura Vincolo concede +400 (provvisorio) ATK a ogni attaccante adiacente, anche se è a sua volta un attaccante. |\n| Vincolo | 5 | Ogni creatura Vincolo guadagna +1000 (provvisorio) ATK. Le creature Vincolo sono sempre considerate adiacenti tra loro per gli effetti delle carte. |\n| Frattura | 3 | Un attaccante Frattura guadagna +800 (provvisorio) ATK quando attacca un bersaglio la cui DEF attuale è superiore all'ATK attuale dell'attaccante (senza questo bonus). Entrambi i valori vengono presi all'inizio del ciclo in cui si risolve l'attacco. |\n| Frattura | 4 | Quando un attaccante Frattura uccide un bersaglio, il moltiplicatore della mano usato per il suo spill viene moltiplicato per 1,10 (provvisorio) per quell'attacco, e il suo spill considera la DEF del bersaglio prima del colpo mortale come il 90% (provvisorio) del suo valore. |\n| Frattura | 5 | Quando un attaccante Frattura uccide un bersaglio, il moltiplicatore della mano usato per il suo spill viene moltiplicato per 1,2 (provvisorio) per quell'attacco, e il suo spill considera la DEF del bersaglio prima del colpo mortale come il 70% (provvisorio) del suo valore. L'ATK attuale delle creature Frattura non può essere ridotto dagli effetti. Sostituisce l'effetto del Tier 4. |\n| Spira | 3 | Per ogni Evoluzione innescata su una tua creatura, ogni tua creatura Spira guadagna +350 (provvisorio) ATK. |\n| Spira | 4 | Ogni valore numerico degli effetti Evoluzione delle creature Spira viene moltiplicato per 1,3 (provvisorio) prima di essere usato. |\n| Spira | 5 | L'Evoluzione di ogni creatura Spira viene innescata anche se la sua condizione di innesco non è soddisfatta. |\n| Vestigio | 3 | Quando una delle tue creature Vestigio viene distrutta, la creatura (di qualsiasi seme) che la sostituisce in quella corsia durante il Rifornimento guadagna +1000 (provvisorio) ATK finché non distrugge una creatura. |\n| Vestigio | 4 | All'inizio di ogni Rifornimento, ognuna delle tue creature Vestigio cura 1400 (provvisorio) DEF, fino alla sua DEF base. Le creature distrutte non vengono curate. |\n| Vestigio | 5 | Quando una delle tue creature Vestigio sta per essere distrutta, non viene distrutta e torna alla DEF piena. Durante il Rifornimento, se la carta è ancora nella sua corsia, viene distrutta. L'effetto resta poi disattivato finché, dopo un Rifornimento, non hai di nuovo meno di 5 creature Vestigio in gioco. Sostituisce l'effetto del Tier 3. |",
+   "aliases": [
+    "7.4.5",
+    "§7.4.5"
+   ],
+   "ref": "7.4.5",
    "section": "7. Fase di Valutazione",
    "provisional": true
+  },
+  {
+   "id": "§8",
+   "title": "§8 Fase di Dichiarazione",
+   "kind": "regola",
+   "source": "regolamento §8, v1.0-alpha",
+   "text": "In breve: ogni attaccante punta la creatura avversaria di fronte. Se di fronte non c'è nessuno, cerca verso destra e, dopo la corsia 5, riparte dalla 1.",
+   "aliases": [
+    "8",
+    "§8"
+   ],
+   "ref": "8",
+   "section": "8. Fase di Dichiarazione",
+   "provisional": false
   },
   {
    "id": "§8.1",
    "title": "§8.1 Fase di Dichiarazione",
    "kind": "regola",
    "source": "regolamento §8.1, v1.0-alpha",
-   "text": "Ogni creatura selezionata dalla mano di poker dichiara un bersaglio per il suo attacco. Ogni creatura attacca la creatura avversaria nella stessa corsia. Se la corsia opposta è vuota (o non contiene una creatura bersagliabile), l'attaccante parte dalla propria corsia e si muove verso l'alto in modo circolare (la corsia 4 controlla 4, 5, 1, 2, 3). La prima corsia che contiene una creatura nemica non distrutta è il bersaglio. Se nessuna corsia avversaria contiene una creatura nemica non distrutta, l'attaccante non ha un bersaglio: non attacca e non infligge danni al giocatore avversario, come un attaccante il cui bersaglio è già distrutto (9.3).",
+   "text": "Ogni attaccante dichiara un bersaglio: la creatura avversaria nella corsia opposta.",
    "aliases": [
     "8.1",
     "§8.1"
@@ -724,7 +1158,7 @@
    "title": "§8.2 Fase di Dichiarazione",
    "kind": "regola",
    "source": "regolamento §8.2, v1.0-alpha",
-   "text": "I bersagli vengono fissati una volta dichiarati e non vengono cambiati durante il combattimento.",
+   "text": "Se la corsia opposta è vuota (o la sua creatura non può essere bersaglio, per esempio perché è distrutta), l'attaccante controlla le corsie avversarie partendo dal numero della propria e salendo, in cerchio. Il bersaglio è la prima creatura avversaria non distrutta che trova.\nEsempio. Un attaccante nella corsia 4 controlla le corsie avversarie 4, 5, 1, 2, 3, in quest'ordine.",
    "aliases": [
     "8.2",
     "§8.2"
@@ -734,11 +1168,53 @@
    "provisional": false
   },
   {
+   "id": "§8.3",
+   "title": "§8.3 Fase di Dichiarazione",
+   "kind": "regola",
+   "source": "regolamento §8.3, v1.0-alpha",
+   "text": "Se nessuna corsia avversaria contiene una creatura non distrutta, l'attaccante non ha un bersaglio: non attacca e non infligge danni al giocatore avversario.",
+   "aliases": [
+    "8.3",
+    "§8.3"
+   ],
+   "ref": "8.3",
+   "section": "8. Fase di Dichiarazione",
+   "provisional": false
+  },
+  {
+   "id": "§8.4",
+   "title": "§8.4 Fase di Dichiarazione",
+   "kind": "regola",
+   "source": "regolamento §8.4, v1.0-alpha",
+   "text": "I bersagli restano quelli dichiarati per tutto il combattimento. Se il bersaglio viene distrutto prima del colpo, l'attaccante non cambia bersaglio e non attacca (9.4).",
+   "aliases": [
+    "8.4",
+    "§8.4"
+   ],
+   "ref": "8.4",
+   "section": "8. Fase di Dichiarazione",
+   "provisional": false
+  },
+  {
+   "id": "§9",
+   "title": "§9 Fase di Combattimento",
+   "kind": "regola",
+   "source": "regolamento §9, v1.0-alpha",
+   "text": "In breve: prima colpiscono tutte insieme le creature che hanno il bersaglio di fronte (Ciclo 1), poi le altre, una alla volta (Ciclo 2). Il danno di un colpo è l'ATK effettivo meno le riduzioni del bersaglio. Un colpo che uccide passa il danno in eccesso alla vita dell'avversario: lo spill.",
+   "aliases": [
+    "9",
+    "§9"
+   ],
+   "ref": "9",
+   "section": "9. Fase di Combattimento",
+   "provisional": false
+  },
+  {
    "id": "§9.1",
    "title": "§9.1 Fase di Combattimento",
    "kind": "regola",
    "source": "regolamento §9.1, v1.0-alpha",
-   "text": "L'Attacco effettivo di una creatura è pari al suo Attacco attuale moltiplicato per il modificatore di vantaggio della sottofazione:\n- Se l'attaccante è forte contro il difensore, l'Attacco effettivo viene moltiplicato per 1.1.\n- Se l'attaccante è debole contro il difensore, l'Attacco effettivo viene moltiplicato per 0.9.\n- Se l'attaccante non è né forte né debole contro il difensore, l'Attacco effettivo è pari al suo Attacco attuale.\n- L'Attacco effettivo non scende mai sotto 0: un'attaccante con Attacco negativo infligge 0 danni e non cura il bersaglio.",
+   "text": "L'ATK effettivo di un attaccante è il suo ATK attuale con il vantaggio di sottofazione verso il difensore (3.4):\n- Se l'attaccante è forte contro il difensore, l'ATK effettivo viene moltiplicato per 1,1.\n- Se l'attaccante è debole contro il difensore, l'ATK effettivo viene moltiplicato per 0,9.\n- Altrimenti l'ATK effettivo è uguale all'ATK attuale.\nL'ATK effettivo non è mai sotto 0: una creatura senza ATK non infligge danni e non cura il bersaglio.",
    "aliases": [
     "9.1",
     "§9.1"
@@ -752,21 +1228,21 @@
    "title": "§9.2 Fase di Combattimento",
    "kind": "regola",
    "source": "regolamento §9.2, v1.0-alpha",
-   "text": "Durante il Ciclo 1, ogni attaccante il cui bersaglio è un nemico nella corsia opposta attacca simultaneamente. Una creatura può essere attaccata solo una volta durante questo ciclo. Gli attacchi del Ciclo 1 sono simultanei: una creatura distrutta in questo ciclo infligge comunque il suo danno.",
+   "text": "Un attaccante infligge al difensore un danno pari al suo ATK effettivo, diminuito dalle riduzioni del danno del difensore (per esempio Scudo). La DEF del difensore scende della quantità di danno inflitto. Le riduzioni si applicano in quest'ordine:\n- prima quelle fisse, che tolgono un numero dal danno;\n- poi quelle in percentuale, che si moltiplicano tra loro e in tutto non tolgono mai più del 30% (provvisorio) del danno;\n- infine il risultato si arrotonda per difetto.",
    "aliases": [
     "9.2",
     "§9.2"
    ],
    "ref": "9.2",
    "section": "9. Fase di Combattimento",
-   "provisional": false
+   "provisional": true
   },
   {
    "id": "§9.3",
    "title": "§9.3 Fase di Combattimento",
    "kind": "regola",
    "source": "regolamento §9.3, v1.0-alpha",
-   "text": "Durante il Ciclo 2, ogni attaccante sopravvissuto al Ciclo 1 e che non ha ancora attaccato può attaccare il suo bersaglio. Gli attacchi vengono eseguiti uno alla volta, ciascuno con effetto immediato (gli attacchi successivi trovano la Difesa lasciata dai precedenti), in ordine di numero di corsia dell'attaccante, dal più basso al più alto, alternando i giocatori. A parità di corsia (possibile solo con gli effetti) vengono prima le Potenze Artificiali, poi la Resistenza Umana, e a parità di fazione il giocatore A. Se il bersaglio è già stato distrutto, l'attaccante non attacca. Se l'attaccante è già stato distrutto quando viene chiamato ad attaccare, non attacca. Il danno da spill del Ciclo 2 è sempre normale.",
+   "text": "All'inizio e alla fine del combattimento si risolvono gli effetti che si innescano in quei momenti.",
    "aliases": [
     "9.3",
     "§9.3"
@@ -780,7 +1256,7 @@
    "title": "§9.4 Fase di Combattimento",
    "kind": "regola",
    "source": "regolamento §9.4, v1.0-alpha",
-   "text": "Se un effetto reindirizza un attacco, l'attacco reindirizzato viene risolto nello stesso ciclo dell'attacco originale. Gli attacchi reindirizzati nel Ciclo 1 vengono risolti dopo che tutti gli attacchi simultanei sono stati risolti. Gli attacchi reindirizzati nel Ciclo 2 vengono risolti quando l'attacco originale sarebbe stato risolto.",
+   "text": "Ciclo 1. Ogni attaccante il cui bersaglio è nella corsia opposta colpisce, tutti nello stesso momento. Ogni colpo si calcola dalla situazione all'inizio del ciclo, quindi una creatura distrutta in questo ciclo infligge comunque il suo colpo. In questo ciclo una creatura può essere attaccata una sola volta.",
    "aliases": [
     "9.4",
     "§9.4"
@@ -794,7 +1270,7 @@
    "title": "§9.5 Fase di Combattimento",
    "kind": "regola",
    "source": "regolamento §9.5, v1.0-alpha",
-   "text": "Un attaccante infligge al difensore danni pari al suo ATK effettivo, diminuiti dalle riduzioni di danno del difensore (ad esempio Scudo). La DEF del difensore viene ridotta della quantità di danni inflitti.",
+   "text": "Ciclo 2. Poi attacca, uno alla volta, ogni attaccante che non ha ancora attaccato. Ogni attacco ha effetto subito: gli attacchi successivi trovano la DEF lasciata dai precedenti. L'ordine segue la corsia dell'attaccante, dalla più bassa alla più alta; nella stessa corsia attaccano prima le Potenze Artificiali, poi la Resistenza Umana, e con la stessa fazione prima il giocatore A. Un attaccante già distrutto, o il cui bersaglio è già distrutto, non attacca.",
    "aliases": [
     "9.5",
     "§9.5"
@@ -808,7 +1284,7 @@
    "title": "§9.6 Fase di Combattimento",
    "kind": "regola",
    "source": "regolamento §9.6, v1.0-alpha",
-   "text": "Se l'attacco uccide il bersaglio, l'attaccante trabocca (spill) sul giocatore avversario. Il danno da spill è pari a (danni inflitti dal colpo mortale − DEF del bersaglio prima del colpo mortale), con minimo 0, moltiplicato per il moltiplicatore della mano, arrotondato per difetto. I danni inflitti sono l'ATK effettivo dopo le riduzioni di danno del bersaglio (9.5). Le sinergie dei semi possono cambiare il valore DEF usato e il moltiplicatore della mano per un dato attacco (vedi 7.10). I modificatori al moltiplicatore della mano sono moltiplicativi e vengono applicati in per-mille.",
+   "text": "Spill. Se un colpo uccide il bersaglio, l'attaccante infligge danno da spill al giocatore avversario. Il danno da spill si calcola così: danno inflitto dal colpo mortale meno la DEF del bersaglio prima del colpo (minimo 0), moltiplicato per il moltiplicatore della mano e arrotondato per difetto. Il danno inflitto è l'ATK effettivo dopo le riduzioni del bersaglio (9.2). Le sinergie dei semi possono cambiare, per un attacco, la DEF usata e il moltiplicatore (7.4); i modificatori del moltiplicatore si moltiplicano tra loro.\nEsempio. Un attaccante con ATK effettivo 3000 colpisce un bersaglio senza riduzioni che ha 1800 di DEF. Il bersaglio è distrutto e avanzano 1200 danni. Con un moltiplicatore della mano ×2, lo spill toglie 2400 punti alla vita dell'avversario.",
    "aliases": [
     "9.6",
     "§9.6"
@@ -822,7 +1298,7 @@
    "title": "§9.7 Fase di Combattimento",
    "kind": "regola",
    "source": "regolamento §9.7, v1.0-alpha",
-   "text": "Se due creature si uccidono a vicenda nel Ciclo 1, non viene inflitto alcun danno da spill a nessuno dei due giocatori. Il danno da spill viene inflitto normalmente nel Ciclo 2.",
+   "text": "Se nel Ciclo 1 due creature si colpiscono e si uccidono a vicenda, nessuna delle due infligge spill. Nel Ciclo 2 lo spill è sempre normale.",
    "aliases": [
     "9.7",
     "§9.7"
@@ -832,11 +1308,39 @@
    "provisional": false
   },
   {
+   "id": "§9.8",
+   "title": "§9.8 Fase di Combattimento",
+   "kind": "regola",
+   "source": "regolamento §9.8, v1.0-alpha",
+   "text": "Se un effetto reindirizza un attacco, l'attacco reindirizzato si risolve nello stesso ciclo dell'attacco originale. Nel Ciclo 1 si risolve dopo tutti i colpi simultanei, uno alla volta nell'ordine degli attacchi; nel Ciclo 2 si risolve quando si sarebbe risolto l'attacco originale.",
+   "aliases": [
+    "9.8",
+    "§9.8"
+   ],
+   "ref": "9.8",
+   "section": "9. Fase di Combattimento",
+   "provisional": false
+  },
+  {
+   "id": "§10",
+   "title": "§10 Fase di Rifornimento",
+   "kind": "regola",
+   "source": "regolamento §10, v1.0-alpha",
+   "text": "In breve: le creature distrutte vanno negli scarti e ogni corsia vuota si riempie dal mazzo. Le magie pescate hanno effetto subito; gli equipaggiamenti aspettano la prossima creatura.",
+   "aliases": [
+    "10",
+    "§10"
+   ],
+   "ref": "10",
+   "section": "10. Fase di Rifornimento",
+   "provisional": false
+  },
+  {
    "id": "§10.1",
    "title": "§10.1 Fase di Rifornimento",
    "kind": "regola",
    "source": "regolamento §10.1, v1.0-alpha",
-   "text": "All'inizio della fase di Rifornimento, gli effetti che si innescano all'inizio della fase di rifornimento si risolvono per primi, prima che le creature distrutte vengano scartate. Le creature distrutte non sono influenzate da questi effetti.",
+   "text": "All'inizio del Rifornimento si risolvono per primi gli effetti che si innescano «all'inizio del Rifornimento», prima che le creature distrutte vengano scartate. Questi effetti non toccano le creature distrutte.",
    "aliases": [
     "10.1",
     "§10.1"
@@ -850,7 +1354,7 @@
    "title": "§10.2 Fase di Rifornimento",
    "kind": "regola",
    "source": "regolamento §10.2, v1.0-alpha",
-   "text": "Tutte le creature distrutte vanno nella pila degli scarti del loro proprietario. Una creatura salvata dall'effetto Vestigio Tier 5 che è ancora nella sua corsia viene distrutta ora e va nella pila degli scarti.",
+   "text": "Tutte le creature distrutte vanno nella pila degli scarti del loro proprietario. Una creatura salvata dalla sinergia Vestigio 5 che è ancora nella sua corsia viene distrutta ora e va negli scarti.",
    "aliases": [
     "10.2",
     "§10.2"
@@ -864,7 +1368,7 @@
    "title": "§10.3 Fase di Rifornimento",
    "kind": "regola",
    "source": "regolamento §10.3, v1.0-alpha",
-   "text": "Ogni giocatore pesca i sostituti per le proprie corsie vuote in ordine di corsia, da 1 a 5. Le Potenze Artificiali pescano per prime, poi la Resistenza Umana (a parità di fazione, prima il giocatore A). Se un giocatore non ha più carte nel suo mazzo, non pesca un sostituto per quella corsia.",
+   "text": "Ogni giocatore pesca per le proprie corsie vuote, dalla corsia 1 alla 5. Pescano prima le Potenze Artificiali, per tutte le loro corsie, poi la Resistenza Umana; con la stessa fazione, prima il giocatore A.",
    "aliases": [
     "10.3",
     "§10.3"
@@ -878,7 +1382,7 @@
    "title": "§10.4 Fase di Rifornimento",
    "kind": "regola",
    "source": "regolamento §10.4, v1.0-alpha",
-   "text": "Un sostituto pescato come creatura viene piazzato nella corsia vuota.",
+   "text": "Una creatura pescata viene messa nella corsia vuota.",
    "aliases": [
     "10.4",
     "§10.4"
@@ -892,7 +1396,7 @@
    "title": "§10.5 Fase di Rifornimento",
    "kind": "regola",
    "source": "regolamento §10.5, v1.0-alpha",
-   "text": "Una magia pescata ha effetto immediatamente, poi il giocatore pesca un'altra carta.",
+   "text": "Una magia pescata ha effetto subito e viene scartata; poi il giocatore pesca un'altra carta per la stessa corsia.",
    "aliases": [
     "10.5",
     "§10.5"
@@ -906,7 +1410,7 @@
    "title": "§10.6 Fase di Rifornimento",
    "kind": "regola",
    "source": "regolamento §10.6, v1.0-alpha",
-   "text": "Un equipaggiamento pescato si applica immediatamente alla successiva creatura pescata in questa fase, poi il giocatore pesca un'altra carta.",
+   "text": "Un equipaggiamento pescato resta in sospeso fino alla prossima creatura pescata in questa fase, che lo riceve, e poi viene scartato; intanto il giocatore pesca un'altra carta per la stessa corsia.",
    "aliases": [
     "10.6",
     "§10.6"
@@ -920,7 +1424,7 @@
    "title": "§10.7 Fase di Rifornimento",
    "kind": "regola",
    "source": "regolamento §10.7, v1.0-alpha",
-   "text": "Le carte magia ed equipaggiamento vengono scartate dopo l'uso.",
+   "text": "Se il mazzo è vuoto, le corsie vuote restano vuote e il giocatore continua con meno creature. Un equipaggiamento in sospeso senza una creatura che lo riceva è perso.",
    "aliases": [
     "10.7",
     "§10.7"
@@ -934,7 +1438,7 @@
    "title": "§10.8 Fase di Rifornimento",
    "kind": "regola",
    "source": "regolamento §10.8, v1.0-alpha",
-   "text": "Se il mazzo è vuoto, le corsie vuote rimangono vuote e il giocatore continua con meno creature. Un equipaggiamento in sospeso senza una creatura che lo riceva viene perso.",
+   "text": "Se un effetto uccide una creatura durante il Rifornimento, quella corsia viene riempita prima della fine della fase, sempre in ordine di corsia.",
    "aliases": [
     "10.8",
     "§10.8"
@@ -948,7 +1452,7 @@
    "title": "§10.9 Fase di Rifornimento",
    "kind": "regola",
    "source": "regolamento §10.9, v1.0-alpha",
-   "text": "Se un effetto uccide una creatura durante il Rifornimento, quella corsia viene rifornita prima che la fase termini, sempre in ordine di corsia.",
+   "text": "Alla fine del Rifornimento si controllano gli effetti che dipendono dal numero di creature in gioco dopo il Rifornimento (per esempio la riattivazione della sinergia Vestigio 5).",
    "aliases": [
     "10.9",
     "§10.9"
@@ -958,17 +1462,17 @@
    "provisional": false
   },
   {
-   "id": "§10.10",
-   "title": "§10.10 Fase di Rifornimento",
+   "id": "§11",
+   "title": "§11 Fase di Fine Turno",
    "kind": "regola",
-   "source": "regolamento §10.10, v1.0-alpha",
-   "text": "Alla fine della fase di Rifornimento, vengono controllati gli effetti che dipendono dal numero di creature in gioco dopo la fase di rifornimento (ad esempio la riattivazione dell'effetto Vestigio Tier 5).",
+   "source": "regolamento §11, v1.0-alpha",
+   "text": "In breve: perde chi resta senza creature o con la vita a 0 o meno. Alla fine del turno 50 vince chi ha più vita.",
    "aliases": [
-    "10.10",
-    "§10.10"
+    "11",
+    "§11"
    ],
-   "ref": "10.10",
-   "section": "10. Fase di Rifornimento",
+   "ref": "11",
+   "section": "11. Fase di Fine Turno",
    "provisional": false
   },
   {
@@ -976,7 +1480,7 @@
    "title": "§11.1 Fase di Fine Turno",
    "kind": "regola",
    "source": "regolamento §11.1, v1.0-alpha",
-   "text": "Se un giocatore non ha creature in gioco, perde la partita.",
+   "text": "Un giocatore che non ha creature in gioco (o le ha tutte distrutte) perde la partita.",
    "aliases": [
     "11.1",
     "§11.1"
@@ -990,7 +1494,7 @@
    "title": "§11.2 Fase di Fine Turno",
    "kind": "regola",
    "source": "regolamento §11.2, v1.0-alpha",
-   "text": "Se la vita di un giocatore viene ridotta a 0 o meno, perde la partita.",
+   "text": "Un giocatore con la vita a 0 o meno perde la partita. Durante il turno la vita può scendere sotto 0: la sconfitta si controlla solo ora.",
    "aliases": [
     "11.2",
     "§11.2"
@@ -1004,7 +1508,7 @@
    "title": "§11.3 Fase di Fine Turno",
    "kind": "regola",
    "source": "regolamento §11.3, v1.0-alpha",
-   "text": "Se entrambi i giocatori perdono contemporaneamente, la partita è un pareggio.",
+   "text": "Se entrambi i giocatori perdono nello stesso momento, la partita è un pareggio.",
    "aliases": [
     "11.3",
     "§11.3"
@@ -1018,7 +1522,7 @@
    "title": "§11.4 Fase di Fine Turno",
    "kind": "regola",
    "source": "regolamento §11.4, v1.0-alpha",
-   "text": "Alla fine del turno 50 vince il giocatore con più vita. In caso di pareggio, vince il giocatore con la mano di poker migliore nell'ultima fase di Valutazione. Se il pareggio persiste, la partita è un pareggio.",
+   "text": "Alla fine del turno 50 vince il giocatore con più vita. In caso di parità vince il giocatore con la mano di poker migliore nell'ultima Valutazione (7.2). Se anche le mani sono pari, la partita è un pareggio.",
    "aliases": [
     "11.4",
     "§11.4"
@@ -1028,87 +1532,171 @@
    "provisional": false
   },
   {
+   "id": "§12",
+   "title": "§12 Pila (Stack)",
+   "kind": "regola",
+   "source": "regolamento §12, v1.0-alpha",
+   "text": "In breve: gli effetti innescati aspettano in una pila e si risolvono dall'ultimo arrivato al primo. Nessuno risponde e nessuno sceglie: l'ordine è sempre fisso.",
+   "aliases": [
+    "12",
+    "§12"
+   ],
+   "ref": "12",
+   "section": "12. Pila (Stack)",
+   "provisional": false
+  },
+  {
    "id": "§12.1",
-   "title": "§12.1 Regole Tecniche",
+   "title": "§12.1 Pila (Stack)",
    "kind": "regola",
    "source": "regolamento §12.1, v1.0-alpha",
-   "text": "Tutti i calcoli usano matematica intera o a virgola fissa. Le frazioni vengono arrotondate per difetto.",
+   "text": "La pila è l'elenco degli effetti innescati in attesa di risolversi. Un effetto entra nella pila quando viene innescato.",
    "aliases": [
     "12.1",
     "§12.1"
    ],
    "ref": "12.1",
-   "section": "12. Regole Tecniche",
+   "section": "12. Pila (Stack)",
    "provisional": false
   },
   {
    "id": "§12.2",
-   "title": "§12.2 Regole Tecniche",
+   "title": "§12.2 Pila (Stack)",
    "kind": "regola",
    "source": "regolamento §12.2, v1.0-alpha",
-   "text": "Ogni partita registra la versione del regolamento, le versioni del pool di carte, la versione del motore (engine version), il seed di mescolamento e il nome del PRNG e dell'algoritmo di shuffle usati, con un ordine fisso di pesca casuale (mescola il mazzo del giocatore 1, poi quello del giocatore 2, poi eventuali rimescolamenti di setup nello stesso ordine), in modo che possa essere riprodotta esattamente.",
+   "text": "La pila si risolve in ordine LIFO (Last-In-First-Out): l'ultimo effetto entrato è il primo a risolversi.",
    "aliases": [
     "12.2",
     "§12.2"
    ],
    "ref": "12.2",
-   "section": "12. Regole Tecniche",
+   "section": "12. Pila (Stack)",
    "provisional": false
   },
   {
    "id": "§12.3",
-   "title": "§12.3 Regole Tecniche",
+   "title": "§12.3 Pila (Stack)",
    "kind": "regola",
    "source": "regolamento §12.3, v1.0-alpha",
-   "text": "Ogni ordine di risoluzione nel regolamento è fisso (ordine di corsia, o simultaneo), mai casuale.",
+   "text": "Se più effetti si innescano nello stesso momento, entrano nella pila in quest'ordine: prima quelli delle Potenze Artificiali, poi quelli della Resistenza Umana; per ogni giocatore in ordine di corsia, dalla 1 alla 5, e gli effetti del giocatore stesso (come le sinergie dei semi) dopo quelli delle sue creature. Se i due giocatori hanno la stessa fazione, viene prima il giocatore A, poi il giocatore B. Poiché la pila è LIFO, gli effetti della Resistenza Umana si risolvono per primi.",
    "aliases": [
     "12.3",
     "§12.3"
    ],
    "ref": "12.3",
-   "section": "12. Regole Tecniche",
+   "section": "12. Pila (Stack)",
    "provisional": false
   },
   {
    "id": "§12.4",
-   "title": "§12.4 Regole Tecniche",
+   "title": "§12.4 Pila (Stack)",
    "kind": "regola",
    "source": "regolamento §12.4, v1.0-alpha",
-   "text": "Versioni. Il regolamento, i dati e il motore insieme definiscono una versione del gioco. La versione 1.0 è la versione di rilascio.",
+   "text": "La pila si risolve quando non entrano più effetti: dopo tutti i colpi del Ciclo 1, dopo ogni attacco del Ciclo 2 e dopo ogni carta pescata o piazzata. Il gioco prosegue solo quando la pila è vuota. Non ci sono priorità né risposte: i giocatori non prendono decisioni.",
    "aliases": [
     "12.4",
     "§12.4"
    ],
    "ref": "12.4",
-   "section": "12. Regole Tecniche",
+   "section": "12. Pila (Stack)",
    "provisional": false
   },
   {
    "id": "§12.5",
-   "title": "§12.5 Regole Tecniche",
+   "title": "§12.5 Pila (Stack)",
    "kind": "regola",
    "source": "regolamento §12.5, v1.0-alpha",
-   "text": "Dopo il rilascio. Una versione rilasciata non cambia mai: né il regolamento, né i dati, né il comportamento del motore per quella versione. Ogni modifica che può cambiare l'esito di una partita crea una nuova versione (ad esempio 1.1 per soli numeri, 2.0 per modifiche alla struttura). Le correzioni di testo che non cambiano alcun esito sono errata e non cambiano la versione.",
+   "text": "Un effetto innescato mentre un altro si risolve entra in cima alla pila e si risolve subito dopo.",
    "aliases": [
     "12.5",
     "§12.5"
    ],
    "ref": "12.5",
-   "section": "12. Regole Tecniche",
+   "section": "12. Pila (Stack)",
    "provisional": false
   },
   {
    "id": "§12.6",
-   "title": "§12.6 Regole Tecniche",
+   "title": "§12.6 Pila (Stack)",
    "kind": "regola",
    "source": "regolamento §12.6, v1.0-alpha",
-   "text": "Riproducibilità. Ogni partita registra la versione del regolamento e l'impronta (hash) dei dati usati (vedi 12.2). Il motore rigioca una partita solo con quella versione e rifiuta di rigiocarla se l'impronta non coincide.",
+   "text": "Se il bersaglio di un effetto è distrutto quando l'effetto si risolve, l'effetto non fa nulla.",
    "aliases": [
     "12.6",
     "§12.6"
    ],
    "ref": "12.6",
-   "section": "12. Regole Tecniche",
+   "section": "12. Pila (Stack)",
+   "provisional": false
+  },
+  {
+   "id": "§13",
+   "title": "§13 Regole Tecniche",
+   "kind": "regola",
+   "source": "regolamento §13, v1.0-alpha",
+   "text": "In breve: i conti usano numeri interi arrotondati per difetto, l'unica cosa casuale è il mescolamento dei mazzi e ogni partita si può rivedere identica.",
+   "aliases": [
+    "13",
+    "§13"
+   ],
+   "ref": "13",
+   "section": "13. Regole Tecniche",
+   "provisional": false
+  },
+  {
+   "id": "§13.1",
+   "title": "§13.1 Regole Tecniche",
+   "kind": "regola",
+   "source": "regolamento §13.1, v1.0-alpha",
+   "text": "Tutti i calcoli usano numeri interi. I moltiplicatori sono espressi in per-mille (×1,1 = 1100 per-mille) e dopo ogni moltiplicazione il risultato si arrotonda per difetto.",
+   "aliases": [
+    "13.1",
+    "§13.1"
+   ],
+   "ref": "13.1",
+   "section": "13. Regole Tecniche",
+   "provisional": false
+  },
+  {
+   "id": "§13.2",
+   "title": "§13.2 Regole Tecniche",
+   "kind": "regola",
+   "source": "regolamento §13.2, v1.0-alpha",
+   "text": "L'unica parte casuale della partita è il mescolamento dei mazzi, all'inizio e alla fine della Preparazione, deciso dal seme casuale (seed) della partita. Con gli stessi mazzi e lo stesso seme la partita si svolge identica: per questo ogni partita può essere rivista (replay).",
+   "aliases": [
+    "13.2",
+    "§13.2"
+   ],
+   "ref": "13.2",
+   "section": "13. Regole Tecniche",
+   "provisional": false
+  },
+  {
+   "id": "§13.3",
+   "title": "§13.3 Regole Tecniche",
+   "kind": "regola",
+   "source": "regolamento §13.3, v1.0-alpha",
+   "text": "Ogni ordine di risoluzione del regolamento è fisso (in ordine di corsia, oppure simultaneo), mai casuale.",
+   "aliases": [
+    "13.3",
+    "§13.3"
+   ],
+   "ref": "13.3",
+   "section": "13. Regole Tecniche",
+   "provisional": false
+  },
+  {
+   "id": "§13.4",
+   "title": "§13.4 Regole Tecniche",
+   "kind": "regola",
+   "source": "regolamento §13.4, v1.0-alpha",
+   "text": "Una partita si rivede solo con la versione delle regole e dei dati con cui è stata giocata. Fino alla versione 1.0 regole e valori possono cambiare; dopo il rilascio una versione non cambia più, e ogni modifica che può cambiare l'esito di una partita crea una nuova versione.",
+   "aliases": [
+    "13.4",
+    "§13.4"
+   ],
+   "ref": "13.4",
+   "section": "13. Regole Tecniche",
    "provisional": false
   },
   {
@@ -3983,14 +4571,14 @@
  ],
  "open_mismatches": [],
  "inputs": {
-  "docs/rules/regolamento-v1.0-alpha.md": "53aa8cb14bdad82c0423340c90930db7bde65d8b95ebbf504462818c4b008312",
+  "docs/rules/regolamento-v1.0-alpha.md": "361982eae2b2b0805efee27a4ce7f4c8dea5e321e7a85a549601f5b078c92373",
   "data/keyword.json": "7a61630ad9bf00b512eec486807c52d67b119704ca83eab18762287837fb239d",
   "data/evolutions.json": "0f97ff8602bb0e9d6cd896446d29ad1b94ff541301d1c7e0f5bf5e7c07ecf9b6",
   "data/synergies.json": "6eef1876af1d507d5b2a177a363ba4438805612e8208ce45f7dddbb79dcdf727",
   "data/balance.json": "62f2e8797df1e440632dea94ec8389f6c53eeb2a8a2dee2d2c0dcb56f5679ae1",
   "data/subfactions.json": "448a0a367ba790d2bb313f8cd558d9e1c973a3e8a75e7c29eba4258292267b04",
   "data/vocab.json": "dc1c0bcaac2fe6f8edcb2aee910bac973734de08eaa3558f88033b878ed88043",
-  "data/ranks.json": "2e8a292b5727e6937b68ef1178f5b32ef808bd7d28001d07f7f9c89014051fce",
+  "data/ranks.json": "daa4c818730693e3e73e013aefd910f12ff92f1eca2e3d85bca02be74d7a979c",
   "data/sets/BASE.json": "6e4fa1875f6319bedba26a1bc6e0375d8ab49778767a1a2f6910ac5b35b863dd",
   "data/labels/it.json": "629e34d58558dd5519cec6d9d930bb2d4d698067fab9762b543f1bb308e8e535",
   "rules_data/balance-whitelist.yaml": "6afcbd00c98ccba6ef6a3b3d1ad4c78da530fcf48b6fe932d2c04c4953e2b689",

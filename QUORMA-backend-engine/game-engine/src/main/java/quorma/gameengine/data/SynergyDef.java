@@ -3,7 +3,7 @@ package quorma.gameengine.data;
 import java.util.List;
 
 /**
- * One tier of a suit synergy ({@code synergies.json}, ruleset 7.10).
+ * One tier of a suit synergy ({@code synergies.json}, ruleset 7.4).
  *
  * @param id        for example {@code VINCOLO_3}
  * @param suit      the {@code Suit} constant name, for example {@code VINCOLO}

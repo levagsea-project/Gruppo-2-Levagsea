@@ -1,6 +1,6 @@
 # Ruleset versioning
 
-- **Status:** PROPOSED 2026-11-07. Not in `DECISIONS.md` yet: it becomes a decision when the team agrees. The version names (engine version, balance labels, statistics, git tags: sections 1, 2 and 6) are decided: `2026-11-29-version-names`.
+- **Status:** approved by the team on 2026-11-29 (`2026-11-29-versioning-policy`); proposed on 2026-11-07. The version names (engine version, balance labels, statistics, git tags: sections 1, 2 and 6) are `2026-11-29-version-names`. The points in section 7 are still open.
 - **Goal:** version 1.0 is the release. Until then anything may change, in rules and in code. After it, a released version never changes, and every stored match can be replayed with the engine that played it.
 
 ## 1. What "a version" is
@@ -13,7 +13,7 @@ A version of the game is three things that must always travel together:
 | Rule pack | `data/*.json` (`vocab`, `keyword`, `evolutions`, `synergies`, `balance`, `invalid-combinations`, `subfactions`) | **rule pack hash**: SHA-256 of the canonical re-serialization (`docs/plans/ruleset-loader.md` section 5) |
 | Engine | `game-engine` code | **engine version**: the Maven version of the root pom, `1.0.0-alpha.N` until the release |
 
-A match already records all of them: `matches.ruleset_version`, `matches.ruleset_hash`, `matches.engine_version` (backend migration V6), and ruleset 12.2 requires the same. Nothing in the schema has to change for this policy.
+A match already records all of them: `matches.ruleset_version`, `matches.ruleset_hash`, `matches.engine_version` (backend migration V6), and the engine writes them into every MatchLog header. Nothing in the schema has to change for this policy.
 
 The **ruleset version string** is for people (`1.0-alpha`, `1.0`, `1.1`). The **hash** is for machines: it proves which exact data a match used, even before 1.0 when the string does not change.
 
@@ -93,7 +93,7 @@ If you are not sure whether a change alters an outcome, it does: run the golden 
 
 ## 7. Open points (need a decision before 1.0)
 
-1. **Rulebook file name.** Renaming `regolamento-v1.0-alpha.md` breaks links in `docs/AGENTS.md`, `docs/plans/engine-handoff.md` and the PDF export. Proposal: rename at the 1.0 release, not before.
+1. **Rulebook file name.** Renaming `regolamento-v1.0-alpha.md` breaks links in `docs/AGENTS.md` and the PDF export. Proposal: rename at the 1.0 release, not before.
 2. **Who releases 1.0** and who may approve a new version after it.
 3. **Engine version numbers.** Decided for development (`2026-11-29-version-names`, section 2); after 1.0 the proposal stands: the engine version changes on any engine release (patch for fixes, minor for a new supported ruleset version) and is independent of the ruleset version. Only the combination (ruleset version, hash, engine version) must be stored.
 4. **Where `RulesetSource.load(version)` reads the released packs from** (jar resources, as proposed, or a mounted folder for the service). The loader owner decides; this policy only needs it to be addressable by version.

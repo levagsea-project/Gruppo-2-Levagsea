@@ -84,7 +84,7 @@ def test_search_returns_rules_with_their_source_and_the_golden_rules(arbitro):
 def test_a_question_with_the_players_numbers_says_not_to_compute(arbitro):
     r = arbitro.search_rules("Se ho 3000 ATK contro una creatura con 2000 DEF, quanto spill faccio con una coppia?")
     assert voice.CALC_NOTE in r.instructions
-    assert voice.CALC_NOTE not in arbitro.search_rules("Cosa dice la 7.8?").instructions
+    assert voice.CALC_NOTE not in arbitro.search_rules("Cosa dice la 7.3.1?").instructions
 
 
 def test_a_named_card_comes_with_its_sheet(arbitro):
@@ -127,7 +127,7 @@ def test_about_is_guarded_on_its_own(arbitro):
 def test_get_rule_by_number_section_and_keyword(arbitro):
     assert [n.title for n in arbitro.get_rule("9.6").notes] == ["§9.6 Fase di Combattimento"]
     r = arbitro.get_rule("7")
-    assert len(r.notes) == 6 and r.more and r.more[0].startswith("§7.7")
+    assert len(r.notes) == 6 and r.more and r.more[0].startswith("§7.2.1")
     assert arbitro.get_rule("Scudo").notes[0].kind == "parola_chiave"
     assert arbitro.get_rule("99.9").silence == voice.NO_RULE_TEXT
 
@@ -205,6 +205,6 @@ def test_without_a_pack_the_archivist_runs_alone(mini_vault):
 def test_the_ruleset_for_the_reading_view(app):
     body = TestClient(server.http_app(app), base_url="http://localhost").get("/api/rules/ruleset").json()
     refs = [r["ref"] for r in body["rules"]]
-    assert "9.6" in refs and "7.8" in refs and body["version"].startswith("regolamento v")
+    assert "9.6" in refs and "7.3.1" in refs and body["version"].startswith("regolamento v")
     assert all(set(r) == {"ref", "title", "section", "text"} for r in body["rules"])
     assert "Regola d'Oro 1" in body["golden_rules"]

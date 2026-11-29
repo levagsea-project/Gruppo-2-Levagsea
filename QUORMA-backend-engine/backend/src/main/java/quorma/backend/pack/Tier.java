@@ -1,7 +1,7 @@
 package quorma.backend.pack;
 
 /**
- * Rarity of a creature card. It follows from the rank (ruleset 3.2.2): 2-6 Tier 1, 7-10 Tier 2, Jack/Queen/King
+ * Rarity of a creature card. It follows from the rank (ruleset 4.2.2): 2-6 Tier 1, 7-10 Tier 2, Jack/Queen/King
  * Tier 3, Ace Tier 4. Ranks in the database are 1..13 (Ace = 1, Jack = 11, Queen = 12, King = 13).
  */
 public enum Tier {

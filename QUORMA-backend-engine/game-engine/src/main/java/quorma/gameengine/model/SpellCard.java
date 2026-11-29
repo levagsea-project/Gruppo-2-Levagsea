@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * A spell (ruleset 3.3). Its abilities are written like any other card's: references to keywords, or whole
+ * A spell (ruleset 4.3). Its abilities are written like any other card's: references to keywords, or whole
  * effects. It takes effect when drawn (ruleset 10.5).
  */
 public record SpellCard(String id, Faction faction, List<Ability> abilities) implements Card {

@@ -8,7 +8,7 @@ import java.util.Objects;
 import quorma.gameengine.model.Side;
 
 /**
- * The suit synergy tiers each side has active this turn (ruleset 7.10), fixed at Evaluate like the hand: a tier is
+ * The suit synergy tiers each side has active this turn (ruleset 7.4), fixed at Evaluate like the hand: a tier is
  * active when the player has at least its number of creatures of the suit, unless a higher active tier replaces
  * it. Only sides with an active tier are listed. What the tiers do is {@link SynergyEffects}.
  *

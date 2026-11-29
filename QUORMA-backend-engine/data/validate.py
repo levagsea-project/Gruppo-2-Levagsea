@@ -281,7 +281,7 @@ if ranks_doc:
         if not entry:
             err(f"ranks.json {r}", "missing rank")
         elif entry["tier"] != tier_of[r]:
-            err(f"ranks.json {r}", f"tier {entry['tier']} contradicts ruleset 3.2.2 ({tier_of[r]})")
+            err(f"ranks.json {r}", f"tier {entry['tier']} contradicts ruleset 4.2.2 ({tier_of[r]})")
     for t, ids in ranks_doc["role_affinity"].items():
         if t.startswith("_"):
             continue

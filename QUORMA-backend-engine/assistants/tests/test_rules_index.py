@@ -59,10 +59,10 @@ def edit_ruleset(root: Path, old: str, new: str) -> None:
 def bump_pair_multiplier(root: Path) -> None:
     """Moves the ruleset's Pair multiplier 50 per-mille away from the data, whatever the current balance says."""
     f = root / "docs/rules/regolamento-v1.0-alpha.md"
-    m = re.search(r"\| Le 2 creature accoppiate \| \[(\d)\.(\d{3})\] \|", f.read_text(encoding="utf-8"))
+    m = re.search(r"\| Le 2 creature della coppia \| ×\[(\d),(\d{3})\] \|", f.read_text(encoding="utf-8"))
     assert m, "the Pair row of the hand table"
     value = int(m.group(1) + m.group(2)) + 50
-    edit_ruleset(root, m.group(0), f"| Le 2 creature accoppiate | [{value // 1000}.{value % 1000:03d}] |")
+    edit_ruleset(root, m.group(0), f"| Le 2 creature della coppia | ×[{value // 1000},{value % 1000:03d}] |")
 
 
 def build(root: Path, **kw) -> pack.Built:
@@ -77,8 +77,8 @@ def kinds(b: pack.Built, kind: str) -> list[str]:
 @needs_repo
 def test_rules_are_numbered_from_the_file():
     rules = {r.ref: r for r in ruleset.parse((ROOT / "docs/rules/regolamento-v1.0-alpha.md").read_text(encoding="utf-8"))}
-    assert {"0.1", "1", "3.1.1", "7.8", "7.10", "9.6"} <= set(rules)
-    assert rules["7.8"].parent.startswith("7.") and "|" in rules["7.8"].text      # the table stays with its item
+    assert {"0", "0.1", "1.1", "4.1.1", "7.3.1", "7.4.5", "9.6"} <= set(rules)
+    assert rules["7.3.1"].parent.startswith("7.") and "|" in rules["7.3.1"].text      # the table stays with its item
 
 
 def test_render_drops_file_references_and_marks_placeholders():
@@ -130,7 +130,7 @@ def test_the_pack_kinds(engine):
     assert r["stamp"].startswith("regolamento v1.0-alpha, dati del ")
     assert set(r["kinds"]) == {"regola", "parola_chiave", "evoluzione", "sinergia", "valori"}
     assert r["cards"] == 150 and r["open_mismatches"] == 0
-    assert "Regola d'Oro 1" in engine.golden and "precedenza" in engine.golden
+    assert "Regola d'Oro 1" in engine.golden and "vale il testo della carta" in engine.golden
 
 
 def test_a_missing_pack_says_how_to_make_it(tmp_path):
@@ -141,7 +141,8 @@ def test_a_missing_pack_says_how_to_make_it(tmp_path):
 # ------------------------------------------------------------------------------------------------- search
 def test_rule_lookup_by_number_section_and_name(engine):
     assert [d.id for d in engine.rule("9.6")] == ["§9.6"] == [d.id for d in engine.rule("§9.6")]
-    assert {d.id for d in engine.rule("7")} >= {"§7.1", "§7.8", "§7.10"}
+    assert [d.id for d in engine.rule("7")][:2] == ["§7", "§7.1.1"]           # the «In breve», then the rules
+    assert {d.id for d in engine.rule("7")} >= {"§7.3.1", "§7.4.5"}
     assert "§9.1" in {d.id for d in engine.rule("Fase di Combattimento")}
     assert [d.id for d in engine.rule("scudo")] == ["K_SCUDO"]
     assert [d.id for d in engine.rule("Vincolo 3")] == ["VINCOLO_3"]
@@ -150,12 +151,12 @@ def test_rule_lookup_by_number_section_and_name(engine):
 def test_search_finds_the_rule(engine):
     assert "§9.6" in [h.doc.id for h in engine.search("Come si calcola lo spill?").hits]
     assert engine.search("Cosa fa Scudo?").hits[0].doc.id == "K_SCUDO"
-    assert engine.search("Cosa dice la 7.8?").hits[0].doc.id == "§7.8"
+    assert engine.search("Cosa dice la 7.3.1?").hits[0].doc.id == "§7.3.1"
 
 
 def test_a_digit_finds_the_hand_and_not_the_rule_number(engine):
     ids = [h.doc.id for h in engine.search("Quali carte attaccano in un 4 dello stesso seme?").hits]
-    assert "§7.8" in ids and "§9.4" not in ids          # the table of attackers; «4» is not the rule number 9.4
+    assert "§7.3.1" in ids and "§9.4" not in ids        # the table of attackers; «4» is not the rule number 9.4
 
 
 def test_unknown_topic_is_silence(engine):
@@ -166,7 +167,7 @@ def test_unknown_topic_is_silence(engine):
 def test_a_named_card_brings_its_abilities_and_not_its_name_words(engine):
     s = engine.search("Cosa fa ARACNO?")
     assert [c.id for c in s.cards] == ["BASE-RES-A-FRA-SPE"] and [h.doc.id for h in s.hits] == ["K_LETALE"]
-    s = engine.search("Cosa fa La pietra che resta?")      # «resta» is a word of §3.2.6: it must not be searched
+    s = engine.search("Cosa fa La pietra che resta?")      # «resta» is a word of §4.2.6: it must not be searched
     assert [c.name for c in s.cards] == ["La pietra che resta"] and not s.hits
 
 
@@ -212,7 +213,7 @@ def test_allow_mismatch_writes_the_mismatch_into_the_pack(tmp_path):
     pack.write(b.pack, out)
     e = RulesEngine(out)
     e.build()
-    assert e.issues_for(["§7.8"]) and e.issues_for(["valori:mani"])       # attached to the answers that touch it
+    assert e.issues_for(["§7.3.1"]) and e.issues_for(["valori:mani"])       # attached to the answers that touch it
 
 
 @needs_repo
@@ -230,11 +231,12 @@ def test_a_synergy_value_that_differs_is_reported(tmp_path):
 def test_the_checks_survive_a_renumbering(tmp_path):
     root = copy_sources(tmp_path)
     f = root / "docs/rules/regolamento-v1.0-alpha.md"
-    f.write_text(f.read_text(encoding="utf-8").replace("## 7. Fase di Valutazione", "## 17. Fase di Valutazione"),
-                 encoding="utf-8")
+    text = f.read_text(encoding="utf-8").replace("## 9. Fase di Combattimento", "## 19. Fase di Combattimento")
+    f.write_text(text.replace("### 7.3 Attaccanti", "### 17.3 Attaccanti"), encoding="utf-8")
     b = build(root)
     assert b.pack is not None and not b.issues
-    assert any(d["ref"] == "17.8" for d in b.pack["documents"])
+    refs = {d["ref"] for d in b.pack["documents"]}
+    assert {"19.1", "19.6", "17.3.1"} <= refs          # the advantage rule, the spill rule, the hand table
 
 
 @needs_repo

@@ -30,7 +30,7 @@ MIN_COVERAGE = 0.5              # share of the question's content words the best
 CANDIDATES = 25
 _REF = re.compile(r"(?:§\s*)?(\d+(?:\.\d+)*)")
 # How players ask about rules, beyond the common stopwords: words that say nothing about which rule. Without them
-# «Come si calcola lo spill?» finds §12.1 (calcoli) before the spill rule.
+# «Come si calcola lo spill?» finds §13.1 (calcoli) before the spill rule.
 QUESTION_WORDS = frozenset(strip_accents(w) for w in """
 calcola calcolano calcolo calcolare funziona funzionano funzionare succede succedono significa significano vuol dire
 serve servono quante quanta posso devo dovrei avere metto mettere esattamente regola regole spiegare spieghi
@@ -157,8 +157,9 @@ class RulesIndex:
         m = _REF.fullmatch(r)
         if m:
             n = m.group(1)
+            # A section's own text (its «In breve») comes first, then its rules: «7» is the whole section.
             hit = [d for d in self.docs if d.ref == n]
-            return hit or [d for d in self.docs if d.ref and d.ref.startswith(n + ".")]
+            return hit + [d for d in self.docs if d.ref and d.ref.startswith(n + ".")]
         k = _key(r)
         hit = [self.docs[i] for i in dict.fromkeys(self.lookup.get(k, []))]
         if hit:

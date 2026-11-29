@@ -2,7 +2,7 @@ package quorma.gameengine.model;
 
 import java.util.List;
 
-/** A card in a deck. Decks hold creatures, spells and equipment (ruleset 3). */
+/** A card in a deck. Decks hold creatures, spells and equipment (ruleset 4). */
 public sealed interface Card permits CreatureCard, SpellCard, EquipmentCard {
 
     String id();

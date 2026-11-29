@@ -23,7 +23,7 @@ import quorma.gameengine.testkit.Boards;
 import quorma.gameengine.testkit.TurnResolvers;
 
 /**
- * Vestigio 3, 4 and 5 (ruleset 7.10, 10) with the real hand evaluator. Numbers from {@code balance.json}: Vestigio 3
+ * Vestigio 3, 4 and 5 (ruleset 7.4, 10) with the real hand evaluator. Numbers from {@code balance.json}: Vestigio 3
  * gives +1000 ATK, Vestigio 4 heals 1400 DEF, Vestigio 5 is locked until fewer than 5 Vestigio are in play after
  * Refill. Side A is Adattati, side B is SEKTAC (no advantage). The Vestigio of the tests are written {@code T}
  * (vesTigio). Every expected value is worked out by hand.

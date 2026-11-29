@@ -251,7 +251,7 @@ public final class CardPoolChecker {
         };
     }
 
-    /** The Tier of a creature rank (ruleset 3.2.2): 2-6, 7-10, J/Q/K, Ace. */
+    /** The Tier of a creature rank (ruleset 4.2.2): 2-6, 7-10, J/Q/K, Ace. */
     static String tierOf(int rank) {
         if (rank == 1) {
             return "TIER_4";

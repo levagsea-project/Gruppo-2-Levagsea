@@ -18,18 +18,28 @@ export function RulesetView() {
 
   useEffect(() => {
     if (!data || data === "error" || !window.location.hash) return;
-    const el = document.getElementById(decodeURIComponent(window.location.hash.slice(1)));
+    const el = document.getElementById(
+      decodeURIComponent(window.location.hash.slice(1)),
+    );
     if (el) {
       el.scrollIntoView({ block: "start" });
       el.classList.add("rule-target");
     }
   }, [data]);
 
-  if (data === null) return <div className="ruleset"><p className="empty-text">Carico il regolamento…</p></div>;
+  if (data === null)
+    return (
+      <div className="ruleset">
+        <p className="empty-text">Carico il regolamento…</p>
+      </div>
+    );
   if (data === "error") {
     return (
       <div className="ruleset">
-        <p className="empty-text">Il regolamento non è disponibile: il pacchetto delle regole non è caricato.</p>
+        <p className="empty-text">
+          Il regolamento non è disponibile: il pacchetto delle regole non è
+          caricato.
+        </p>
       </div>
     );
   }
@@ -44,19 +54,32 @@ export function RulesetView() {
     <div className="ruleset">
       <header className="ruleset-head">
         <h1>Regolamento</h1>
-        <p className="subtitle">{data.version}. I valori segnati «provvisorio» possono cambiare.</p>
+        <p className="subtitle">
+          {data.version}. I valori segnati «provvisorio» possono cambiare.
+        </p>
       </header>
       {sections.map((s) => (
         <section key={s.name} className="ruleset-section">
           <h2>{s.name}</h2>
-          {s.rules.map((r) => (
-            <article key={r.ref} id={anchorId(r.ref)} className="rule">
-              <h3>
-                <a href={`#${anchorId(r.ref)}`}>{r.title}</a>
-              </h3>
-              <RuleText text={r.text} />
-            </article>
-          ))}
+          {s.rules.map((r) =>
+            // A section's own text (its «In breve», ref without a dot: «7») is its summary, under the heading.
+            /^\d+$/.test(r.ref) ? (
+              <div
+                key={r.ref}
+                id={anchorId(r.ref)}
+                className="rule rule-summary"
+              >
+                <RuleText text={r.text} />
+              </div>
+            ) : (
+              <article key={r.ref} id={anchorId(r.ref)} className="rule">
+                <h3>
+                  <a href={`#${anchorId(r.ref)}`}>{r.title}</a>
+                </h3>
+                <RuleText text={r.text} />
+              </article>
+            ),
+          )}
         </section>
       ))}
     </div>
