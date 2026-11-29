@@ -71,6 +71,50 @@ def test_unreachable_endpoint_falls_back_to_keywords(mini_vault):
     assert Lorekeeper(e).search_lore("Chi è Gino?").status == "notes"
 
 
+class FlakyEmbedder(FakeEmbedder):
+    """Down for the first `down` calls, then up: an Ollama started after the server, a model still loading."""
+    def __init__(self, down):
+        super().__init__()
+        self.down = down
+
+    def embed(self, texts):
+        if self.down > 0:
+            self.down -= 1
+            raise embed.EmbedError("down")
+        return super().embed(texts)
+
+
+def wait_for(cond, seconds=5.0):
+    import time
+    end = time.monotonic() + seconds
+    while not cond() and time.monotonic() < end:
+        time.sleep(0.01)
+    return cond()
+
+
+def test_server_retries_until_the_endpoint_answers(mini_vault):
+    e = Engine(mini_vault, "full")
+    e.embedder, e.cache, e.min_vector_score, e.retry_delays = FlakyEmbedder(down=2), embed.VectorCache(None), 0.5, (0.01,)
+    e.build()                                                           # as the server: no wait, background retries
+    assert wait_for(lambda: e.embed_status == "ready")
+    assert [h.doc.id for h in e.search("lanterna spenta?").hits][0] == "Faro cieco"
+
+
+def test_retry_stops_when_a_reindex_replaces_the_index(mini_vault):
+    e = Engine(mini_vault, "full")
+    e.embedder, e.cache, e.retry_delays = FlakyEmbedder(down=10**6), embed.VectorCache(None), (0.01,)
+    e.build()
+    assert wait_for(lambda: e.embed_info.get("attempts", 0) >= 2)
+    e.embedder = FakeEmbedder()
+    e.build(wait_vectors=True)                                          # the old thread sees a new index and stops
+    assert e.embed_status == "ready"
+
+
+def test_the_terminal_tries_once(mini_vault):
+    e = make(mini_vault, embedder=FlakyEmbedder(down=1))                # wait_vectors=True, as `query` and `eval`
+    assert e.embed_status == "unavailable" and e.embed_info["attempts"] == 1 and "retry_in_s" not in e.embed_info
+
+
 def test_cache_embeds_only_what_changed(mini_vault, tmp_path):
     first = make(mini_vault, tmp_path)
     second = make(mini_vault, tmp_path)

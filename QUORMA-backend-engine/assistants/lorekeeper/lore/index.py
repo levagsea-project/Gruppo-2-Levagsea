@@ -180,6 +180,9 @@ class Engine:
     vectors: "embed.Vectors | None" = None
     embed_status: str = "off"               # off | building | ready | unavailable
     embed_info: dict = field(default_factory=dict)
+    # Seconds between attempts when the endpoint is unreachable (the last one repeats): a host Ollama started after the
+    # server, a sidecar that restarts, a model still loading. Keyword search works meanwhile. Only the server retries.
+    retry_delays: tuple[float, ...] = (10.0, 30.0, 60.0, 300.0)
 
     def build(self, wait_vectors: bool = False) -> dict:
         t0 = time.perf_counter()
@@ -190,25 +193,42 @@ class Engine:
         self.index, self.vectors = idx, None
         if self.embedder:
             self.embed_status = "building"
-            th = threading.Thread(target=self._build_vectors, args=(idx,), daemon=True, name="lorekeeper-vectors")
+            # the terminal (wait_vectors) tries once and reports; the server keeps retrying in the background
+            th = threading.Thread(target=self._build_vectors, args=(idx, not wait_vectors), daemon=True,
+                                  name="lorekeeper-vectors")
             th.start()
             if wait_vectors:
                 th.join()
         return vault.report
 
-    def _build_vectors(self, idx: Index) -> None:
+    def _build_vectors(self, idx: Index, retry: bool = False) -> None:
         embedder = self.embedder
         if embedder is None:
             return
-        t0 = time.perf_counter()
-        try:
-            vecs, embedded = embed.Vectors.build([embed_text(d, self.disclosure) for d in idx.docs], embedder,
-                                                 self.cache or embed.VectorCache(None))
-        except embed.EmbedError as e:
-            if self.index is idx:
-                self.embed_status, self.embed_info = "unavailable", {"error": str(e)}
-            log.warning("embeddings unavailable, keyword search only: %s", e)
-            return
+        texts = [embed_text(d, self.disclosure) for d in idx.docs]
+        attempt = 0
+        while True:
+            t0 = time.perf_counter()
+            try:
+                vecs, embedded = embed.Vectors.build(texts, embedder, self.cache or embed.VectorCache(None))
+                break
+            except embed.EmbedError as e:
+                if self.index is not idx:    # a reindex started its own build: this one stops
+                    return
+                attempt += 1
+                delay = self.retry_delays[min(attempt, len(self.retry_delays)) - 1] if retry and self.retry_delays \
+                    else None
+                self.embed_status = "unavailable"
+                self.embed_info = {"error": str(e), "attempts": attempt}
+                if delay is None:
+                    log.warning("embeddings unavailable, keyword search only: %s", e)
+                    return
+                self.embed_info["retry_in_s"] = delay
+                log.warning("embeddings unavailable, keyword search only; retry in %gs (attempt %d): %s",
+                            delay, attempt, e)
+                time.sleep(delay)
+                if self.index is not idx:
+                    return
         if self.index is idx:            # a reindex may have replaced the index meanwhile
             self.vectors, self.embed_status = vecs, "ready"
             self.embed_info = {"model": embedder.model, "documents": len(vecs.vecs), "embedded_now": embedded,

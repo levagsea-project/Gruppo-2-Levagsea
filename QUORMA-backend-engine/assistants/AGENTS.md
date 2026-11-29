@@ -2,7 +2,7 @@
 
 An MCP server that lets a player's own model answer as an in-world archivist about `QUORMA-vault`, grounded only in the vault. A second domain, **l'Arbitro**, answers how the game works from the ruleset and the game data: it runs at `/rules/mcp` and `/api/rules/…` and in the page's Regole tab (see "Rules: l'Arbitro").
 
-**Separate and removable.** Nothing outside this folder references it: not the main compose, not the backend, not the engine. To scrap it, delete `assistants/`. The vault conventions it relies on (below) are useful to any Obsidian RAG tool and can stay. Do not edit the other modules for this feature; if something seems to need it, stop and ask. At runtime l'Arbitro reads one file, `rules_data/rules-pack.it.json`; only the command that builds it reads `docs/rules/`, `data/` and the frontend's ability composer.
+**Separate and removable.** Outside this folder only the root `docker-compose.yml` references it (the `lorekeeper` service and the `embeddings` profile); not the backend, not the engine. To scrap it, delete `assistants/` and those services. The vault conventions it relies on (below) are useful to any Obsidian RAG tool and can stay. Do not edit the other modules for this feature; if something seems to need it, stop and ask. At runtime l'Arbitro reads one file, `rules_data/rules-pack.it.json`; only the command that builds it reads `docs/rules/`, `data/` and the frontend's ability composer.
 
 ## What it does
 
@@ -35,7 +35,7 @@ The folder rules stay in code: `Strumenti/` and `Trame/` are not indexed (Trame 
 - **Measured on 2026-11-27** (`eval/questions.yaml`, bge-m3): keyword alone found 2/12 paraphrased questions; hybrid finds 9/12 and keeps all keyword questions. **53/55** (41/41 keyword-only, 14 paraphrases skipped). Misses: two paraphrases the model does not place. "Che tempo fa su Marte?" is silenced since light verbs (fa, sta, va, può, sa…) and "gli" became stopwords. "Chi governa la Luna?" gets the settled point on governing planets, not silence: accepted.
 - **`explored` never demotes a named note.** Keyword search subtracts 0.5 from already-read notes; hybrid search sorts them after the new ones, except a note the question (or `about`) names exactly. Before this fix a follow-up with `about` and a client-kept `explored` pushed its own subject down.
 - **Why not ChromaDB:** about 300 vectors fit in memory and a dot product over them takes milliseconds. Vectors are cached in a SQLite file keyed by (model, text), so only edited notes are re-embedded.
-- **Runs anywhere an Ollama-compatible `/api/embed` is reachable:** the developer's Ollama, the host's from the container (`host.docker.internal`), an Ollama sidecar in the same ECS task (compose profile `ollama` shows the shape), or any service with that API. When it is unreachable the server stays keyword-only and `/health` says `"search": "keyword"`. Vectors build in a background thread after the keyword index, so startup and health checks never wait (a first build of the whole vault: about 20 s with a warm GPU model, about 70-110 s on CPU).
+- **Runs anywhere an Ollama-compatible `/api/embed` is reachable:** the developer's Ollama, the host's from the container (`host.docker.internal`), an Ollama sidecar in the same ECS task (the root compose profile `embeddings` shows the shape), or any service with that API. When it is unreachable the server stays keyword-only and `/health` says `"search": "keyword"`; the server retries in the background after 10 s, 30 s, 60 s, then every 5 minutes (`Engine.retry_delays`; `/health` shows `attempts` and `retry_in_s`), so an Ollama started later or a sidecar that restarts is picked up without `/reindex`. Terminal commands try once. Vectors build in a background thread after the keyword index, so startup and health checks never wait (a first build of the whole vault: about 20 s with a warm GPU model, about 70-110 s on CPU).
 - `DISCLOSURE=surface` leaves the depth tier out of the keyword index **and** the embedded text, so hidden text cannot affect ranking either way.
 
 ## Layout
@@ -83,7 +83,7 @@ ollama pull bge-m3           # optional: hybrid search (otherwise keyword only)
 python -m lorekeeper         # streamable HTTP on 127.0.0.1:8090, endpoint /mcp
 python -m lorekeeper --transport stdio     # for a local client (the archivist; add --domain rules for l'Arbitro)
 python -m lorekeeper query "Chi è Nono?"   # same retrieval from the terminal (also: note, mysteries, report, eval)
-python -m pytest             # 221 tests, keyword only (a fake embedder tests the hybrid path); no model needed
+python -m pytest             # 224 tests, keyword only (a fake embedder tests the hybrid path); no model needed
 cd web && npm run export-abilities         # the ability texts from the frontend's composer, into .cache/ (needs ../../Quorma)
 python -m lorekeeper rules-pack            # build rules_data/rules-pack.it.json (refused on errors, mismatches or a stale export)
 python -m lorekeeper rules-pack --check    # is the committed pack current? (also a test)
@@ -95,7 +95,9 @@ python eval/client_check.py --chat --window 4 --track-explored --ask "Chi ha Sei
 python eval/client_check.py --chat --window 4 --track-explored --repeat 3   # the built-in conversations, judged
 python eval/client_check.py --chat --window 4 --track-explored --prefetch --repeat 3   # the same, as the page will run it (15/15)
 LK_OLLAMA_OPTIONS='{"num_batch": 128}' python eval/client_check.py --repeat 3   # gentler on the GPU (see below)
-docker compose up --build    # from this folder; vault read-only; port 8090 on localhost only; host's Ollama for embeddings
+docker compose up --build lorekeeper    # from the repo root; vault read-only; port 8090 on localhost only; keyword-only search
+docker compose --profile embeddings up --build lorekeeper   # with the Ollama sidecar (bge-m3 pulled once into a volume)
+EMBED_URL=http://host.docker.internal:11434 docker compose up --build lorekeeper   # with the host's Ollama instead
 ```
 
 Settings (environment): for l'Arbitro `RULES_PACK` (the pack the server reads, default `rules_data/rules-pack.it.json`; `/app/rules_data/…` in the container), and for building it `RULES_ROOT` (the folder with `docs/rules/` and `data/`, default this checkout), `RULES_DATA` (default `rules_data/`), `RULES_ABILITIES` (default `.cache/ability-texts.it.json`), `RULES_FILE` (a ruleset instead of the highest version); for the lore `VAULT_PATH` (default `../../QUORMA-vault`; `/vault` in the container), `DISCLOSURE=progressive|full|surface` (default `progressive`), `HOST`, `PORT`, `TRANSPORT`, `RATE_LIMIT_PER_MIN`, `ALLOWED_HOSTS` (extra Host headers), `TRUSTED_PROXIES` (addresses or networks of a load balancer in front, comma-separated: only then is `X-Forwarded-For` read, from the right, for the rate-limit key; empty by default, so behind a balancer every player would share one limit), `WEB_DIR` (the built page, default `web/dist`; `off` disables), `CSP_CONNECT_EXTRA` (extra `connect-src` origins for the page, space-separated: a custom provider, later the backend for the login), `CORS_ORIGINS` (origins of a web page not served from this origin, such as a dev server; empty = no CORS), `LOG_LEVEL`, and for the embeddings `EMBED_URL` (default `http://localhost:11434`, `off` disables), `EMBED_MODEL` (`bge-m3`), `EMBED_CACHE` (default `.cache/vectors.sqlite`, `/cache/...` in the container), `EMBED_MIN_SCORE` (0.43, tuned for bge-m3: **re-tune it on the eval if the model changes**).

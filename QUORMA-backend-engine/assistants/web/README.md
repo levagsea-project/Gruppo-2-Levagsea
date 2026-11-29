@@ -11,7 +11,7 @@ The archivist's chat page. A player talks to the archivist with **their own mode
 - **The prefetch loop**: the page searches before the model writes, retries a bare follow-up with `about`, shows a refusal or a silence directly (with the hand-off button to the other tab), fetches the depth on «raccontami tutto», keeps a window of exchanges and `explored`, takes the tools from `GET /api/tools`, runs the last model step without tools, and lists the "Fonti" under each answer.
 - **Models without tools** ("Usa gli strumenti" off: the records go into the system text, one model call, no tools) and **"Nessun modello"** (the records shown as they are, depth on request).
 - **L'Arbitro's extras** (`DomainConfig.numberCheck`, `rulesetLinks`): the **number check** (`src/numbers.ts`) marks an answer «Numeri da verificare» when it has a number that no result of the turn and not the question contains (thousands separators and decimal commas normalised, integers up to 10 not checked), and «Contiene un calcolo» when it works out a sum; **«§7.8»** in an answer or a source links to the **ruleset view** `/regole/testo#r-7.8` (`src/ruleLinks.ts`, a remark plugin on text nodes only), opened in a new browser tab so the chat stays. The view (`src/components/RulesetView.tsx`) reads `GET /api/rules/ruleset` (the pack's rules) and renders them with its own small renderer (`RuleText.tsx`: paragraphs, lists, tables; no Markdown library, no HTML).
-- **Served by the lorekeeper**: `docker compose up --build` serves page, API and MCP on `127.0.0.1:8090`.
+- **Served by the lorekeeper**: `docker compose up --build lorekeeper` (from the repo root) serves page, API and MCP on `127.0.0.1:8090`.
 
 ## Run
 
@@ -24,7 +24,7 @@ LK_LIVE=1 npx vitest run src/live.test.ts     # client_check's conversations thr
 npm run build      # dist/, then the lorekeeper serves it at http://127.0.0.1:8090/
 ```
 
-`docker compose up --build` (from `assistants/`) builds the page in a Node stage and serves it from the same container. Without a build (`web/dist` missing) the server runs as before and `/` is a 404.
+`docker compose up --build lorekeeper` (from the repo root) builds the page in a Node stage and serves it from the same container. Without a build (`web/dist` missing) the server runs as before and `/` is a 404.
 
 ## Layout
 
@@ -62,7 +62,7 @@ Not built yet. "Accedi con QUORMA" would log in against the backend, keep the lo
 
 ## Browser check (2026-11-27)
 
-The container (`docker compose up --build`, `EMBED_URL=off`) in headless Edge, driven by a puppeteer script outside the repo: first load, a question through Ollama (`qwen2.5:7b-instruct`, about 6 s, "Fonti" shown), a rules question (refusal in 17 ms, no model call), "Prova connessione" (tools used), the Regole tab, and "Nessun modello" after a reload. **No console errors, no failed requests, no page errors, no CSP violations.** Also checked from the container: `/regole` answers the page, a missing asset is a 404, the CSP header is on every response, `POST /mcp` `initialize` answers.
+The container (`docker compose up --build lorekeeper`, `EMBED_URL=off`) in headless Edge, driven by a puppeteer script outside the repo: first load, a question through Ollama (`qwen2.5:7b-instruct`, about 6 s, "Fonti" shown), a rules question (refusal in 17 ms, no model call), "Prova connessione" (tools used), the Regole tab, and "Nessun modello" after a reload. **No console errors, no failed requests, no page errors, no CSP violations.** Also checked from the container: `/regole` answers the page, a missing asset is a 404, the CSP header is on every response, `POST /mcp` `initialize` answers.
 
 One CSP violation was found and fixed: zod (under the AI SDK) probes `Function("")` while the modules load. The CSP blocked it as intended and zod fell back, but it showed on every load. `src/zod-jitless.ts`, imported first, sets zod's `jitless` before zod loads.
 
