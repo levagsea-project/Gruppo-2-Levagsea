@@ -4,6 +4,7 @@ Runtime tests use the committed pack, the one that ships. Builder tests change a
 folder; they need the ability export (`cd web && npm run export-abilities`) and skip without it.
 """
 import json
+import re
 import shutil
 from pathlib import Path
 
@@ -53,6 +54,15 @@ def edit_ruleset(root: Path, old: str, new: str) -> None:
     text = f.read_text(encoding="utf-8")
     assert old in text
     f.write_text(text.replace(old, new, 1), encoding="utf-8")
+
+
+def bump_pair_multiplier(root: Path) -> None:
+    """Moves the ruleset's Pair multiplier 50 per-mille away from the data, whatever the current balance says."""
+    f = root / "docs/rules/regolamento-v1.0-alpha.md"
+    m = re.search(r"\| Le 2 creature accoppiate \| \[(\d)\.(\d{3})\] \|", f.read_text(encoding="utf-8"))
+    assert m, "the Pair row of the hand table"
+    value = int(m.group(1) + m.group(2)) + 50
+    edit_ruleset(root, m.group(0), f"| Le 2 creature accoppiate | [{value // 1000}.{value % 1000:03d}] |")
 
 
 def build(root: Path, **kw) -> pack.Built:
@@ -180,7 +190,7 @@ def test_the_repository_builds_a_pack_with_no_issues():
 @needs_export
 def test_a_hand_multiplier_that_differs_blocks_the_pack(tmp_path):
     root = copy_sources(tmp_path)
-    edit_ruleset(root, "| Le 2 creature accoppiate | [1.100] |", "| Le 2 creature accoppiate | [1.150] |")
+    bump_pair_multiplier(root)
     b = build(root)
     assert b.pack is None and kinds(b, "mismatch") == [m for m in kinds(b, "mismatch") if "Coppia" in m] != []
 
@@ -189,7 +199,7 @@ def test_a_hand_multiplier_that_differs_blocks_the_pack(tmp_path):
 @needs_export
 def test_allow_mismatch_writes_the_mismatch_into_the_pack(tmp_path):
     root = copy_sources(tmp_path)
-    edit_ruleset(root, "| Le 2 creature accoppiate | [1.100] |", "| Le 2 creature accoppiate | [1.150] |")
+    bump_pair_multiplier(root)
     b = build(root, allow_mismatch=True)
     assert b.pack is not None and b.pack["open_mismatches"]
     out = tmp_path / "pack.json"
