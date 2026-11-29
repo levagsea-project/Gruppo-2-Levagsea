@@ -159,7 +159,7 @@ Targets (from ruleset Appendix D): every build between 44% and 56% average win r
 1. Prefer **percentage** values to flat ones (flat effects hurt low-ATK builds). Percentages are per-mille or percent as named by the param.
 2. Control power with `allowed_ranks` first, then `stat_cost_pct`, then numeric params, then rework.
 3. Run the five-build matrix (stats only, pair-heavy, straight-window, one-suit, high card) with and without the ability, per main faction, then cross-faction with the subfaction matrix on.
-4. Record the result in the entry's `sim` block (`status`, `ruleset_version`, `date`, results). `status: "untested"` means the numbers are guesses.
+4. Record the result in the entry's `sim` block (`status`, `ruleset_version`, `date`, results). `status: "untested"` means the numbers are guesses. Before 1.0 `ruleset_version` says `1.0-alpha` for every run, so it means "tested during alpha", not "tested on this exact data": write the rule pack hash in the balance notes when it matters.
 5. Mitigation is multiplicative and floored at `globals.mitigation_floor_permille` (700 = at most 30% total).
 6. Read `balance.json` → `open_decisions` before changing related abilities. These are unresolved design questions.
 

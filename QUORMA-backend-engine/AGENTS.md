@@ -61,6 +61,7 @@ Maven is multi-module from the root `pom.xml` (`game-engine`, `engine-service`, 
 3. If the rules are ambiguous, **do not guess**: add an entry to `docs/KNOWN-ISSUES.md` and ask.
 4. After a design change, add an entry to `docs/DECISIONS.md` and run `make validate`.
 5. Do not edit `docs/pdf/`.
+6. Git tags always carry a prefix: `engine-…` and `ruleset-…` for versions (`docs/rules/VERSIONING.md`), `sal-…` for course milestones (the existing `v0.1.0-alpha-SAL` stays as it is).
 
 ## Do not invent canon
 

@@ -8,7 +8,7 @@
 | `lore/` | LEVAGSEA lore dossier v2.0 as Markdown | Put the original source here when available. |
 | `architecture/` | Architecture proposal (`Proposta Architettura.md`) | Same. |
 | `pdf/` | External PDF exports for humans to share | **Read-only.** Never edit. Not an export copy of a `.md` in this folder. |
-| `rules/VERSIONING.md` | How versions work: development until 1.0, immutable releases after it, replayability | **Approved** 2026-11-29 (`2026-11-29-versioning-policy`); section 7 lists the points still open. |
+| `rules/VERSIONING.md` | How versions work: development until 1.0, the release checklist, immutable releases after it, one engine image per version for replays | **Approved** 2026-11-29 (`2026-11-29-versioning-policy`). |
 | `rules/CHANGELOG.md` | Short list of every change to rules, data and engine behaviour | Add a line with every rule change. |
 | `DECISIONS.md` | Design decisions taken, with status | Committed only (rejected kept). |
 | `KNOWN-ISSUES.md` | Contradictions, gaps, items to fix | Add before guessing. |
