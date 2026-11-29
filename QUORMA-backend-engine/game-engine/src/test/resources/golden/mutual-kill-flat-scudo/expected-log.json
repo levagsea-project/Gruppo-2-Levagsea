@@ -3,7 +3,7 @@
   "header": {
     "engine_version": "1.0.0-alpha.1",
     "ruleset_version": "1.0-alpha",
-    "ruleset_hash": "24d889830a3f797aac4479fd64d2833d976d5ae6f78ff1de00a6007b73e8fcc1",
+    "ruleset_hash": "61f60f2c8d9f37d3554fba67fda54686f2464a9b5014d60d7bb940b1925f9e24",
     "prng": "SplitMix64",
     "shuffle": "FISHER_YATES",
     "seed": 7,
@@ -577,5 +577,5 @@
       }
     ]
   },
-  "result_hash": "afa7e9489254537905faaa3a6c00a91c2ff399347c27148eaae83ccb60248697"
+  "result_hash": "e103014dadb05fa720320aacbd1dba5ed6782d2eb7e524aadcff488a1e3f6745"
 }
