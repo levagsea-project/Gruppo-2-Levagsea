@@ -7,7 +7,7 @@
     <parent>
         <groupId>quorma</groupId>
         <artifactId>quorma-parent</artifactId>
-        <version>1.0.0-alpha.1</version>
+        <version>1.0.0-alpha.2</version>
     </parent>
 
     <artifactId>backend</artifactId>
@@ -144,6 +144,8 @@
                     <execution>
                         <goals>
                             <goal>repackage</goal>
+                            <!-- META-INF/build-info.properties: the API documentation shows the project version -->
+                            <goal>build-info</goal>
                         </goals>
                     </execution>
                 </executions>

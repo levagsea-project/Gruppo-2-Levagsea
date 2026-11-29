@@ -72,7 +72,7 @@ public final class TelemetryExtractor {
                 text(players.path("A"), "faction"), text(players.path("B"), "faction"),
                 sideTotals(sidesTotals, Side.A), sideTotals(sidesTotals, Side.B),
                 hands.get(Side.A), hands.get(Side.B), cards,
-                synergies.isEmpty() ? "" : text(log.path("header"), "ruleset_version"), turnsTotal, synergies);
+                synergies.isEmpty() ? "" : text(log.path("header"), "ruleset_hash"), turnsTotal, synergies);
     }
 
     private static SideTotals sideTotals(JsonNode players, Side side) {
