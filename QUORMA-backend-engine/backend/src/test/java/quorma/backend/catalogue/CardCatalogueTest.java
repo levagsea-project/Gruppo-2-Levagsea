@@ -63,6 +63,13 @@ class CardCatalogueTest extends ApiTest {
     }
 
     @Test
+    void aPageOnTheWebAppOriginMayRevalidateWithTheEtag() throws Exception {
+        Reply preflight = call("OPTIONS", "/cards", null, null, Map.of("Origin", "http://localhost:5173",
+                "Access-Control-Request-Method", "GET", "Access-Control-Request-Headers", "if-none-match,accept-language"));
+        assertEquals(200, preflight.status(), "If-None-Match is an allowed header for the web app");
+    }
+
+    @Test
     void theEtagIsTheRevisionAndAnswers304() throws Exception {
         Reply first = call("GET", "/cards", null, null);
         String etag = "\"" + first.body().get("revision").asString() + "\"";
