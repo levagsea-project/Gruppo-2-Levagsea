@@ -10,6 +10,7 @@ Anything may change until 1.0 is released. Changes before this log started are i
 
 | Date | Area | Change | Reference |
 |---|---|---|---|
+| 2026-11-29 | engine | Engine version 1.0.0-alpha.2 for the engine changes of balance v0.2.0 (Four of a suit with 3 attackers, E28 `permille`, Confine). No rule or data changed; the goldens and the example log changed in `engine_version` and `result_hash` only. | `2026-11-29-version-names` |
 | 2026-11-28 | data | Ines ATK 3000, DEF 7050, Rinforzo 350, Indurisce 500; Pannello ATK 2100, DEF 8400 (card values only, ruleset hash unchanged) | `2026-11-28-balance-v0.2.7` |
 | 2026-11-28 | data | Ines ATK 2750, DEF 7300, Indurisce 450; Pannello ATK 2400, DEF 9600, Muro damage reduction 27.5% to 20% | `2026-11-28-balance-v0.2.6` |
 | 2026-11-28 | data | Frattura synergies again: tier 3 +800 ATK; tier 4 spill multiplier x1.10 and DEF share 90%; tier 5 DEF share 70% (replaces v0.2.4 values) | `2026-11-28-balance-v0.2.5` |

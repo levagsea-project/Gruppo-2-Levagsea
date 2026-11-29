@@ -105,22 +105,22 @@ public class TelemetryAggregator {
     }
 
     /**
-     * Sums the synergy figures of the games by (ruleset version, tier): both sides' active and decisive turns, and the
+     * Sums the synergy figures of the games by (rule pack hash, tier): both sides' active and decisive turns, and the
      * game's turns once per side (the table counts side-turns, so active never exceeds total). Games without figures (an older engine) add nothing. Written in key order, so two
      * series adding at once take the rows in the same order.
      */
     private void addSynergies(List<GameTelemetry> games) {
-        Map<String, Map<String, long[]>> sums = new TreeMap<>(); // ruleset -> tier -> {total, active, decisive}
+        Map<String, Map<String, long[]>> sums = new TreeMap<>(); // rule pack hash -> tier -> {total, active, decisive}
         for (GameTelemetry game : games) {
             for (SynergyTotals s : game.synergies()) {
-                long[] sum = sums.computeIfAbsent(game.rulesetVersion(), k -> new TreeMap<>())
+                long[] sum = sums.computeIfAbsent(game.rulesetHash(), k -> new TreeMap<>())
                         .computeIfAbsent(s.synergyId(), k -> new long[3]);
                 sum[0] += game.turnsTotal(); // once per side: the table counts side-turns, so active <= total
                 sum[1] += s.turnsActive();
                 sum[2] += s.decisiveTurns();
             }
         }
-        sums.forEach((ruleset, tiers) -> tiers.forEach((tier, n) -> synergyStats.add(ruleset, tier, n[0], n[1], n[2])));
+        sums.forEach((hash, tiers) -> tiers.forEach((tier, n) -> synergyStats.add(hash, tier, n[0], n[1], n[2])));
     }
 
     private static void add(Figures f, GameTelemetry game, Side side) {

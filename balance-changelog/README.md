@@ -7,16 +7,24 @@ verificare. Un file per versione.
 
 ## Come si versiona
 
-`vMAGGIORE.MINORE.PATCH`, indipendente dalla versione del motore e del regolamento (`1.0-alpha`).
+`vMAGGIORE.MINORE.PATCH`, indipendente dalla versione del regolamento (`1.0-alpha`) e da quella del motore
+(`1.0.0-alpha.N`). È un'etichetta per le persone: nessun dato o tabella la registra, le partite e le statistiche usano
+l'hash delle regole. Regole complete dei nomi di versione: `QUORMA-backend-engine/docs/rules/VERSIONING.md`.
 
 | Parte | Quando sale |
 |---|---|
-| MAGGIORE | cambia una regola strutturale del gioco (turno, mani, limiti di mazzo) a gioco già in vendita |
+| MAGGIORE | resta 0 fino al rilascio 1.0; dopo, un cambio strutturale (turno, mani, limiti di mazzo) è una nuova versione maggiore del regolamento |
 | MINORE | un passaggio di bilanciamento: più numeri o abilità cambiati insieme, con un'unica simulazione di controllo |
 | PATCH | una correzione piccola a un passaggio precedente (un valore, un errore nei dati) |
 
-Prima del rilascio 1.0 tutto resta in `v0.x`. Ogni versione dichiara l'hash delle regole (`ruleset_hash`) dei dati che
-descrive: due dati con hash diverso **non** vanno confrontati né mescolati nello stesso database di statistiche.
+Le etichette valgono **solo prima del rilascio 1.0** (tutto in `v0.x`): dopo, un passaggio di bilanciamento è una nuova
+versione del regolamento (`1.1`, `1.2`…) e il suo file prende quel nome. Ogni versione dichiara l'hash delle regole
+(`ruleset_hash`) dei dati che descrive: due dati con hash diverso **non** vanno confrontati né mescolati nello stesso
+database di statistiche. I valori delle carte (`data/sets/`) non entrano nell'hash, quindi due etichette possono avere lo
+stesso hash (v0.2.6 e v0.2.7): le statistiche delle carte si separano per snapshot del pool.
+
+Se un passaggio cambia anche il comportamento del motore (non solo i dati), la stessa pull request alza la versione del
+motore (`1.0.0-alpha.N` → `N+1`).
 
 Ogni file di versione ha sempre queste sezioni: Sintesi, Modifiche (con valore prima e dopo), Decisioni e motivi, Cosa NON
 è stato fatto, Interpretazioni da confermare, Modifiche al motore e ai test, Come verificare, Compatibilità.
