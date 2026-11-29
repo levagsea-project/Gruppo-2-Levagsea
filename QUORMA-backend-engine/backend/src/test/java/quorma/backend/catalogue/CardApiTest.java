@@ -151,11 +151,14 @@ class CardApiTest extends ApiTest {
     }
 
     @Test
-    void theParamsOfAnAbilityAreInTheAbilities() throws Exception {
+    void anAbilityComesResolvedWithItsNumbers() throws Exception {
         own(TRANSLATED);
         JsonNode c = card(call("GET", "/collection", token, null).body(), TRANSLATED);
-        assertEquals("K_PERFORANTE", c.get("abilities").get(0).get("id").asString());
-        assertEquals(30, c.get("abilities").get(0).get("params").get("x").asInt(), "the params that fill the text placeholders");
+        JsonNode a = c.get("abilities").get(0);
+        assertEquals("K_PERFORANTE", a.get("id").asString());
+        assertEquals("keyword", a.get("kind").asString());
+        assertEquals("game.keyword.K_PERFORANTE.text", a.get("textKey").asString());
+        assertEquals("30", a.get("values").get("x").asString(), "the card's own number fills the placeholder");
     }
 
     // ---- decks ----
