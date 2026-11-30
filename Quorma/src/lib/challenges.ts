@@ -45,11 +45,13 @@ export const cancelChallenge = (id: string) => authedRequest<Challenge>('POST', 
 export const listRooms = () => authedRequest<Room[]>('GET', '/rooms')
 export async function openRoom(startingFaction: FactionId, decks: DeckPick) {
   try {
-    return await authedRequest<Room>('POST', '/rooms', { startingFaction: toBackendFaction(startingFaction), decks: decksBody(decks) })
-  } finally {
-    // Anche se fallisce: la stanza può esistere lo stesso (risposta persa, o aperta da un'altra scheda).
-    noRoomUser = null
-    roomAttempts++
+    const room = await authedRequest<Room>('POST', '/rooms', { startingFaction: toBackendFaction(startingFaction), decks: decksBody(decks) })
+    setOpenedRoom(true)
+    return room
+  } catch (err) {
+    // Aperta da un altro dispositivo, oppure risposta persa dopo che il server l'ha creata.
+    if (err instanceof ApiError && (err.code === 'room.already_open' || err.status === 0 || err.status >= 500)) setOpenedRoom(true)
+    throw err
   }
 }
 export const joinRoom = (code: string, decks: DeckPick) =>
@@ -57,21 +59,41 @@ export const joinRoom = (code: string, decks: DeckPick) =>
 export const cancelRoom = (code: string) => authedRequest<Room>('POST', `/rooms/${code}/cancel`)
 
 // Chi non ha mai aperto una stanza riceve 404 da /rooms/mine, e il browser scrive in console ogni 404 anche se gestito.
-// Saputo una volta, non lo richiediamo a ogni lettura: cambia solo aprendo una stanza. Vale per account e fino al
-// ricaricamento della pagina, dopo il quale si vede anche una stanza aperta da un'altra scheda o dispositivo.
-let noRoomUser: string | null = null
-let roomAttempts = 0 // una risposta partita prima di openRoom non deve riattivare il ricordo
+// Perciò lo chiediamo solo se questo account ha aperto una stanza da questo browser. Una stanza aperta da un altro
+// dispositivo qui compare solo provando ad aprirne una (room.already_open).
+const openedRoomKey = (user: string) => `quorma.stanza.${user}`
+const openedRoomMemory = new Set<string>() // se l'archiviazione è bloccata vale finché la pagina resta aperta
 
-/** L'ultima stanza che ho aperto; null se non ne ho mai aperta una (404). */
+function hasOpenedRoom(user: string) {
+  try {
+    return openedRoomMemory.has(user) || localStorage.getItem(openedRoomKey(user)) !== null
+  } catch {
+    return false
+  }
+}
+
+function setOpenedRoom(opened: boolean) {
+  const user = getSession()?.username
+  if (!user) return
+  if (opened) openedRoomMemory.add(user)
+  else openedRoomMemory.delete(user)
+  try {
+    if (opened) localStorage.setItem(openedRoomKey(user), '1')
+    else localStorage.removeItem(openedRoomKey(user))
+  } catch {
+    // archiviazione bloccata: resta il ricordo in memoria
+  }
+}
+
+/** L'ultima stanza che ho aperto; null se non ne ho mai aperta una. */
 export async function getMyRoom(): Promise<Room | null> {
-  const user = getSession()?.username ?? null
-  if (user && noRoomUser === user) return null
-  const attempts = roomAttempts
+  const user = getSession()?.username
+  if (user && !hasOpenedRoom(user)) return null
   try {
     return await authedRequest<Room>('GET', '/rooms/mine')
   } catch (err) {
     if (!(err instanceof ApiError) || err.status !== 404) throw err
-    if (err.code === 'room.not_found' && attempts === roomAttempts) noRoomUser = user
+    if (err.code === 'room.not_found') setOpenedRoom(false) // es. database ricreato
     return null
   }
 }
