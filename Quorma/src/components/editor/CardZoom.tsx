@@ -1,9 +1,9 @@
-import { useEffect, useRef, type MouseEvent, type PointerEvent } from 'react'
 import { TIER_NAMES } from '../../data/cardArt'
 import { SUIT_NAMES, creatureTier, rankLabel } from '../../lib/cards'
 import type { OwnedCard } from '../../types/deck'
 import AbilityList from '../cards/AbilityList'
 import CreatureCard from '../cards/CreatureCard'
+import ZoomDialog from '../cards/ZoomDialog'
 import type { CardState } from './EditorCard'
 import { tx, txAll } from '../../lib/i18n'
 
@@ -15,52 +15,15 @@ const KIND_NAME = txAll({ SPELL: 'Magia', EQUIPMENT: 'Equipaggiamento' } as cons
 // La carta ingrandita: si apre con la pressione lunga sulla carta (telefono) o con la lente (EditorCard).
 // Mostra la carta a grandezza piena, quello che sulla carta piccola non si legge, e il bottone per aggiungerla
 // o toglierla dal mazzo: lo stato si aggiorna senza chiudere la finestra.
-// Usa <dialog> del browser: blocca il resto, si chiude con Esc o toccando fuori, tiene il focus dentro.
 export default function CardZoom({ card, state, reason, onToggle, onClose }: Props) {
-  const dialogRef = useRef<HTMLDialogElement>(null)
   const creature = card.kind === 'CREATURE'
-
-  useEffect(() => {
-    const opener = document.activeElement as HTMLElement | null
-    const dialog = dialogRef.current
-    if (dialog && !dialog.open) dialog.showModal()
-    // chiusa la finestra, il focus torna da dove era partito (la carta o la sua lente)
-    return () => opener?.focus?.()
-  }, [])
-
-  // Tocco sullo sfondo = chiudi, ma solo se anche la pressione è iniziata sullo sfondo: alzando il dito dopo
-  // la pressione lunga che ha aperto la carta, il click arriva qui e non deve richiuderla subito.
-  const downOnBackdrop = useRef(false)
-  const onPointerDown = (e: PointerEvent<HTMLDialogElement>) => {
-    downOnBackdrop.current = e.target === dialogRef.current
-  }
-  const onBackdrop = (e: MouseEvent<HTMLDialogElement>) => {
-    if (e.target === dialogRef.current && downOnBackdrop.current) onClose()
-    downOnBackdrop.current = false
-  }
 
   const kindLine = creature
     ? tx('{0} di {1} · {2}', rankLabel(card.rank), SUIT_NAMES[card.suit!], TIER_NAMES[creatureTier(card.rank)])
     : KIND_NAME[card.kind as 'SPELL']
 
   return (
-    <dialog
-      ref={dialogRef}
-      className="e-zoom"
-      aria-labelledby="e-zoom-nome"
-      onCancel={(e) => {
-        e.preventDefault()
-        onClose()
-      }}
-      onPointerDown={onPointerDown}
-      onClick={onBackdrop}
-    >
-      <button type="button" className="e-zoom__chiudi" aria-label={tx('Chiudi')} onClick={onClose}>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-          <path d="M6 6l12 12M18 6 6 18" />
-        </svg>
-      </button>
-
+    <ZoomDialog labelledBy="e-zoom-nome" onClose={onClose}>
       <div className="e-zoom__carta">
         {creature ? (
           <CreatureCard card={card} sizes="(max-width: 767px) 80vw, 380px" interactive />
@@ -98,6 +61,6 @@ export default function CardZoom({ card, state, reason, onToggle, onClose }: Pro
           </button>
         )}
       </div>
-    </dialog>
+    </ZoomDialog>
   )
 }

@@ -12,6 +12,7 @@ import CardFace from '../cards/CardFace'
 import CardStats from '../cards/CardStats'
 import CardToolbar, { type FilterGroup } from '../cards/CardToolbar'
 import CurrencyBar from '../layout/CurrencyBar'
+import ZoomDialog from '../cards/ZoomDialog'
 import PageTitle from '../layout/PageTitle'
 import '../../styles/collection.css'
 import { tx, txAll, locale } from '../../lib/i18n'
@@ -47,6 +48,20 @@ function group(cards: OwnedCard[]): Entry[] {
 
 type Props = { onNavigate: (page: Page) => void }
 
+type FlipProps = { card: OwnedCard; flipped: boolean; sizes: string; onFlip: () => void }
+
+// La carta che si gira premendola: fronte e retro con la lore. Nel dettaglio e ingrandita.
+function FlipCard({ card, flipped, sizes, onFlip }: FlipProps) {
+  return (
+    <button type="button" className="q-giro coll-giro" aria-pressed={flipped} aria-label={flipped ? tx('Torna al fronte di {0}', card.name) : tx('Gira {0} per leggere la lore', card.name)} onClick={onFlip}>
+      <span className="q-giro__dentro">
+        <span className="q-giro__faccia"><CardFace card={card} sizes={sizes} /></span>
+        <span className="q-giro__faccia q-giro__retro"><CardBack card={card} sizes={sizes} /></span>
+      </span>
+    </button>
+  )
+}
+
 // Collezione (design: Pagina-Collezione). Le buste da aprire hanno la loro pagina (PacksPage), dalla voce Buste del menu.
 // Il backend restituisce solo le carte possedute, non tutto il catalogo: niente percentuale di completamento
 // né carte mancanti. Il filtro "Mostra" lavora quindi sulle copie.
@@ -64,6 +79,7 @@ export default function CollectionPage({ onNavigate }: Props) {
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [detailOpen, setDetailOpen] = useState(false) // su telefono il dettaglio è una schermata a parte
   const [flipped, setFlipped] = useState(false)
+  const [zoom, setZoom] = useState(false) // la carta scelta, ingrandita
 
   const load = () => {
     setError('')
@@ -246,12 +262,16 @@ export default function CollectionPage({ onNavigate }: Props) {
                 <h2 className="q-elenco__titolo">{tx('Dettagli')}</h2>
                 <button type="button" className="coll-chiudi" onClick={() => setDetailOpen(false)}>{tx('Chiudi')}</button>
               </div>
-              <button type="button" className="q-giro coll-giro" aria-pressed={flipped} aria-label={flipped ? tx('Torna al fronte di {0}', selected.card.name) : tx('Gira {0} per leggere la lore', selected.card.name)} onClick={() => setFlipped((v) => !v)}>
-                <span className="q-giro__dentro">
-                  <span className="q-giro__faccia"><CardFace card={selected.card} sizes="300px" /></span>
-                  <span className="q-giro__faccia q-giro__retro"><CardBack card={selected.card} /></span>
-                </span>
-              </button>
+              <div className="coll-scelta">
+                <FlipCard card={selected.card} flipped={flipped} sizes="300px" onFlip={() => setFlipped((v) => !v)} />
+                {/* sugli schermi bassi la carta è piccola e la lore non si legge: la lente la apre a tutta altezza */}
+                <button type="button" className="coll-lente" aria-label={tx('Ingrandisci {0}', selected.card.name)} title={tx('Ingrandisci')} onClick={() => setZoom(true)}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                    <circle cx="10.5" cy="10.5" r="6" />
+                    <path d="m15 15 5.5 5.5M10.5 8v5M8 10.5h5" />
+                  </svg>
+                </button>
+              </div>
               <span className="coll-suggerimento">{flipped ? tx('Premi per tornare al fronte') : tx('Premi la carta per leggere la lore')}</span>
               <AbilityList card={selected.card} />
               <dl className="coll-info">
@@ -266,6 +286,15 @@ export default function CollectionPage({ onNavigate }: Props) {
             </section>
           )}
         </div>
+      )}
+
+      {zoom && selected && (
+        <ZoomDialog label={selected.card.name} onClose={() => setZoom(false)}>
+          <div className="coll-zoom">
+            <FlipCard card={selected.card} flipped={flipped} sizes="(max-width: 767px) 88vw, 520px" onFlip={() => setFlipped((v) => !v)} />
+          </div>
+          <span className="coll-suggerimento">{flipped ? tx('Premi per tornare al fronte') : tx('Premi la carta per leggere la lore')}</span>
+        </ZoomDialog>
       )}
     </main>
   )
