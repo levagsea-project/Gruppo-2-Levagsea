@@ -1,7 +1,6 @@
 ---
 can: CAN-024
 categoria: Pratica
-definizione: "Richiesta interna EFFRIX per inserire nei registri un’identità non registrata; la procedura non è descritta."
 fonte: "[[EFF-58 «Catena»]]"
 stato: Proposta
 aliases:
@@ -11,3 +10,5 @@ tags:
 ---
 
 # Autorizzazione a registrare d'ufficio
+
+Richiesta interna EFFRIX per inserire nei registri un’identità non registrata; la procedura non è descritta.

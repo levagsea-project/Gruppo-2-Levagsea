@@ -28,6 +28,8 @@ public final class ErrorCodes {
     public static final String CURRENT_PASSWORD_WRONG = "auth.current_password_wrong";
     public static final String INVALID_CREDENTIALS = "auth.invalid_credentials";
 
+    public static final String LABELS_LOCALE_UNKNOWN = "labels.locale_unknown";
+
     public static final String PACK_UNKNOWN_TYPE = "pack.unknown_type";
     public static final String PACK_INSUFFICIENT_CREDITS = "pack.insufficient_credits";
     public static final String PACK_NO_POOL = "pack.no_pool";

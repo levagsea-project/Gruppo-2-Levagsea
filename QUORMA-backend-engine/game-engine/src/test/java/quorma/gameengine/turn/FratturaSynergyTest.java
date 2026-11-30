@@ -16,7 +16,7 @@ import quorma.gameengine.testkit.Boards;
 import quorma.gameengine.testkit.TurnResolvers;
 
 /**
- * Frattura 3, 4 and 5 (ruleset 7.10) with the real hand evaluator. Numbers from {@code balance.json}: Frattura 3 gives
+ * Frattura 3, 4 and 5 (ruleset 7.4) with the real hand evaluator. Numbers from {@code balance.json}: Frattura 3 gives
  * +800 ATK; Frattura 4 multiplies the spill multiplier by 1100 and treats the target's DEF as 900 per mille;
  * Frattura 5 multiplies by 1200 and treats it as 700 per mille. Side A is Adattati, side B is SEKTAC (no advantage), every creature of A
  * has 1000 ATK. Every expected value is worked out by hand.

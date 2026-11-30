@@ -1,7 +1,6 @@
 ---
 can: CAN-050
 categoria: Seme
-definizione: "Seme di memoria, eredità, permanenza. Resistenza: testimonianza e continuità culturale. AI: conservazione di dati, strutture ed esperienze."
 fonte: "Lore v2.0"
 stato: Approvata
 tags:
@@ -14,11 +13,14 @@ tags:
 
 # VESTIGIO
 
+Seme di memoria, eredità, permanenza. Resistenza: testimonianza e continuità culturale. AI: conservazione di dati, strutture ed esperienze.
+
 Memoria, eredità, permanenza: ciò che resta dopo perdita o trasformazione.
 
 - **Resistenza:** testimonianza e continuità culturale
 - **AI:** conservazione di dati, strutture ed esperienze
 
+%%
 ## Come si lega alle carte
 
 Ogni carta può essere associata a questo seme. Il seme **NON** identifica una sottofazione esclusiva: descrive un principio, mentre la sottofazione identifica una tradizione, un'origine o una specializzazione narrativa.
@@ -32,3 +34,4 @@ Eredità e permanenza: conserva vantaggi dopo la perdita, permette recupero e pu
 ---
 
 *Fonte: LEVAGSEA_Lore_v2.0 — Semi universali*
+%%

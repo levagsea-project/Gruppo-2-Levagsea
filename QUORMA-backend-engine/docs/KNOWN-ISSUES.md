@@ -13,6 +13,25 @@ Add an entry here instead of guessing. Remove it when fixed. Date format YYYY-MM
 
 ## Gaps
 
+### `2026-11-29-data-notes-old-rule-numbers`: Three data notes still cite the rulebook's old section numbers
+
+The rulebook rewrite of 2026-11-29 renumbered its sections. Every reference in code, tests, guides and the frontend was updated, except text inside the files of the rule pack hash, because any byte there changes `ruleset_hash` (the three golden logs, and stored replays would be refused): `data/balance.json` `hand_multipliers_permille._note` («regolamento 7.8», now 7.3.1), `data/subfactions.json` `_schema` and the IDENTITA cycle note («regolamento 2.4», now 3.4), `data/vocab.json` E64 description («regolamento 3.4.3», now 4.4.3; its copy in `docs/cards/card-effects.json` was left the same so the two stay identical). Fix with the next data change that changes the hash anyway.
+
+### `2026-11-28-lorekeeper-presets-untested`: Most provider presets of the lorekeeper page are untested
+
+The lorekeeper chat page (`assistants/web/`, side project) calls the player's provider straight from the browser. Tested with a real request from a browser: **Ollama** and **Gemini** (2026-11-28). Still to test with a key (a question and "Prova connessione" in the page; then set `access` in `assistants/web/src/providers.ts` to `works` or `broken`):
+
+- **Claude, OpenRouter, DeepSeek, OpenAI, Groq, Mistral**: only the CORS preflight was checked (curl, 2026-11-27); a real request may still fail (CORS on the response, refused tool schemas, browser header rules).
+- **LM Studio** and **Personalizzato (compatibile OpenAI)**: nothing checked.
+
+Until then the panel shows those presets as not verified. OpenRouter is the fallback for a provider that refuses browser calls.
+
+### `2026-11-29-game-text-english`: The game text is served in Italian only, and the web app still builds its own
+
+`GET /labels/en` is Italian wherever English has no key: `game.keyword.*`, `game.evolution.*`, `game.ability.*`, `game.synergy.*` and `game.resolution_class.*` exist in `it.json` only (`validate.py` lets English lack them), and `GET /ruleset` is Italian only. To translate: the keyword, Evolution, synergy and class texts, then the `game.ability.*` pieces (about 140 keys; the `.one` and `.many` forms are Italian's two verb forms, another language may need other forms or another word order, which lives in the templates `clause`, `join`, `when.*` and `group*`), then the ruleset (a separate decision). The data files still carry `description` texts (`keyword.json`, `evolutions.json`, `synergies.json`): the validator and the ruleset check read them, and they duplicate the labels; they can go once nothing reads them.
+
+The web app (`Quorma/`, not ours to edit) still composes ability text itself (`src/lib/abilities.ts`, `abilityEffects.ts`) and imports `keyword.json`, `evolutions.json`, `balance.json` and `labels/it.json` at build time. It must switch to `GET /labels/{locale}`, `GET /glossary`, `GET /cards`, the resolved `abilities` of the card responses (a breaking change) and `GET /ruleset`: every change is in the OpenAPI document and in the integration document for the web and mobile teams, with what to do for each. Until it switches (decided with the user on 2026-11-29: the backend merges first), Quorma shows no written abilities and shows the keywords' default values instead of the card's own, because `abilities` is no longer the raw JSON it expects.
+
 ### `2026-11-25-no-token-revocation`: A password change does not end the other sessions
 
 Tokens are stateless JWTs (24 h by default) and the API keeps no list of revoked ones, so after `PUT /me/password` a token issued before it keeps working until it expires. Same for a stolen token: changing the password does not lock the thief out at once. To decide when the account screens grow: a `password_changed_at` (or a token version) on `users` that `JwtService` writes into the token and the resource server compares, so older tokens are refused. Also not done: the new email is not verified (no mail service), and password recovery by email does not exist.
@@ -64,6 +83,3 @@ Every new player gets one starter deck per faction, chosen by a fixed rule in `S
 
 `/admin/catalogue` can do everything (a draft, its preview and publish, batch import and export, drift, direct edits of texts, set status and membership, and pack types), but there is no screen for it. Next step: an admin card editor (a card, its texts in every language, its sets, with the engine's preview) and admin set tools (create a set, change its status and dates, move cards in and out, edit its pack types). The problem codes of a draft report (`draft.*`, and the engine's `card.*`, `pool.*`, `pack.*`) are data for the tool to translate and have no labels yet, and a pack type's name is not data yet. Only one draft can be open at a time, so two admins cannot work in parallel.
 
-### `2026-11-19-ability-text`: A card shows its abilities by name only
-
-There is no player-facing text for abilities (`data/labels` has none; `ability.<ID>.text` does not exist). Proposal to review: text for every part of an effect. A keyword or evolution has a name and a glossary text with `{x}` placeholders filled from the card's own params (shown on hover or in a glossary); an ability written on the card is described from its parts (a label per trigger, effect, target, condition and duration of the vocabulary, composed into a sentence). The frontend renders it from the labels and the card's `abilities`, so the API still sends no text. Italian grammar (gender, number, articles) makes naive composition fragile, so each target label should carry its article forms. `validate.py` would then require a label for every vocabulary id that a live card uses. Not started: it is new player-facing wording and needs review.

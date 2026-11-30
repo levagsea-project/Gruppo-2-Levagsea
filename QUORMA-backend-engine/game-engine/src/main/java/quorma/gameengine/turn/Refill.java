@@ -89,7 +89,7 @@ final class Refill {
             }
         }
 
-        // 10.10: what depends on the creatures in play after Refill (the lockout of Vestigio 5).
+        // 10.9: what depends on the creatures in play after Refill (the lockout of Vestigio 5).
         for (Side side : order) {
             state.player(side).releaseLocks();
         }

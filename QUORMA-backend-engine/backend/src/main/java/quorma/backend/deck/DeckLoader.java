@@ -20,6 +20,7 @@ import quorma.backend.catalogue.PoolSnapshotRepository;
 import quorma.backend.collection.CardInstance;
 import quorma.backend.collection.CardInstanceRepository;
 import quorma.backend.common.ErrorCodes;
+import quorma.backend.text.AbilityPresenter;
 
 /**
  * Joins a deck's card instances with their cards and their definitions in one snapshot. Shared by {@link DeckService}
@@ -33,14 +34,16 @@ class DeckLoader {
     private final CardDefinitionRepository definitions;
     private final PoolSnapshotRepository snapshots;
     private final CardPresenter presenter;
+    private final AbilityPresenter abilityPresenter;
 
     DeckLoader(CardInstanceRepository instances, CardRepository cards, CardDefinitionRepository definitions,
-               PoolSnapshotRepository snapshots, CardPresenter presenter) {
+               PoolSnapshotRepository snapshots, CardPresenter presenter, AbilityPresenter abilityPresenter) {
         this.instances = instances;
         this.cards = cards;
         this.definitions = definitions;
         this.snapshots = snapshots;
         this.presenter = presenter;
+        this.abilityPresenter = abilityPresenter;
     }
 
     /**
@@ -119,7 +122,9 @@ class DeckLoader {
                     face == null ? null : face.name(), face == null ? null : face.flavour(),
                     face == null ? null : face.textLocale(), face == null ? List.of() : face.sets(),
                     card.getSubfaction() == null ? null : card.getSubfaction().name(),
-                    card.getSuit(), card.getRank(), def.getAtk(), def.getDef(), def.getAbilities(), card.getDeckSlot()));
+                    card.getSuit(), card.getRank(), def.getAtk(), def.getDef(),
+                    locales == null ? List.of() : abilityPresenter.present(def.getAbilities(), card.getKind(), locales),
+                    card.getDeckSlot()));
         }
         return result;
     }

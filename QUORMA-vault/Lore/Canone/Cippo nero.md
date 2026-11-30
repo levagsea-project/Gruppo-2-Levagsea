@@ -1,7 +1,6 @@
 ---
 can: CAN-123
 categoria: Oggetto
-definizione: "Palo incatramato con la carcassa di un'unità AI, usato dai Cippi Neri come segno di confine."
 fonte: "[[Squadra dei Cippi Neri]]"
 stato: Proposta
 can_assorbiti:
@@ -12,6 +11,8 @@ tags:
 ---
 
 # Cippo nero
+
+Palo incatramato con la carcassa di un'unità AI, usato dai Cippi Neri come segno di confine.
 
 ## Glossario
 

@@ -16,7 +16,7 @@ import quorma.gameengine.model.MatchState;
 import quorma.gameengine.model.Side;
 
 /**
- * Which suit synergy tiers are active (ruleset 7.10) and who has them. The tiers are data ({@code synergies.json});
+ * Which suit synergy tiers are active (ruleset 7.4) and who has them. The tiers are data ({@code synergies.json});
  * what their expansions do is done by the code that runs any ability with that trigger, effect and target, for
  * example {@code Board} for the static ones.
  */
@@ -24,7 +24,7 @@ final class SynergyTiers {
 
     private SynergyTiers() {}
 
-    /** Counts the suits of each side and lists the active tiers, replacements applied (7.10.1, 7.10.2). */
+    /** Counts the suits of each side and lists the active tiers, replacements applied (7.4.2, 7.4.3). */
     static Synergies evaluate(Ruleset rules, MatchState state) {
         Map<Side, List<String>> active = new EnumMap<>(Side.class);
         for (Side side : Side.values()) {

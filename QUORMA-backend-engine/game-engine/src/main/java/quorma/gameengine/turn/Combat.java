@@ -78,7 +78,7 @@ final class Combat {
         }
         windows.fire(g, log);
 
-        // 9.4: a redirected attack of Cycle 1 resolves after all the simultaneous ones, one at a time, in attack order.
+        // 9.8: a redirected attack of Cycle 1 resolves after all the simultaneous ones, one at a time, in attack order.
         for (Attack attack : attacks) {
             if (attack.inCycle1() && attack.isRedirected()) {
                 sequentialAttack(g, start, attack, 1, log);
@@ -102,8 +102,8 @@ final class Combat {
     }
 
     /**
-     * One attack resolved on its own with immediate effect: the attacks of Cycle 2 (9.3) and the redirected ones of
-     * Cycle 1 (9.4). An attacker already destroyed does not attack, nor does one whose target is gone, so a redirect
+     * One attack resolved on its own with immediate effect: the attacks of Cycle 2 (9.5) and the redirected ones of
+     * Cycle 1 (9.8). An attacker already destroyed does not attack, nor does one whose target is gone, so a redirect
      * to a creature destroyed meanwhile does nothing. After the blow its triggers resolve before the next attack.
      */
     private static void sequentialAttack(Game g, CycleStart start, Attack attack, int cycle, List<MatchEvent> log) {

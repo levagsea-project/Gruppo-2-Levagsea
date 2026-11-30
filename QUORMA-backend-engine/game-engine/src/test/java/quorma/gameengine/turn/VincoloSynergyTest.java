@@ -16,7 +16,7 @@ import quorma.gameengine.testkit.Boards;
 import quorma.gameengine.testkit.TurnResolvers;
 
 /**
- * Vincolo 3, 4 and 5 (ruleset 7.10) with the real hand evaluator. Numbers from {@code balance.json}: Vincolo 3 gives
+ * Vincolo 3, 4 and 5 (ruleset 7.4) with the real hand evaluator. Numbers from {@code balance.json}: Vincolo 3 gives
  * +600 ATK, Vincolo 4 +400, Vincolo 5 +1000. Side A is Adattati, side B is SEKTAC (no advantage), every creature has
  * 1000 ATK. Every expected value is worked out by hand.
  */

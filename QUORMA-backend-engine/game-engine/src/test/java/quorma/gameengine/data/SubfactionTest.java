@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Subfaction matrix: {@code data/subfactions.json} and {@code balance.subfaction_advantage_permille}.
- * Expected values are copied by hand from ruleset 2.4 and 9.1, not read back from the engine.
+ * Expected values are copied by hand from ruleset 3.4 and 9.1, not read back from the engine.
  */
 class SubfactionTest {
 
@@ -18,7 +18,7 @@ class SubfactionTest {
     private static final List<String> RESISTENZA = List.of("Adattati", "Spezzasigilli", "Portanome", "Segnaterra");
     private static final List<String> POTENZE = List.of("SEKTAC", "MEROZYN", "EFFRIX", "YLMOR");
 
-    /** Ruleset 2.4 table, column "Forte Contro". */
+    /** Ruleset 3.4 table, column "Forte Contro". */
     private static final Map<String, String> STRONG = Map.of(
             "Adattati", "MEROZYN",
             "Spezzasigilli", "SEKTAC",
@@ -29,7 +29,7 @@ class SubfactionTest {
             "EFFRIX", "Adattati",
             "YLMOR", "Spezzasigilli");
 
-    /** Ruleset 2.4 table, column "Debole Contro". */
+    /** Ruleset 3.4 table, column "Debole Contro". */
     private static final Map<String, String> WEAK = Map.of(
             "Adattati", "EFFRIX",
             "Spezzasigilli", "YLMOR",

@@ -1,7 +1,6 @@
 ---
 can: CAN-095
 categoria: Pratica
-definizione: "Struttura YLMOR che tiene un materiale compatibile in sospensione di assimilazione, senza incorporarlo."
 fonte: "[[YLM-19 «Sito»]]"
 stato: Proposta
 can_assorbiti:
@@ -11,6 +10,8 @@ tags:
 ---
 
 # Sito di conservazione
+
+Struttura YLMOR che tiene un materiale compatibile in sospensione di assimilazione, senza incorporarlo.
 
 ## Glossario
 

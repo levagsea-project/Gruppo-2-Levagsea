@@ -1,7 +1,6 @@
 ---
 can: CAN-023
 categoria: Pratica
-definizione: "Procedura EFFRIX di applicazione delle correzioni a identità collegate, una alla volta."
 fonte: "[[EFF-58 «Catena»]]"
 stato: Proposta
 can_assorbiti:
@@ -11,6 +10,8 @@ tags:
 ---
 
 # Propagazione a catena
+
+Procedura EFFRIX di applicazione delle correzioni a identità collegate, una alla volta.
 
 ## Glossario
 

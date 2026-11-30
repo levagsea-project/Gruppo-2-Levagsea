@@ -23,7 +23,7 @@ public final class PlayerState {
     private final List<Card> deck;
     private final List<Card> discard = new ArrayList<>();
 
-    // ---- per-turn state of the suit synergies (ruleset 7.10), set by Evaluate and Refill ----
+    // ---- per-turn state of the suit synergies (ruleset 7.4), set by Evaluate and Refill ----
     private List<BoundExpansion> playerAbilities = List.of();
     private Map<Suit, Integer> suitCounts;
     private final Map<Integer, Suit> vacated = new HashMap<>();
@@ -146,7 +146,7 @@ public final class PlayerState {
         this.playerAbilities = List.copyOf(expansions);
     }
 
-    /** Evaluate: fixes the creature count of each suit for the turn, destroyed ones included (7.10.3). */
+    /** Evaluate: fixes the creature count of each suit for the turn, destroyed ones included (7.4.4). */
     public void fixSuitCounts() {
         Map<Suit, Integer> counts = new EnumMap<>(Suit.class);
         for (Creature c : creatures()) {
@@ -187,7 +187,7 @@ public final class PlayerState {
         return locks.containsKey(key);
     }
 
-    /** End of Refill (10.10): lifts every lockout whose suit now has fewer creatures in play than it needs. */
+    /** End of Refill (10.9): lifts every lockout whose suit now has fewer creatures in play than it needs. */
     public void releaseLocks() {
         Iterator<Lock> it = locks.values().iterator();
         while (it.hasNext()) {

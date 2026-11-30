@@ -1,7 +1,6 @@
 ---
 can: CAN-062
 categoria: Pratica
-definizione: "Pratica Portanome: una sequenza ritmica di nomi di morti, senza titoli né date, recitata prima della sepoltura, dopo un'apertura di sigillo, all'inizio e alla fine di un ciclo."
 fonte: "[[Salmista dei Nomi]]"
 stato: Proposta
 can_assorbiti:
@@ -12,6 +11,8 @@ tags:
 ---
 
 # Salmo dei Nomi
+
+Pratica Portanome: una sequenza ritmica di nomi di morti, senza titoli né date, recitata prima della sepoltura, dopo un'apertura di sigillo, all'inizio e alla fine di un ciclo.
 
 ## Glossario
 

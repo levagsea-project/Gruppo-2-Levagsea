@@ -51,7 +51,7 @@ import quorma.backend.pack.StoredPackTypeRepository;
 import tools.jackson.databind.JsonNode;
 
 /**
- * Publishes the open draft: the only way a snapshot is written (docs/plans/cards-into-game.md).
+ * Publishes the open draft: the only way a snapshot is written (decision 2026-11-19-catalogue-publishing-pipeline).
  *
  * <p>Everything happens in one transaction, so a failure leaves nothing behind and both factions publish together or
  * not at all. The transaction first takes a database-wide lock on publishing, then refuses a draft whose base is no

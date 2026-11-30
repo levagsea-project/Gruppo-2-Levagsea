@@ -42,7 +42,7 @@ import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
 
 /**
- * The catalogue admin API (docs/plans/cards-into-game.md). Admins only. Every change to what a match plays goes through
+ * The catalogue admin API (decision 2026-11-19-catalogue-publishing-pipeline). Admins only. Every change to what a match plays goes through
  * the one draft (open, fill, preview, publish); texts, set status, set membership and pack types are edited directly,
  * because none of them is part of a snapshot. Errors carry a {@code code} (a key of the label files); a draft that
  * fails its check is a 422 {@code catalogue.draft_invalid} whose {@code report} lists every problem.

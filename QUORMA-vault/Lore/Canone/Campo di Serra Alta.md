@@ -1,7 +1,6 @@
 ---
 can: CAN-139
 categoria: Luogo
-definizione: "Vecchio campo di lancio con piste spaccate e una torre arrugginita; nessuno a Serra Alta ha mai visto una nave."
 fonte: "[[Recitanti del Campo di Lancio]]"
 stato: Approvata
 can_assorbiti:
@@ -11,6 +10,8 @@ tags:
 ---
 
 # Campo di Serra Alta
+
+Vecchio campo di lancio con piste spaccate e una torre arrugginita; nessuno a Serra Alta ha mai visto una nave.
 
 ## Glossario
 

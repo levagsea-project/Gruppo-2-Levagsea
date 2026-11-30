@@ -1,7 +1,6 @@
 ---
 can: CAN-165
 categoria: Luogo
-definizione: "Avamposto Segnaterra su un crinale, sede del Presidio dei Non Registrati."
 fonte: "[[Presidio dei Non Registrati]]"
 stato: Proposta
 can_assorbiti:
@@ -12,6 +11,8 @@ tags:
 ---
 
 # Pietra Nuda
+
+Avamposto Segnaterra su un crinale, sede del Presidio dei Non Registrati.
 
 ## Glossario
 
