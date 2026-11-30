@@ -1,6 +1,6 @@
 // Sfide per nome (/challenges) e stanze (/rooms). Accettare una sfida o entrare in una stanza gioca subito la serie.
 import { ApiError } from './api'
-import { authedRequest } from './auth'
+import { authedRequest, getSession } from './auth'
 import { toBackendFaction } from './cards'
 import type { DeckPick, SeriesResponse } from './series'
 import type { FactionId } from '../types/deck'
@@ -43,19 +43,36 @@ export const declineChallenge = (id: string) => authedRequest<Challenge>('POST',
 export const cancelChallenge = (id: string) => authedRequest<Challenge>('POST', `/challenges/${id}/cancel`)
 
 export const listRooms = () => authedRequest<Room[]>('GET', '/rooms')
-export const openRoom = (startingFaction: FactionId, decks: DeckPick) =>
-  authedRequest<Room>('POST', '/rooms', { startingFaction: toBackendFaction(startingFaction), decks: decksBody(decks) })
+export async function openRoom(startingFaction: FactionId, decks: DeckPick) {
+  try {
+    return await authedRequest<Room>('POST', '/rooms', { startingFaction: toBackendFaction(startingFaction), decks: decksBody(decks) })
+  } finally {
+    // Anche se fallisce: la stanza può esistere lo stesso (risposta persa, o aperta da un'altra scheda).
+    noRoomUser = null
+    roomAttempts++
+  }
+}
 export const joinRoom = (code: string, decks: DeckPick) =>
   authedRequest<SeriesResponse>('POST', `/rooms/${code}/join`, { decks: decksBody(decks) })
 export const cancelRoom = (code: string) => authedRequest<Room>('POST', `/rooms/${code}/cancel`)
 
+// Chi non ha mai aperto una stanza riceve 404 da /rooms/mine, e il browser scrive in console ogni 404 anche se gestito.
+// Saputo una volta, non lo richiediamo a ogni lettura: cambia solo aprendo una stanza. Vale per account e fino al
+// ricaricamento della pagina, dopo il quale si vede anche una stanza aperta da un'altra scheda o dispositivo.
+let noRoomUser: string | null = null
+let roomAttempts = 0 // una risposta partita prima di openRoom non deve riattivare il ricordo
+
 /** L'ultima stanza che ho aperto; null se non ne ho mai aperta una (404). */
 export async function getMyRoom(): Promise<Room | null> {
+  const user = getSession()?.username ?? null
+  if (user && noRoomUser === user) return null
+  const attempts = roomAttempts
   try {
     return await authedRequest<Room>('GET', '/rooms/mine')
   } catch (err) {
-    if (err instanceof ApiError && err.status === 404) return null
-    throw err
+    if (!(err instanceof ApiError) || err.status !== 404) throw err
+    if (err.code === 'room.not_found' && attempts === roomAttempts) noRoomUser = user
+    return null
   }
 }
 
