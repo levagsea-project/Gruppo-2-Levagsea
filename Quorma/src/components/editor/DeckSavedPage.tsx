@@ -1,8 +1,9 @@
 import { useEffect, useState, type CSSProperties } from 'react'
-import type { DeckDetail } from '../../types/deck'
+import type { Deck, DeckDetail } from '../../types/deck'
 import { factions } from '../../data/factions'
 import { GENERIC } from '../../lib/api'
-import { getDeck, setDefenseDeck, statsOf } from '../../lib/decks'
+import { getDeck, statsOf } from '../../lib/decks'
+import DefenseSwitch from '../decks/DefenseSwitch'
 import CurrencyBar from '../layout/CurrencyBar'
 import PageTitle from '../layout/PageTitle'
 import '../../styles/editor.css'
@@ -14,7 +15,8 @@ type Props = {
   onPlay: () => void
   onEdit: (deck: DeckDetail) => void
   onBack: () => void
-  onDefenseChanged: () => void // dopo "Usa come mazzo di difesa": rileggere mazzi e "posso giocare?"
+  decks: Deck[]
+  onSetDefense: (id: string) => Promise<void>
 }
 
 const Star = () => (
@@ -24,13 +26,11 @@ const Star = () => (
 )
 
 // Riepilogo del mazzo appena salvato, dal design "Pagina-Mazzi-Salvato": scatola del mazzo, conteggi, azioni.
-// In più rispetto al design: "Usa come mazzo di difesa" (POST /decks/{id}/defense), che serve per poter giocare.
+// In più rispetto al design: l'interruttore Attacco / Difesa, perché per giocare serve un mazzo di difesa per fazione.
 // La scelta della copertina del design non c'è: il backend non salva una copertina.
-export default function DeckSavedPage({ deckId, saved, onPlay, onEdit, onBack, onDefenseChanged }: Props) {
+export default function DeckSavedPage({ deckId, saved, onPlay, onEdit, onBack, decks, onSetDefense }: Props) {
   const [deck, setDeck] = useState<DeckDetail | null>(saved)
   const [loadError, setLoadError] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
 
   useEffect(() => {
     if (saved) return
@@ -42,20 +42,6 @@ export default function DeckSavedPage({ deckId, saved, onPlay, onEdit, onBack, o
       current = false
     }
   }, [deckId, saved])
-
-  async function makeDefense() {
-    if (!deck || busy) return
-    setBusy(true)
-    setError('')
-    try {
-      setDeck(await setDefenseDeck(deck.id))
-      onDefenseChanged()
-    } catch (err) {
-      setError(err instanceof Error ? err.message : GENERIC)
-    } finally {
-      setBusy(false)
-    }
-  }
 
   if (!deck) {
     return (
@@ -70,9 +56,10 @@ export default function DeckSavedPage({ deckId, saved, onPlay, onEdit, onBack, o
 
   const faction = factions[deck.faction]
   const stats = statsOf(deck.cardList)
+  const defense = decks.find((d) => d.id === deck.id)?.defense ?? deck.defense // la lista segue i cambi di ruolo
   const status = deck.outdated
     ? tx('Il mazzo è obsoleto per il pool di carte attuale: modificalo per usarlo.')
-    : deck.defense
+    : defense
       ? tx('Il mazzo rispetta tutte le regole ed è il tuo mazzo di difesa della {0}.', faction.name)
       : tx('Il mazzo rispetta tutte le regole ed è pronto per giocare.')
 
@@ -112,17 +99,7 @@ export default function DeckSavedPage({ deckId, saved, onPlay, onEdit, onBack, o
 
           <span className="q-divisorio" />
 
-          {!deck.defense && !deck.outdated && (
-            <div className="saved-difesa">
-              <p>
-                {tx('Per giocare ti serve un mazzo di difesa valido per ogni fazione. Puoi usare questo come mazzo di difesa della {0}: sostituirà quello attuale, se c’è.', faction.name)}
-              </p>
-              <button type="button" className="q-btn q-btn--argento" onClick={makeDefense} aria-disabled={busy}>
-                <span className="q-btn__in">{busy ? tx('Attendi…') : tx('Usa come mazzo di difesa')}</span>
-              </button>
-            </div>
-          )}
-          {error && <p className="m-regola m-regola--errore" role="alert">{error}</p>}
+          <DefenseSwitch deck={{ ...deck, defense }} decks={decks} onSetDefense={onSetDefense} />
 
           <div className="saved-azioni">
             {!deck.outdated && (

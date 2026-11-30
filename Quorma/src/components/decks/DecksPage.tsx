@@ -58,7 +58,7 @@ export default function DecksPage({ decks, state, error, onRetry, selected, onSe
           />
         </section>
 
-        <DeckDetails deck={selected} onPlay={onPlay} onEdit={onEdit} onDuplicate={onDuplicate} onDelete={onDelete} onSetDefense={onSetDefense} />
+        <DeckDetails deck={selected} decks={decks} onPlay={onPlay} onEdit={onEdit} onDuplicate={onDuplicate} onDelete={onDelete} onSetDefense={onSetDefense} />
       </div>
     </main>
   )

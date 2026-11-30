@@ -139,6 +139,11 @@ button.k-mazzo:not([aria-disabled="true"]):active .k-scatola { transform: transl
   .decks-body { grid-template-columns: minmax(0, 1fr) 360px; }
 }
 
-/* "Usa come mazzo di difesa" sotto lo stato del mazzo */
-.deck-difesa { align-self: flex-start; font-size: 13px; text-align: left; }
-.deck-difesa:disabled { opacity: .5; cursor: default; }
+/* Interruttore Attacco / Difesa (DefenseSwitch), anche nella pagina Mazzo salvato */
+.mazzo-ruolo { display: flex; flex-direction: column; gap: 10px; }
+.mazzo-ruolo__scelta { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.mazzo-ruolo__scelta button { min-height: 36px; padding: 6px 12px; border: 0; cursor: pointer; font: inherit; text-align: left; overflow-wrap: anywhere; color: #EEF4F5; background: rgba(74,166,173,.18); box-shadow: inset 0 0 0 1px rgba(143,214,219,.35); }
+.mazzo-ruolo__scelta button:hover { background: rgba(74,166,173,.34); }
+.mazzo-ruolo__scelta button:focus-visible { outline: 2px solid var(--petrol-300); outline-offset: 2px; }
+.mazzo-ruolo__scelta .mazzo-ruolo__annulla { background: none; box-shadow: none; color: var(--steel-300); }
+@media (max-width: 767px) { .mazzo-ruolo__scelta button { min-height: 44px; } }

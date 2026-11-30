@@ -58,7 +58,7 @@ export default function App() {
   const [page, setPage] = useState<Page>('home') // pagina aperta ora
   useWalletSync(page)
   // Stanno qui così non si perdono cambiando pagina. Entrambi letti dal backend.
-  const { decks, state: decksState, error: decksError, reload: reloadDecks, selected, setSelectedId, deleteDeck } = useDecks()
+  const { decks, state: decksState, error: decksError, reload: reloadDecks, selected, setSelectedId, deleteDeck, markDefense } = useDecks()
   const { playStatus, playStatusFailed, reloadPlayStatus } = usePlayStatus()
   // Novità sulle partite: risultati non letti (finestra "Mentre eri via") e ultima serie (home su telefono).
   const { unread, latest, reload: reloadNews, markAllSeen } = useMatchNews()
@@ -141,8 +141,8 @@ export default function App() {
   }
 
   const makeDefense = async (id: string) => {
-    await setDefenseDeck(id)
-    reloadDecks()
+    const { faction } = await setDefenseDeck(id)
+    markDefense(id, faction)
     reloadPlayStatus()
   }
 
@@ -225,10 +225,8 @@ export default function App() {
           onPlay={() => open('gioca')}
           onEdit={(d) => openEditor(d.faction, d.id)}
           onBack={() => open('mazzi')}
-          onDefenseChanged={() => {
-            reloadDecks()
-            reloadPlayStatus()
-          }}
+          decks={decks}
+          onSetDefense={makeDefense}
         />
       )}
 

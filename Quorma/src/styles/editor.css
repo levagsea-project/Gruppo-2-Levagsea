@@ -192,8 +192,6 @@
 .saved-dati { display: flex; flex-direction: column; gap: 22px; }
 .saved-stato { font-size: 15px; }
 .saved-conte { display: grid; grid-template-columns: repeat(4, auto); justify-content: start; gap: 16px 32px; }
-.saved-difesa { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
-.saved-difesa p { margin: 0; max-width: 60ch; font-size: 14px; line-height: 22px; color: var(--q-testo-tenue, #A9BCC3); }
 .saved-azioni { display: flex; flex-wrap: wrap; align-items: center; gap: 22px; padding-top: 4px; }
 @media (max-width: 1279px) { .saved-corpo { grid-template-columns: auto minmax(0, 1fr); gap: 36px; } .saved-carta { width: 220px; } }
 
