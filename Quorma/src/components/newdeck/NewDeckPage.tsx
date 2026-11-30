@@ -6,6 +6,7 @@ import CurrencyBar from '../layout/CurrencyBar'
 import PageTitle from '../layout/PageTitle'
 import FactionCard from './FactionCard'
 import '../../styles/editor.css' // .editor-nome__input, lo stesso campo del nome dell'editor
+import { tx } from '../../lib/i18n'
 
 type Props = {
   initialFaction: FactionId
@@ -33,9 +34,9 @@ export default function NewDeckPage({ initialFaction, initialName, onCancel, onC
   return (
     <main className="page newdeck-page">
       <CurrencyBar />
-      <PageTitle title="NUOVO MAZZO" subtitle="SCEGLI LA FAZIONE" />
+      <PageTitle title={tx('NUOVO MAZZO')} subtitle={tx('SCEGLI LA FAZIONE')} />
 
-      <div className="faction-list" role="group" aria-label="Fazione principale">
+      <div className="faction-list" role="group" aria-label={tx('Fazione principale')}>
         {Object.values(factions).map((faction) => (
           <FactionCard key={faction.id} faction={faction} selected={faction.id === chosen} onSelect={() => setChosen(faction.id)} />
         ))}
@@ -43,7 +44,7 @@ export default function NewDeckPage({ initialFaction, initialName, onCancel, onC
 
       <div className="newdeck-piede">
         <label className="newdeck-nome">
-          <span className="q-elenco__titolo">Nome del mazzo</span>
+          <span className="q-elenco__titolo">{tx('Nome del mazzo')}</span>
           <input
             ref={nameRef}
             className="editor-nome__input"
@@ -58,14 +59,14 @@ export default function NewDeckPage({ initialFaction, initialName, onCancel, onC
             aria-invalid={nameError || undefined}
             aria-describedby={nameError ? 'newdeck-nome-err' : undefined}
           />
-          {nameError && <span id="newdeck-nome-err" className="newdeck-errore">Scrivi il nome del mazzo.</span>}
+          {nameError && <span id="newdeck-nome-err" className="newdeck-errore">{tx('Scrivi il nome del mazzo.')}</span>}
         </label>
         <div className="newdeck-buttons">
           <button type="button" className="q-btn q-btn--acciaio" onClick={onCancel}>
-            <span className="q-btn__in">Annulla</span>
+            <span className="q-btn__in">{tx('Annulla')}</span>
           </button>
-          <button type="button" className="q-btn q-btn--argento" aria-label={`Crea mazzo: ${factions[chosen].name}`} onClick={create}>
-            <span className="q-btn__in">Crea mazzo</span>
+          <button type="button" className="q-btn q-btn--argento" aria-label={tx('Crea mazzo: {0}', factions[chosen].name)} onClick={create}>
+            <span className="q-btn__in">{tx('Crea mazzo')}</span>
           </button>
         </div>
       </div>

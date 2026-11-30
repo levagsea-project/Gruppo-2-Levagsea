@@ -1,6 +1,7 @@
 import { useRef, type CSSProperties, type PointerEvent } from 'react'
 import { m, useMotionTemplate, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react'
 import type { factions } from '../../data/landing'
+import { tx } from '../../lib/i18n'
 
 type Faction = (typeof factions)[number]
 
@@ -59,7 +60,7 @@ export default function FactionCard({ f }: { f: Faction }) {
         <div className="l-fazione__corpo">
           <h3 className="l-fazione__nome">{f.name}</h3>
           <p className="l-testo">{f.text}</p>
-          <ul className="l-sottofazioni" aria-label={`Sottofazioni: ${f.name}`}>
+          <ul className="l-sottofazioni" aria-label={tx('Sottofazioni: {0}', f.name)}>
             {f.subfactions.map((s) => (
               <li key={s.name}>
                 <span className="q-emblema" aria-hidden="true" style={{ '--c': s.color, '--cd': s.deep } as CSSProperties}>

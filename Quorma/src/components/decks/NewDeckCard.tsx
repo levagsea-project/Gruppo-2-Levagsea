@@ -1,4 +1,5 @@
 // La scatola "Nuovo mazzo": vuota, con il più, porta alla schermata di creazione.
+import { tx } from '../../lib/i18n'
 export default function NewDeckCard({ onClick }: { onClick: () => void }) {
   return (
     <button type="button" className="k-mazzo" onClick={onClick}>
@@ -10,7 +11,7 @@ export default function NewDeckCard({ onClick }: { onClick: () => void }) {
         </span>
       </span>
       <span className="k-targa">
-        <span className="k-nome">Nuovo mazzo</span>
+        <span className="k-nome">{tx('Nuovo mazzo')}</span>
       </span>
     </button>
   )

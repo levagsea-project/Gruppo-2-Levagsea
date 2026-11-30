@@ -1,5 +1,6 @@
 import { currencies } from '../../data/player'
 import { useBalance } from '../../lib/balance'
+import { tx } from '../../lib/i18n'
 
 // Icone delle due valute: anello per la Valuta 1, rombo petrolio per la Valuta 2.
 const ICONS = [
@@ -22,14 +23,14 @@ export default function CurrencyBar({ always = false }: { always?: boolean }) {
     <div className="currency-bar q-tela q-tela--guglia">
       <div className="q-tela__in">
         {currencies(credits).map((c, i) => (
-          <div className="q-valore" key={c.label} title={c.value === null ? `${c.label}: saldo non disponibile` : `${c.label}: saldo attuale`}>
+          <div className="q-valore" key={c.label} title={c.value === null ? tx('{0}: saldo non disponibile', c.label) : tx('{0}: saldo attuale', c.label)}>
             {ICONS[i]}
             <span className="q-valore__testo">
               <span className="q-valore__etichetta">{c.label}</span>
               {c.value === null ? (
                 <span className="q-valore__numero q-valore__numero--vuoto">
                   <span aria-hidden="true">—</span>
-                  <span className="sr-only">saldo non disponibile</span>
+                  <span className="sr-only">{tx('saldo non disponibile')}</span>
                 </span>
               ) : (
                 <span className="q-valore__numero">{c.value}</span>

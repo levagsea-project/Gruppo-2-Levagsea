@@ -6,6 +6,7 @@ import type { FactionId, GameCard, SuitId } from '../types/deck'
 import { NO_NAMES, type BattleNames } from './battleNames'
 import { SUIT_NAMES, rankLabel, toFaction } from './cards'
 import { otherSeat, resultFor, type MatchLog, type Seat } from './series'
+import { tx, txAll, locale } from './i18n'
 
 // ---------- Le parti del log che servono qui (schema match-log del motore) ----------
 type CreatureRef = { side: Seat; lane: number; card_id: string }
@@ -109,24 +110,24 @@ const BEAT_MS = { schieramento: 2200, mani: 2400, colpi: 2100, effetti: 1900, ri
 const KILL_MS = 400 // un colpo mortale resta a schermo un po' di più
 const MAX_GAME_MS = 240_000 // a ×1 una partita non dura più di 4 minuti, anche se arriva a 50 turni
 
-const REASONS: Record<string, string> = {
+const REASONS: Record<string, string> = txAll({
   NO_CREATURES: 'Creature esaurite',
   LIFE_ZERO: 'Vita azzerata',
   BOTH_LOST: 'Sconfitti entrambi',
   TURN_50_LIFE: 'Turno 50, più vita',
   TURN_50_HAND: 'Turno 50, mano migliore',
   TURN_50_DRAW: 'Turno 50, parità',
-}
+})
 
 const SUIT_BY_ID: Record<string, string> = { VINCOLO: 'Vincolo', FRATTURA: 'Frattura', SPIRA: 'Spira', VESTIGIO: 'Vestigio' }
 
-export const fmt = (n: number) => n.toLocaleString('it-IT')
-const mult = (permille: number) => (permille / 1000).toLocaleString('it-IT', { maximumFractionDigits: 2 })
+export const fmt = (n: number) => n.toLocaleString(locale())
+const mult = (permille: number) => (permille / 1000).toLocaleString(locale(), { maximumFractionDigits: 2 })
 const clone = (b: Board): Board => structuredClone(b)
 const NO_ATTACKERS: Record<Seat, number[]> = { A: [], B: [] }
 
 const fallbackName = (c: DeckCard) =>
-  c.suit ? `${rankLabel(c.rank ?? null)} di ${SUIT_NAMES[c.suit]}` : c.kind === 'SPELL' ? 'Magia' : 'Equipaggiamento'
+  c.suit ? tx('{0} di {1}', rankLabel(c.rank ?? null), SUIT_NAMES[c.suit]) : c.kind === 'SPELL' ? tx('Magia') : tx('Equipaggiamento')
 
 function toCard(c: DeckCard, faction: FactionId, atk = c.atk ?? null, def = c.def ?? null): GameCard {
   const suit = c.suit ?? null
@@ -165,7 +166,7 @@ function changeFloat(side: Seat, lane: number | null, c: StatChange): Float | nu
   const delta = c.after - c.before
   if (!delta) return null
   const sign = delta > 0 ? '+' : '−'
-  const stat = c.stat === 'life' ? 'Vita' : c.stat.toUpperCase()
+  const stat = c.stat === 'life' ? tx('Vita') : c.stat.toUpperCase()
   const tone = delta < 0 ? 'danno' : c.stat === 'atk' ? 'forza' : 'cura'
   return { side, lane, text: `${sign}${fmt(Math.abs(delta))} ${stat}`, tone }
 }
@@ -182,28 +183,28 @@ export function buildBattle(raw: MatchLog, me: Seat, n: number, names: BattleNam
     const c = decks[side].get(id)
     return { text: c ? (c.name ?? fallbackName(c)) : id, side }
   }
-  const who = (side: Seat): StoryPart => ({ text: side === me ? 'Tu' : 'Avversario', side })
+  const who = (side: Seat): StoryPart => ({ text: side === me ? tx('Tu') : tx('Avversario'), side })
   const abilityName = (id: string | undefined) => {
-    if (!id) return 'Abilità'
+    if (!id) return tx('Abilità')
     const known = names.abilities.get(id)
     if (known) return known
     const synergy = /^(VINCOLO|FRATTURA|SPIRA|VESTIGIO)_(\d)$/.exec(id)
-    if (synergy) return `Sinergia ${SUIT_BY_ID[synergy[1]]} ${synergy[2]}`
-    return 'Abilità'
+    if (synergy) return tx('Sinergia {0} {1}', SUIT_BY_ID[synergy[1]], synergy[2])
+    return tx('Abilità')
   }
   const modifierTag = (m: Modifier) => {
     const name = abilityName(m.ability_id)
     switch (m.kind) {
-      case 'atk_bonus': return `${name} +${fmt(m.value)} ATK`
-      case 'atk_malus': return `${name} −${fmt(m.value)} ATK`
-      case 'atk_set': return `${name}: ATK ${fmt(m.value)}`
-      case 'damage_reduction_pct': return `${name} −${m.value}% danni`
-      case 'damage_reduction_flat': return `${name} −${fmt(m.value)} danni`
-      case 'damage_prevented': return `${name}: ${fmt(m.value)} danni evitati`
-      case 'pierce_pct': return `${name}: ignora ${m.value}% difese`
-      case 'spill_multiplier': return `${name}: traboccamento ×${mult(m.value)}`
-      case 'spill_def_permille': return `${name}: traboccamento potenziato`
-      case 'lethal': return `${name}: distrugge il bersaglio`
+      case 'atk_bonus': return tx('{0} +{1} ATK', name, fmt(m.value))
+      case 'atk_malus': return tx('{0} −{1} ATK', name, fmt(m.value))
+      case 'atk_set': return tx('{0}: ATK {1}', name, fmt(m.value))
+      case 'damage_reduction_pct': return tx('{0} −{1}% danni', name, m.value)
+      case 'damage_reduction_flat': return tx('{0} −{1} danni', name, fmt(m.value))
+      case 'damage_prevented': return tx('{0}: {1} danni evitati', name, fmt(m.value))
+      case 'pierce_pct': return tx('{0}: ignora {1}% difese', name, m.value)
+      case 'spill_multiplier': return tx('{0}: traboccamento ×{1}', name, mult(m.value))
+      case 'spill_def_permille': return tx('{0}: traboccamento potenziato', name)
+      case 'lethal': return tx('{0}: distrugge il bersaglio', name)
       default: return name
     }
   }
@@ -211,7 +212,7 @@ export function buildBattle(raw: MatchLog, me: Seat, n: number, names: BattleNam
   let board = clone(log.setup.board)
   const beats: Beat[] = [
     {
-      kind: 'schieramento', turn: 0, label: 'Schieramento', story: [{ text: 'Le creature prendono posto nelle cinque corsie.' }], tags: [],
+      kind: 'schieramento', turn: 0, label: tx('Schieramento'), story: [{ text: tx('Le creature prendono posto nelle cinque corsie.') }], tags: [],
       ms: BEAT_MS.schieramento, board: clone(board), hands: null, attackers: NO_ATTACKERS, strikes: [], floats: [], focus: [],
     },
   ]
@@ -229,9 +230,9 @@ export function buildBattle(raw: MatchLog, me: Seat, n: number, names: BattleNam
     const handStory = (side: Seat): StoryPart[] => {
       const h = t.evaluation[side]
       const count = h.attacker_lanes.length
-      return [who(side), { text: `: ${handName(h.hand_type)} (×${mult(h.multiplier_permille)}), ${count} ${count === 1 ? 'attaccante' : 'attaccanti'}` }]
+      return [who(side), { text: `: ${tx(handName(h.hand_type))} (×${mult(h.multiplier_permille)}), ${count === 1 ? tx('1 attaccante') : tx('{0} attaccanti', count)}` }]
     }
-    push('mani', 'Si valutano le mani', [...handStory(me), { text: ' · ' }, ...handStory(them)], {
+    push('mani', tx('Si valutano le mani'), [...handStory(me), { text: ' · ' }, ...handStory(them)], {
       focus: [...attackers.A.map((lane) => ({ side: 'A' as Seat, lane })), ...attackers.B.map((lane) => ({ side: 'B' as Seat, lane }))],
     })
 
@@ -244,8 +245,8 @@ export function buildBattle(raw: MatchLog, me: Seat, n: number, names: BattleNam
       const flushEffects = () => {
         if (group?.floats.length) {
           const shown = group.changes.slice(0, 3).flatMap((parts, i) => (i ? [{ text: ', ' }, ...parts] : parts))
-          const more = group.changes.length > 3 ? [{ text: ` e altri ${group.changes.length - 3}` }] : []
-          push('effetti', 'Effetto speciale', [...group.head, { text: ': ' }, ...shown, ...more], { floats: group.floats, tags: [group.tag], focus: group.focus })
+          const more = group.changes.length > 3 ? [{ text: tx(' e altri {0}', group.changes.length - 3) }] : []
+          push('effetti', tx('Effetto speciale'), [...group.head, { text: ': ' }, ...shown, ...more], { floats: group.floats, tags: [group.tag], focus: group.focus })
         }
         group = null
       }
@@ -258,8 +259,8 @@ export function buildBattle(raw: MatchLog, me: Seat, n: number, names: BattleNam
           if (lane) lane.destroyed = true
         }
         const list = fallen.flatMap((k, i) => (i ? [{ text: ', ' }, cardName(k.side, k.card_id)] : [cardName(k.side, k.card_id)]))
-        push('effetti', 'Fine del ciclo', [...list, { text: fallen.length === 1 ? ' cade.' : ' cadono.' }], {
-          floats: fallen.map((k) => ({ side: k.side, lane: k.lane, text: 'Distrutta', tone: 'danno' as const })),
+        push('effetti', tx('Fine del ciclo'), [...list, { text: fallen.length === 1 ? tx(' cade.') : tx(' cadono.') }], {
+          floats: fallen.map((k) => ({ side: k.side, lane: k.lane, text: tx('Distrutta'), tone: 'danno' as const })),
           focus: fallen.map((k) => ({ side: k.side, lane: k.lane })),
         })
       }
@@ -281,13 +282,13 @@ export function buildBattle(raw: MatchLog, me: Seat, n: number, names: BattleNam
             else if (lane) lane.destroyed = true
           }
           const tags = (ev.modifiers ?? []).map(modifierTag)
-          if (ev.advantage_permille && ev.advantage_permille > 1000) tags.push(`Vantaggio di sottofazione +${Math.round(ev.advantage_permille / 10 - 100)}%`)
-          if (ev.advantage_permille && ev.advantage_permille < 1000) tags.push(`Svantaggio di sottofazione −${Math.round(100 - ev.advantage_permille / 10)}%`)
-          const story: StoryPart[] = [cardName(from.side, from.card_id), { text: ' colpisce ' }, cardName(to.side, to.card_id), { text: `: ${fmt(ev.damage ?? 0)} danni.` }]
+          if (ev.advantage_permille && ev.advantage_permille > 1000) tags.push(tx('Vantaggio di sottofazione +{0}%', Math.round(ev.advantage_permille / 10 - 100)))
+          if (ev.advantage_permille && ev.advantage_permille < 1000) tags.push(tx('Svantaggio di sottofazione −{0}%', Math.round(100 - ev.advantage_permille / 10)))
+          const story: StoryPart[] = [cardName(from.side, from.card_id), { text: tx(' colpisce ') }, cardName(to.side, to.card_id), { text: tx(': {0} danni.', fmt(ev.damage ?? 0)) }]
           // nel Ciclo 1 i colpi si mostrano uno alla volta: "a vicenda" si può dire solo al secondo dei due
-          if (ev.mutual_kill && kills.some((k) => sameLane(k, from))) story.push({ text: ' Si distruggono a vicenda.' })
-          else if (ev.killed) story.push({ text: simultaneous ? ' Cadrà a fine ciclo.' : ' Distrutta.' })
-          if (ev.spill) story.push({ text: ` ${fmt(ev.spill)} traboccano sulla vita (×${mult(ev.spill_multiplier_permille ?? 1000)}).` })
+          if (ev.mutual_kill && kills.some((k) => sameLane(k, from))) story.push({ text: tx(' Si distruggono a vicenda.') })
+          else if (ev.killed) story.push({ text: simultaneous ? tx(' Cadrà a fine ciclo.') : tx(' Distrutta.') })
+          if (ev.spill) story.push({ text: tx(' {0} traboccano sulla vita (×{1}).', fmt(ev.spill), mult(ev.spill_multiplier_permille ?? 1000)) })
           push('colpi', label, story, {
             strikes: [{ from: { side: from.side, lane: from.lane }, to: { side: to.side, lane: to.lane }, damage: ev.damage ?? 0, spill: ev.spill ?? 0, killed: !!ev.killed }],
             tags: [...new Set(tags)],
@@ -295,14 +296,14 @@ export function buildBattle(raw: MatchLog, me: Seat, n: number, names: BattleNam
           })
         } else if (ev.type === 'attack_redirected' && ev.attacker && ev.to) {
           settle()
-          push('effetti', 'Effetto speciale', [cardName(ev.attacker.side, ev.attacker.card_id), { text: ' viene deviata su ' }, cardName(ev.to.side, ev.to.card_id), { text: '.' }], {
+          push('effetti', tx('Effetto speciale'), [cardName(ev.attacker.side, ev.attacker.card_id), { text: tx(' viene deviata su ') }, cardName(ev.to.side, ev.to.card_id), { text: '.' }], {
             tags: [abilityName(ev.ability_id)],
             focus: [{ side: ev.attacker.side, lane: ev.attacker.lane }, { side: ev.to.side, lane: ev.to.lane }],
           })
         } else if (ev.type === 'attack_skipped' && ev.reason === 'PREVENTED' && ev.attacker) {
           settle()
-          push('effetti', 'Effetto speciale', [cardName(ev.attacker.side, ev.attacker.card_id), { text: ': attacco impedito.' }], {
-            tags: ['Attacco impedito'],
+          push('effetti', tx('Effetto speciale'), [cardName(ev.attacker.side, ev.attacker.card_id), { text: tx(': attacco impedito.') }], {
+            tags: [tx('Attacco impedito')],
             focus: [{ side: ev.attacker.side, lane: ev.attacker.lane }],
           })
         } else if (ev.type === 'creature_destroyed' && ev.creature) {
@@ -312,8 +313,8 @@ export function buildBattle(raw: MatchLog, me: Seat, n: number, names: BattleNam
           if (lane && !lane.destroyed) {
             settle()
             lane.destroyed = true
-            push('effetti', 'Effetto speciale', [cardName(c.side, c.card_id), { text: ' viene distrutta.' }], {
-              floats: [{ side: c.side, lane: c.lane, text: 'Distrutta', tone: 'danno' }],
+            push('effetti', tx('Effetto speciale'), [cardName(c.side, c.card_id), { text: tx(' viene distrutta.') }], {
+              floats: [{ side: c.side, lane: c.lane, text: tx('Distrutta'), tone: 'danno' }],
               focus: [{ side: c.side, lane: c.lane }],
             })
           }
@@ -323,8 +324,8 @@ export function buildBattle(raw: MatchLog, me: Seat, n: number, names: BattleNam
           settle()
           const lane = board[c.side].lanes[c.lane - 1]
           if (lane) lane.destroyed = false
-          push('effetti', 'Effetto speciale', [cardName(c.side, c.card_id), { text: ' si salva dalla distruzione.' }], {
-            floats: [{ side: c.side, lane: c.lane, text: 'Salvata', tone: 'cura' }],
+          push('effetti', tx('Effetto speciale'), [cardName(c.side, c.card_id), { text: tx(' si salva dalla distruzione.') }], {
+            floats: [{ side: c.side, lane: c.lane, text: tx('Salvata'), tone: 'cura' }],
             tags: [abilityName(ev.ability_id)],
             focus: [{ side: c.side, lane: c.lane }],
           })
@@ -339,9 +340,9 @@ export function buildBattle(raw: MatchLog, me: Seat, n: number, names: BattleNam
             flushEffects()
             const isCard = ev.type === 'card_effect_resolved'
             const kind = decks[sourceSide].get(sourceId)?.kind
-            const tag = isCard ? (kind === 'SPELL' ? 'Magia' : kind === 'EQUIPMENT' ? 'Equipaggiamento' : abilityName(ev.ability_id)) : abilityName(ev.ability_id)
+            const tag = isCard ? (kind === 'SPELL' ? tx('Magia') : kind === 'EQUIPMENT' ? tx('Equipaggiamento') : abilityName(ev.ability_id)) : abilityName(ev.ability_id)
             const head: StoryPart[] = [cardName(sourceSide, sourceId)]
-            if (tag !== 'Abilità' && !isCard) head.push({ text: ` attiva ${tag}` })
+            if (tag !== tx('Abilità') && !isCard) head.push({ text: tx(' attiva {0}', tag) })
             group = { key, head, tag, changes: [], floats: [], focus: ev.source ? [{ side: ev.source.side, lane: ev.source.lane }] : [] }
           }
           const current = group!
@@ -364,41 +365,41 @@ export function buildBattle(raw: MatchLog, me: Seat, n: number, names: BattleNam
           const c = decks[ev.side].get(ev.card_id)
           board[ev.side].lanes[ev.lane - 1] = { card_id: ev.card_id, atk: c?.atk ?? 0, def: c?.def ?? 0, destroyed: false }
           if (ev.type === 'creature_returned') {
-            push('effetti', 'Effetto speciale', [cardName(ev.side, ev.card_id), { text: ' torna in campo dagli scarti.' }], {
-              tags: ['Ritorno'],
+            push('effetti', tx('Effetto speciale'), [cardName(ev.side, ev.card_id), { text: tx(' torna in campo dagli scarti.') }], {
+              tags: [tx('Ritorno')],
               focus: [{ side: ev.side, lane: ev.lane }],
             })
           }
         } else if (ev.type === 'spell_resolved' && ev.side && ev.card_id) {
           settle()
-          push('effetti', 'Magia pescata', [{ text: ev.side === me ? 'Lanci ' : 'L’avversario lancia ' }, cardName(ev.side, ev.card_id), { text: '.' }], { tags: ['Magia'] })
+          push('effetti', tx('Magia pescata'), [{ text: ev.side === me ? tx('Lanci ') : tx('L’avversario lancia ') }, cardName(ev.side, ev.card_id), { text: '.' }], { tags: [tx('Magia')] })
         } else if (ev.type === 'equipment_applied' && ev.side && ev.lane && ev.equipment_id && ev.creature_id) {
           settle()
-          push('effetti', 'Equipaggiamento', [cardName(ev.side, ev.equipment_id), { text: ' va a ' }, cardName(ev.side, ev.creature_id), { text: '.' }], {
-            tags: ['Equipaggiamento'],
+          push('effetti', tx('Equipaggiamento'), [cardName(ev.side, ev.equipment_id), { text: tx(' va a ') }, cardName(ev.side, ev.creature_id), { text: '.' }], {
+            tags: [tx('Equipaggiamento')],
             focus: [{ side: ev.side, lane: ev.lane }],
           })
         } else if (ev.type === 'cards_milled' && ev.side && ev.card_ids?.length) {
           settle()
-          push('effetti', 'Effetto speciale', [who(ev.side), { text: `: ${ev.card_ids.length} ${ev.card_ids.length === 1 ? 'carta scartata' : 'carte scartate'} dal mazzo.` }], { tags: [abilityName(ev.ability_id)] })
+          push('effetti', tx('Effetto speciale'), [who(ev.side), { text: tx(': {0} {1} dal mazzo.', ev.card_ids.length, ev.card_ids.length === 1 ? tx('carta scartata') : tx('carte scartate')) }], { tags: [abilityName(ev.ability_id)] })
         }
       }
       settle()
     }
 
-    readPhase(t.opening ?? [], 'Inizio del turno', false)
-    readPhase(t.cycle_1, 'Ciclo 1 · colpi simultanei', true)
-    readPhase(t.cycle_2, 'Ciclo 2 · un colpo alla volta', false)
-    readPhase(t.refill, 'Rifornimento', false)
-    readPhase(t.end_of_turn ?? [], 'Fine del turno', false)
+    readPhase(t.opening ?? [], tx('Inizio del turno'), false)
+    readPhase(t.cycle_1, tx('Ciclo 1 · colpi simultanei'), true)
+    readPhase(t.cycle_2, tx('Ciclo 2 · un colpo alla volta'), false)
+    readPhase(t.refill, tx('Rifornimento'), false)
+    readPhase(t.end_of_turn ?? [], tx('Fine del turno'), false)
 
     // Rifornimento: il campo diventa quello scritto nel log.
     const drawn = (side: Seat) => t.refill.filter((e) => e.type === 'card_drawn' && e.side === side).length
     board = clone(t.board)
     if (drawn(me) + drawn(them) > 0) {
-      const part = (side: Seat): StoryPart[] => [who(side), { text: ` ${drawn(side)} ${drawn(side) === 1 ? 'nuova creatura' : 'nuove creature'}` }]
+      const part = (side: Seat): StoryPart[] => [who(side), { text: ` ${drawn(side)} ${drawn(side) === 1 ? tx('nuova creatura') : tx('nuove creature')}` }]
       const parts = [me, them].filter((s) => drawn(s) > 0).flatMap((s, i) => (i ? [{ text: ', ' }, ...part(s)] : part(s)))
-      push('rifornimento', 'Rifornimento', [{ text: 'Le corsie si riempiono. ' }, ...parts, { text: '.' }])
+      push('rifornimento', tx('Rifornimento'), [{ text: tx('Le corsie si riempiono. ') }, ...parts, { text: '.' }])
     } else {
       beats[beats.length - 1].board = clone(board)
     }

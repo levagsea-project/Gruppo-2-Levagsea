@@ -1,5 +1,6 @@
 import { useId } from 'react'
 import type { PlayNotice } from '../../hooks/usePlayStatus'
+import { tx, txAll } from '../../lib/i18n'
 
 type Props = {
   onClick: () => void
@@ -7,10 +8,10 @@ type Props = {
   onNoticeAction?: (action: NonNullable<PlayNotice['action']>) => void
 }
 
-const ACTION_LABEL: Record<NonNullable<PlayNotice['action']>, string> = {
+const ACTION_LABEL: Record<NonNullable<PlayNotice['action']>, string> = txAll({
   mazzi: 'Vai ai mazzi',
   riprova: 'Riprova',
-}
+})
 
 // Il sigillo GIOCA del design system + frase a destra.
 // Se non puoi giocare il sigillo ha il filo color brace e la frase offre dove sistemare; GIOCA porta
@@ -32,7 +33,7 @@ export default function PlayButton({ onClick, notice, onNoticeAction }: Props) {
           <svg className="q-stella" aria-hidden="true" viewBox="0 0 20 28">
             <path d="M10 0l2.2 11.6L20 14l-7.8 2.4L10 28l-2.2-11.6L0 14l7.8-2.4z" fill={blocked ? '#FFD7B0' : '#8FD6DB'} />
           </svg>
-          Gioca
+          {tx('Gioca')}
         </span>
         <span className="q-borchia q-borchia--w" aria-hidden="true" />
         <span className="q-borchia q-borchia--e" aria-hidden="true" />

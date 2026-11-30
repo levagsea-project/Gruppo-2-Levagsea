@@ -1,4 +1,5 @@
 import type { Faction } from '../../data/factions'
+import { tx } from '../../lib/i18n'
 
 type Props = { faction: Faction; selected: boolean; onSelect: () => void }
 
@@ -14,7 +15,7 @@ export default function FactionCard({ faction, selected, onSelect }: Props) {
           <span className="q-carta__targa">
             <span className="q-carta__nome">{faction.name}</span>
             <span className="newdeck-fazione__meta">
-              <b>{faction.creatures}</b> creature · <b>{faction.spells}</b> magie ed equipaggiamenti
+              <b>{faction.creatures}</b>{' '}{tx('creature ·')}{' '}<b>{faction.spells}</b>{' '}{tx('magie ed equipaggiamenti')}
             </span>
             <span className="newdeck-fazione__sotto">{faction.subfactions.map((s) => s.name).join(' · ')}</span>
           </span>

@@ -12,6 +12,7 @@ import EditorCard, { type CardState } from './EditorCard'
 import CardZoom from './CardZoom'
 import DeckSheet from './DeckSheet'
 import '../../styles/editor.css'
+import { tx, txAll, locale } from '../../lib/i18n'
 
 type Props = {
   faction: FactionId
@@ -29,11 +30,11 @@ type Option = { card: OwnedCard; instanceIds: string[] }
 // Togliere e rimettere una carta non è una modifica.
 const deckSignature = (name: string, chosen: Record<string, string>) => JSON.stringify([name.trim(), Object.keys(chosen).sort()])
 
-const TYPES: { id: CardKind; label: string }[] = [
+const TYPES: { id: CardKind; label: string }[] = txAll([
   { id: 'CREATURE', label: 'Creature' },
   { id: 'SPELL', label: 'Magie' },
   { id: 'EQUIPMENT', label: 'Equipaggiamenti' },
-]
+])
 
 // Una voce per carta (non per copia): nel mazzo entra una copia sola di ogni carta.
 function toOptions(cards: OwnedCard[], faction: FactionId): Option[] {
@@ -49,7 +50,7 @@ function toOptions(cards: OwnedCard[], faction: FactionId): Option[] {
     (a, b) =>
       suitIndex(a.card.suit) - suitIndex(b.card.suit) ||
       (a.card.rank ?? 99) - (b.card.rank ?? 99) ||
-      a.card.name.localeCompare(b.card.name, 'it'),
+      a.card.name.localeCompare(b.card.name, locale()),
   )
 }
 
@@ -96,7 +97,7 @@ export default function DeckEditorPage({ faction, deckId, defaultName, onCancel,
           setInitial(deckSignature(fitDeckName(deck.name), picked))
         }
       })
-      .catch((err: unknown) => current && setLoadError(err instanceof Error ? err.message : 'Impossibile caricare le carte.'))
+      .catch((err: unknown) => current && setLoadError(err instanceof Error ? err.message : tx('Impossibile caricare le carte.')))
     return () => {
       current = false
     }
@@ -139,11 +140,11 @@ export default function DeckEditorPage({ faction, deckId, defaultName, onCancel,
     if (chosen[c.cardId]) return { state: 'dentro', reason: '' }
     const other = takenSlots.get(c.slot)
     if (other && other !== c.cardId) {
-      return { state: 'bloccata', reason: c.kind === 'CREATURE' ? `Hai già ${rankArticle(c.rank)} di ${SUIT_NAMES[c.suit!]}` : 'Già nel mazzo' }
+      return { state: 'bloccata', reason: c.kind === 'CREATURE' ? tx('Hai già {0} di {1}', rankArticle(c.rank), SUIT_NAMES[c.suit!]) : tx('Già nel mazzo') }
     }
-    if (total >= DECK_SIZE) return { state: 'bloccata', reason: 'Mazzo pieno' }
-    if (c.kind === 'CREATURE' && nC >= cLim.max) return { state: 'bloccata', reason: `Massimo ${cLim.max} creature` }
-    if (c.kind !== 'CREATURE' && nS >= sLim.max) return { state: 'bloccata', reason: `Massimo ${sLim.max} magie/equip.` }
+    if (total >= DECK_SIZE) return { state: 'bloccata', reason: tx('Mazzo pieno') }
+    if (c.kind === 'CREATURE' && nC >= cLim.max) return { state: 'bloccata', reason: tx('Massimo {0} creature', cLim.max) }
+    if (c.kind !== 'CREATURE' && nS >= sLim.max) return { state: 'bloccata', reason: tx('Massimo {0} magie/equip.', sLim.max) }
     return { state: 'libera', reason: '' }
   }
 
@@ -192,13 +193,13 @@ export default function DeckEditorPage({ faction, deckId, defaultName, onCancel,
     type === 'CREATURE'
       ? [{
           id: 'seme',
-          label: 'Seme',
+          label: tx('Seme'),
           value: suit,
           defaultValue: 'tutti',
           onChange: (v) => setSuit(v as SuitId | 'tutti'),
           options: (['tutti', ...SUITS] as const).map((s) => ({
             value: s,
-            label: s === 'tutti' ? 'Tutti' : SUIT_NAMES[s],
+            label: s === 'tutti' ? tx('Tutti') : SUIT_NAMES[s],
             suit: s === 'tutti' ? undefined : s,
             count: found.filter((o) => s === 'tutti' || o.card.suit === s).length,
           })),
@@ -214,24 +215,24 @@ export default function DeckEditorPage({ faction, deckId, defaultName, onCancel,
 
   const missing = DECK_SIZE - total
   const rules = [
-    { ok: okTotal, text: okTotal ? `${DECK_SIZE} carte` : missing > 0 ? (missing === 1 ? 'Manca 1 carta' : `Mancano ${missing} carte`) : `Togli ${-missing} carte` },
-    { ok: okCreatures, text: `Creature ${nC} · servono ${cLim.min}–${cLim.max}` },
-    { ok: okSpells, text: `Magie ed equipaggiamenti ${nS} · servono ${sLim.min}–${sLim.max}` },
+    { ok: okTotal, text: okTotal ? tx('{0} carte', DECK_SIZE) : missing > 0 ? (missing === 1 ? tx('Manca 1 carta') : tx('Mancano {0} carte', missing)) : tx('Togli {0} carte', -missing) },
+    { ok: okCreatures, text: tx('Creature {0} · servono {1}–{2}', nC, cLim.min, cLim.max) },
+    { ok: okSpells, text: tx('Magie ed equipaggiamenti {0} · servono {1}–{2}', nS, sLim.min, sLim.max) },
   ]
   // La riga breve della barra del telefono: la prima cosa da sistemare.
   const nextStep = !okTotal
     ? rules[0].text
     : !okCreatures
-      ? `Creature: servono ${cLim.min}–${cLim.max}`
+      ? tx('Creature: servono {0}–{1}', cLim.min, cLim.max)
       : !okSpells
-        ? `Magie/equip.: servono ${sLim.min}–${sLim.max}`
+        ? tx('Magie/equip.: servono {0}–{1}', sLim.min, sLim.max)
         : !name.trim()
-          ? 'Scrivi il nome del mazzo'
-          : 'Pronto da salvare'
+          ? tx('Scrivi il nome del mazzo')
+          : tx('Pronto da salvare')
 
   const deckPieces = (
     <>
-      <span className="editor-freccia">Creature · {nC}</span>
+      <span className="editor-freccia">{tx('Creature · {0}', nC)}</span>
       {SUITS.map((s) => {
         const pieces = creatures.filter((o) => o.card.suit === s)
         return (
@@ -243,23 +244,23 @@ export default function DeckEditorPage({ faction, deckId, defaultName, onCancel,
             </span>
             <div className="editor-pezzi">
               {pieces.map((o) => (
-                <Piece key={o.card.cardId} label={rankLabel(o.card.rank)} name={o.card.name} aria={`Togli ${o.card.name}, ${rankLabel(o.card.rank)} di ${SUIT_NAMES[s]}`} onRemove={() => toggle(o)} />
+                <Piece key={o.card.cardId} label={rankLabel(o.card.rank)} name={o.card.name} aria={tx('Togli {0}, {1} di {2}', o.card.name, rankLabel(o.card.rank), SUIT_NAMES[s])} onRemove={() => toggle(o)} />
               ))}
-              {pieces.length === 0 && <span className="editor-vuoto">Nessuna creatura di questo seme.</span>}
+              {pieces.length === 0 && <span className="editor-vuoto">{tx('Nessuna creatura di questo seme.')}</span>}
             </div>
           </div>
         )
       })}
 
-      <span className="editor-freccia">Magie ed equipaggiamenti · {nS}</span>
+      <span className="editor-freccia">{tx('Magie ed equipaggiamenti · {0}', nS)}</span>
       <div className="editor-sezione">
         <div className="editor-pezzi">
           {inDeck
             .filter((o) => o.card.kind !== 'CREATURE')
             .map((o) => (
-              <Piece key={o.card.cardId} label={o.card.kind === 'SPELL' ? 'M' : 'E'} name={o.card.name} aria={`Togli ${o.card.name}`} onRemove={() => toggle(o)} />
+              <Piece key={o.card.cardId} label={o.card.kind === 'SPELL' ? 'M' : 'E'} name={o.card.name} aria={tx('Togli {0}', o.card.name)} onRemove={() => toggle(o)} />
             ))}
-          {nS === 0 && <span className="editor-vuoto">Nessuna magia o equipaggiamento.</span>}
+          {nS === 0 && <span className="editor-vuoto">{tx('Nessuna magia o equipaggiamento.')}</span>}
         </div>
       </div>
     </>
@@ -268,11 +269,11 @@ export default function DeckEditorPage({ faction, deckId, defaultName, onCancel,
   return (
     <main className="page editor-page">
       <header className="editor-testa">
-        <PageTitle title={deckId ? 'MODIFICA MAZZO' : 'NUOVO MAZZO'} subtitle={factions[faction].name.toUpperCase()} />
+        <PageTitle title={deckId ? tx('MODIFICA MAZZO') : tx('NUOVO MAZZO')} subtitle={factions[faction].name.toUpperCase()} />
         {/* su telefono la barra di stato lascia il posto alla barra fissa: Annulla sta qui */}
-        <button type="button" className="editor-annulla" onClick={onCancel}>Annulla</button>
+        <button type="button" className="editor-annulla" onClick={onCancel}>{tx('Annulla')}</button>
         <label className="editor-nome">
-          <span className="decks-etichetta">Nome del mazzo</span>
+          <span className="decks-etichetta">{tx('Nome del mazzo')}</span>
           <input
             ref={nameRef}
             className="editor-nome__input"
@@ -291,17 +292,17 @@ export default function DeckEditorPage({ faction, deckId, defaultName, onCancel,
       </header>
 
       {/* Avanzamento, regole e pulsanti */}
-      <section className="q-tela editor-stato" aria-label="Stato del mazzo">
+      <section className="q-tela editor-stato" aria-label={tx('Stato del mazzo')}>
         <div className="q-tela__in editor-barra">
           <span className="m-conta">
             <b>
               {total} <span className="editor-barra__di">/ {DECK_SIZE}</span>
             </b>
-            <small>Carte nel mazzo</small>
+            <small>{tx('Carte nel mazzo')}</small>
           </span>
           <div className="editor-barra__regole">
             <span className="q-xp" style={{ '--xp': `${Math.min(100, (total / DECK_SIZE) * 100)}%` } as CSSProperties}>
-              <span className="q-xp__bar" role="progressbar" aria-label="Carte nel mazzo" aria-valuenow={total} aria-valuemin={0} aria-valuemax={DECK_SIZE} />
+              <span className="q-xp__bar" role="progressbar" aria-label={tx('Carte nel mazzo')} aria-valuenow={total} aria-valuemin={0} aria-valuemax={DECK_SIZE} />
             </span>
             <div className="editor-barra__elenco" aria-live="polite">
               {rules.map((r) => (
@@ -311,10 +312,10 @@ export default function DeckEditorPage({ faction, deckId, defaultName, onCancel,
           </div>
           <div className="editor-barra__azioni">
             <button type="button" className="q-btn q-btn--acciaio" onClick={onCancel}>
-              <span className="q-btn__in">Annulla</span>
+              <span className="q-btn__in">{tx('Annulla')}</span>
             </button>
             <button type="button" className="q-btn q-btn--argento" aria-disabled={!valid || saving} onClick={save}>
-              <span className="q-btn__in">{saving ? 'Salvataggio…' : 'Salva mazzo'}</span>
+              <span className="q-btn__in">{saving ? tx('Salvataggio…') : tx('Salva mazzo')}</span>
             </button>
           </div>
         </div>
@@ -322,7 +323,7 @@ export default function DeckEditorPage({ faction, deckId, defaultName, onCancel,
 
       {saveErrors.length > 0 && (
         <div ref={errorsRef} className="editor-errori" role="alert">
-          <b>Il mazzo non è stato salvato:</b>
+          <b>{tx('Il mazzo non è stato salvato:')}</b>
           <ul>
             {saveErrors.map((e) => (
               <li key={e}>{e}</li>
@@ -335,13 +336,13 @@ export default function DeckEditorPage({ faction, deckId, defaultName, onCancel,
         {/* Le tue carte */}
         <section className="editor-carte" aria-labelledby="e-tue">
           <div className="q-marker">
-            <h2 id="e-tue" className="q-marker__title">Le tue carte</h2>
+            <h2 id="e-tue" className="q-marker__title">{tx('Le tue carte')}</h2>
             <span className="q-marker__line" aria-hidden="true" />
-            {total < DECK_SIZE && <span className="decks-conta">Premi una carta per aggiungerla</span>}
+            {total < DECK_SIZE && <span className="decks-conta">{tx('Premi una carta per aggiungerla')}</span>}
           </div>
 
           <div className="editor-filtri">
-            <div className="info-chips" role="group" aria-label="Tipo di carta">
+            <div className="info-chips" role="group" aria-label={tx('Tipo di carta')}>
               {TYPES.map((t) => (
                 <button key={t.id} type="button" className="info-chip" aria-pressed={type === t.id} onClick={() => setType(t.id)}>
                   {t.label} <span className="editor-filtri__n">{countOf(t.id)}</span>
@@ -352,22 +353,22 @@ export default function DeckEditorPage({ faction, deckId, defaultName, onCancel,
           </div>
 
           <div className="editor-lista">
-            {loading && <p className="deck-empty">Caricamento delle tue carte…</p>}
+            {loading && <p className="deck-empty">{tx('Caricamento delle tue carte…')}</p>}
             {loadError && (
               <p className="decks-avviso decks-avviso--errore" role="alert">
                 {loadError}
-                <button type="button" onClick={() => { setLoadError(''); setAttempt((n) => n + 1) }}>Riprova</button>
+                <button type="button" onClick={() => { setLoadError(''); setAttempt((n) => n + 1) }}>{tx('Riprova')}</button>
               </p>
             )}
             {collection && !hasCards && (
               <p className="deck-empty">
-                Non hai ancora carte della {factions[faction].name}. Le carte si ottengono aprendo i pacchetti del Negozio.
+                {tx('Non hai ancora carte della {0}. Le carte si ottengono aprendo i pacchetti del Negozio.', factions[faction].name)}
               </p>
             )}
             {collection && hasCards && list.length === 0 && (
               query.trim() || (type === 'CREATURE' && suit !== 'tutti') ? (
                 <div className="editor-nessuna">
-                  <p className="deck-empty">Nessuna carta corrisponde alla ricerca o ai filtri.</p>
+                  <p className="deck-empty">{tx('Nessuna carta corrisponde alla ricerca o ai filtri.')}</p>
                   <button
                     type="button"
                     className="q-btn q-btn--acciaio"
@@ -376,11 +377,11 @@ export default function DeckEditorPage({ faction, deckId, defaultName, onCancel,
                       resetFilters()
                     }}
                   >
-                    <span className="q-btn__in">Azzera ricerca e filtri</span>
+                    <span className="q-btn__in">{tx('Azzera ricerca e filtri')}</span>
                   </button>
                 </div>
               ) : (
-                <p className="deck-empty">Nessuna carta di questo tipo nella tua collezione.</p>
+                <p className="deck-empty">{tx('Nessuna carta di questo tipo nella tua collezione.')}</p>
               )
             )}
             <div className="editor-griglia">
@@ -395,8 +396,8 @@ export default function DeckEditorPage({ faction, deckId, defaultName, onCancel,
         {/* Il tuo mazzo */}
         <section className="q-tela editor-mazzo" aria-labelledby="e-mazzo">
           <div className="q-tela__in">
-            <h2 id="e-mazzo" className="decks-etichetta">Il tuo mazzo</h2>
-            <p className="editor-mazzo__aiuto">Una creatura per ogni rango e seme. Premi un pezzo per toglierlo.</p>
+            <h2 id="e-mazzo" className="decks-etichetta">{tx('Il tuo mazzo')}</h2>
+            <p className="editor-mazzo__aiuto">{tx('Una creatura per ogni rango e seme. Premi un pezzo per toglierlo.')}</p>
             {deckPieces}
           </div>
         </section>
@@ -404,15 +405,15 @@ export default function DeckEditorPage({ faction, deckId, defaultName, onCancel,
 
       {/* Telefono: contatore e Salva sempre visibili, sopra le schede. Il contatore apre il mazzo */}
       <div className="editor-dock">
-        <button type="button" className="editor-dock__mazzo" aria-haspopup="dialog" aria-expanded={deckOpen} aria-label={`Apri il tuo mazzo: ${total} carte su ${DECK_SIZE}, ${nC} creature. ${nextStep}`} onClick={() => setDeckOpen(true)}>
-          <b>{total}/{DECK_SIZE} · Creature {nC}</b>
+        <button type="button" className="editor-dock__mazzo" aria-haspopup="dialog" aria-expanded={deckOpen} aria-label={tx('Apri il tuo mazzo: {0} carte su {1}, {2} creature. {3}', total, DECK_SIZE, nC, nextStep)} onClick={() => setDeckOpen(true)}>
+          <b>{tx('{0}/{1} · Creature {2}', total, DECK_SIZE, nC)}</b>
           <small className={valid ? 'editor-dock__pronto' : ''} aria-live="polite">{nextStep}</small>
           <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
             <path d="m6 15 6-6 6 6" />
           </svg>
         </button>
-        <button type="button" className={`q-btn q-btn--argento editor-dock__salva ${valid ? '' : 'editor-dock__salva--attesa'}`} aria-label={valid ? 'Salva mazzo' : `Salva mazzo: ${nextStep}`} aria-busy={saving} onClick={trySave}>
-          <span className="q-btn__in">{saving ? 'Salvo…' : 'Salva'}</span>
+        <button type="button" className={`q-btn q-btn--argento editor-dock__salva ${valid ? '' : 'editor-dock__salva--attesa'}`} aria-label={valid ? tx('Salva mazzo') : tx('Salva mazzo: {0}', nextStep)} aria-busy={saving} onClick={trySave}>
+          <span className="q-btn__in">{saving ? tx('Salvo…') : tx('Salva')}</span>
         </button>
       </div>
 

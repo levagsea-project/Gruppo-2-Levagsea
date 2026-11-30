@@ -5,11 +5,12 @@ import type { OwnedCard } from '../../types/deck'
 import AbilityList from '../cards/AbilityList'
 import CreatureCard from '../cards/CreatureCard'
 import type { CardState } from './EditorCard'
+import { tx, txAll } from '../../lib/i18n'
 
 type Props = { card: OwnedCard; state: CardState; reason: string; onToggle: () => void; onClose: () => void }
 
 const KIND_LETTER = { SPELL: 'M', EQUIPMENT: 'E' } as const
-const KIND_NAME = { SPELL: 'Magia', EQUIPMENT: 'Equipaggiamento' } as const
+const KIND_NAME = txAll({ SPELL: 'Magia', EQUIPMENT: 'Equipaggiamento' } as const)
 
 // La carta ingrandita: si apre con la pressione lunga sulla carta (telefono) o con la lente (EditorCard).
 // Mostra la carta a grandezza piena, quello che sulla carta piccola non si legge, e il bottone per aggiungerla
@@ -39,7 +40,7 @@ export default function CardZoom({ card, state, reason, onToggle, onClose }: Pro
   }
 
   const kindLine = creature
-    ? `${rankLabel(card.rank)} di ${SUIT_NAMES[card.suit!]} · ${TIER_NAMES[creatureTier(card.rank)]}`
+    ? tx('{0} di {1} · {2}', rankLabel(card.rank), SUIT_NAMES[card.suit!], TIER_NAMES[creatureTier(card.rank)])
     : KIND_NAME[card.kind as 'SPELL']
 
   return (
@@ -54,7 +55,7 @@ export default function CardZoom({ card, state, reason, onToggle, onClose }: Pro
       onPointerDown={onPointerDown}
       onClick={onBackdrop}
     >
-      <button type="button" className="e-zoom__chiudi" aria-label="Chiudi" onClick={onClose}>
+      <button type="button" className="e-zoom__chiudi" aria-label={tx('Chiudi')} onClick={onClose}>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
           <path d="M6 6l12 12M18 6 6 18" />
         </svg>
@@ -93,7 +94,7 @@ export default function CardZoom({ card, state, reason, onToggle, onClose }: Pro
           <p className="e-zoom__motivo">{reason}</p>
         ) : (
           <button type="button" className={`q-btn ${state === 'dentro' ? 'q-btn--acciaio' : 'q-btn--argento'}`} onClick={onToggle}>
-            <span className="q-btn__in">{state === 'dentro' ? 'Togli dal mazzo' : 'Aggiungi al mazzo'}</span>
+            <span className="q-btn__in">{state === 'dentro' ? tx('Togli dal mazzo') : tx('Aggiungi al mazzo')}</span>
           </button>
         )}
       </div>

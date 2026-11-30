@@ -1,6 +1,7 @@
 import { useEffect, useRef, type MouseEvent, type PointerEvent } from 'react'
 import { formatCredits as fmt } from '../../lib/balance'
 import '../../styles/away.css'
+import { tx } from '../../lib/i18n'
 
 type Props = {
   qty: number
@@ -43,20 +44,20 @@ export default function BuyConfirm({ qty, packLabel, factionName, total, credits
     >
       <div className="q-tela q-tela--arco">
         <div className="q-tela__in">
-          <h2 id="acquisto-titolo">Acquistare {qty} pacchetti?</h2>
-          <p id="acquisto-testo" className="away__lead">{packLabel} · {factionName}. I pacchetti si aprono con l'acquisto, che non si può annullare.</p>
+          <h2 id="acquisto-titolo">{tx('Acquistare {0} pacchetti?', qty)}</h2>
+          <p id="acquisto-testo" className="away__lead">{tx('{0} · {1}. I pacchetti si aprono con l\'acquisto, che non si può annullare.', packLabel, factionName)}</p>
           <dl className="shop-conti">
-            <div><dt>Totale</dt><dd>{fmt(total)} Valuta 2</dd></div>
+            <div><dt>{tx('Totale')}</dt><dd>{tx('{0} Valuta 2', fmt(total))}</dd></div>
             {credits !== null && (
-              <div className="shop-conti__dopo"><dt>Dopo l'acquisto</dt><dd>{short ? 'Saldo insufficiente' : `${fmt(credits - total)} Valuta 2`}</dd></div>
+              <div className="shop-conti__dopo"><dt>{tx('Dopo l\'acquisto')}</dt><dd>{short ? tx('Saldo insufficiente') : tx('{0} Valuta 2', fmt(credits - total))}</dd></div>
             )}
           </dl>
           <div className="away__azioni">
             <button ref={cancelRef} type="button" className="q-btn q-btn--acciaio" onClick={onCancel}>
-              <span className="q-btn__in">Annulla</span>
+              <span className="q-btn__in">{tx('Annulla')}</span>
             </button>
             <button type="button" className="q-btn q-btn--argento" onClick={onConfirm}>
-              <span className="q-btn__in">Acquista · {fmt(total)}</span>
+              <span className="q-btn__in">{tx('Acquista · {0}', fmt(total))}</span>
             </button>
           </div>
         </div>

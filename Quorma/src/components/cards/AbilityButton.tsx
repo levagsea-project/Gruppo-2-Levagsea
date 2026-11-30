@@ -2,15 +2,16 @@ import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 're
 import { createPortal } from 'react-dom'
 import type { AbilityText } from '../../lib/abilities'
 import '../../styles/card-frame.css'
+import { tx } from '../../lib/i18n'
 
-const kindOf = (a: AbilityText) => (a.id.startsWith('EVO_') ? 'Evoluzione' : a.id.startsWith('K_') ? 'Parola chiave' : 'Effetto')
+const kindOf = (a: AbilityText) => (a.id.startsWith('EVO_') ? tx('Evoluzione') : a.id.startsWith('K_') ? tx('Parola chiave') : tx('Effetto'))
 const plainText = (a: AbilityText) => a.text.replace(/^Evoluzione — /, '')
 
 function Explanation({ ability }: { ability: AbilityText }) {
   return (
     <>
       <p>{plainText(ability)}</p>
-      {ability.id.startsWith('EVO_') && <p className="q-abilita-pop__nota">Si attiva una sola volta per partita.</p>}
+      {ability.id.startsWith('EVO_') && <p className="q-abilita-pop__nota">{tx('Si attiva una sola volta per partita.')}</p>}
     </>
   )
 }
@@ -48,7 +49,7 @@ function AbilityDialog({ ability, onClose }: { ability: AbilityText; onClose: ()
     >
       <div className="q-abilita-pop__dentro">
         <span className="q-abilita-pop__tipo">{kindOf(ability)}</span>
-        <h2 id="q-abilita-titolo">{ability.free ? 'Effetto della carta' : ability.name}</h2>
+        <h2 id="q-abilita-titolo">{ability.free ? tx('Effetto della carta') : ability.name}</h2>
         <Explanation ability={ability} />
         {related.map((r) => (
           <section key={r.id} className="q-abilita-pop__collegata">
@@ -56,7 +57,7 @@ function AbilityDialog({ ability, onClose }: { ability: AbilityText; onClose: ()
             <Explanation ability={r} />
           </section>
         ))}
-        <button type="button" className="q-abilita-pop__ok" onClick={onClose}>Ho capito</button>
+        <button type="button" className="q-abilita-pop__ok" onClick={onClose}>{tx('Ho capito')}</button>
       </div>
     </dialog>,
     document.body,
@@ -72,7 +73,7 @@ export default function AbilityButton({ ability, className = '', children }: { a
         type="button"
         className={`q-abilita ${className}`}
         aria-haspopup="dialog"
-        aria-label={`Cosa fa ${ability.free ? 'questo effetto' : ability.name}`}
+        aria-label={tx('Cosa fa {0}', ability.free ? tx('questo effetto') : ability.name)}
         onClick={(e) => {
           e.stopPropagation()
           setOpen(true)

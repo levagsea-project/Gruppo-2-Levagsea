@@ -1,5 +1,6 @@
 import type { Overview } from '../../data/profile'
 import { factions } from '../../data/factions'
+import { tx } from '../../lib/i18n'
 
 // Colonna centrale della panoramica. Tutti i numeri arrivano da `overview`, calcolato dallo storico (lib/stats.ts).
 // Vittorie e sconfitte contano le serie (al meglio delle 3); le mani contano i turni delle partite di cui
@@ -7,16 +8,16 @@ import { factions } from '../../data/factions'
 export default function StatsPanel({ ready, overview }: { ready: boolean; overview: Overview }) {
   const { total, wins, losses, draws, detailed, hands, bestHand, faction } = overview
   const numbers = [
-    { label: 'Serie', value: total },
-    { label: 'Vittorie', value: wins, extra: total ? `${Math.round((wins / total) * 100)}%` : undefined },
-    { label: 'Sconfitte', value: losses },
-    { label: 'Pareggi', value: draws },
+    { label: tx('Serie'), value: total },
+    { label: tx('Vittorie'), value: wins, extra: total ? `${Math.round((wins / total) * 100)}%` : undefined },
+    { label: tx('Sconfitte'), value: losses },
+    { label: tx('Pareggi'), value: draws },
   ]
 
   return (
-    <section className="pf-stats" aria-label="Statistiche" aria-busy={!ready}>
-      <h2 className="pf-heading">Statistiche</h2>
-      {ready && total === 0 && <p className="pf-soon">Gioca la tua prima serie: qui compariranno le statistiche.</p>}
+    <section className="pf-stats" aria-label={tx('Statistiche')} aria-busy={!ready}>
+      <h2 className="pf-heading">{tx('Statistiche')}</h2>
+      {ready && total === 0 && <p className="pf-soon">{tx('Gioca la tua prima serie: qui compariranno le statistiche.')}</p>}
 
       <div className="pf-numbers">
         {numbers.map((n) => (
@@ -28,36 +29,36 @@ export default function StatsPanel({ ready, overview }: { ready: boolean; overvi
         ))}
       </div>
 
-      <span className="pf-label">Mani più frequenti</span>
+      <span className="pf-label">{tx('Mani più frequenti')}</span>
       {hands.length === 0 ? (
         <p className="pf-empty pf-nohands">
-          {total > 0 ? 'Apri una partita nella scheda Partite per leggerne le mani.' : 'Nessuna mano ancora.'}
+          {total > 0 ? tx('Apri una partita nella scheda Partite per leggerne le mani.') : tx('Nessuna mano ancora.')}
         </p>
       ) : (
         <>
           <ul className="pf-bars">
             {hands.map((h) => (
               <li key={h.name}>
-                <span>{h.name}</span>
+                <span>{tx(h.name)}</span>
                 <span className="pf-bar"><span style={{ width: `${h.percent}%` }} /></span>
                 <span className="pf-pct">{h.percent}%</span>
               </li>
             ))}
           </ul>
-          <p className="pf-nota-mani">Su {detailed} {detailed === 1 ? 'partita' : 'partite'} di cui conosco i turni.</p>
+          <p className="pf-nota-mani">{tx('Su {0} {1} di cui conosco i turni.', detailed, detailed === 1 ? tx('partita') : tx('partite'))}</p>
         </>
       )}
 
       <div className="pf-highlights">
         <div>
-          <span className="pf-label">Mano migliore</span>
-          <strong>{bestHand?.name ?? '—'}</strong>
-          <small>{bestHand ? `Ottenuta ${bestHand.times} ${bestHand.times === 1 ? 'volta' : 'volte'}` : total > 0 ? 'Apri una partita per scoprirla' : 'Nessuna mano ancora'}</small>
+          <span className="pf-label">{tx('Mano migliore')}</span>
+          <strong>{bestHand ? tx(bestHand.name) : '—'}</strong>
+          <small>{bestHand ? tx('Ottenuta {0} {1}', bestHand.times, bestHand.times === 1 ? tx('volta') : tx('volte')) : total > 0 ? tx('Apri una partita per scoprirla') : tx('Nessuna mano ancora')}</small>
         </div>
         <div>
-          <span className="pf-label">Fazione più vincente</span>
+          <span className="pf-label">{tx('Fazione più vincente')}</span>
           <strong>{faction ? factions[faction.id].name : '—'}</strong>
-          <small>{faction ? `${faction.percent}% di vittorie su ${faction.games} ${faction.games === 1 ? 'partita' : 'partite'}` : 'Nessuna partita'}</small>
+          <small>{faction ? tx('{0}% di vittorie su {1} {2}', faction.percent, faction.games, faction.games === 1 ? tx('partita') : tx('partite')) : tx('Nessuna partita')}</small>
         </div>
       </div>
     </section>

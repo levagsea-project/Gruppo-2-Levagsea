@@ -1,4 +1,5 @@
 import { glossaryLetters } from '../../data/info'
+import { tx } from '../../lib/i18n'
 
 export const ALL_LETTERS = '·'
 
@@ -12,7 +13,7 @@ type Props = {
 export default function LetterGrid({ available, active, onPick }: Props) {
   return (
     <div className="info-list">
-      <span className="info-list-title" id="lettere-titolo">Lettere</span>
+      <span className="info-list-title" id="lettere-titolo">{tx('Lettere')}</span>
       <div className="letter-grid" role="group" aria-labelledby="lettere-titolo">
         {[ALL_LETTERS, ...glossaryLetters].map((letter) => {
           const enabled = letter === ALL_LETTERS || available.has(letter)
@@ -23,7 +24,7 @@ export default function LetterGrid({ available, active, onPick }: Props) {
               className="letter-cell"
               disabled={!enabled}
               aria-pressed={letter === active}
-              aria-label={letter === ALL_LETTERS ? 'Tutte le lettere' : `Lettera ${letter}`}
+              aria-label={letter === ALL_LETTERS ? tx('Tutte le lettere') : tx('Lettera {0}', letter)}
               onClick={() => onPick(letter)}
             >
               {letter}

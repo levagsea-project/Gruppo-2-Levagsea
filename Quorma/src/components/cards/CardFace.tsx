@@ -1,8 +1,9 @@
 import type { GameCard } from '../../types/deck'
 import CreatureCard from './CreatureCard'
 import '../../styles/editor.css' // carta "mini" del design system (.q-cg)
+import { txAll } from '../../lib/i18n'
 
-const KIND = { SPELL: { letter: 'M', name: 'Magia' }, EQUIPMENT: { letter: 'E', name: 'Equipaggiamento' } } as const
+const KIND = txAll({ SPELL: { letter: 'M', name: 'Magia' }, EQUIPMENT: { letter: 'E', name: 'Equipaggiamento' } } as const)
 
 // Il fronte di una carta: le creature con la cornice del Tier, magie ed equipaggiamenti con la carta "mini".
 export default function CardFace({ card, sizes }: { card: GameCard; sizes?: string }) {

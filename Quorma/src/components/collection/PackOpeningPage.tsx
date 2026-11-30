@@ -5,6 +5,7 @@ import { packName, pendingCount, pendingPacks, removePending } from '../../lib/s
 import CardFace from '../cards/CardFace'
 import PageTitle from '../layout/PageTitle'
 import '../../styles/collection.css'
+import { tx } from '../../lib/i18n'
 
 type Props = { queue: string[]; onCollection: () => void; onShop: () => void; onPacks: () => void }
 
@@ -76,10 +77,10 @@ export default function PackOpeningPage({ queue, onCollection, onShop, onPacks }
   if (!packs.length) {
     return (
       <main className="page open-page">
-        <PageTitle title="APERTURA" subtitle="NESSUN PACCHETTO" />
+        <PageTitle title={tx('APERTURA')} subtitle={tx('NESSUN PACCHETTO')} />
         <div className="coll-vuoto">
-          <p>Non ci sono pacchetti da aprire.</p>
-          <button type="button" className="q-btn q-btn--argento" onClick={onShop}><span className="q-btn__in">Vai al negozio</span></button>
+          <p>{tx('Non ci sono pacchetti da aprire.')}</p>
+          <button type="button" className="q-btn q-btn--argento" onClick={onShop}><span className="q-btn__in">{tx('Vai al negozio')}</span></button>
         </div>
       </main>
     )
@@ -92,27 +93,27 @@ export default function PackOpeningPage({ queue, onCollection, onShop, onPacks }
 
   const first = packs[0]
   const sameKind = packs.every((p) => p.packType === first.packType && p.faction === first.faction)
-  const subtitle = sameKind ? `${packName(first.packType)} · ${factions[first.faction].name}` : `${packs.length} pacchetti`
+  const subtitle = sameKind ? `${packName(first.packType)} · ${factions[first.faction].name}` : tx('{0} pacchetti', packs.length)
 
   return (
     <main className={`page open-page ${multi ? 'open-page--multi' : ''}`}>
       <div className="open-testa">
-        <PageTitle title="APERTURA" subtitle={subtitle} />
-        {multi && <span className="coll-nota">{packs.length} pacchetti · {total} carte</span>}
+        <PageTitle title={tx('APERTURA')} subtitle={subtitle} />
+        {multi && <span className="coll-nota">{tx('{0} pacchetti · {1} carte', packs.length, total)}</span>}
       </div>
       <p className="open-suggerimento" aria-live="polite">
-        {allRevealed ? 'Tutte le carte sono nella tua collezione.' : cascading ? 'Le carte si stanno girando.' : 'Premi una carta per girarla.'}
+        {allRevealed ? tx('Tutte le carte sono nella tua collezione.') : cascading ? tx('Le carte si stanno girando.') : tx('Premi una carta per girarla.')}
       </p>
 
       <div className="open-buste">
         {packs.map((p, pi) => {
           const nuove = countNew(pi)
           return (
-            <section key={p.id} ref={(el) => { rows.current[pi] = el }} className="open-busta" aria-label={multi ? `Pacchetto ${pi + 1}` : 'Carte del pacchetto'}>
+            <section key={p.id} ref={(el) => { rows.current[pi] = el }} className="open-busta" aria-label={multi ? tx('Pacchetto {0}', pi + 1) : tx('Carte del pacchetto')}>
               {multi && (
                 <h2 className="open-busta__testa">
-                  <span>Pacchetto {pi + 1}</span>
-                  {nuove > 0 && <span className="open-busta__nuove">{nuove === 1 ? '1 nuova' : `${nuove} nuove`}</span>}
+                  <span>{tx('Pacchetto {0}', pi + 1)}</span>
+                  {nuove > 0 && <span className="open-busta__nuove">{nuove === 1 ? tx('1 nuova') : tx('{0} nuove', nuove)}</span>}
                 </h2>
               )}
               <ul className="open-carte" style={{ '--n': p.cards.length } as CSSProperties}>
@@ -120,14 +121,14 @@ export default function PackOpeningPage({ queue, onCollection, onShop, onPacks }
                   const key = `${pi}:${i}`
                   const on = revealed.has(key)
                   const isNew = p.isNew[i]
-                  const note = !on || isNew === null || isNew === undefined ? '' : isNew ? 'Nuova' : 'Doppione'
+                  const note = !on || isNew === null || isNew === undefined ? '' : isNew ? tx('Nuova') : tx('Doppione')
                   return (
                     <li key={c.instanceId} className="open-carta" style={{ '--i': Math.min(i + pi * 2, 14) } as CSSProperties}>
                       <button
                         type="button"
                         className={`q-giro b-carta ${c.kind === 'CREATURE' ? `b-carta--t${creatureTier(c.rank)}` : ''} ${on && isNew ? 'b-nuova' : ''}`}
                         aria-pressed={on}
-                        aria-label={on ? `${c.name}${note ? `, ${note.toLowerCase()}` : ''}` : `Carta coperta ${i + 1}, premi per girarla`}
+                        aria-label={on ? `${c.name}${note ? `, ${note.toLowerCase()}` : ''}` : tx('Carta coperta {0}, premi per girarla', i + 1)}
                         onClick={() => reveal(key)}
                       >
                         <span className="q-giro__dentro">
@@ -151,20 +152,20 @@ export default function PackOpeningPage({ queue, onCollection, onShop, onPacks }
 
       <div className="open-azioni">
         <div className="open-conte" aria-live="polite">
-          <span className="m-conta"><b>{revealed.size} / {total}</b><small>Rivelate</small></span>
-          <span className="m-conta"><b>{nNew}</b><small>Nuove</small></span>
-          <span className="m-conta"><b>{nDup}</b><small>Doppioni</small></span>
+          <span className="m-conta"><b>{revealed.size} / {total}</b><small>{tx('Rivelate')}</small></span>
+          <span className="m-conta"><b>{nNew}</b><small>{tx('Nuove')}</small></span>
+          <span className="m-conta"><b>{nDup}</b><small>{tx('Doppioni')}</small></span>
         </div>
         <div className="open-bottoni">
           {!allRevealed && (
             <button type="button" className="q-btn q-btn--acciaio" onClick={revealAll}>
-              <span className="q-btn__in">Rivela tutte</span>
+              <span className="q-btn__in">{tx('Rivela tutte')}</span>
             </button>
           )}
-          <button type="button" className="q-btn q-btn--acciaio" onClick={onCollection}><span className="q-btn__in">Vai alla Collezione</span></button>
+          <button type="button" className="q-btn q-btn--acciaio" onClick={onCollection}><span className="q-btn__in">{tx('Vai alla Collezione')}</span></button>
           {/* finite queste, se restano altre buste comprate si torna a sceglierle */}
           {allRevealed && pendingCount() > 0 && (
-            <button type="button" className="q-btn q-btn--argento" onClick={onPacks}><span className="q-btn__in">Altri pacchetti da aprire</span></button>
+            <button type="button" className="q-btn q-btn--argento" onClick={onPacks}><span className="q-btn__in">{tx('Altri pacchetti da aprire')}</span></button>
           )}
         </div>
       </div>

@@ -3,6 +3,7 @@ import { factions } from '../../data/factions'
 import { baseDef, cardOn, fmt, type BattleGame, type Beat, type Board, type Float, type StoryPart } from '../../lib/battle'
 import { otherSeat, type Seat } from '../../lib/series'
 import CreatureCard from '../cards/CreatureCard'
+import { tx } from '../../lib/i18n'
 
 type Props = {
   game: BattleGame
@@ -83,7 +84,7 @@ function Plate({ game, beat, beatIndex, board, impacted, side, name }: Omit<Prop
   const pct = Math.min(100, (life / game.startingLife) * 100)
   const spill = impacted ? beat.strikes.filter((s) => s.to.side === side).reduce((sum, s) => sum + s.spill, 0) : 0
   const floats: Float[] = impacted ? beat.floats.filter((f) => f.side === side && f.lane === null) : []
-  if (spill) floats.unshift({ side, lane: null, text: `−${fmt(spill)} Vita`, tone: 'danno' })
+  if (spill) floats.unshift({ side, lane: null, text: tx('−{0} Vita', fmt(spill)), tone: 'danno' })
   return (
     <div className={`bt-targa ${side === game.me ? 'bt-targa--mia' : ''}`}>
       <div className="bt-targa__chi">
@@ -95,10 +96,10 @@ function Plate({ game, beat, beatIndex, board, impacted, side, name }: Omit<Prop
         <span className="bt-vita__barra"><span style={{ width: `${pct}%` }} /></span>
         {floats.length > 0 && <span key={beatIndex} className="bt-floats bt-floats--vita"><Floats items={floats} /></span>}
       </div>
-      <div className="bt-targa__mano">{beat.hands ? beat.hands[side] : ''}</div>
+      <div className="bt-targa__mano">{beat.hands ? tx(beat.hands[side]) : ''}</div>
       <div className="bt-targa__pile">
-        <span>Mazzo <b>{p.deck_count}</b></span>
-        <span>Scarti <b>{p.discard_count}</b></span>
+        <span>{tx('Mazzo')}{' '}<b>{p.deck_count}</b></span>
+        <span>{tx('Scarti')}{' '}<b>{p.discard_count}</b></span>
       </div>
     </div>
   )
@@ -119,7 +120,7 @@ export default function BattleBoard(props: Props) {
           <span className="q-divisorio" aria-hidden="true" />
           <div className="bt-asse__testo">
             <span className="bt-rombo" aria-hidden="true" />
-            <strong>{beat.turn ? `Turno ${beat.turn}` : 'Inizio'}</strong>
+            <strong>{beat.turn ? tx('Turno {0}', beat.turn) : tx('Inizio')}</strong>
             <span className="bt-asse__fase">{beat.label}</span>
             <span className="bt-rombo" aria-hidden="true" />
           </div>
@@ -128,7 +129,7 @@ export default function BattleBoard(props: Props) {
         <div key={props.beatIndex} className="bt-racconto">
           <p><Story parts={beat.story} me={game.me} /></p>
           {beat.tags.length > 0 && (
-            <ul className="bt-tag" aria-label="Effetti particolari">
+            <ul className="bt-tag" aria-label={tx('Effetti particolari')}>
               {beat.tags.map((tag) => <li key={tag}>{tag}</li>)}
             </ul>
           )}

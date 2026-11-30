@@ -49,10 +49,12 @@ import './styles/cattedrale.css' // spazi, caratteri e titolo di pagina del desi
 import './styles/mobile.css' // su telefono sovrascrive gli stili sopra
 import './styles/cifre.css'
 import './styles/preferences.css' // per ultimo: movimento ridotto e contrasto elevato vincono su tutto
+import { tx, useLang } from './lib/i18n'
 
 // Tutta l'app: sidebar a sinistra + la pagina scelta a destra.
 // Su telefono la sidebar sparisce e al suo posto ci sono la barra in alto e le schede in basso.
 export default function App() {
+  useLang() // tutto il gioco si ridisegna quando cambia la lingua, senza perdere la pagina aperta
   const [page, setPage] = useState<Page>('home') // pagina aperta ora
   useWalletSync(page)
   // Stanno qui così non si perdono cambiando pagina. Entrambi letti dal backend.
@@ -67,9 +69,9 @@ export default function App() {
   const [editing, setEditing] = useState<{ faction: FactionId; deckId: string | null; name: string }>({ faction: 'artificiali', deckId: null, name: '' })
   const [saved, setSaved] = useState<{ id: string; deck: DeckDetail | null } | null>(null)
   const { pendingChallenges, reloadChallenges } = useChallengeAlert() // sfide ricevute in attesa (braci sul menu)
-  const challengeAlert = pendingChallenges > 0 ? `${pendingChallenges} ${pendingChallenges === 1 ? 'sfida' : 'sfide'} in attesa` : undefined
+  const challengeAlert = pendingChallenges > 0 ? tx('{0} {1} in attesa', pendingChallenges, pendingChallenges === 1 ? tx('sfida') : tx('sfide')) : undefined
   const packsToOpen = useSyncExternalStore(subscribePending, pendingCount) // buste comprate e non ancora rivelate
-  const packAlert = packsToOpen > 0 ? `${packsToOpen} ${packsToOpen === 1 ? 'pacchetto' : 'pacchetti'} da aprire` : undefined
+  const packAlert = packsToOpen > 0 ? tx('{0} {1} da aprire', packsToOpen, packsToOpen === 1 ? tx('pacchetto') : tx('pacchetti')) : undefined
   const [packQueue, setPackQueue] = useState<string[]>([]) // buste da rivelare nella pagina Apertura
   const { reportEditor, leave, stay, confirmLeave, finishSave, askingToLeave } = useLeaveGuard() // modifiche non salvate dell'editor
 
@@ -147,8 +149,8 @@ export default function App() {
   // Nome proposto per un mazzo nuovo: "Mazzo 03" se ne hai già due (il primo nome libero).
   const names = new Set(decks.map((d) => d.name.toLowerCase()))
   let n = decks.length + 1
-  while (names.has(`mazzo ${String(n).padStart(2, '0')}`)) n++
-  const defaultName = `Mazzo ${String(n).padStart(2, '0')}`
+  while (names.has(tx('mazzo {0}', String(n).padStart(2, '0')))) n++
+  const defaultName = tx('Mazzo {0}', String(n).padStart(2, '0'))
 
   // Dopo un'eliminazione cambiano i mazzi obsoleti: si rilegge anche "posso giocare?".
   const removeDeck = async (id: string) => {

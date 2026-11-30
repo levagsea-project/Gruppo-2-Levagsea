@@ -8,6 +8,7 @@ import { ApiError, GENERIC } from './api'
 import { authedRequest } from './auth'
 import { toOwnedCard, type CardResponse } from './cards'
 import type { OwnedCard } from '../types/deck'
+import { tx, txAll, locale } from './i18n'
 
 // ---------- Forma dei dati ----------
 export type Player = { username: string; displayName: string; avatar: string | null }
@@ -43,7 +44,7 @@ export const tabOf = (t: Trade): TradeTab => (t.status !== 'PENDING' ? 'concluse
 // ---------- Errori ----------
 // Il backend non ha ancora le frasi di questi codici in data/labels/it.json: finché mancano le teniamo qui.
 // Se un giorno le aggiunge, vince la sua frase (ApiError.message).
-const MESSAGES: Record<string, string> = {
+const MESSAGES: Record<string, string> = txAll({
   'user.not_found': 'Nessun giocatore con questo nome.',
   'friend.not_found': 'Questo giocatore non è tra i tuoi amici.',
   'friend.self': 'Non puoi aggiungere te stesso.',
@@ -62,7 +63,7 @@ const MESSAGES: Record<string, string> = {
   'trade.not_found': 'Questo scambio non esiste più.',
   'trade.not_pending': 'Questo scambio è già concluso.',
   'trade.card_unavailable': 'Una carta non è più disponibile: lo scambio è stato annullato.',
-}
+})
 
 /** Frase per il giocatore da un errore di amici o scambi. */
 export function tradeError(err: unknown): string {
@@ -144,16 +145,16 @@ export const initials = (p: Player) =>
     .map((w) => w[0]!.toUpperCase())
     .join('')
 
-const time = (d: Date) => d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })
+const time = (d: Date) => d.toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })
 
 /** "Oggi, 18:12", "Ieri, 21:05" oppure "12 nov". */
 export function when(iso: string) {
   const d = new Date(iso)
   const today = new Date()
   const days = Math.round((new Date(today.toDateString()).getTime() - new Date(d.toDateString()).getTime()) / 86_400_000)
-  if (days === 0) return `Oggi, ${time(d)}`
-  if (days === 1) return `Ieri, ${time(d)}`
-  return d.toLocaleDateString('it-IT', { day: 'numeric', month: 'short' })
+  if (days === 0) return tx('Oggi, {0}', time(d))
+  if (days === 1) return tx('Ieri, {0}', time(d))
+  return d.toLocaleDateString(locale(), { day: 'numeric', month: 'short' })
 }
 
-export const cardsLabel = (n: number) => (n === 1 ? '1 carta' : `${n} carte`)
+export const cardsLabel = (n: number) => (n === 1 ? tx('1 carta') : tx('{0} carte', n))

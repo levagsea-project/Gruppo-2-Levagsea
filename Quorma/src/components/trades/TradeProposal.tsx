@@ -4,6 +4,7 @@ import { TRADE_MAX_PER_SIDE, tradeError, type Friend, type Trade, type TradesApi
 import type { OwnedCard } from '../../types/deck'
 import CardFace from '../cards/CardFace'
 import PageTitle from '../layout/PageTitle'
+import { tx, locale } from '../../lib/i18n'
 
 /** Proposta da comporre: amico e carte già scelte (instanceId). replaces = la proposta a cui si risponde. */
 export type Draft = { friend: string; give: string[]; get: string[]; replaces?: string }
@@ -29,7 +30,7 @@ function group(cards: OwnedCard[], blocked: Set<string>): Entry[] {
     if (!blocked.has(c.instanceId)) e.free.push(c.instanceId)
     byId.set(c.cardId, e)
   }
-  return [...byId.values()].sort((a, b) => a.card.name.localeCompare(b.card.name, 'it'))
+  return [...byId.values()].sort((a, b) => a.card.name.localeCompare(b.card.name, locale()))
 }
 
 // Proponi scambio (design: Pagina-Scambi-Proposta). Si sceglie l'amico, poi le proprie carte da dare e le sue da
@@ -84,11 +85,11 @@ export default function TradeProposal({ api, friends, mine, defense, draft, onBa
     setError('')
     const chosen = e.ids.find((id) => list.includes(id))
     if (chosen) return set(list.filter((id) => id !== chosen))
-    if (list.length >= TRADE_MAX_PER_SIDE) return setError(`Al massimo ${TRADE_MAX_PER_SIDE} carte per parte.`)
+    if (list.length >= TRADE_MAX_PER_SIDE) return setError(tx('Al massimo {0} carte per parte.', TRADE_MAX_PER_SIDE))
     if (e.free[0]) set([...list, e.free[0]])
   }
 
-  const nameOf = (id: string, from: OwnedCard[]) => from.find((c) => c.instanceId === id)?.name ?? 'Carta'
+  const nameOf = (id: string, from: OwnedCard[]) => from.find((c) => c.instanceId === id)?.name ?? tx('Carta')
   const ready = give.length > 0 && get.length > 0 && !!other
   const send = async () => {
     if (!ready || sending || sent) return
@@ -109,8 +110,8 @@ export default function TradeProposal({ api, friends, mine, defense, draft, onBa
     const on = e.ids.some((id) => list.includes(id))
     const locked = mineSide && e.free.length === 0 // tutte le copie nel mazzo di difesa
     const missing = !mineSide && !owned.has(e.card.cardId)
-    const tag = locked ? 'Difesa' : missing ? 'Ti manca' : ''
-    const label = [e.card.name, `${e.ids.length} ${e.ids.length === 1 ? 'copia' : 'copie'}`, missing && 'ti manca', locked && 'nel mazzo di difesa, non scambiabile', on && 'scelta'].filter(Boolean).join(', ')
+    const tag = locked ? tx('Difesa') : missing ? tx('Ti manca') : ''
+    const label = [e.card.name, `${e.ids.length} ${e.ids.length === 1 ? tx('copia') : tx('copie')}`, missing && tx('ti manca'), locked && tx('nel mazzo di difesa, non scambiabile'), on && tx('scelta')].filter(Boolean).join(', ')
     return (
       <li key={e.card.cardId}>
         <button type="button" className={`g-cella scambi-cella ${on ? 'g-cella--on scambi-cella--on' : ''}`} aria-pressed={on} aria-label={label} disabled={locked} onClick={() => toggle(list, set, e)}>
@@ -129,19 +130,19 @@ export default function TradeProposal({ api, friends, mine, defense, draft, onBa
   }
 
   const status = !isFriend
-    ? `${name} non è tra i tuoi amici: puoi proporre scambi solo agli amici.`
+    ? tx('{0} non è tra i tuoi amici: puoi proporre scambi solo agli amici.', name)
     : sent
-      ? `Proposta inviata a ${name}. La trovi tra le proposte inviate.`
-      : `Lo scambio avviene quando ${name} accetta. Puoi annullarlo finché è in attesa.`
+      ? tx('Proposta inviata a {0}. La trovi tra le proposte inviate.', name)
+      : tx('Lo scambio avviene quando {0} accetta. Puoi annullarlo finché è in attesa.', name)
 
   return (
     <main className="page scambi-page scambi-page--proposta">
-      <PageTitle title={draft.replaces ? 'CONTROPROPOSTA' : 'PROPONI SCAMBIO'} subtitle={`CON ${name.toUpperCase()}`} />
+      <PageTitle title={draft.replaces ? tx('CONTROPROPOSTA') : tx('PROPONI SCAMBIO')} subtitle={tx('CON {0}', name.toUpperCase())} />
 
       <div className="scambi-barra">
-        <button type="button" className="m-chip" onClick={onBack}>‹ Scambi</button>
-        <span className="q-elenco__titolo">Amico</span>
-        <div className="coll-chips" role="radiogroup" aria-label="Scegli l'amico" onKeyDown={onRadioKeyDown}>
+        <button type="button" className="m-chip" onClick={onBack}>{tx('‹ Scambi')}</button>
+        <span className="q-elenco__titolo">{tx('Amico')}</span>
+        <div className="coll-chips" role="radiogroup" aria-label={tx('Scegli l\'amico')} onKeyDown={onRadioKeyDown}>
           {friends.map((f) => (
             <button key={f.username} type="button" role="radio" className="m-chip" aria-checked={f.username === friend} tabIndex={f.username === friend ? 0 : -1} onClick={() => pickFriend(f.username)}>
               {f.displayName}
@@ -153,14 +154,14 @@ export default function TradeProposal({ api, friends, mine, defense, draft, onBa
       <div className="scambi-composizione">
         <section className="scambi-lato" aria-labelledby="scambi-mie">
           <div className="q-marker">
-            <span id="scambi-mie" className="q-marker__title">Le tue carte</span>
+            <span id="scambi-mie" className="q-marker__title">{tx('Le tue carte')}</span>
             <span className="q-marker__line" />
-            <span className="scambi-conta">Dai {give.length}</span>
+            <span className="scambi-conta">{tx('Dai {0}', give.length)}</span>
           </div>
-          <div className="coll-chips" role="radiogroup" aria-label="Filtra le tue carte" onKeyDown={onRadioKeyDown}>
+          <div className="coll-chips" role="radiogroup" aria-label={tx('Filtra le tue carte')} onKeyDown={onRadioKeyDown}>
             {(['doppioni', 'tutte'] as Filter[]).map((f) => (
               <button key={f} type="button" role="radio" className="m-chip" aria-checked={filter === f} tabIndex={filter === f ? 0 : -1} onClick={() => setFilter(f)}>
-                {f === 'doppioni' ? 'Doppioni' : 'Tutte'}
+                {f === 'doppioni' ? tx('Doppioni') : tx('Tutte')}
               </button>
             ))}
           </div>
@@ -168,54 +169,54 @@ export default function TradeProposal({ api, friends, mine, defense, draft, onBa
             {shown.length ? (
               <ul className="scambi-griglia">{shown.map((e) => cell(e, give, setGive, true))}</ul>
             ) : (
-              <p className="scambi-vuoto">{filter === 'doppioni' ? 'Non hai doppioni. Scegli «Tutte» per vedere ogni carta.' : 'Non hai carte da scambiare.'}</p>
+              <p className="scambi-vuoto">{filter === 'doppioni' ? tx('Non hai doppioni. Scegli «Tutte» per vedere ogni carta.') : tx('Non hai carte da scambiare.')}</p>
             )}
           </div>
         </section>
 
         <section className="scambi-lato" aria-labelledby="scambi-sue">
           <div className="q-marker">
-            <span id="scambi-sue" className="q-marker__title">Carte di {name}</span>
+            <span id="scambi-sue" className="q-marker__title">{tx('Carte di {0}', name)}</span>
             <span className="q-marker__line" />
-            <span className="scambi-conta">Ricevi {get.length}</span>
+            <span className="scambi-conta">{tx('Ricevi {0}', get.length)}</span>
           </div>
-          <p className="scambi-nota scambi-nota--alta">Le carte segnate «Ti manca» non sono ancora nella tua collezione.</p>
+          <p className="scambi-nota scambi-nota--alta">{tx('Le carte segnate «Ti manca» non sono ancora nella tua collezione.')}</p>
           <div className="scambi-griglia-box">
             {!isFriend ? (
-              <p className="scambi-vuoto">Puoi vedere e chiedere le carte solo dei tuoi amici.</p>
+              <p className="scambi-vuoto">{tx('Puoi vedere e chiedere le carte solo dei tuoi amici.')}</p>
             ) : loadError ? (
               <p className="scambi-vuoto" role="alert">{loadError}</p>
             ) : !theirs ? (
-              <p className="scambi-vuoto" role="status">Caricamento delle carte di {name}…</p>
+              <p className="scambi-vuoto" role="status">{tx('Caricamento delle carte di {0}…', name)}</p>
             ) : theirEntries.length ? (
               <ul className="scambi-griglia">{theirEntries.map((e) => cell(e, get, setGet, false))}</ul>
             ) : (
-              <p className="scambi-vuoto">{name} non ha carte da scambiare.</p>
+              <p className="scambi-vuoto">{tx('{0} non ha carte da scambiare.', name)}</p>
             )}
           </div>
         </section>
 
-        <section className="q-tela scambi-riepilogo" aria-label="Riepilogo della proposta">
+        <section className="q-tela scambi-riepilogo" aria-label={tx('Riepilogo della proposta')}>
           <div className="q-tela__in" aria-live="polite">
-            <span className="q-elenco__titolo">Riepilogo</span>
-            <span className="scambi-freccia">Dai · {give.length}</span>
+            <span className="q-elenco__titolo">{tx('Riepilogo')}</span>
+            <span className="scambi-freccia">{tx('Dai · {0}', give.length)}</span>
             <ul className="scambi-nomi">
               {give.map((id) => <li key={id}>{nameOf(id, mine)}</li>)}
-              {!give.length && <li className="scambi-nomi__vuoto">Scegli almeno una tua carta.</li>}
+              {!give.length && <li className="scambi-nomi__vuoto">{tx('Scegli almeno una tua carta.')}</li>}
             </ul>
-            <span className="scambi-freccia">Ricevi · {get.length}</span>
+            <span className="scambi-freccia">{tx('Ricevi · {0}', get.length)}</span>
             <ul className="scambi-nomi">
               {get.map((id) => <li key={id}>{nameOf(id, theirs ?? [])}</li>)}
-              {!get.length && <li className="scambi-nomi__vuoto">Scegli almeno una carta di {name}.</li>}
+              {!get.length && <li className="scambi-nomi__vuoto">{tx('Scegli almeno una carta di {0}.', name)}</li>}
             </ul>
-            {draft.replaces && !sent && <p className="m-regola">Inviandola, la proposta che hai ricevuto viene rifiutata.</p>}
+            {draft.replaces && !sent && <p className="m-regola">{tx('Inviandola, la proposta che hai ricevuto viene rifiutata.')}</p>}
             <p className={`m-regola ${sent && isFriend ? 'm-ok' : ''} ${isFriend ? '' : 'm-regola--off'}`}>{status}</p>
             {error && <p className="m-regola m-regola--errore" role="alert">{error}</p>}
             <div className="scambi-azioni">
               <button type="button" className="q-btn q-btn--argento" aria-disabled={!ready || sending || sent} onClick={() => void send()}>
-                <span className="q-btn__in">{sent ? 'Proposta inviata' : sending ? 'Invio…' : 'Invia la proposta'}</span>
+                <span className="q-btn__in">{sent ? tx('Proposta inviata') : sending ? tx('Invio…') : tx('Invia la proposta')}</span>
               </button>
-              <button type="button" className="q-btn q-btn--acciaio" onClick={onBack}><span className="q-btn__in">Torna agli scambi</span></button>
+              <button type="button" className="q-btn q-btn--acciaio" onClick={onBack}><span className="q-btn__in">{tx('Torna agli scambi')}</span></button>
             </div>
           </div>
         </section>

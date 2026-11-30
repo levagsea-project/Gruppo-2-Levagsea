@@ -4,6 +4,7 @@
 // Prima di una pubblicazione vera mancano: titolare del trattamento, un canale di contatto e i nomi reali della squadra.
 // Finché non esistono, i testi lo dicono invece di mostrare dati inventati.
 import type { Page } from './navItems'
+import { txAll } from '../lib/i18n'
 
 // ---------- Formato dei testi ----------
 // Un paragrafo può finire con un collegamento a un'altra pagina del sito.
@@ -23,7 +24,7 @@ const NO_CHANNEL = 'Il sito non ha un canale attivo per ricevere richieste'
 // ======================================================================
 
 // La squadra. NOMI PROVVISORI E GENERICI: sostituirli con quelli reali prima della pubblicazione.
-export const team: { name: string; role: string }[] = [
+export const team: { name: string; role: string }[] = txAll([
   { name: 'Marco Rossi', role: 'Web developer' },
   { name: 'Giulia Bianchi', role: 'Web developer' },
   { name: 'Luca Ferrari', role: 'Web developer' },
@@ -33,9 +34,9 @@ export const team: { name: string; role: string }[] = [
   { name: 'Davide Marino', role: 'Software developer' },
   { name: 'Chiara Greco', role: 'Digital marketing' },
   { name: 'Matteo Conti', role: 'Digital marketing' },
-]
+])
 
-export const aboutSections: Section[] = [
+export const aboutSections: Section[] = txAll([
   {
     id: 'studio',
     title: 'Lo studio',
@@ -96,7 +97,7 @@ export const aboutSections: Section[] = [
       },
     ],
   },
-]
+])
 
 // ======================================================================
 // FAQ
@@ -104,9 +105,9 @@ export const aboutSections: Section[] = [
 
 export type FaqItem = { topic: string; q: string; a: string; link?: { label: string; page: Page } }
 
-export const faqTopics = ['Account', 'Partite', 'Mazzi', 'Negozio']
+export const faqTopics = txAll(['Account', 'Partite', 'Mazzi', 'Negozio'])
 
-export const faq: FaqItem[] = [
+export const faq: FaqItem[] = txAll([
   // Account
   {
     topic: 'Account',
@@ -168,14 +169,14 @@ export const faq: FaqItem[] = [
     q: 'Posso acquistare con denaro reale?',
     a: 'No. Le valute e i pacchetti si ottengono solo giocando: al momento QUORMA non accetta pagamenti in denaro.',
   },
-]
+])
 
 // ======================================================================
 // GLOSSARIO
 // ======================================================================
 
 // rules = sezione del regolamento dove il termine è spiegato (vuoto se non c'è)
-export const glossary: { term: string; rules?: string; text: string }[] = [
+export const glossary: { term: string; rules?: string; text: string }[] = txAll([
   { term: 'Asso', rules: 'Carte', text: 'Il rango più alto, di Tier 4. Nelle scale conta sia alto sia basso: A-2-3-4-5 è la scala più bassa, 10-J-Q-K-A la più alta.' },
   { term: 'Attaccante', rules: 'Fase di Valutazione', text: 'Una creatura scelta dalla mano di poker per attaccare in quel turno. Le creature non scelte restano in corsia ma non attaccano.' },
   { term: 'Carta alta', rules: 'Fase di Valutazione', text: 'La mano più debole: attacca solo la creatura di rango più alto e il danno che trabocca non viene moltiplicato.' },
@@ -195,7 +196,7 @@ export const glossary: { term: string; rules?: string; text: string }[] = [
   { term: 'Spill', rules: 'Fase di Combattimento', text: 'Il danno da traboccamento: quando un attacco distrugge una creatura, il danno in eccesso colpisce il giocatore avversario, moltiplicato per il valore della mano.' },
   { term: 'Tier', rules: 'Carte', text: 'La rarità di una creatura, data dal rango: Tier 1 dal 2 al 6, Tier 2 dal 7 al 10, Tier 3 Jack, Queen e King, Tier 4 l’Asso.' },
   { term: 'Vantaggio', rules: 'Fase di Combattimento', text: 'Il modificatore tra sottofazioni: l’attacco vale ×1.1 contro una sottofazione debole e ×0.9 contro una forte.' },
-]
+])
 
 // Le 21 lettere dell'alfabeto italiano, per la griglia del glossario.
 export const glossaryLetters = 'ABCDEFGHILMNOPQRSTUVZ'.split('')
@@ -204,7 +205,7 @@ export const glossaryLetters = 'ABCDEFGHILMNOPQRSTUVZ'.split('')
 // CONTATTI
 // ======================================================================
 
-export const contactTabs = ['Account', 'Pagamenti', 'Segnala un problema', 'Altro']
+export const contactTabs = txAll(['Account', 'Pagamenti', 'Segnala un problema', 'Altro'])
 
 // ======================================================================
 // PAGINE LEGALI (Privacy, Cookie, Termini)
@@ -212,7 +213,7 @@ export const contactTabs = ['Account', 'Pagamenti', 'Segnala un problema', 'Altr
 
 export const LAST_UPDATE = 'ULTIMO AGGIORNAMENTO · 22 NOVEMBRE 2026'
 
-const privacy: Section[] = [
+const privacy: Section[] = txAll([
   {
     id: 'intro',
     title: 'Introduzione',
@@ -276,9 +277,9 @@ const privacy: Section[] = [
       { p: `${NO_CHANNEL} sulla privacy o per esercitare questi diritti. ${NO_OWNER}.` },
     ],
   },
-]
+])
 
-const cookie: Section[] = [
+const cookie: Section[] = txAll([
   {
     id: 'intro',
     title: 'Introduzione',
@@ -296,7 +297,7 @@ const cookie: Section[] = [
         ul: [
           'il codice di accesso della tua sessione, che scade al massimo dopo 24 ore, e il nome del giocatore;',
           'il nome e l’immagine scelti in Modifica profilo;',
-          'le impostazioni, la velocità della battaglia e le ultime scelte della pagina Gioca;',
+          'le impostazioni, la lingua, la velocità della battaglia e le ultime scelte della pagina Gioca;',
           'i dettagli delle partite giocate, i pacchetti da rivelare e se hai già aperto una stanza.',
         ],
       },
@@ -325,9 +326,9 @@ const cookie: Section[] = [
       { p: 'Uscendo dal gioco cancelli il codice di accesso. Tutti gli altri dati salvati si cancellano dalle impostazioni del browser, alla voce dedicata ai dati dei siti; dopo dovrai accedere di nuovo.' },
     ],
   },
-]
+])
 
-const termini: Section[] = [
+const termini: Section[] = txAll([
   {
     id: 'intro',
     title: 'Introduzione',
@@ -388,13 +389,13 @@ const termini: Section[] = [
       { p: `${NO_CHANNEL} su questi termini. Questi termini sono regolati dalla legge italiana.` },
     ],
   },
-]
+])
 
 export const legalPages: Record<
   'privacy' | 'cookie' | 'termini',
   { page: Page; title: string; subtitle: string; sections: Section[] }
-> = {
+> = txAll({
   termini: { page: 'termini', title: 'TERMINI', subtitle: 'TERMINI E CONDIZIONI DI SERVIZIO', sections: termini },
   privacy: { page: 'privacy', title: 'PRIVACY', subtitle: 'INFORMATIVA SULLA PRIVACY', sections: privacy },
   cookie: { page: 'cookie', title: 'COOKIE', subtitle: 'INFORMATIVA SUI COOKIE', sections: cookie },
-}
+})

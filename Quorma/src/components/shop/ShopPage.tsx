@@ -11,6 +11,7 @@ import PageTitle from '../layout/PageTitle'
 import BuyConfirm from './BuyConfirm'
 import SealedPack from './SealedPack'
 import '../../styles/collection.css'
+import { tx } from '../../lib/i18n'
 
 const FACTION_IDS: FactionId[] = ['artificiali', 'umani']
 const QUANTITIES = [1, 5, 10]
@@ -96,7 +97,7 @@ export default function ShopPage({ onOpenPacks }: Props) {
       else retry.current = null
       void refreshBalance() // l'acquisto può essere passato anche se la risposta non è arrivata
       const message = err instanceof ApiError ? err.message : GENERIC
-      const partial = done.length === 1 ? `Acquistato 1 pacchetto su ${count}.` : `Acquistati ${done.length} pacchetti su ${count}.`
+      const partial = done.length === 1 ? tx('Acquistato 1 pacchetto su {0}.', count) : tx('Acquistati {0} pacchetti su {1}.', done.length, count)
       setError(done.length ? `${partial} ${message}` : message)
     } finally {
       setRetryWhat(retry.current?.what ?? null)
@@ -114,32 +115,32 @@ export default function ShopPage({ onOpenPacks }: Props) {
   return (
     <main className="page shop-page">
       <CurrencyBar always />
-      <PageTitle title="NEGOZIO" subtitle="PACCHETTI" />
+      <PageTitle title={tx('NEGOZIO')} subtitle={tx('PACCHETTI')} />
 
       <div className="shop-corpo">
-        <section aria-label="Articoli" className="shop-articoli">
+        <section aria-label={tx('Articoli')} className="shop-articoli">
           <div className="q-marker shop-testa">
-            <h2 className="sr-only">Pacchetti</h2>
-            <div className="coll-chips" role="group" aria-label="Sezione del negozio">
-              <span className="m-chip" data-on="true">Pacchetti</span>
+            <h2 className="sr-only">{tx('Pacchetti')}</h2>
+            <div className="coll-chips" role="group" aria-label={tx('Sezione del negozio')}>
+              <span className="m-chip" data-on="true">{tx('Pacchetti')}</span>
             </div>
             <span className="q-marker__line" />
           </div>
 
           {demo ? (
-            <p className="coll-vuoto">In modalità demo il negozio non è disponibile: serve il backend.</p>
+            <p className="coll-vuoto">{tx('In modalità demo il negozio non è disponibile: serve il backend.')}</p>
           ) : loadError ? (
             <div className="coll-vuoto" role="alert">
               <p>{loadError}</p>
-              <button type="button" className="q-btn q-btn--acciaio" onClick={load}><span className="q-btn__in">Riprova</span></button>
+              <button type="button" className="q-btn q-btn--acciaio" onClick={load}><span className="q-btn__in">{tx('Riprova')}</span></button>
             </div>
           ) : !packs ? (
-            <p className="coll-vuoto" role="status">Caricamento dei pacchetti…</p>
+            <p className="coll-vuoto" role="status">{tx('Caricamento dei pacchetti…')}</p>
           ) : packs.length === 0 ? (
-            <p className="coll-vuoto">Nessun pacchetto in vendita al momento.</p>
+            <p className="coll-vuoto">{tx('Nessun pacchetto in vendita al momento.')}</p>
           ) : (
             <div className="shop-matrice">
-              <div role="radiogroup" aria-label="Scegli un pacchetto" className="shop-fazioni">
+              <div role="radiogroup" aria-label={tx('Scegli un pacchetto')} className="shop-fazioni">
                 {FACTION_IDS.map((f) => (
                   <div key={f} className="shop-fazione">
                     <h3 className="shop-fazione__nome">{factions[f].name}</h3>
@@ -152,7 +153,7 @@ export default function ShopPage({ onOpenPacks }: Props) {
                             type="button"
                             role="radio"
                             aria-checked={on}
-                            aria-label={`${packName(p.code)}, ${factions[f].name}: ${p.size} carte, ${fmt(p.price)} Valuta 2${p.featured ? ', in evidenza' : ''}`}
+                            aria-label={tx('{0}, {1}: {2} carte, {3} Valuta 2{4}', packName(p.code), factions[f].name, p.size, fmt(p.price), p.featured ? tx(', in evidenza') : '')}
                             className="pick shop-busta"
                             onClick={() =>
                               pick(() => {
@@ -175,9 +176,9 @@ export default function ShopPage({ onOpenPacks }: Props) {
           )}
         </section>
 
-        <section aria-label="Acquisto" className="q-tela shop-acquisto">
+        <section aria-label={tx('Acquisto')} className="q-tela shop-acquisto">
           <div className="q-tela__in" aria-live="polite">
-            <h2 className="q-elenco__titolo">Acquisto</h2>
+            <h2 className="q-elenco__titolo">{tx('Acquisto')}</h2>
             {pack ? (
               <>
                 <span className="shop-nome">
@@ -186,19 +187,19 @@ export default function ShopPage({ onOpenPacks }: Props) {
                 </span>
                 <span className="q-divisorio" />
                 <div className="shop-blocco">
-                  <span className="q-elenco__titolo">Contiene {pack.size} carte</span>
+                  <span className="q-elenco__titolo">{tx('Contiene {0} carte', pack.size)}</span>
                   <ul className="shop-contenuto">
                     {Object.entries(pack.slots).filter(([, n]) => n > 0).map(([tier, n]) => (
                       <li key={tier}><span>{translate(`game.tier.${tier.toLowerCase()}`)}</span><b>{n}</b></li>
                     ))}
-                    {pack.supportSlots > 0 && <li><span>Magie o equipaggiamenti</span><b>{pack.supportSlots}</b></li>}
+                    {pack.supportSlots > 0 && <li><span>{tx('Magie o equipaggiamenti')}</span><b>{pack.supportSlots}</b></li>}
                   </ul>
                 </div>
 
                 <div className="shop-cassa">
                   <div className="shop-blocco shop-blocco--qta">
-                    <span className="q-elenco__titolo">Quantità</span>
-                    <div className="shop-qta" role="radiogroup" aria-label="Quantità">
+                    <span className="q-elenco__titolo">{tx('Quantità')}</span>
+                    <div className="shop-qta" role="radiogroup" aria-label={tx('Quantità')}>
                       {QUANTITIES.map((n) => (
                         <button key={n} type="button" role="radio" aria-checked={qty === n} className="m-chip" onClick={() => pick(() => setQty(n))}>
                           × {n}
@@ -208,24 +209,24 @@ export default function ShopPage({ onOpenPacks }: Props) {
                   </div>
 
                   <dl className="shop-conti">
-                    <div><dt>Saldo</dt><dd>{credits === null ? 'Non disponibile' : fmt(credits)}</dd></div>
-                    <div><dt>Totale</dt><dd>− {fmt(total)}</dd></div>
-                    {credits !== null && <div className="shop-conti__dopo"><dt>Dopo l'acquisto</dt><dd>{missing > 0 ? '—' : fmt(credits - total)}</dd></div>}
+                    <div><dt>{tx('Saldo')}</dt><dd>{credits === null ? tx('Non disponibile') : fmt(credits)}</dd></div>
+                    <div><dt>{tx('Totale')}</dt><dd>− {fmt(total)}</dd></div>
+                    {credits !== null && <div className="shop-conti__dopo"><dt>{tx('Dopo l\'acquisto')}</dt><dd>{missing > 0 ? '—' : fmt(credits - total)}</dd></div>}
                   </dl>
 
-                  {short && bought.length === 0 && <p className="m-regola m-regola--errore">Ti mancano {fmt(missing)} Valuta 2 per questo acquisto.</p>}
+                  {short && bought.length === 0 && <p className="m-regola m-regola--errore">{tx('Ti mancano {0} Valuta 2 per questo acquisto.', fmt(missing))}</p>}
                   {error && <p className="m-regola m-regola--errore" role="alert">{error}</p>}
 
                   {bought.length > 0 && !(error && uncertain) ? (
                     <div className="shop-fatto">
-                      <b>Acquisto completato</b>
-                      <span>{bought.length === 1 ? 'Il pacchetto è pronto da aprire.' : `${bought.length} pacchetti sono pronti da aprire.`}</span>
+                      <b>{tx('Acquisto completato')}</b>
+                      <span>{bought.length === 1 ? tx('Il pacchetto è pronto da aprire.') : tx('{0} pacchetti sono pronti da aprire.', bought.length)}</span>
                       <div className="shop-fatto__azioni">
                         <button type="button" className="q-btn q-btn--acciaio" onClick={() => setBought([])}>
-                          <span className="q-btn__in">Più tardi</span>
+                          <span className="q-btn__in">{tx('Più tardi')}</span>
                         </button>
                         <button type="button" className="q-btn q-btn--argento" onClick={() => onOpenPacks(bought.map((p) => p.id))}>
-                          <span className="q-btn__in">Apri ora</span>
+                          <span className="q-btn__in">{tx('Apri ora')}</span>
                         </button>
                       </div>
                     </div>
@@ -235,16 +236,16 @@ export default function ShopPage({ onOpenPacks }: Props) {
                       className="q-btn q-btn--argento shop-compra"
                       disabled={buying || short}
                       aria-busy={buying}
-                      aria-label={buying || resuming ? undefined : `Acquista ${qty === 1 ? '1 pacchetto' : `${qty} pacchetti`} per ${fmt(total)} Valuta 2`}
+                      aria-label={buying || resuming ? undefined : tx('Acquista {0} per {1} Valuta 2', qty === 1 ? tx('1 pacchetto') : tx('{0} pacchetti', qty), fmt(total))}
                       onClick={askToBuy}
                     >
-                      <span className="q-btn__in">{buying ? 'Acquisto…' : resuming ? 'Riprova l’acquisto' : `Acquista · ${fmt(total)}`}</span>
+                      <span className="q-btn__in">{buying ? tx('Acquisto…') : resuming ? tx('Riprova l’acquisto') : tx('Acquista · {0}', fmt(total))}</span>
                     </button>
                   )}
                 </div>
               </>
             ) : (
-              <p className="coll-nota-testo">Scegli un pacchetto.</p>
+              <p className="coll-nota-testo">{tx('Scegli un pacchetto.')}</p>
             )}
           </div>
         </section>

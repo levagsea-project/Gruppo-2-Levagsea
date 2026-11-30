@@ -2,12 +2,13 @@
 // di QUORMA-backend-engine/data (keyword.json, evolutions.json), i valori di base stanno in balance.json.
 // I parametri scritti sulla carta vincono su quelli di base, perché alcuni cambiano con il Tier.
 // Gli effetti senza id (magie, equipaggiamenti e alcune creature) arrivano come dati del motore: la frase si compone
-// in lib/abilityEffects.ts.
+// in lib/abilityEffects.ts. Le descrizioni sono solo in italiano: il backend non ne ha ancora in altre lingue.
 import keywordData from '../../../QUORMA-backend-engine/data/keyword.json'
 import evolutionData from '../../../QUORMA-backend-engine/data/evolutions.json'
 import balanceData from '../../../QUORMA-backend-engine/data/balance.json'
 import type { CardKind } from '../types/deck'
 import { composeEffect, type Expansion } from './abilityEffects'
+import { tx } from './i18n'
 
 // free = frase composta dai dati, senza un nome ufficiale; short = versione breve per il fronte della carta;
 // related = le parole chiave che questa abilità concede o toglie, spiegate nel pop-up
@@ -195,7 +196,7 @@ export function abilityTexts(abilities: unknown, kind: CardKind): AbilityText[] 
   return (abilities as RawAbility[]).flatMap((a, i) => {
     if (Array.isArray(a?.expansions)) {
       const text = composeEffect(a.expansions, kind, grantedName)
-      return text ? [{ id: `effetto-${i}`, name: 'Effetto', text, free: true, related: relatedFrom(a.expansions) }] : []
+      return text ? [{ id: `effetto-${i}`, name: tx('Effetto'), text, free: true, related: relatedFrom(a.expansions) }] : []
     }
     if (typeof a?.id !== 'string') return []
     const described = describe({ id: a.id, params: a.params })
@@ -210,7 +211,7 @@ export type FrontPart = { ability: AbilityText; label: string; detail: string }
 /** Le voci del fronte della carta: `label` è la parola premibile (vuota se la frase è già intera), `detail` il testo breve. */
 export const frontParts = (abilities: AbilityText[]): FrontPart[] =>
   abilities.map((ability) => {
-    if (ability.free) return ability.text.length <= FRONT_MAX ? { ability, label: '', detail: ability.text } : { ability, label: 'Effetto speciale', detail: '' }
+    if (ability.free) return ability.text.length <= FRONT_MAX ? { ability, label: '', detail: ability.text } : { ability, label: tx('Effetto speciale'), detail: '' }
     return { ability, label: ability.name, detail: ability.short ?? '' }
   })
 

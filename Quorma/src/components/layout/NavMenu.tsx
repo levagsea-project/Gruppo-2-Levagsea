@@ -1,6 +1,7 @@
 import { navItems } from '../../data/navItems'
 import type { Page } from '../../data/navItems'
 import NavItem from './NavItem'
+import { tx } from '../../lib/i18n'
 
 type Props = {
   current: Page // pagina aperta ora
@@ -20,7 +21,7 @@ export default function NavMenu({ current, onNavigate, challengeAlert, packAlert
         : current
 
   return (
-    <nav aria-label="Navigazione principale">
+    <nav aria-label={tx('Navigazione principale')}>
       <ul className="q-navata__menu">
         {navItems.map((item) => (
           <NavItem

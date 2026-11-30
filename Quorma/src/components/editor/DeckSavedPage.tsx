@@ -6,6 +6,7 @@ import { getDeck, setDefenseDeck, statsOf } from '../../lib/decks'
 import CurrencyBar from '../layout/CurrencyBar'
 import PageTitle from '../layout/PageTitle'
 import '../../styles/editor.css'
+import { tx } from '../../lib/i18n'
 
 type Props = {
   deckId: string
@@ -59,9 +60,9 @@ export default function DeckSavedPage({ deckId, saved, onPlay, onEdit, onBack, o
   if (!deck) {
     return (
       <main className="page saved-page">
-        <PageTitle title="MAZZO SALVATO" subtitle="" />
+        <PageTitle title={tx('MAZZO SALVATO')} subtitle="" />
         <p className={loadError ? 'decks-avviso decks-avviso--errore' : 'deck-empty'} role={loadError ? 'alert' : undefined}>
-          {loadError || 'Caricamento del mazzo…'}
+          {loadError || tx('Caricamento del mazzo…')}
         </p>
       </main>
     )
@@ -70,21 +71,21 @@ export default function DeckSavedPage({ deckId, saved, onPlay, onEdit, onBack, o
   const faction = factions[deck.faction]
   const stats = statsOf(deck.cardList)
   const status = deck.outdated
-    ? 'Il mazzo è obsoleto per il pool di carte attuale: modificalo per usarlo.'
+    ? tx('Il mazzo è obsoleto per il pool di carte attuale: modificalo per usarlo.')
     : deck.defense
-      ? `Il mazzo rispetta tutte le regole ed è il tuo mazzo di difesa della ${faction.name}.`
-      : 'Il mazzo rispetta tutte le regole ed è pronto per giocare.'
+      ? tx('Il mazzo rispetta tutte le regole ed è il tuo mazzo di difesa della {0}.', faction.name)
+      : tx('Il mazzo rispetta tutte le regole ed è pronto per giocare.')
 
   return (
     <main className="page saved-page">
       <CurrencyBar />
-      <PageTitle title="MAZZO SALVATO" subtitle={`${deck.name} · ${faction.name}`.toUpperCase()} />
+      <PageTitle title={tx('MAZZO SALVATO')} subtitle={`${deck.name} · ${faction.name}`.toUpperCase()} />
 
       <div className="saved-corpo">
         {/* la stessa scatola della pagina Mazzi (k-*, decks.css) */}
         <div className="saved-carta">
           <div className="k-mazzo" style={{ '--f': faction.tint, '--ft': faction.tintText } as CSSProperties}>
-            <span className="k-scatola" role="img" aria-label={`${deck.name}, ${faction.name}: copertina del mazzo`}>
+            <span className="k-scatola" role="img" aria-label={tx('{0}, {1}: copertina del mazzo', deck.name, faction.name)}>
               <span className="k-fronte">
                 <span className="k-arte" style={{ backgroundImage: `url(${faction.cover})`, backgroundPosition: faction.coverFocus }} />
               </span>
@@ -100,9 +101,9 @@ export default function DeckSavedPage({ deckId, saved, onPlay, onEdit, onBack, o
           <p className={`m-regola saved-stato ${deck.outdated ? 'm-regola--off' : 'm-ok'}`} aria-live="polite">{status}</p>
 
           <div className="saved-conte">
-            <span className="m-conta"><b>{deck.cards}</b><small>Carte</small></span>
-            <span className="m-conta"><b>{stats.creatures}</b><small>Creature</small></span>
-            <span className="m-conta"><b>{stats.spells}</b><small>Magie / Equip.</small></span>
+            <span className="m-conta"><b>{deck.cards}</b><small>{tx('Carte')}</small></span>
+            <span className="m-conta"><b>{stats.creatures}</b><small>{tx('Creature')}</small></span>
+            <span className="m-conta"><b>{stats.spells}</b><small>{tx('Magie / Equip.')}</small></span>
             <span className="m-conta">
               <b>{stats.suits.map((s) => s.value).join(' · ')}</b>
               <small>{stats.suits.map((s) => s.name).join(' · ')}</small>
@@ -114,10 +115,10 @@ export default function DeckSavedPage({ deckId, saved, onPlay, onEdit, onBack, o
           {!deck.defense && !deck.outdated && (
             <div className="saved-difesa">
               <p>
-                Per giocare ti serve un mazzo di difesa valido per ogni fazione. Puoi usare questo come mazzo di difesa della {faction.name}: sostituirà quello attuale, se c’è.
+                {tx('Per giocare ti serve un mazzo di difesa valido per ogni fazione. Puoi usare questo come mazzo di difesa della {0}: sostituirà quello attuale, se c’è.', faction.name)}
               </p>
               <button type="button" className="q-btn q-btn--argento" onClick={makeDefense} aria-disabled={busy}>
-                <span className="q-btn__in">{busy ? 'Attendi…' : 'Usa come mazzo di difesa'}</span>
+                <span className="q-btn__in">{busy ? tx('Attendi…') : tx('Usa come mazzo di difesa')}</span>
               </button>
             </div>
           )}
@@ -128,17 +129,17 @@ export default function DeckSavedPage({ deckId, saved, onPlay, onEdit, onBack, o
               <button type="button" className="q-btn q-btn--sigillo" onClick={onPlay}>
                 <span className="q-btn__in">
                   <Star />
-                  Gioca con questo mazzo
+                  {tx('Gioca con questo mazzo')}
                 </span>
                 <span className="q-borchia q-borchia--w" aria-hidden="true" />
                 <span className="q-borchia q-borchia--e" aria-hidden="true" />
               </button>
             )}
             <button type="button" className="q-btn q-btn--acciaio" onClick={() => onEdit(deck)}>
-              <span className="q-btn__in">Modifica</span>
+              <span className="q-btn__in">{tx('Modifica')}</span>
             </button>
             <button type="button" className="q-btn q-btn--acciaio" onClick={onBack}>
-              <span className="q-btn__in">Torna ai mazzi</span>
+              <span className="q-btn__in">{tx('Torna ai mazzi')}</span>
             </button>
           </div>
         </div>

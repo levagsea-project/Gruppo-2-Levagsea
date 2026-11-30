@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react'
 import { AnimatePresence, animate, m, useMotionValue, useTransform } from 'motion/react'
 import { steps } from '../../data/landing'
+import { tx, txAll, getLang } from '../../lib/i18n'
 
 // Esempio di tavolo: le corsie dell'avversario sopra, le tue sotto. Tre Queen = Tris, attaccano le corsie 1, 3 e 5.
 const opponent = [
@@ -18,15 +19,15 @@ const mine = [
   { rank: 'Q', suit: 'spira', attacks: true },
 ]
 // Cosa succede sul tavolo a ogni passo (la didascalia sotto) e la vita dell'avversario.
-const CAPTIONS = [
+const CAPTIONS = txAll([
   ['Il tuo mazzo da 32 carte viene mescolato: ', '5 creature', ' entrano nelle tue corsie, coperte.'],
   ['Le creature si scoprono. Tre Queen formano un ', 'Tris', ': sono loro ad attaccare.'],
   ['Ogni Queen colpisce la creatura nella corsia opposta e ne riduce la difesa.', '', ''],
   ['Il danno in eccesso ', 'trabocca', ' sull’avversario, moltiplicato per il Tris.'],
-]
+])
 const LIFE = [12000, 12000, 12000, 8640]
 const STEP_MS = 3400
-const migliaia = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+const migliaia = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, getLang() === 'it' ? '.' : ',')
 
 // La vita dell'avversario scala cifra per cifra insieme alla barra (stessi tempi della transizione in landing.css),
 // così il danno che trabocca si legge come numero. Con il movimento ridotto il valore cambia subito.
@@ -87,10 +88,10 @@ export default function HowToPlaySection() {
     <section ref={section} id="come-si-gioca" className="l-sez" aria-labelledby="h-come">
       <div className="l-wrap l-come">
         <div>
-          <p className="l-kicker l-rivela">Come si gioca</p>
-          <h2 id="h-come" className="l-h2 l-rivela">Quattro passi</h2>
-          <p className="l-lead l-come__lead l-rivela">Premi un passo per vederlo sul tavolo, oppure lascia scorrere la dimostrazione.</p>
-          <ol className={`l-passi ${playing ? 'l-auto' : ''}`} aria-label="Passi della partita">
+          <p className="l-kicker l-rivela">{tx('Come si gioca')}</p>
+          <h2 id="h-come" className="l-h2 l-rivela">{tx('Quattro passi')}</h2>
+          <p className="l-lead l-come__lead l-rivela">{tx('Premi un passo per vederlo sul tavolo, oppure lascia scorrere la dimostrazione.')}</p>
+          <ol className={`l-passi ${playing ? 'l-auto' : ''}`} aria-label={tx('Passi della partita')}>
             {steps.map((s, i) => (
               <li key={s.title} className="l-rivela">
                 <button type="button" className="l-passo-btn" aria-pressed={step === i} aria-controls="l-tavolo" onClick={() => go(i)}>
@@ -107,8 +108,8 @@ export default function HowToPlaySection() {
 
         <figure className="q-tela l-tavolo-box l-rivela">
           <div id="l-tavolo" className={`q-tela__in l-tavolo l-p${step}`}>
-            <span className="l-kicker">Avversario</span>
-            <div className="l-vita" role="img" aria-label={`Vita dell'avversario: ${migliaia(LIFE[step])}`}>
+            <span className="l-kicker">{tx('Avversario')}</span>
+            <div className="l-vita" role="img" aria-label={tx('Vita dell\'avversario: {0}', migliaia(LIFE[step]))}>
               <i style={{ '--v': step === 3 ? '72%' : '100%' } as CSSProperties} />
               <LifeCount value={LIFE[step]} reduced={reduced} />
             </div>
@@ -137,7 +138,7 @@ export default function HowToPlaySection() {
             <div className="l-riga" aria-hidden="true">
               {mine.map((_, i) => <span key={i} className="l-num">{i + 1}</span>)}
             </div>
-            <div className="l-mano" aria-hidden={step === 0}><b>Tris</b><span>× 1.400</span></div>
+            <div className="l-mano" aria-hidden={step === 0}><b>{tx('Tris')}</b><span>× 1.400</span></div>
             {/* annunciata solo quando la si guida a mano: in automatico cambierebbe ogni 3 secondi */}
             <figcaption className="l-didascalia" aria-live={playing ? 'off' : 'polite'}>
               {/* la didascalia nuova sostituisce la vecchia con una breve dissolvenza (uscita più rapida dell'entrata) */}
@@ -149,17 +150,17 @@ export default function HowToPlaySection() {
                   animate={{ opacity: 1, y: 0, transition: { duration: 0.24, ease: [0.16, 1, 0.3, 1] } }}
                   exit={{ opacity: 0, y: -3, transition: { duration: 0.12, ease: 'easeIn' } }}
                 >
-                  {before}{bold && <b>{bold}</b>}{after}
+                  {before}{bold && <b>{tx(bold)}</b>}{after}
                 </m.span>
               </AnimatePresence>
             </figcaption>
             <div className="l-comandi">
               <button type="button" aria-disabled={step === 0} onClick={() => step > 0 && go(step - 1)}>
-                <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2 3.5 6l4 4" /></svg>Indietro
+                <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2 3.5 6l4 4" /></svg>{tx('Indietro')}
               </button>
-              <button type="button" aria-pressed={playing} onClick={() => setAuto(!playing)}>{playing ? 'Pausa' : 'Riproduci'}</button>
+              <button type="button" aria-pressed={playing} onClick={() => setAuto(!playing)}>{playing ? tx('Pausa') : tx('Riproduci')}</button>
               <button type="button" aria-disabled={step === steps.length - 1} onClick={() => step < steps.length - 1 && go(step + 1)}>
-                Avanti<svg viewBox="0 0 12 12" aria-hidden="true"><path d="m4.5 2 4 4-4 4" /></svg>
+                {tx('Avanti')}<svg viewBox="0 0 12 12" aria-hidden="true"><path d="m4.5 2 4 4-4 4" /></svg>
               </button>
             </div>
           </div>

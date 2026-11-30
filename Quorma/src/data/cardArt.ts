@@ -2,6 +2,7 @@
 import type { CSSProperties } from 'react'
 import type { FactionId } from '../types/deck'
 import { factions } from './factions'
+import { txAll } from '../lib/i18n'
 
 //
 // CORNICI (public/images/carte/cornici/): una per Tier di rarità, solo per le creature.
@@ -69,7 +70,7 @@ export const packCover = (code: string, faction: FactionId): CSSProperties =>
     : { backgroundImage: `url(${factions[faction].cover})`, backgroundPosition: factions[faction].coverFocus }
 
 export type Tier = 1 | 2 | 3 | 4
-export const TIER_NAMES: Record<Tier, string> = { 1: 'Comune', 2: 'Non comune', 3: 'Rara', 4: 'Epica' }
+export const TIER_NAMES: Record<Tier, string> = txAll({ 1: 'Comune', 2: 'Non comune', 3: 'Rara', 4: 'Epica' })
 
 /** Cornice della creatura per Tier: le due misure, per srcSet. */
 export const creatureFrame = (tier: Tier) => {

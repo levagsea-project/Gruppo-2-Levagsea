@@ -4,6 +4,7 @@ import { authedRequest, getSession } from './auth'
 import { toBackendFaction } from './cards'
 import type { DeckPick, SeriesResponse } from './series'
 import type { FactionId } from '../types/deck'
+import { tx } from './i18n'
 
 type UserRef = { id: string; username: string }
 
@@ -101,6 +102,6 @@ export async function getMyRoom(): Promise<Room | null> {
 /** "47 h" · "12 min" · "meno di un minuto" */
 export function timeLeft(iso: string, now = Date.now()) {
   const minutes = Math.floor((Date.parse(iso) - now) / 60_000)
-  if (minutes < 1) return 'meno di un minuto'
-  return minutes >= 60 ? `${Math.floor(minutes / 60)} h` : `${minutes} min`
+  if (minutes < 1) return tx('meno di un minuto')
+  return minutes >= 60 ? `${Math.floor(minutes / 60)} h` : tx('{0} min', minutes)
 }

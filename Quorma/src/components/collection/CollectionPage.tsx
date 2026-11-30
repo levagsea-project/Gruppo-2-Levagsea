@@ -14,16 +14,17 @@ import CardToolbar, { type FilterGroup } from '../cards/CardToolbar'
 import CurrencyBar from '../layout/CurrencyBar'
 import PageTitle from '../layout/PageTitle'
 import '../../styles/collection.css'
+import { tx, txAll, locale } from '../../lib/i18n'
 
 type Entry = { card: OwnedCard; copies: number }
 type View = 'tutte' | 'doppioni' | 'singole'
 
 const PAGE_SIZE = 12
 const KIND_ORDER = { CREATURE: 0, SPELL: 1, EQUIPMENT: 2 }
-const KIND_NAME = { CREATURE: 'Creatura', SPELL: 'Magia', EQUIPMENT: 'Equipaggiamento' }
-const KINDS: [CardKind | 'tutti', string][] = [['tutti', 'Tutti'], ['CREATURE', 'Creature'], ['SPELL', 'Magie'], ['EQUIPMENT', 'Equipaggiamenti']]
-const VIEWS: [View, string][] = [['tutte', 'Tutte'], ['doppioni', 'Doppioni'], ['singole', 'Copia singola']]
-const fmt = (n: number | null) => (n === null ? '–' : n.toLocaleString('it-IT'))
+const KIND_NAME = txAll({ CREATURE: 'Creatura', SPELL: 'Magia', EQUIPMENT: 'Equipaggiamento' })
+const KINDS: [CardKind | 'tutti', string][] = txAll([['tutti', 'Tutti'], ['CREATURE', 'Creature'], ['SPELL', 'Magie'], ['EQUIPMENT', 'Equipaggiamenti']])
+const VIEWS: [View, string][] = txAll([['tutte', 'Tutte'], ['doppioni', 'Doppioni'], ['singole', 'Copia singola']])
+const fmt = (n: number | null) => (n === null ? '–' : n.toLocaleString(locale()))
 // L'Asso è la carta più alta: in elenco viene dopo il King.
 const rankOrder = (r: number | null) => (r === 1 ? 14 : r ?? 0)
 
@@ -40,7 +41,7 @@ function group(cards: OwnedCard[]): Entry[] {
       KIND_ORDER[a.card.kind] - KIND_ORDER[b.card.kind] ||
       (a.card.suit ?? '').localeCompare(b.card.suit ?? '') ||
       rankOrder(a.card.rank) - rankOrder(b.card.rank) ||
-      a.card.name.localeCompare(b.card.name, 'it'),
+      a.card.name.localeCompare(b.card.name, locale()),
   )
 }
 
@@ -111,19 +112,19 @@ export default function CollectionPage({ onNavigate }: Props) {
   const filterGroups: FilterGroup[] = [
     {
       id: 'fazione',
-      label: 'Fazione',
+      label: tx('Fazione'),
       value: faction,
       defaultValue: 'tutte',
       onChange: (v) => filter(() => setFaction(v as FactionId | 'tutte')),
       options: (['tutte', 'umani', 'artificiali'] as const).map((f) => ({
         value: f,
-        label: f === 'tutte' ? 'Tutte' : factions[f].name,
+        label: f === 'tutte' ? tx('Tutte') : factions[f].name,
         count: found.filter((e) => (f === 'tutte' || e.card.faction === f) && passKind(e) && passSuit(e) && passView(e)).length,
       })),
     },
     {
       id: 'tipo',
-      label: 'Tipo',
+      label: tx('Tipo'),
       value: kind,
       defaultValue: 'tutti',
       onChange: (v) =>
@@ -140,13 +141,13 @@ export default function CollectionPage({ onNavigate }: Props) {
     ...(hasSuits
       ? [{
           id: 'seme',
-          label: 'Seme',
+          label: tx('Seme'),
           value: suit,
           defaultValue: 'tutti',
           onChange: (v: string) => filter(() => setSuit(v as SuitId | 'tutti')),
           options: (['tutti', ...SUITS] as const).map((s) => ({
             value: s,
-            label: s === 'tutti' ? 'Tutti' : SUIT_NAMES[s],
+            label: s === 'tutti' ? tx('Tutti') : SUIT_NAMES[s],
             suit: s === 'tutti' ? undefined : s,
             count: found.filter((e) => (s === 'tutti' || e.card.suit === s) && passFaction(e) && passKind(e) && passView(e)).length,
           })),
@@ -154,7 +155,7 @@ export default function CollectionPage({ onNavigate }: Props) {
       : []),
     {
       id: 'copie',
-      label: 'Copie',
+      label: tx('Copie'),
       value: view,
       defaultValue: 'tutte',
       onChange: (v) => filter(() => setView(v as View)),
@@ -171,25 +172,25 @@ export default function CollectionPage({ onNavigate }: Props) {
       <CurrencyBar />
       {/* Su desktop la testata sta in una riga (la pagina non scorre); altrove la testata non esiste (display: contents) */}
       <div className="coll-testa">
-        <PageTitle title="COLLEZIONE" subtitle="LE TUE CARTE" />
+        <PageTitle title={tx('COLLEZIONE')} subtitle={tx('LE TUE CARTE')} />
       </div>
 
       {demo ? (
-        <p className="coll-vuoto">In modalità demo la collezione non è disponibile: serve il backend.</p>
+        <p className="coll-vuoto">{tx('In modalità demo la collezione non è disponibile: serve il backend.')}</p>
       ) : error ? (
         <div className="coll-vuoto" role="alert">
           <p>{error}</p>
-          <button type="button" className="q-btn q-btn--acciaio" onClick={load}><span className="q-btn__in">Riprova</span></button>
+          <button type="button" className="q-btn q-btn--acciaio" onClick={load}><span className="q-btn__in">{tx('Riprova')}</span></button>
         </div>
       ) : !cards ? (
-        <p className="coll-vuoto" role="status">Caricamento della collezione…</p>
+        <p className="coll-vuoto" role="status">{tx('Caricamento della collezione…')}</p>
       ) : (
         <div className="coll-corpo">
-          <section className="coll-carte" aria-label="Carte">
+          <section className="coll-carte" aria-label={tx('Carte')}>
             <div className="q-marker">
-              <h2 className="q-marker__title">Carte</h2>
+              <h2 className="q-marker__title">{tx('Carte')}</h2>
               <span className="q-marker__line" />
-              <span className="coll-nota">{shown.length === entries.length ? `${fmt(entries.length)} diverse · ${fmt(cards.length)} copie` : `${fmt(shown.length)} di ${fmt(entries.length)} carte`}</span>
+              <span className="coll-nota">{shown.length === entries.length ? tx('{0} diverse · {1} copie', fmt(entries.length), fmt(cards.length)) : tx('{0} di {1} carte', fmt(shown.length), fmt(entries.length))}</span>
             </div>
             {entries.length > 0 && (
               <CardToolbar query={query} onQuery={(v) => filter(() => setQuery(v))} sort={sort} onSort={(v) => filter(() => setSort(v))} groups={filterGroups} resultCount={shown.length} onReset={resetFilters} />
@@ -197,7 +198,7 @@ export default function CollectionPage({ onNavigate }: Props) {
             {shown.length === 0 ? (
               entries.length ? (
                 <div className="coll-vuoto">
-                  <p>Nessuna carta corrisponde alla ricerca o ai filtri.</p>
+                  <p>{tx('Nessuna carta corrisponde alla ricerca o ai filtri.')}</p>
                   <button
                     type="button"
                     className="q-btn q-btn--acciaio"
@@ -206,19 +207,19 @@ export default function CollectionPage({ onNavigate }: Props) {
                       resetFilters()
                     }}
                   >
-                    <span className="q-btn__in">Azzera ricerca e filtri</span>
+                    <span className="q-btn__in">{tx('Azzera ricerca e filtri')}</span>
                   </button>
                 </div>
               ) : (
-                <p className="coll-nota-testo">Non possiedi ancora nessuna carta.</p>
+                <p className="coll-nota-testo">{tx('Non possiedi ancora nessuna carta.')}</p>
               )
             ) : (
               <div className="coll-griglia">
                 {visible.map((e) => {
                   const on = selected?.card.cardId === e.card.cardId
-                  const label = e.card.kind === 'CREATURE' ? `${e.card.name}, ${rankLabel(e.card.rank)} di ${SUIT_NAMES[e.card.suit!]}, ATK ${e.card.atk}, DEF ${e.card.def}` : `${e.card.name}, ${KIND_NAME[e.card.kind]}`
+                  const label = e.card.kind === 'CREATURE' ? tx('{0}, {1} di {2}, ATK {3}, DEF {4}', e.card.name, rankLabel(e.card.rank), SUIT_NAMES[e.card.suit!], e.card.atk, e.card.def) : `${e.card.name}, ${KIND_NAME[e.card.kind]}`
                   return (
-                    <button key={e.card.cardId} type="button" className={`g-cella ${on ? 'g-cella--on' : ''}`} aria-pressed={on} aria-label={`${label}, ${e.copies} ${e.copies === 1 ? 'copia' : 'copie'}`} onClick={() => select(e.card.cardId)}>
+                    <button key={e.card.cardId} type="button" className={`g-cella ${on ? 'g-cella--on' : ''}`} aria-pressed={on} aria-label={`${label}, ${e.copies} ${e.copies === 1 ? tx('copia') : tx('copie')}`} onClick={() => select(e.card.cardId)}>
                       <span className="g-faccia">
                         <CardFace card={e.card} sizes="(max-width: 767px) 33vw, 180px" />
                         {e.copies > 1 && <span className="g-copie">×{e.copies}</span>}
@@ -231,36 +232,36 @@ export default function CollectionPage({ onNavigate }: Props) {
               </div>
             )}
             {pages > 1 && (
-              <nav className="coll-pagine" aria-label="Pagine">
-                <button type="button" className="g-pagina" disabled={current === 0} aria-label="Pagina precedente" onClick={() => setPageN(current - 1)}>‹</button>
-                <span>Pagina <b>{current + 1}</b> / {pages}</span>
-                <button type="button" className="g-pagina" disabled={current === pages - 1} aria-label="Pagina successiva" onClick={() => setPageN(current + 1)}>›</button>
+              <nav className="coll-pagine" aria-label={tx('Pagine')}>
+                <button type="button" className="g-pagina" disabled={current === 0} aria-label={tx('Pagina precedente')} onClick={() => setPageN(current - 1)}>‹</button>
+                <span>{tx('Pagina')}{' '}<b>{current + 1}</b> / {pages}</span>
+                <button type="button" className="g-pagina" disabled={current === pages - 1} aria-label={tx('Pagina successiva')} onClick={() => setPageN(current + 1)}>›</button>
               </nav>
             )}
           </section>
 
           {selected && (
-            <section className={`coll-dettaglio ${detailOpen ? 'coll-dettaglio--aperto' : ''}`} aria-label="Carta scelta">
+            <section className={`coll-dettaglio ${detailOpen ? 'coll-dettaglio--aperto' : ''}`} aria-label={tx('Carta scelta')}>
               <div className="coll-dettaglio__testa">
-                <h2 className="q-elenco__titolo">Dettagli</h2>
-                <button type="button" className="coll-chiudi" onClick={() => setDetailOpen(false)}>Chiudi</button>
+                <h2 className="q-elenco__titolo">{tx('Dettagli')}</h2>
+                <button type="button" className="coll-chiudi" onClick={() => setDetailOpen(false)}>{tx('Chiudi')}</button>
               </div>
-              <button type="button" className="q-giro coll-giro" aria-pressed={flipped} aria-label={flipped ? `Torna al fronte di ${selected.card.name}` : `Gira ${selected.card.name} per leggere la lore`} onClick={() => setFlipped((v) => !v)}>
+              <button type="button" className="q-giro coll-giro" aria-pressed={flipped} aria-label={flipped ? tx('Torna al fronte di {0}', selected.card.name) : tx('Gira {0} per leggere la lore', selected.card.name)} onClick={() => setFlipped((v) => !v)}>
                 <span className="q-giro__dentro">
                   <span className="q-giro__faccia"><CardFace card={selected.card} sizes="300px" /></span>
                   <span className="q-giro__faccia q-giro__retro"><CardBack card={selected.card} /></span>
                 </span>
               </button>
-              <span className="coll-suggerimento">{flipped ? 'Premi per tornare al fronte' : 'Premi la carta per leggere la lore'}</span>
+              <span className="coll-suggerimento">{flipped ? tx('Premi per tornare al fronte') : tx('Premi la carta per leggere la lore')}</span>
               <AbilityList card={selected.card} />
               <dl className="coll-info">
-                <div><dt>Fazione</dt><dd>{factions[selected.card.faction].name}</dd></div>
-                <div><dt>Tipo</dt><dd>{KIND_NAME[selected.card.kind]}</dd></div>
+                <div><dt>{tx('Fazione')}</dt><dd>{factions[selected.card.faction].name}</dd></div>
+                <div><dt>{tx('Tipo')}</dt><dd>{KIND_NAME[selected.card.kind]}</dd></div>
                 {selected.card.sets[0] && <div><dt>Set</dt><dd>{selected.card.sets[0].name}</dd></div>}
-                <div><dt>Copie</dt><dd>{selected.copies}</dd></div>
+                <div><dt>{tx('Copie')}</dt><dd>{selected.copies}</dd></div>
               </dl>
               <button type="button" className="q-btn q-btn--acciaio" onClick={() => onNavigate('mazzi')}>
-                <span className="q-btn__in">Vai ai mazzi</span>
+                <span className="q-btn__in">{tx('Vai ai mazzi')}</span>
               </button>
             </section>
           )}

@@ -4,6 +4,7 @@ import { formatWhen } from '../../lib/matches'
 import ResultLabel from '../profile/ResultLabel'
 import '../../styles/profile.css' // colori degli esiti (pf-result)
 import '../../styles/away.css'
+import { tx } from '../../lib/i18n'
 
 type Props = { series: Series[]; onClose: () => void; onOpenProfile: () => void }
 
@@ -23,8 +24,8 @@ export default function AwayResults({ series, onClose, onOpenProfile }: Props) {
   const wins = series.filter((s) => s.result === 'vittoria').length
   const lead =
     series.length === 1
-      ? 'Mentre non c’eri si è conclusa una tua serie.'
-      : `Mentre non c’eri si sono concluse ${series.length} tue serie: ne hai vinte ${wins}.`
+      ? tx('Mentre non c’eri si è conclusa una tua serie.')
+      : tx('Mentre non c’eri si sono concluse {0} tue serie: ne hai vinte {1}.', series.length, wins)
 
   return (
     <dialog
@@ -40,7 +41,7 @@ export default function AwayResults({ series, onClose, onOpenProfile }: Props) {
     >
       <div className="q-tela q-tela--arco">
         <div className="q-tela__in">
-          <h2 id="away-titolo">Mentre eri via</h2>
+          <h2 id="away-titolo">{tx('Mentre eri via')}</h2>
           <p className="away__lead">{lead}</p>
 
           <ul className="away__lista">
@@ -48,7 +49,7 @@ export default function AwayResults({ series, onClose, onOpenProfile }: Props) {
               <li key={s.id}>
                 <ResultLabel result={s.result} />
                 <span>
-                  <b>contro {s.opponent}</b>
+                  <b>{tx('contro {0}', s.opponent)}</b>
                   <small>{s.mode} · {s.won}–{s.lost} · {formatWhen(s.finishedAt)}</small>
                 </span>
               </li>
@@ -57,10 +58,10 @@ export default function AwayResults({ series, onClose, onOpenProfile }: Props) {
 
           <div className="away__azioni">
             <button type="button" className="q-btn q-btn--acciaio" onClick={onClose}>
-              <span className="q-btn__in">Chiudi</span>
+              <span className="q-btn__in">{tx('Chiudi')}</span>
             </button>
             <button type="button" className="q-btn q-btn--argento" onClick={onOpenProfile}>
-              <span className="q-btn__in">Vedi le partite</span>
+              <span className="q-btn__in">{tx('Vedi le partite')}</span>
             </button>
           </div>
         </div>

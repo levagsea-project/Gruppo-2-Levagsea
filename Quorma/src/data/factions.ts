@@ -1,4 +1,5 @@
 import type { FactionId } from '../types/deck'
+import { txAll } from '../lib/i18n'
 
 // Le due fazioni. I testi della schermata "Nuovo mazzo" vengono da qui.
 export type Faction = {
@@ -15,7 +16,7 @@ export type Faction = {
   subfactions: { name: string; short: string; color: string }[]
 }
 
-export const factions: Record<FactionId, Faction> = {
+export const factions: Record<FactionId, Faction> = txAll({
   umani: {
     id: 'umani',
     name: 'Resistenza Umana',
@@ -50,4 +51,4 @@ export const factions: Record<FactionId, Faction> = {
       { name: 'VLMOR', short: 'VL', color: '#3fb89a' },
     ],
   },
-}
+})

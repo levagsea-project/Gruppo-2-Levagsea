@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
 import { factions } from '../../data/landing'
+import { tx } from '../../lib/i18n'
 
 // Posizioni dei quattro nodi (in senso orario) e frecce fra un nodo e il successivo.
 const NODES = [
@@ -14,7 +15,7 @@ const ALL = factions.flatMap((f) => f.subfactions)
 // Un ciclo delle dottrine: ogni sottofazione è forte contro quella successiva.
 export default function DoctrineCycle({ name, order }: { name: string; order: string[] }) {
   const subs = order.map((n) => ALL.find((s) => s.name === n)!)
-  const label = `${name}: ` + subs.map((s, i) => `${s.name} forte contro ${subs[(i + 1) % 4].name}`).join(', ')
+  const label = `${name}: ` + subs.map((s, i) => tx('{0} forte contro {1}', s.name, subs[(i + 1) % 4].name)).join(', ')
   const markerId = `freccia-${name.replace(/\W+/g, '')}`
 
   return (

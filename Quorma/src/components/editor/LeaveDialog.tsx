@@ -1,5 +1,6 @@
 import { useEffect, useRef, type MouseEvent, type PointerEvent } from 'react'
 import '../../styles/away.css'
+import { tx } from '../../lib/i18n'
 
 type Props = { onStay: () => void; onLeave: () => void }
 
@@ -33,14 +34,14 @@ export default function LeaveDialog({ onStay, onLeave }: Props) {
     >
       <div className="q-tela q-tela--arco">
         <div className="q-tela__in">
-          <h2 id="uscita-titolo">Uscire senza salvare?</h2>
-          <p id="uscita-testo" className="away__lead">Le modifiche a questo mazzo andranno perse.</p>
+          <h2 id="uscita-titolo">{tx('Uscire senza salvare?')}</h2>
+          <p id="uscita-testo" className="away__lead">{tx('Le modifiche a questo mazzo andranno perse.')}</p>
           <div className="away__azioni away__azioni--colonna">
             <button ref={stayRef} type="button" className="q-btn q-btn--argento" onClick={onStay}>
-              <span className="q-btn__in">Continua a modificare</span>
+              <span className="q-btn__in">{tx('Continua a modificare')}</span>
             </button>
             <button type="button" className="q-btn q-btn--acciaio" onClick={onLeave}>
-              <span className="q-btn__in">Esci senza salvare</span>
+              <span className="q-btn__in">{tx('Esci senza salvare')}</span>
             </button>
           </div>
         </div>

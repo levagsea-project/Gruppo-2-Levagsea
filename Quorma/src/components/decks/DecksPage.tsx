@@ -4,6 +4,7 @@ import CurrencyBar from '../layout/CurrencyBar'
 import PageTitle from '../layout/PageTitle'
 import DeckGrid from './DeckGrid'
 import DeckDetails from './DeckDetails'
+import { tx } from '../../lib/i18n'
 
 type Props = {
   decks: Deck[]
@@ -29,23 +30,22 @@ export default function DecksPage({ decks, state, error, onRetry, selected, onSe
   return (
     <main className="page decks-page">
       <CurrencyBar />
-      <PageTitle title="MAZZI" subtitle={state === 'ready' ? `${decks.length} ${decks.length === 1 ? 'mazzo' : 'mazzi'}` : 'I tuoi mazzi'} />
+      <PageTitle title={tx('MAZZI')} subtitle={state === 'ready' ? (decks.length === 1 ? tx('1 mazzo') : tx('{0} mazzi', decks.length)) : tx('I tuoi mazzi')} />
 
       <div className="decks-body">
-        <section className="decks-lista" aria-label="I tuoi mazzi">
+        <section className="decks-lista" aria-label={tx('I tuoi mazzi')}>
 
           <div aria-live="polite">
-            {state === 'loading' && <p className="decks-avviso">Caricamento dei mazzi…</p>}
+            {state === 'loading' && <p className="decks-avviso">{tx('Caricamento dei mazzi…')}</p>}
             {state === 'error' && (
               <p className="decks-avviso decks-avviso--errore" role="alert">
-                {error || 'Impossibile caricare i mazzi.'}
-                <button type="button" onClick={onRetry}>Riprova</button>
+                {error || tx('Impossibile caricare i mazzi.')}
+                <button type="button" onClick={onRetry}>{tx('Riprova')}</button>
               </p>
             )}
             {state === 'ready' && outdated > 0 && (
               <p className="decks-avviso decks-avviso--errore">
-                {outdated === 1 ? 'Un mazzo è obsoleto' : `${outdated} mazzi sono obsoleti`}: il pool di carte è
-                cambiato, modificali per usarli di nuovo.
+                {tx('{0}: il pool di carte è cambiato, modificali per usarli di nuovo.', outdated === 1 ? tx('Un mazzo è obsoleto') : tx('{0} mazzi sono obsoleti', outdated))}
               </p>
             )}
           </div>

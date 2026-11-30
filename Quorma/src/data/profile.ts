@@ -1,8 +1,9 @@
 import type { FactionId } from '../types/deck'
+import { txAll } from '../lib/i18n'
 
 // Tipi e costanti del profilo: partite giocate, statistiche e impostazioni.
 export type Result = 'vittoria' | 'sconfitta' | 'pareggio'
-export const resultLabel: Record<Result, string> = { vittoria: 'Vittoria', sconfitta: 'Sconfitta', pareggio: 'Pareggio' }
+export const resultLabel: Record<Result, string> = txAll({ vittoria: 'Vittoria', sconfitta: 'Sconfitta', pareggio: 'Pareggio' })
 
 // Le mani di poker, dalla più debole alla più forte: stesso ordine del motore (HandType, letto al contrario).
 // "Nessuna mano" = nessuna creatura in campo. I nomi sono quelli del vocabolario del motore (HandTypeCondition).
@@ -24,7 +25,7 @@ const HANDS: [engine: string, name: string][] = [
 export const handOrder = HANDS.map(([, name]) => name)
 const HAND_NAMES = new Map(HANDS)
 
-/** Nome italiano di una mano del motore (es. TWO_PAIR → "Doppia coppia"). */
+/** Nome italiano di una mano del motore (es. TWO_PAIR → "Doppia coppia"): è anche quello salvato nel browser, a schermo passa da tx(). */
 export const handName = (engine: string | undefined) => HAND_NAMES.get(engine ?? 'NONE') ?? engine ?? 'Nessuna mano'
 
 // ---------- Storico (GET /matches, lib/matches.ts) ----------

@@ -6,6 +6,7 @@ import CurrencyBar from '../layout/CurrencyBar'
 import SealedPack from '../shop/SealedPack'
 import '../../styles/collection.css'
 import '../../styles/buste.css'
+import { tx } from '../../lib/i18n'
 
 type Props = { onOpen: (ids: string[]) => void; onShop: () => void; onCollection: () => void }
 type Group = { key: string; packType: string; faction: FactionId; size: number; setName?: string; ids: string[] }
@@ -57,7 +58,7 @@ export default function PacksPage({ onOpen, onShop, onCollection }: Props) {
   const back = (
     <button type="button" className="buste-indietro" onClick={onCollection}>
       <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2 3.5 6l4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
-      Collezione
+      {tx('Collezione')}
       <kbd className="buste-esc" aria-hidden="true">Esc</kbd>
     </button>
   )
@@ -68,9 +69,9 @@ export default function PacksPage({ onOpen, onShop, onCollection }: Props) {
         <CurrencyBar />
         {back}
         <div className="buste-vuoto">
-          <h1 className="buste-nome">Nessun pacchetto</h1>
-          <p>Non hai pacchetti da aprire. I pacchetti che compri nel negozio aspettano qui finché non li apri.</p>
-          <button type="button" className="q-btn q-btn--argento q-btn--grande" onClick={onShop}><span className="q-btn__in">Vai al negozio</span></button>
+          <h1 className="buste-nome">{tx('Nessun pacchetto')}</h1>
+          <p>{tx('Non hai pacchetti da aprire. I pacchetti che compri nel negozio aspettano qui finché non li apri.')}</p>
+          <button type="button" className="q-btn q-btn--argento q-btn--grande" onClick={onShop}><span className="q-btn__in">{tx('Vai al negozio')}</span></button>
         </div>
       </main>
     )
@@ -83,7 +84,7 @@ export default function PacksPage({ onOpen, onShop, onCollection }: Props) {
     <main className="page coll-page buste-page" style={{ '--tinta': f.tint, '--tinta-chiara': f.tintText } as CSSProperties}>
       <CurrencyBar />
       <div className="buste-corpo">
-        <section className="buste-lato" aria-label="Pacchetto scelto">
+        <section className="buste-lato" aria-label={tx('Pacchetto scelto')}>
           {back}
 
           {/* lo stemma della fazione: l'illustrazione in un rombo d'argento */}
@@ -91,7 +92,7 @@ export default function PacksPage({ onOpen, onShop, onCollection }: Props) {
 
           <div className="buste-giro">
             {n > 1 && (
-              <button type="button" className="buste-freccia" aria-label="Pacchetto precedente" onClick={() => go(-1)}>
+              <button type="button" className="buste-freccia" aria-label={tx('Pacchetto precedente')} onClick={() => go(-1)}>
                 <svg viewBox="0 0 16 32" aria-hidden="true"><path d="M12 3 4 16l8 13" /></svg>
               </button>
             )}
@@ -100,7 +101,7 @@ export default function PacksPage({ onOpen, onShop, onCollection }: Props) {
               <span className="buste-fazione">{f.name}</span>
             </div>
             {n > 1 && (
-              <button type="button" className="buste-freccia" aria-label="Pacchetto successivo" onClick={() => go(1)}>
+              <button type="button" className="buste-freccia" aria-label={tx('Pacchetto successivo')} onClick={() => go(1)}>
                 <svg viewBox="0 0 16 32" aria-hidden="true"><path d="M4 3l8 13-8 13" /></svg>
               </button>
             )}
@@ -108,35 +109,35 @@ export default function PacksPage({ onOpen, onShop, onCollection }: Props) {
 
           <div className="buste-stato">
             <span className="buste-sigillo">
-              {sel.ids.length === 1 ? '1 da aprire' : `${sel.ids.length} da aprire`}
+              {sel.ids.length === 1 ? tx('1 da aprire') : tx('{0} da aprire', sel.ids.length)}
               <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1l5 5-5 5-5-5z" /></svg>
             </span>
-            {n > 1 && <span className="buste-posizione">{i + 1} di {n} tipi</span>}
+            {n > 1 && <span className="buste-posizione">{tx('{0} di {1} tipi', i + 1, n)}</span>}
           </div>
 
           <div className="buste-azioni">
             {/* quante aprirne insieme: si aprono tutte in una sola schermata. C'è sempre, anche con una busta sola
                 (spento), così la colonna non cambia altezza passando da un tipo all'altro */}
             <div className="buste-quante" role="group" aria-labelledby="buste-quante-titolo">
-              <span id="buste-quante-titolo" className="q-elenco__titolo">Quante aprirne</span>
+              <span id="buste-quante-titolo" className="q-elenco__titolo">{tx('Quante aprirne')}</span>
               <div className="buste-quante__riga">
-                <button type="button" className={`m-chip buste-passo ${q <= 1 ? 'm-chip--off' : ''}`} aria-label="Un pacchetto in meno" disabled={q <= 1} onClick={() => more(-1)}>−</button>
-                <output className="buste-numero" aria-live="polite">{q} <span className="m-chip__n">di {owned}</span></output>
-                <button type="button" className={`m-chip buste-passo ${q >= owned ? 'm-chip--off' : ''}`} aria-label="Un pacchetto in più" disabled={q >= owned} onClick={() => more(1)}>+</button>
-                <button type="button" className={`m-chip buste-tutte ${owned <= 1 ? 'm-chip--off' : ''}`} data-on={owned > 1 && q === owned} aria-pressed={owned > 1 && q === owned} disabled={owned <= 1} onClick={() => setQty(owned)}>Tutte</button>
+                <button type="button" className={`m-chip buste-passo ${q <= 1 ? 'm-chip--off' : ''}`} aria-label={tx('Un pacchetto in meno')} disabled={q <= 1} onClick={() => more(-1)}>−</button>
+                <output className="buste-numero" aria-live="polite">{q} <span className="m-chip__n">{tx('di {0}', owned)}</span></output>
+                <button type="button" className={`m-chip buste-passo ${q >= owned ? 'm-chip--off' : ''}`} aria-label={tx('Un pacchetto in più')} disabled={q >= owned} onClick={() => more(1)}>+</button>
+                <button type="button" className={`m-chip buste-tutte ${owned <= 1 ? 'm-chip--off' : ''}`} data-on={owned > 1 && q === owned} aria-pressed={owned > 1 && q === owned} disabled={owned <= 1} onClick={() => setQty(owned)}>{tx('Tutte')}</button>
               </div>
             </div>
             <button type="button" className="q-btn q-btn--argento q-btn--gioca buste-apri" onClick={() => onOpen(sel.ids.slice(0, q))}>
-              <span className="q-btn__in">{q === 1 ? 'Apri il pacchetto' : 'Apri i pacchetti'}<span className="buste-conta">× {q}</span></span>
+              <span className="q-btn__in">{q === 1 ? tx('Apri il pacchetto') : tx('Apri i pacchetti')}<span className="buste-conta">× {q}</span></span>
             </button>
           </div>
 
           {/* Tela doppia e ornata del design system (styles/cattedrale.css): l'unica ornata della schermata */}
           <div className="q-tela q-tela--doppia q-tela--ornata buste-descrizione">
             <div className="q-tela__in">
-              <span className="q-tela__titolo">{`Pacchetto da ${sel.size} carte`}</span>
+              <span className="q-tela__titolo">{tx('Pacchetto da {0} carte', sel.size)}</span>
               <span className="q-divisorio-giglio" aria-hidden="true"><span className="q-orn q-orn--giglio" /></span>
-              <p className="q-tela__testo">Le carte sono già nella tua collezione: si rivelano una alla volta, premendole per girarle, oppure tutte insieme.</p>
+              <p className="q-tela__testo">{tx('Le carte sono già nella tua collezione: si rivelano una alla volta, premendole per girarle, oppure tutte insieme.')}</p>
               {sel.setName && <span className="q-tela__nota">{sel.setName}</span>}
             </div>
           </div>
@@ -144,7 +145,7 @@ export default function PacksPage({ onOpen, onShop, onCollection }: Props) {
 
         {/* Carosello: la busta scelta al centro, le altre ai lati nell'ordine delle frecce (le ultime girano a sinistra).
             Ogni busta ha la sua posizione (data-d = distanza dalla scelta) e scivola alla nuova quando si cambia. */}
-        <div className="buste-scena" role="group" aria-roledescription="carosello" aria-label="Pacchetti da aprire">
+        <div className="buste-scena" role="group" aria-roledescription={tx('carosello')} aria-label={tx('Pacchetti da aprire')}>
           {groups.map((g, gi) => {
             let d = (gi - i + n) % n
             if (d > n / 2) d -= n
@@ -157,7 +158,7 @@ export default function PacksPage({ onOpen, onShop, onCollection }: Props) {
                   <SealedPack code={g.packType} faction={g.faction} size={g.size} setName={g.setName} count={g.ids.length} />
                 </div>
                 {d !== 0 && (
-                  <button type="button" className="buste-slot__vai" tabIndex={far ? -1 : undefined} aria-label={`Passa a ${packName(g.packType)}, ${factions[g.faction].name}`} onClick={() => go(d)} />
+                  <button type="button" className="buste-slot__vai" tabIndex={far ? -1 : undefined} aria-label={tx('Passa a {0}, {1}', packName(g.packType), factions[g.faction].name)} onClick={() => go(d)} />
                 )}
               </div>
             )

@@ -1,5 +1,6 @@
 // Le voci del menu laterale. Per cambiare il menu basta modificare questa lista.
 import type { NavIconName } from '../components/layout/NavIcon'
+import { txAll } from '../lib/i18n'
 
 // Tutte le pagine che esistono nell'app. Aggiungi qui il nome di una nuova pagina.
 export type Page =
@@ -16,7 +17,7 @@ export type NavItemData = {
   alert?: string // "braci" arancioni: c'è una novità vera (dal backend). Il testo è letto dagli screen reader
 }
 
-export const navItems: NavItemData[] = [
+export const navItems: NavItemData[] = txAll([
   { label: 'Home', icon: 'home', page: 'home' },
   { label: 'Gioca', icon: 'gioca', page: 'gioca' },
   { label: 'Sfide', icon: 'sfide', page: 'sfide' },
@@ -26,12 +27,12 @@ export const navItems: NavItemData[] = [
   { label: 'Scambi', icon: 'scambi', page: 'scambi' }, // amici e scambi: gli endpoint arrivano dal backend (lib/trades.ts)
   { label: 'Negozio', icon: 'negozio', page: 'negozio' },
   { label: 'Regole', icon: 'regole', page: 'regole' },
-]
+])
 
 // Link del footer e del sotto-menu "Informazioni": ognuno porta a una pagina.
 export type InfoLink = { label: string; page: Page }
 
-export const footerLinks: { info: InfoLink[]; legal: InfoLink[] } = {
+export const footerLinks: { info: InfoLink[]; legal: InfoLink[] } = txAll({
   info: [
     { label: 'Chi siamo', page: 'chi-siamo' },
     { label: 'FAQ', page: 'faq' },
@@ -43,7 +44,7 @@ export const footerLinks: { info: InfoLink[]; legal: InfoLink[] } = {
     { label: 'Cookie', page: 'cookie' },
     { label: 'Termini', page: 'termini' },
   ],
-}
+})
 
 // Tutte e 7 insieme, nell'ordine del sotto-menu "Informazioni".
 export const infoLinks: InfoLink[] = [...footerLinks.info, ...footerLinks.legal]

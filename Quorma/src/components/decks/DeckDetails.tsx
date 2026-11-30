@@ -5,6 +5,7 @@ import { useDeckStats } from '../../hooks/useDeckStats'
 import { GENERIC } from '../../lib/api'
 import { deckErrorMessages } from '../../lib/decks'
 import DeckActions from './DeckActions'
+import { tx } from '../../lib/i18n'
 
 type Props = {
   deck: Deck | null
@@ -17,10 +18,10 @@ type Props = {
 
 // Stato del mazzo in una frase: obsoleto, incompleto, di difesa, oppure pronto.
 function statusText(deck: Deck) {
-  if (deck.outdated) return 'Mazzo obsoleto per il pool di carte attuale: modificalo per usarlo di nuovo.'
-  if (deck.cards < deck.maxCards) return `Mancano ${deck.maxCards - deck.cards} carte.`
-  if (deck.defense) return 'Mazzo di difesa della sua fazione, pronto per giocare.'
-  return 'Mazzo valido, pronto per giocare.'
+  if (deck.outdated) return tx('Mazzo obsoleto per il pool di carte attuale: modificalo per usarlo di nuovo.')
+  if (deck.cards < deck.maxCards) return tx('Mancano {0} carte.', deck.maxCards - deck.cards)
+  if (deck.defense) return tx('Mazzo di difesa della sua fazione, pronto per giocare.')
+  return tx('Mazzo valido, pronto per giocare.')
 }
 
 // Pannello a destra con i dettagli del mazzo scelto, come nel design: nome e fazione, tre conteggi, stato, azioni.
@@ -39,16 +40,16 @@ export default function DeckDetails({ deck, onPlay, onEdit, onDuplicate, onDelet
 
   if (!deck) {
     return (
-      <section className="q-tela deck-details" aria-label="Mazzo scelto">
+      <section className="q-tela deck-details" aria-label={tx('Mazzo scelto')}>
         <div className="q-tela__in">
-          <p className="deck-empty">Nessun mazzo creato. Premi "Nuovo mazzo" per iniziare.</p>
+          <p className="deck-empty">{tx('Nessun mazzo creato. Premi "Nuovo mazzo" per iniziare.')}</p>
         </div>
       </section>
     )
   }
 
   async function remove(d: Deck) {
-    if (!window.confirm(`Eliminare "${d.name}"? Non si può annullare.`)) return
+    if (!window.confirm(tx('Eliminare "{0}"? Non si può annullare.', d.name))) return
     setDeleting(true)
     setError('')
     try {
@@ -97,17 +98,17 @@ export default function DeckDetails({ deck, onPlay, onEdit, onDuplicate, onDelet
         </span>
 
         <div className="deck-conte">
-          <span className="m-conta"><b>{deck.cards}</b><small>Carte</small></span>
-          <span className="m-conta"><b>{count(stats?.creatures)}</b><small>Creature</small></span>
-          <span className="m-conta"><b>{count(stats?.spells)}</b><small>Magie</small></span>
+          <span className="m-conta"><b>{deck.cards}</b><small>{tx('Carte')}</small></span>
+          <span className="m-conta"><b>{count(stats?.creatures)}</b><small>{tx('Creature')}</small></span>
+          <span className="m-conta"><b>{count(stats?.spells)}</b><small>{tx('Magie')}</small></span>
         </div>
-        {failed && <p className="deck-empty">Impossibile caricare le carte del mazzo.</p>}
+        {failed && <p className="deck-empty">{tx('Impossibile caricare le carte del mazzo.')}</p>}
 
         <p className={`m-regola ${deck.outdated || incomplete ? 'm-regola--off' : 'm-ok'}`}>{statusText(deck)}</p>
         {!deck.defense && !deck.outdated && !incomplete && (
           // Per giocare serve un mazzo di difesa valido per ogni fazione: si sceglie da qui o dal riepilogo del mazzo.
           <button type="button" className="info-link deck-difesa" onClick={() => makeDefense(deck)} disabled={deleting}>
-            Usa come mazzo di difesa della {factions[deck.faction].name}
+            {tx('Usa come mazzo di difesa della {0}', factions[deck.faction].name)}
           </button>
         )}
         {error && <p className="m-regola m-regola--errore" role="alert">{error}</p>}
@@ -118,12 +119,12 @@ export default function DeckDetails({ deck, onPlay, onEdit, onDuplicate, onDelet
           onDuplicate={() => duplicate(deck)}
           onDelete={() => remove(deck)}
           canPlay={!deck.outdated && !incomplete}
-          editLabel={incomplete ? 'Completa il mazzo' : 'Modifica'}
+          editLabel={incomplete ? tx('Completa il mazzo') : tx('Modifica')}
           duplicating={duplicating}
           busy={deleting || duplicating}
           // Il mazzo di difesa non si può eliminare (il backend risponde deck.defense_undeletable).
           canDelete={!deck.defense && !deleting && !duplicating}
-          deleteHint={deck.defense ? 'Il mazzo di difesa non può essere eliminato' : undefined}
+          deleteHint={deck.defense ? tx('Il mazzo di difesa non può essere eliminato') : undefined}
         />
       </div>
     </section>

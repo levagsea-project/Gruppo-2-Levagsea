@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 import type { Deck } from '../../types/deck'
 import { factions } from '../../data/factions'
+import { tx } from '../../lib/i18n'
 
 type Props = { deck: Deck; selected: boolean; onSelect: () => void }
 
@@ -9,8 +10,8 @@ type Props = { deck: Deck; selected: boolean; onSelect: () => void }
 export default function DeckCard({ deck, selected, onSelect }: Props) {
   const faction = factions[deck.faction]
   const incomplete = deck.cards < deck.maxCards
-  const stato = deck.outdated ? 'Obsoleto' : incomplete ? `${deck.cards} / ${deck.maxCards} carte` : deck.defense ? 'Difesa' : ''
-  const aria = [deck.name, faction.name, deck.outdated ? 'obsoleto' : '', incomplete ? `incompleto: ${deck.cards} carte su ${deck.maxCards}` : '', deck.defense ? 'mazzo di difesa' : '']
+  const stato = deck.outdated ? tx('Obsoleto') : incomplete ? tx('{0} / {1} carte', deck.cards, deck.maxCards) : deck.defense ? tx('Difesa') : ''
+  const aria = [deck.name, faction.name, deck.outdated ? tx('obsoleto') : '', incomplete ? tx('incompleto: {0} carte su {1}', deck.cards, deck.maxCards) : '', deck.defense ? tx('mazzo di difesa') : '']
     .filter(Boolean)
     .join(', ')
 

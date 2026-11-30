@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { LazyMotion, MotionConfig, domAnimation } from 'motion/react'
 import { SITE_URL, OG_IMAGE } from '../../lib/site'
 import AuthDialog, { type AuthMode } from './AuthDialog'
@@ -12,9 +12,10 @@ import LandingFooter from './LandingFooter'
 import LandingHeader from './LandingHeader'
 import '../../styles/landing/quorma-ds.css'
 import '../../styles/landing/landing.css'
+import { tx, txAll, useLang, initLang } from '../../lib/i18n'
 
 // Dati strutturati per Google: descrivono il gioco (schema.org/VideoGame).
-const jsonLd = {
+const jsonLd = txAll({
   '@context': 'https://schema.org',
   '@type': 'VideoGame',
   name: 'QUORMA',
@@ -22,10 +23,10 @@ const jsonLd = {
     'Gioco di carte collezionabili digitale, dark fantasy e post-apocalittico: Resistenza Umana contro Potenze Artificiali. Partite deterministiche decise dalla costruzione del mazzo.',
   genre: ['Gioco di carte collezionabili', 'Strategia'],
   gamePlatform: 'Web browser',
-  inLanguage: 'it',
+  inLanguage: ['en', 'it'],
   author: { '@type': 'Organization', name: 'LEVAGSEA' },
   ...(SITE_URL && { url: SITE_URL + '/', image: SITE_URL + OG_IMAGE }),
-}
+})
 
 // Comparsa allo scorrimento (design: Landing-Quorma): gli elementi con .l-rivela salgono e appaiono quando entrano
 // nello schermo, una volta sola. La pagina arriva come HTML statico già visibile: la classe l-js, che li nasconde
@@ -59,12 +60,14 @@ function useReveal() {
 // Su /accedi e /registrati è la stessa pagina con sopra la finestra di accesso.
 export default function LandingPage({ auth }: { auth?: AuthMode }) {
   const root = useReveal()
+  useLang()
+  useLayoutEffect(initLang, []) // l'HTML pre-generato è in inglese: collegato quello, si passa alla lingua salvata
   return (
     // Motion caricato leggero (solo le animazioni DOM); con il movimento ridotto Motion toglie gli spostamenti
     <LazyMotion features={domAnimation} strict>
     <MotionConfig reducedMotion="user">
     <div ref={root} className="l-page">
-      <a className="l-skip" href="#contenuto">Vai al contenuto</a>
+      <a className="l-skip" href="#contenuto">{tx('Vai al contenuto')}</a>
       <LandingHeader />
       <main id="contenuto">
         <HeroSection />

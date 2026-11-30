@@ -1,3 +1,4 @@
+import { tx } from '../../lib/i18n'
 type Props = {
   onPlay: () => void
   onEdit: () => void
@@ -26,7 +27,7 @@ export default function DeckActions({ onPlay, onEdit, onDuplicate, onDelete, can
         <button type="button" className="q-btn q-btn--sigillo deck-actions__gioca" onClick={onPlay}>
           <span className="q-btn__in">
             <Star />
-            Gioca
+            {tx('Gioca')}
           </span>
           <span className="q-borchia q-borchia--w" aria-hidden="true" />
           <span className="q-borchia q-borchia--e" aria-hidden="true" />
@@ -37,10 +38,10 @@ export default function DeckActions({ onPlay, onEdit, onDuplicate, onDelete, can
       </button>
       <div className="d-azioni">
         <button type="button" onClick={onDuplicate} disabled={busy} aria-busy={duplicating}>
-          {duplicating ? 'Copia…' : 'Duplica'}
+          {duplicating ? tx('Copia…') : tx('Duplica')}
         </button>
         <button type="button" onClick={onDelete} disabled={!canDelete} aria-describedby={deleteHint ? 'deck-elimina-motivo' : undefined}>
-          Elimina
+          {tx('Elimina')}
         </button>
       </div>
       {/* scritto per esteso: un title non si vede al tocco */}

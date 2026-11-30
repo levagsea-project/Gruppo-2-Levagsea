@@ -4,6 +4,7 @@ import type { Deck, DeckDetail, DeckStats, FactionId, OwnedCard, PlayStatus } fr
 import { ApiError, translate, type FieldError } from './api'
 import { authedRequest } from './auth'
 import { DECK_SIZE, SUITS, SUIT_NAMES, getCollection, rankLabel, toBackendFaction, toFaction, toOwnedCard, type CardResponse } from './cards'
+import { tx } from './i18n'
 
 export { DECK_SIZE }
 
@@ -83,7 +84,7 @@ function errorText(e: FieldError): string {
   // "C:VINCOLO/3" → "3 di Vincolo"
   if (e.code === 'deck.duplicate_slot' && typeof params.slot === 'string') {
     const m = /^C:(\w+)\/(\d+)$/.exec(params.slot)
-    if (m) params.slot = `${rankLabel(Number(m[2]))} di ${SUIT_NAMES[m[1] as keyof typeof SUIT_NAMES] ?? m[1]}`
+    if (m) params.slot = tx('{0} di {1}', rankLabel(Number(m[2])), SUIT_NAMES[m[1] as keyof typeof SUIT_NAMES] ?? m[1])
   }
   return translate(e.code, params)
 }
@@ -141,7 +142,7 @@ export async function saveDeck({ id, name, faction, snapshotIds, instanceIds }: 
 function copyName(name: string, taken: string[]) {
   const used = new Set(taken.map((n) => n.toLowerCase()))
   for (let n = 1; ; n++) {
-    const suffix = n === 1 ? ' (copia)' : ` (copia ${n})`
+    const suffix = n === 1 ? tx(' (copia)') : tx(' (copia {0})', n)
     const candidate = fitDeckName(name.trim().slice(0, DECK_NAME_MAX - suffix.length) + suffix)
     if (!used.has(candidate.toLowerCase())) return candidate
   }
