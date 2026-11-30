@@ -6,7 +6,7 @@ tags:
 
 # Prompt Magie ed Equipaggiamenti QUORMA (v1)
 
-Gemello di [[Prompt Carte]] per le carte che non sono creature. Copia il blocco sotto in una nuova chat con l'LLM. In fondo incolla gli input, il [[Dizionario visivo]] (nota intera, dalle regole in giù) e, se puoi, il registro del canone (vista **Glossario** di [[📋 Canone.base]]: nome + definizione). L'LLM non vede il vault: tutto ciò che deve sapere è qui.
+Gemello di [[Prompt Carte]] per le carte che non sono creature. Copia il blocco sotto in una nuova chat con l'LLM. In fondo incolla gli input, il [[Dizionario visivo]] (nota intera, dalle regole in giù) e, se puoi, il registro del canone (l'output di `python Strumenti/controlla_canone.py --registro`: nome, categoria, definizione). L'LLM non vede il vault: tutto ciò che deve sapere è qui.
 
 Differenze rispetto al prompt delle creature: niente slot, rango, seme né sottofazione; una carta è solo della fazione; si scrive il **Costo**; l'illustrazione mostra una scena (magia) o un oggetto (equipaggiamento). Le parti comuni (voce, dark fantasy, mondo, divieti di trama) sono ricopiate da [[Prompt Carte]] in forma ridotta: se là cambiano, aggiornale anche qui. Che cosa sono queste carte nel mondo: [[Magie ed Equipaggiamenti]].
 

@@ -1,6 +1,10 @@
 **/target/
 .git/
 .vscode/
-docs/
+# docs/ stays out of the images, except the rulebook the backend bundles (GET /ruleset)
+docs/*
+!docs/rules
+docs/rules/*
+!docs/rules/regolamento-v*.md
 .env*
 *.jar

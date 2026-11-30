@@ -10,7 +10,7 @@ import java.util.function.Predicate;
 import quorma.gameengine.effects.BoundExpansion;
 
 /**
- * A creature card in a lane, with its current state. Damage is permanent across turns (ruleset 3.2.6).
+ * A creature card in a lane, with its current state. Damage is permanent across turns (ruleset 4.2.6).
  *
  * <p>A creature at DEF 0 or less is flagged <em>destroyed</em>. It stays in its lane until Refill, cannot
  * be targeted unless an effect says so, and is then discarded.</p>
@@ -86,7 +86,7 @@ public final class Creature {
     /**
      * Every bound expansion the creature has on its own: the card's abilities in card order, then the ones of the
      * equipment applied to it, then the abilities effects granted it (oldest first), then the suit synergy tiers it
-     * has this turn (ruleset 7.10). Keywords an effect removed are left out. Static effects of other creatures and of
+     * has this turn (ruleset 7.4). Keywords an effect removed are left out. Static effects of other creatures and of
      * spells (a keyword granted or removed while their source is in play) are added by the turn code.
      */
     public List<BoundExpansion> abilities() {

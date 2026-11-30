@@ -15,7 +15,7 @@ import quorma.gameengine.model.Target;
  */
 public sealed interface MatchEvent {
 
-    /** Evaluate: a player's hand, fixed for the turn (ruleset 7.9). */
+    /** Evaluate: a player's hand, fixed for the turn (ruleset 7.3.2). */
     record HandEvaluated(int turn, Side side, HandResult hand, int multiplierPermille) implements MatchEvent {}
 
     /** Declare: an attack and its frozen target (ruleset 8). */
@@ -23,7 +23,7 @@ public sealed interface MatchEvent {
 
     /**
      * Declare: an effect (E24) aimed an attack at another creature. {@code attack} is the attack as it was declared;
-     * the redirected one resolves in the same cycle (ruleset 9.4).
+     * the redirected one resolves in the same cycle (ruleset 9.8).
      */
     record AttackRedirected(Attack attack, Target to, String abilityId) implements MatchEvent {}
 
@@ -113,7 +113,7 @@ public sealed interface MatchEvent {
     record CardSetAside(Side side, String cardId) implements MatchEvent {}
 
     /**
-     * Setup: the set-aside cards went back into the deck, which was shuffled again (ruleset 5.4 and 12.2).
+     * Setup: the set-aside cards went back into the deck, which was shuffled again (ruleset 5.4; order: game-engine/AGENTS.md, determinism checklist).
      *
      * @param drawOrder card ids after the reshuffle, top first
      */
@@ -139,10 +139,10 @@ public sealed interface MatchEvent {
     /** Refill: a waiting equipment was applied to the creature just drawn. */
     record EquipmentApplied(Side side, int lane, String equipmentId, String creatureId) implements MatchEvent {}
 
-    /** Refill: an equipment found no creature to receive it (ruleset 10.8). */
+    /** Refill: an equipment found no creature to receive it (ruleset 10.7). */
     record EquipmentLost(Side side, String cardId) implements MatchEvent {}
 
-    /** Refill: the deck was empty and the lane stays empty (ruleset 10.8). */
+    /** Refill: the deck was empty and the lane stays empty (ruleset 10.7). */
     record LaneLeftEmpty(Side side, int lane) implements MatchEvent {}
 
     /** An effect moved the top cards of a player's deck to the discard pile (E57), in deck order. */

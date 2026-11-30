@@ -6,7 +6,7 @@ tags:
 
 # Prompt Carte QUORMA (v4)
 
-Copia il blocco sotto in una nuova chat con l'LLM. In fondo incolla gli input della carta, il [[Dizionario visivo]] (nota intera, dalle regole in giù) e, se puoi, il registro del canone (vista **Glossario** di [[📋 Canone.base]]: nome + definizione). L'LLM non vede il vault: tutto ciò che deve sapere è qui.
+Copia il blocco sotto in una nuova chat con l'LLM. In fondo incolla gli input della carta, il [[Dizionario visivo]] (nota intera, dalle regole in giù) e, se puoi, il registro del canone (l'output di `python Strumenti/controlla_canone.py --registro`: nome, categoria, definizione). L'LLM non vede il vault: tutto ciò che deve sapere è qui.
 
 Dopo la risposta: salva la carta in `Cards/<Titolo>.md`, crea una nota in `Lore/Canone/` per ogni nuovo elemento (vedi [[📄 Template Carta]]) e incolla la riga Excel nel foglio.
 

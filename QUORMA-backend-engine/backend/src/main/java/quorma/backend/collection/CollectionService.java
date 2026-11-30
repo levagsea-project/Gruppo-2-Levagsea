@@ -18,6 +18,7 @@ import quorma.backend.catalogue.CardRepository;
 import quorma.backend.catalogue.CardPresenter;
 import quorma.backend.catalogue.PreferredLocales;
 import quorma.backend.catalogue.Faction;
+import quorma.backend.text.AbilityPresenter;
 
 /** Read side of the collection. */
 @Service
@@ -28,15 +29,17 @@ public class CollectionService {
     private final CardDefinitionRepository definitions;
     private final ActiveSnapshotService activeSnapshots;
     private final CardPresenter presenter;
+    private final AbilityPresenter abilityPresenter;
 
     public CollectionService(CardInstanceRepository instances, CardRepository cards,
                              CardDefinitionRepository definitions, ActiveSnapshotService activeSnapshots,
-                             CardPresenter presenter) {
+                             CardPresenter presenter, AbilityPresenter abilityPresenter) {
         this.instances = instances;
         this.cards = cards;
         this.definitions = definitions;
         this.activeSnapshots = activeSnapshots;
         this.presenter = presenter;
+        this.abilityPresenter = abilityPresenter;
     }
 
     /** Every instance owned by the user, newest first, with card data from the active snapshot of each faction. */
@@ -100,14 +103,16 @@ public class CollectionService {
                 throw new IllegalStateException("card " + instance.getCardId() + " of instance " + instance.getId()
                         + " not found");
             }
-            views.add(toView(instance, card, faces.get(card.getId()), definitionByCardId.get(card.getId())));
+            CardDefinition definition = definitionByCardId.get(card.getId());
+            views.add(toView(instance, card, faces.get(card.getId()), definition,
+                    definition == null ? null : abilityPresenter.present(definition.getAbilities(), card.getKind(), locales)));
         }
         return new Resolved(List.copyOf(snapshotIds), views);
     }
 
     /** {@code definition} is null when the card is not in the active snapshot of its faction; the card text ({@code face}) is always present. */
     private static CollectionCardResponse toView(CardInstance instance, Card card, CardPresenter.CardFace face,
-                                                 CardDefinition definition) {
+                                                 CardDefinition definition, java.util.List<quorma.backend.text.CardAbility> abilities) {
         return new CollectionCardResponse(
                 instance.getId(),
                 card.getId(),
@@ -123,7 +128,7 @@ public class CollectionService {
                 card.getRank(),
                 definition == null ? null : definition.getAtk(),
                 definition == null ? null : definition.getDef(),
-                definition == null ? null : definition.getAbilities(),
+                abilities,
                 instance.getOriginType().name(),
                 instance.getAcquiredAt());
     }

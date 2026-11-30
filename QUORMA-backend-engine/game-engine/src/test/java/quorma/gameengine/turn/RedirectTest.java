@@ -29,7 +29,7 @@ import quorma.gameengine.testkit.Boards;
 import quorma.gameengine.testkit.TurnResolvers;
 
 /**
- * E24 with T9 (ruleset 9.4): a creature an attack was declared against aims it at the living creature of its own
+ * E24 with T9 (ruleset 9.8): a creature an attack was declared against aims it at the living creature of its own
  * player next to it. The redirected attack keeps the cycle of the original attack; in Cycle 1 it resolves after the
  * simultaneous ones, and a target that is gone by then means the attack does not happen. A is Adattati and carries
  * the redirect on its lane 1 (or 2) creature; B is SEKTAC, its Kings (a Pair) are the attackers.

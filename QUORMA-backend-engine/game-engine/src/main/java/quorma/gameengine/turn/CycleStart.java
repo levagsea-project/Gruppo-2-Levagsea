@@ -7,7 +7,7 @@ import quorma.gameengine.model.Creature;
 import quorma.gameengine.model.Side;
 
 /**
- * The values some conditions read "at the start of the cycle" (C22, ruleset 7.10.6): each creature's DEF, and its
+ * The values some conditions read "at the start of the cycle" (C22, ruleset 7.4.5): each creature's DEF, and its
  * ATK without the bonuses that depend on them. Taken once when a cycle starts, so a blow of the same cycle does not
  * change what a later blow of that cycle compares.
  */

@@ -1,7 +1,6 @@
 ---
 can: CAN-038
 categoria: Oggetto
-definizione: "Canale di trasmissione da cui proviene il frammento di ARACNO; la trasmissione è troncata."
 fonte: "[[ARACNO «Anarco»]]"
 stato: Proposta
 can_assorbiti:
@@ -12,6 +11,8 @@ tags:
 ---
 
 # Canale 9
+
+Canale di trasmissione da cui proviene il frammento di ARACNO; la trasmissione è troncata.
 
 ## Glossario
 

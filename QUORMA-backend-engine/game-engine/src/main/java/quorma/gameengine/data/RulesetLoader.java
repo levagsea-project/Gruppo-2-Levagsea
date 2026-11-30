@@ -73,7 +73,7 @@ public final class RulesetLoader {
 
     /**
      * SHA-256 of the canonical JSON of an object whose keys are the {@link #HASHED_FILES} names, in that order, and
-     * whose values are the parsed files. The MatchLog records it; a replay must match it (ruleset 12.6).
+     * whose values are the parsed files. The MatchLog records it; a replay must match it (docs/rules/VERSIONING.md section 5).
      */
     private static String rulesetHash(Source source) {
         Map<String, Object> pack = new LinkedHashMap<>();

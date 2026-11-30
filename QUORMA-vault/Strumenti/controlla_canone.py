@@ -1,13 +1,16 @@
 """Controlla il registro del canone e i collegamenti del vault.
 
-Uso:  python Strumenti/controlla_canone.py [--orfani]
+Uso:  python Strumenti/controlla_canone.py [--orfani] [--registro]
 
 Segnala sempre:
   - link rotti, e link che puntano a un alias (Obsidian non li risolve)
   - link a «#Glossario» verso note che non hanno la sezione
   - CAN duplicati, categorie non ammesse
+  - note di canone in Lore/ senza definizione nel corpo (il primo paragrafo sotto il titolo)
 Con --orfani elenca anche gli elementi di canone che nessuna nota collega, a parte la carta che li ha introdotti:
 sono i primi da riusare quando si scrive una carta nuova.
+Con --registro stampa il registro del canone (nome, categoria, definizione), da incollare nel prompt di una carta:
+sostituisce la vista Glossario di 📋 Canone.base, che non può leggere il corpo delle note.
 Avvisa, senza contarlo come errore, delle carte nuove (data uguale o successiva a DATA_CARTE_NUOVE) con più di due
 elementi nuovi oltre alla carta stessa: le carte scritte prima possono superare il limite e non vengono segnalate.
 Esce con codice 1 se trova errori (avvisi e orfani non sono errori).
@@ -26,6 +29,20 @@ IGNORA = {"📄 Template Carta.md", "Prompt Carte.md", "Prompt Magie ed Equipagg
 def campo(testo, chiave):
     m = re.search(rf'^{chiave}: *"?(.*?)"?\s*$', testo, re.M)
     return m.group(1) if m else ""
+
+def definizione(p, testo):
+    """Le carte la tengono nella proprietà; le note di Lore/ nel primo paragrafo sotto il titolo (commenti %% esclusi)."""
+    if "Lore" not in p.parts:
+        return campo(testo, "definizione")
+    corpo = re.sub(r"%%.*?%%", "", testo.split("---", 2)[-1], flags=re.S)
+    dopo_titolo = corpo.split("\n# ", 1)[-1].split("\n", 1)[-1]
+    for paragrafo in re.split(r"\n\s*\n", dopo_titolo):
+        paragrafo = paragrafo.strip()
+        if paragrafo.startswith("#"):
+            return ""
+        if paragrafo and not paragrafo.startswith(("|", "-", ">", "!")):
+            return re.sub(r"\[\[(?:[^\]|]*\|)?([^\]]*)\]\]", r"\1", " ".join(paragrafo.split()))
+    return ""
 
 note = {p: p.read_text(encoding="utf-8") for p in VAULT.rglob("*.md")
         if not {".trash", ".obsidian"} & set(p.parts)}
@@ -61,6 +78,10 @@ for p, t in canone.items():
     cat = campo(t, "categoria")
     if cat not in CATEGORIE:
         errori.append(f"categoria non ammessa «{cat}»: {p.relative_to(VAULT)}")
+    if "Lore" in p.parts and not definizione(p, t):
+        errori.append(f"definizione mancante (primo paragrafo sotto il titolo): {p.relative_to(VAULT)}")
+    if "Lore" in p.parts and campo(t, "definizione"):
+        avvisi.append(f"definizione nella proprietà: spostala nel corpo, sotto il titolo: {p.relative_to(VAULT)}")
 for can, chi in visti.items():
     if len(chi) > 1:
         errori.append(f"{can} duplicato: {', '.join(sorted(chi))}")
@@ -86,6 +107,10 @@ print(f"Elementi mai riusati fuori dalla carta che li ha introdotti: {len(orfani
 if "--orfani" in sys.argv:
     for cat, nome, fonte in sorted(orfani):
         print(f"  {cat:8} {nome}  (da {fonte})")
+if "--registro" in sys.argv:
+    print()
+    for p, t in sorted(canone.items(), key=lambda x: x[0].stem.casefold()):
+        print(f"- {p.stem} ({campo(t, 'categoria')}): {definizione(p, t)}")
 if avvisi:
     print(f"\n{len(avvisi)} avvisi:")
     for a in sorted(avvisi):

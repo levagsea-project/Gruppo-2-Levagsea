@@ -1,7 +1,6 @@
 ---
 can: CAN-144
 categoria: Mondo
-definizione: "Pioggia carica di particolato SEKTAC che blocca i segnali umani; arrugginisce il ferro, fa crescere licheni neri, cambia la pelle di chi ci vive. Cade solo su alcune regioni."
 fonte: "[[Routine della Pioggia Nera]]"
 stato: Proposta
 can_assorbiti:
@@ -11,6 +10,8 @@ tags:
 ---
 
 # Pioggia nera
+
+Pioggia carica di particolato SEKTAC che blocca i segnali umani; arrugginisce il ferro, fa crescere licheni neri, cambia la pelle di chi ci vive. Cade solo su alcune regioni.
 
 ## Glossario
 

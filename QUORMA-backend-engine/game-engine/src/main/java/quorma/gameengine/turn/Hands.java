@@ -84,7 +84,7 @@ final class Hands {
             Comparator<HandResult> comparator) {
         List<Creature> creatures = new ArrayList<>();
         for (Creature c : b.state().player(side).creatures()) {
-            if (!excluded.contains(c)) { // destroyed creatures still count until Refill (ruleset 7.9)
+            if (!excluded.contains(c)) { // destroyed creatures still count until Refill (ruleset 7.3.2)
                 creatures.add(c);
             }
         }

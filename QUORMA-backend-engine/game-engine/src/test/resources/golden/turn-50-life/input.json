@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "seed": 11,
+  "ruleset_version": "1.0-alpha",
+  "players": {
+    "A": {
+      "faction": "RESISTENZA_UMANA",
+      "deck": [
+        {
+          "id": "RU-FRA-9",
+          "kind": "CREATURE",
+          "rank": 9,
+          "suit": "FRATTURA",
+          "subfaction": "ADATTATI",
+          "atk": 4000,
+          "def": 1000,
+          "abilities": []
+        }
+      ]
+    },
+    "B": {
+      "faction": "POTENZE_ARTIFICIALI",
+      "deck": [
+        {
+          "id": "PA-VES-5",
+          "kind": "CREATURE",
+          "rank": 5,
+          "suit": "VESTIGIO",
+          "subfaction": "SEKTAC",
+          "atk": 0,
+          "def": 1000000,
+          "abilities": []
+        },
+        {
+          "id": "PA-VES-3",
+          "kind": "CREATURE",
+          "rank": 3,
+          "suit": "VESTIGIO",
+          "subfaction": "SEKTAC",
+          "atk": 0,
+          "def": 1000,
+          "abilities": []
+        }
+      ]
+    }
+  }
+}

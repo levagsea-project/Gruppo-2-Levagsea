@@ -53,7 +53,8 @@ class FullFlowTest extends ApiTest {
             } else {
                 card.put("faction", faction);
             }
-            card.set("abilities", c.get("abilities"));
+            // the match input takes the abilities as the card stores them; the API sends them resolved for display
+            card.set("abilities", BaseSet.card(c.get("cardCode").asString()).get("abilities"));
             cards.add(card);
         }
         return side;

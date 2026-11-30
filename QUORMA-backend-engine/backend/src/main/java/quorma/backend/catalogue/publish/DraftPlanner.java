@@ -52,7 +52,7 @@ import tools.jackson.databind.node.ObjectNode;
  * candidate, hashes it, and lists the texts, sets and links to write. {@link DraftService} shows the result as a
  * preview and {@link CataloguePublisher} applies it.
  *
- * <p>Rules (docs/plans/cards-into-game.md): a card change is a new snapshot, never an update; a snapshot's card pool
+ * <p>Rules (decision 2026-11-19-catalogue-publishing-pipeline): a card change is a new snapshot, never an update; a snapshot's card pool
  * only grows (the candidate starts from the active one); a card keeps the identity it was created with (faction, kind,
  * subfaction, suit, rank); a new card needs its Italian text; texts are only written where missing; a new snapshot is
  * only built for a faction whose pool the draft changes.

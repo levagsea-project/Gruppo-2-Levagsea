@@ -65,7 +65,7 @@ public final class AbilityBinder {
     }
 
     /**
-     * The immediate expansions of a spell or an equipment (ruleset 3.3, 3.4): class I with no trigger, in card order.
+     * The immediate expansions of a spell or an equipment (ruleset 4.3, 4.4): class I with no trigger, in card order.
      * A keyword or an Evolution is for creatures, so a reference is refused. A spell aims at groups of creatures,
      * selections ({@code S33}-{@code S40}), the players, an empty lane or its deck; an equipment at the creature it
      * is applied to ({@code S27}) or the players.

@@ -26,7 +26,7 @@
     "points": "stat_points = ATK + DEF / 2. Riferimento 8000 (ATK 4000, DEF 8000, rapporto 2.0).",
     "formula": "stat_points = 8000 x (1 - cost_pct_total / 100); ATK = stat_points / (1 + rapporto / 2); DEF = ATK x rapporto. ATK e DEF arrotondati a 50.",
     "cost_pct_total": "somma dei costi delle abilita' (balance.json stat_cost_pct, proporzionale al valore scalato per Tier) + theme_match_stat_cost_pct (3) per ogni abilita' che condivide un tema col seme + extra_cost_pct. Negativo = bonus.",
-    "tier_scaling": "i parametri tier_scaled sono gia' scalati: Tier1 x0.8, Tier2 x1.0, Tier3 x1.2, Tier4 x1.5, con clamp su x_range. Il Tier non cambia le statistiche base (regolamento 3.2.2): cambia solo i valori delle abilita' open.",
+    "tier_scaling": "i parametri tier_scaled sono gia' scalati: Tier1 x0.8, Tier2 x1.0, Tier3 x1.2, Tier4 x1.5, con clamp su x_range. Il Tier non cambia le statistiche base (regolamento 4.2.2): cambia solo i valori delle abilita' open.",
     "archetypes": {
       "assalto": "rapporto 1.5",
       "equilibrato": "rapporto 2.0",

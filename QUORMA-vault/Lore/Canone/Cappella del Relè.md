@@ -1,7 +1,6 @@
 ---
 can: CAN-131
 categoria: Luogo
-definizione: "Cappella Segnaterra costruita attorno al relè di Morvia, consacrato con la Prima Incisione; il relè è l'altare."
 fonte: "[[«Selce», Incisora del Relè]]"
 stato: Proposta
 can_assorbiti:
@@ -11,6 +10,8 @@ tags:
 ---
 
 # Cappella del Relè
+
+Cappella Segnaterra costruita attorno al relè di Morvia, consacrato con la Prima Incisione; il relè è l'altare.
 
 ## Glossario
 
