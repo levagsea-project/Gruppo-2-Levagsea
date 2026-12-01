@@ -204,7 +204,7 @@ public class CataloguePublisher {
             packTypes.save(new StoredPackType(p.code(), setByCode.get(p.setCode()).getId(), p.price(),
                     (short) (int) p.slots().get("TIER_1"), (short) (int) p.slots().get("TIER_2"),
                     (short) (int) p.slots().get("TIER_3"), (short) (int) p.slots().get("TIER_4"), (short) p.support(),
-                    p.featured()));
+                    p.featured(), p.onSale() == null || p.onSale()));
         }
 
         draft.setStatus(DraftStatus.PUBLISHED);

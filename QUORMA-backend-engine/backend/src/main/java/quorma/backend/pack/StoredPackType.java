@@ -18,7 +18,7 @@ import org.hibernate.generator.EventType;
  * A pack type as stored in the database (V8 {@code pack_types}): one set, a price, the slots per Tier and the
  * support slots. Mutable, like the set. The set of a type never changes once packs were sold (a foreign
  * key from {@code pack_openings} enforces it): create a new type instead. The shop reads this table: a type is sold
- * while its set is {@code IN_VENDITA}.
+ * while its set is {@code IN_VENDITA} and {@code onSale} is true (an admin closes one type by hand).
  */
 @Entity
 @Table(name = "pack_types")
@@ -56,6 +56,10 @@ public class StoredPackType {
     @Setter
     private boolean featured;
 
+    /** False closes this type alone; its set and the set's other types are not touched. */
+    @Setter
+    private boolean onSale;
+
     @Generated(event = EventType.INSERT)
     @Column(insertable = false, updatable = false)
     private Instant createdAt;
@@ -82,7 +86,7 @@ public class StoredPackType {
     }
 
     public StoredPackType(String code, UUID setId, long price, short slotsTier1, short slotsTier2,
-                          short slotsTier3, short slotsTier4, short supportSlots, boolean featured) {
+                          short slotsTier3, short slotsTier4, short supportSlots, boolean featured, boolean onSale) {
         this.code = code;
         this.setId = setId;
         this.price = price;
@@ -92,5 +96,6 @@ public class StoredPackType {
         this.slotsTier4 = slotsTier4;
         this.supportSlots = supportSlots;
         this.featured = featured;
+        this.onSale = onSale;
     }
 }

@@ -70,8 +70,8 @@ telemetry:
     batch-size: ${TELEMETRY_CATCH_UP_BATCH_SIZE:10}
 
 auth:
-  # Registration bonus for new users
-  registration-bonus: ${AUTH_REGISTRATION_BONUS:0}
+  # Credits a new player starts with: 200, the price of one standard pack
+  registration-bonus: ${AUTH_REGISTRATION_BONUS:200}
 
 profile:
   # Codes of the predefined avatars (the images live in the frontend). The first one is every new player's avatar.

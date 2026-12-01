@@ -102,6 +102,9 @@ public class CatalogueExporter {
             }
             n.put("support_slots", (int) t.getSupportSlots());
             n.put("featured", t.isFeatured());
+            if (!t.isOnSale()) {
+                n.put("on_sale", false);
+            }
         });
 
         Map<String, ObjectNode> active = new TreeMap<>();

@@ -453,8 +453,8 @@ for set_path in set_files:
     file_has_support = any(c_.get("kind") in ("SPELL", "EQUIPMENT") for c_ in cards_doc.get("cards", []))
     for pt in cards_doc.get("pack_types", []):
         pw = f"{file_label} pack_types {pt.get('code', '?')}"
-        if set(pt) - {"code", "set", "price", "slots", "support_slots", "featured"}:
-            err(pw, f"unknown fields {sorted(set(pt) - {'code', 'set', 'price', 'slots', 'support_slots', 'featured'})}")
+        if set(pt) - {"code", "set", "price", "slots", "support_slots", "featured", "on_sale"}:
+            err(pw, f"unknown fields {sorted(set(pt) - {'code', 'set', 'price', 'slots', 'support_slots', 'featured', 'on_sale'})}")
         if not isinstance(pt.get("code"), str) or not re.fullmatch(r"[a-z0-9_]{1,32}", pt["code"]):
             err(pw, "code must be a-z, 0-9, _ (1 to 32 characters)")
         elif pt["code"] in all_pack_codes:
@@ -488,6 +488,8 @@ for set_path in set_files:
             err(pw, "a pack holds at least one card")
         if "featured" in pt and not isinstance(pt["featured"], bool):
             err(pw, "featured must be true or false")
+        if "on_sale" in pt and not isinstance(pt["on_sale"], bool):
+            err(pw, "on_sale must be true or false")
     consts = vocab["constants"]
     rank_code = {1: "A", 11: "J", 12: "Q", 13: "K"}
     suit_codes = {x.upper(): x for x in consts["suits"]}

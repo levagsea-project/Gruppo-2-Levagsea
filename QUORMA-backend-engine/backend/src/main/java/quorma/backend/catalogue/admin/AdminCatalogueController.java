@@ -138,7 +138,7 @@ public class AdminCatalogueController {
 
     @PutMapping("/drafts/{id}/pack-types/{code}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @Operation(summary = "Put a new pack type in the draft", description = "Body `{set, price, slots: {TIER_1..TIER_4: n}, support_slots, featured}`. "
+    @Operation(summary = "Put a new pack type in the draft", description = "Body `{set, price, slots: {TIER_1..TIER_4: n}, support_slots, featured, on_sale}` (`on_sale` optional, true when left out; false prepares a type that is not sold yet). "
             + "Created when the draft is published, and the engine checks that the pool of its set can fill it; an existing pack type is "
             + "never changed this way (use PUT /pack-types/{code}).")
     public void putPackTypeInDraft(@PathVariable UUID id, @PathVariable String code, @RequestBody JsonNode body) {
@@ -278,7 +278,7 @@ public class AdminCatalogueController {
     }
 
     @PutMapping("/pack-types/{code}")
-    @Operation(summary = "Create or update a pack type", description = "Body `{set, price, slots: {TIER_1..TIER_4: n}, support_slots, featured}`. "
+    @Operation(summary = "Create or update a pack type", description = "Body `{set, price, slots: {TIER_1..TIER_4: n}, support_slots, featured, on_sale}`. `on_sale` is optional: false takes this type off sale on its own (the set and its other types stay on sale), true puts it back; left out, a new type is on sale and an existing one keeps its value. "
             + "The set of an existing type cannot change (409 `catalogue.pack_type_conflict`).")
     public CatalogueAdminService.PackTypeView putPackType(@PathVariable String code, @RequestBody JsonNode body) {
         return admin.putPackType(code, body);

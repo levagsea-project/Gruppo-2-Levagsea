@@ -23,6 +23,30 @@
       "type": "java.util.List<java.lang.String>",
       "description": "Origins the browser frontend may call the API from (comma separated).",
       "defaultValue": "http://localhost:5173,http://127.0.0.1:5173"
+    },
+    {
+      "name": "telemetry.catch-up.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Recovers series the background aggregation missed (a restart, a full queue) by replaying them on the engine.",
+      "defaultValue": true
+    },
+    {
+      "name": "telemetry.catch-up.interval",
+      "type": "java.time.Duration",
+      "description": "How often the catch-up runs.",
+      "defaultValue": "PT5M"
+    },
+    {
+      "name": "telemetry.catch-up.grace",
+      "type": "java.time.Duration",
+      "description": "Only games older than this are picked up, so the live aggregation is not raced.",
+      "defaultValue": "PT2M"
+    },
+    {
+      "name": "telemetry.catch-up.batch-size",
+      "type": "java.lang.Integer",
+      "description": "Series handled in one run.",
+      "defaultValue": 10
     }
   ]
 }

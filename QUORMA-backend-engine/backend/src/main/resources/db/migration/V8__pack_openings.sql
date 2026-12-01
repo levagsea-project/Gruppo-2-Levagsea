@@ -1,6 +1,6 @@
 -- Pack types: one row per kind of pack. A pack type has exactly one set; its pool is the definitions of the active
 -- snapshot of the faction that belong to that set (card_set_cards). A pack type is on sale while its set is
--- IN_VENDITA.
+-- IN_VENDITA and its on_sale flag is true (an admin closes one type by hand; the set's other types stay on sale).
 --   slots_tier_N : number of creatures of Tier N (1: ranks 2-6, 2: 7-10, 3: J/Q/K, 4: Ace); support_slots: extra cards
 --   that are a spell or an equipment (no Tier). A pack holds at least one card.
 CREATE TABLE pack_types
@@ -14,6 +14,7 @@ CREATE TABLE pack_types
     slots_tier_4  smallint    NOT NULL DEFAULT 0 CHECK (slots_tier_4 >= 0),
     support_slots smallint    NOT NULL DEFAULT 0 CHECK (support_slots >= 0),
     featured      boolean     NOT NULL DEFAULT false,
+    on_sale       boolean     NOT NULL DEFAULT true,
     created_at    timestamptz NOT NULL DEFAULT now(),
     updated_at    timestamptz NOT NULL DEFAULT now(),
     CHECK (slots_tier_1 + slots_tier_2 + slots_tier_3 + slots_tier_4 + support_slots >= 1),
