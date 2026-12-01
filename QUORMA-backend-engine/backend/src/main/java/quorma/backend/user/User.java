@@ -59,6 +59,10 @@ public class User {
     @Column(insertable = false, updatable = false)
     private int tokenVersion;
 
+    /** When an admin disabled the account; null while it is active. Only {@link UserRepository#disable} and {@link UserRepository#enable} write it. */
+    @Column(insertable = false, updatable = false)
+    private Instant disabledAt;
+
     public User(String username, String email, String passwordHash, Role role, long credits,
                 String displayName, String avatar) {
         this.username = username;

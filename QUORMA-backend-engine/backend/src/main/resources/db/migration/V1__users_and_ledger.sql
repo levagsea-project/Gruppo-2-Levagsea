@@ -27,8 +27,12 @@ CREATE TABLE users
     -- (UserRepository.updatePasswordHash), never by saving the entity, so it does not touch version.
     token_version integer      NOT NULL DEFAULT 0,
     created_at    timestamptz  NOT NULL DEFAULT now(),
+    -- An admin can disable a player's account: no login, and the sessions already open end (the same statement adds 1
+    -- to token_version). Null = active. Written only by a plain UPDATE (UserRepository.disable / enable).
+    disabled_at   timestamptz,
     -- Admins manage the game but do not play it: they never hold a credit balance.
-    CONSTRAINT users_admin_has_no_credits CHECK (role = 'PLAYER' OR credits = 0)
+    CONSTRAINT users_admin_has_no_credits CHECK (role = 'PLAYER' OR credits = 0),
+    CONSTRAINT users_admin_never_disabled CHECK (role = 'PLAYER' OR disabled_at IS NULL)
 );
 CREATE UNIQUE INDEX users_username_lower_uq ON users (lower(username));
 CREATE UNIQUE INDEX users_email_lower_uq ON users (lower(email));
@@ -52,5 +56,28 @@ CREATE INDEX credit_transactions_user_idx ON credit_transactions (user_id, creat
 CREATE TRIGGER credit_transactions_immutable
     BEFORE UPDATE OR DELETE
     ON credit_transactions
+    FOR EACH ROW
+EXECUTE FUNCTION forbid_update_delete();
+
+-- What an admin did to a player's account: one row per action, append-only. A credit adjustment also writes its ledger
+-- row (type ADJUSTMENT, reference_type 'ADMIN_ACTION', reference_id = this row's id). Publishing the catalogue has its
+-- own trail (snapshot_publications).
+CREATE TABLE admin_actions
+(
+    id             uuid PRIMARY KEY     DEFAULT gen_random_uuid(),
+    admin_id       uuid        NOT NULL REFERENCES users (id) ON DELETE RESTRICT,
+    action         varchar(24) NOT NULL CHECK (action IN ('CREDIT_ADJUSTMENT', 'ACCOUNT_DISABLED', 'ACCOUNT_ENABLED')),
+    target_user_id uuid        NOT NULL REFERENCES users (id) ON DELETE RESTRICT,
+    amount         bigint,
+    reason         varchar(200) NOT NULL CHECK (length(btrim(reason)) > 0),
+    created_at     timestamptz NOT NULL DEFAULT now(),
+    CHECK ((action = 'CREDIT_ADJUSTMENT') = (amount IS NOT NULL))
+);
+CREATE INDEX admin_actions_target_idx ON admin_actions (target_user_id, created_at);
+CREATE INDEX admin_actions_created_idx ON admin_actions (created_at);
+
+CREATE TRIGGER admin_actions_immutable
+    BEFORE UPDATE OR DELETE
+    ON admin_actions
     FOR EACH ROW
 EXECUTE FUNCTION forbid_update_delete();

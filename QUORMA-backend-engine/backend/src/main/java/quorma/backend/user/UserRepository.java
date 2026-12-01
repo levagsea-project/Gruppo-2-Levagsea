@@ -51,12 +51,26 @@ public interface UserRepository extends JpaRepository<User, UUID> {
             nativeQuery = true)
     void updatePasswordHash(@Param("id") UUID id, @Param("hash") String hash);
 
+    /**
+     * Disables the account and adds 1 to {@code token_version} in the same statement, so every open session ends. A plain
+     * UPDATE for the same reason as {@link #updateProfile}. Disabling twice keeps the first date.
+     */
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query(value = "update users set disabled_at = coalesce(disabled_at, now()), token_version = token_version + 1"
+            + " where id = :id", nativeQuery = true)
+    void disable(@Param("id") UUID id);
+
+    /** Lets the account log in again. A plain UPDATE for the same reason as {@link #updateProfile}. */
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query(value = "update users set disabled_at = null where id = :id", nativeQuery = true)
+    void enable(@Param("id") UUID id);
+
     /** The version a token must carry; empty for an unknown account. Read by {@code TokenVersionValidator}. */
     @Query(value = "select token_version from users where id = :id", nativeQuery = true)
     Optional<Integer> findTokenVersion(@Param("id") UUID id);
 
     /** Random players (not {@code me}) who logged in since {@code since}: the pool for matchmaking. */
-    @Query(value = "select id from users where role = 'PLAYER' and id <> :me and last_login_at >= :since"
+    @Query(value = "select id from users where role = 'PLAYER' and disabled_at is null and id <> :me and last_login_at >= :since"
             + " order by random() limit :max", nativeQuery = true)
     List<UUID> findRecentPlayers(@Param("me") UUID me, @Param("since") Instant since, @Param("max") int max);
 

@@ -10,6 +10,8 @@
   "validation.avatar.unknown": "Avatar sconosciuto",
   "validation.faction.unknown": "Fazione sconosciuta",
   "validation.deck_name.max_length": "Al massimo {max} caratteri",
+  "validation.reason.size": "Da {min} a {max} caratteri",
+  "validation.amount.range": "Un valore tra {min} e {max}",
 
   "auth.username_taken": "Nome utente già in uso",
   "auth.email_taken": "Email già registrata",
@@ -80,6 +82,11 @@
   "matchmaking.no_opponent": "Nessun avversario disponibile al momento, riprova più tardi",
   "match.not_found": "Partita non trovata",
   "user.not_found": "Giocatore non trovato",
+  "auth.account_disabled": "Questo account è stato disattivato",
+  "admin.not_a_player": "L'operazione riguarda solo gli account dei giocatori",
+  "admin.amount_zero": "L'importo non può essere zero",
+  "admin.balance_negative": "Il saldo del giocatore non può diventare negativo",
+  "admin.range_invalid": "Intervallo di date non valido: l'inizio deve precedere la fine, al massimo 366 giorni",
 
   "error.not_implemented": "Funzione non ancora disponibile",
 

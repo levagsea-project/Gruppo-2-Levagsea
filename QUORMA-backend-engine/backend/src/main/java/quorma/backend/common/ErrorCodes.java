@@ -21,12 +21,15 @@ public final class ErrorCodes {
     public static final String AVATAR_UNKNOWN = "validation.avatar.unknown";
     public static final String FACTION_UNKNOWN = "validation.faction.unknown";
     public static final String DECK_NAME_MAX_LENGTH = "validation.deck_name.max_length";
+    public static final String REASON_SIZE = "validation.reason.size";
+    public static final String AMOUNT_RANGE = "validation.amount.range";
 
     public static final String USERNAME_TAKEN = "auth.username_taken";
     public static final String EMAIL_TAKEN = "auth.email_taken";
     public static final String CREDENTIALS_TAKEN = "auth.credentials_taken";
     public static final String CURRENT_PASSWORD_WRONG = "auth.current_password_wrong";
     public static final String INVALID_CREDENTIALS = "auth.invalid_credentials";
+    public static final String ACCOUNT_DISABLED = "auth.account_disabled";
 
     public static final String LABELS_LOCALE_UNKNOWN = "labels.locale_unknown";
 
@@ -103,6 +106,11 @@ public final class ErrorCodes {
     public static final String TRADE_CARD_UNAVAILABLE = "trade.card_unavailable";
 
     public static final String USER_NOT_FOUND = "user.not_found";
+
+    public static final String ADMIN_NOT_A_PLAYER = "admin.not_a_player";
+    public static final String ADMIN_AMOUNT_ZERO = "admin.amount_zero";
+    public static final String ADMIN_BALANCE_NEGATIVE = "admin.balance_negative";
+    public static final String ADMIN_RANGE_INVALID = "admin.range_invalid";
 
     public static final String ENGINE_INPUT_INVALID = "engine.input_invalid";
     public static final String ENGINE_UNAVAILABLE = "engine.unavailable";
