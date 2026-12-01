@@ -27,7 +27,7 @@
             <artifactId>junit-jupiter</artifactId>
             <scope>test</scope>
         </dependency>
-        <!-- Test only: checks every MatchLog against its JSON Schema (decision 2026-11-14-schema-validator-test-only).
+        <!-- Test only: checks every MatchLog against its JSON Schema (decision 2026-11-14-match-log-schema).
              3.x is built on Jackson 3 (tools.jackson), like the engine. Never reaches the jar. -->
         <dependency>
             <groupId>com.networknt</groupId>
