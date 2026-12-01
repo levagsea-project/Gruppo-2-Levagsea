@@ -22,6 +22,10 @@ CREATE TABLE users
     role          varchar(16)  NOT NULL DEFAULT 'PLAYER' CHECK (role IN ('PLAYER', 'ADMIN')),
     credits       bigint       NOT NULL DEFAULT 0 CHECK (credits >= 0),
     version       bigint       NOT NULL DEFAULT 0,
+    -- A password change ends every session opened before it: the token carries this number (claim "tv"), the
+    -- resource server refuses a token with another one, and the change adds 1. Written only by a plain UPDATE
+    -- (UserRepository.updatePasswordHash), never by saving the entity, so it does not touch version.
+    token_version integer      NOT NULL DEFAULT 0,
     created_at    timestamptz  NOT NULL DEFAULT now(),
     -- Admins manage the game but do not play it: they never hold a credit balance.
     CONSTRAINT users_admin_has_no_credits CHECK (role = 'PLAYER' OR credits = 0)

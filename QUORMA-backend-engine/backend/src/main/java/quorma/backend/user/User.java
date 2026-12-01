@@ -55,6 +55,10 @@ public class User {
     @Column(insertable = false, updatable = false)
     private Instant createdAt;
 
+    /** Goes up by one at every password change, which ends the older tokens. Only {@link UserRepository#updatePasswordHash} writes it. */
+    @Column(insertable = false, updatable = false)
+    private int tokenVersion;
+
     public User(String username, String email, String passwordHash, Role role, long credits,
                 String displayName, String avatar) {
         this.username = username;

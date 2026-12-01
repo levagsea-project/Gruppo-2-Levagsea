@@ -9,7 +9,6 @@ import javax.crypto.spec.SecretKeySpec;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
-import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
@@ -17,7 +16,10 @@ import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.stereotype.Service;
 import quorma.backend.user.User;
 
-/** Issues HS256 tokens (subject = user id, claims: username, role). Validation is done by the resource server. */
+/**
+ * Issues HS256 tokens (subject = user id, claims: username, role, tv = the account's token version). Validation is
+ * done by the resource server and {@link TokenVersionValidator}.
+ */
 @Service
 public class JwtService {
 
@@ -37,7 +39,7 @@ public class JwtService {
         return new SecretKeySpec(bytes, "HmacSHA256");
     }
 
-    static JwtDecoder decoder(JwtProperties props) {
+    static NimbusJwtDecoder decoder(JwtProperties props) {
         return NimbusJwtDecoder.withSecretKey(key(props)).macAlgorithm(MacAlgorithm.HS256).build();
     }
 
@@ -49,6 +51,7 @@ public class JwtService {
                 .expiresAt(now.plus(ttl))
                 .claim("username", user.getUsername())
                 .claim("role", user.getRole().name())
+                .claim(TokenVersionValidator.CLAIM, user.getTokenVersion())
                 .build();
         JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
         return encoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();

@@ -7,13 +7,11 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.UUID;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -28,13 +26,14 @@ public class AccountController {
     }
 
     @PutMapping("/password")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(operationId = "changeMyPassword", summary = "Change my password",
-            description = "`currentPassword` and `newPassword` (8 to 72 characters, at most 72 bytes in UTF-8, as at registration). Answers 204 with no body. Tokens already issued stay valid until they expire: the API has no token revocation.")
+            description = "`currentPassword` and `newPassword` (8 to 72 characters, at most 72 bytes in UTF-8, as at registration). Every token issued before the change is refused from now on (401 on the next call), the one sent with this request too. The answer is a **new token** for this session, with the same body as login: the client must store it in place of the old one, or the player is logged out at the next call. Other devices must log in again.")
+    @ApiResponse(responseCode = "200", description = "A new token (same body as login). Replace the stored token with it.",
+            content = @Content(schema = @Schema(implementation = AuthResponse.class)))
     @ApiResponse(responseCode = "400", description = "Body `code` = validation.failed, `fieldErrors` = field -> {code, params}: validation.required, validation.password.size, validation.max_utf8_bytes.")
     @ApiResponse(responseCode = "403", description = "Body `code` = auth.current_password_wrong. The token is fine: do not log the player out.")
-    public void changePassword(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody ChangePasswordRequest request) {
-        account.changePassword(UUID.fromString(jwt.getSubject()), request);
+    public AuthResponse changePassword(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody ChangePasswordRequest request) {
+        return account.changePassword(UUID.fromString(jwt.getSubject()), request);
     }
 
     @PutMapping("/email")

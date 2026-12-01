@@ -42,10 +42,18 @@ public interface UserRepository extends JpaRepository<User, UUID> {
     @Query(value = "update users set email = :email where id = :id", nativeQuery = true)
     void updateEmail(@Param("id") UUID id, @Param("email") String email);
 
-    /** A plain UPDATE for the same reason as {@link #updateProfile}: it must not bump {@code users.version}. */
+    /**
+     * Stores the new hash and adds 1 to {@code token_version} in the same statement, so every token issued before
+     * is refused. A plain UPDATE for the same reason as {@link #updateProfile}: it must not bump {@code users.version}.
+     */
     @Modifying(flushAutomatically = true, clearAutomatically = true)
-    @Query(value = "update users set password_hash = :hash where id = :id", nativeQuery = true)
+    @Query(value = "update users set password_hash = :hash, token_version = token_version + 1 where id = :id",
+            nativeQuery = true)
     void updatePasswordHash(@Param("id") UUID id, @Param("hash") String hash);
+
+    /** The version a token must carry; empty for an unknown account. Read by {@code TokenVersionValidator}. */
+    @Query(value = "select token_version from users where id = :id", nativeQuery = true)
+    Optional<Integer> findTokenVersion(@Param("id") UUID id);
 
     /** Random players (not {@code me}) who logged in since {@code since}: the pool for matchmaking. */
     @Query(value = "select id from users where role = 'PLAYER' and id <> :me and last_login_at >= :since"
