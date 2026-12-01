@@ -1,0 +1,295 @@
+// Backoffice: chiamate a /admin/catalogue e /v1/simulate (solo amministratori) e conversioni dei dati.
+//
+// Due modi di cambiare il catalogo, come nel backend:
+//   subito     testi, stato e date dei set, carte dentro un set, tipi di pacchetto che esistono già
+//   con bozza  carte nuove o modificate, set nuovi, tipi di pacchetto nuovi: si controllano e si pubblicano insieme
+import { abilityTexts } from './abilities'
+import { ApiError, GENERIC } from './api'
+import { adminRequest } from './adminAuth'
+import { toFaction } from './cards'
+import { getLang, tx } from './i18n'
+import type { CardKind, GameCard, SuitId } from '../types/deck'
+
+// ---------- Tipi del backend ----------
+export type BackendFaction = 'RESISTENZA_UMANA' | 'POTENZE_ARTIFICIALI'
+export type SetStatus = 'BOZZA' | 'IN_VENDITA' | 'CHIUSA'
+export type ItemType = 'CARD' | 'SET' | 'TEXT' | 'PACK_TYPE'
+export type TextKind = 'CARD' | 'SET'
+export type ImportMode = 'add-only' | 'upsert'
+export const TIERS = ['TIER_1', 'TIER_2', 'TIER_3', 'TIER_4'] as const
+export type TierCode = (typeof TIERS)[number]
+
+/** Una carta come la scrive un file di set: i campi del motore più i set. */
+export type EngineCard = {
+  id: string
+  kind: CardKind
+  rank?: number
+  suit?: SuitId
+  subfaction?: string
+  faction?: BackendFaction
+  atk?: number
+  def?: number
+  abilities: unknown[]
+  sets?: string[]
+}
+export type SetBody = { status: SetStatus; release_date: string | null; close_date: string | null }
+export type PackBody = { set: string; price: number; slots: Record<TierCode, number>; support_slots: number; featured: boolean }
+export type CatalogueExport = { cards: EngineCard[]; texts: Record<string, Record<string, string>> }
+export type SetView = { code: string; status: SetStatus; releaseDate: string | null; closeDate: string | null; cards: number; names: Record<string, string> }
+export type PackView = { code: string; set: string; price: number; slots: Record<TierCode, number>; supportSlots: number; featured: boolean }
+export type Draft = { id: string; status: string; source: string; note: string | null; createdAt: string }
+export type DraftItem = { type: ItemType; key: string; payload: Record<string, unknown> }
+export type DraftDetail = { draft: Draft; items: DraftItem[] }
+export type Problem = { code: string; faction: string | null; subject: string | null; message: string }
+export type FactionPreview = { faction: string; touched: boolean; added: number; changed: number; unchanged: number; total: number; reactivates: boolean }
+export type DraftReport = {
+  ok: boolean
+  problems: Problem[]
+  warnings: Problem[]
+  factions: FactionPreview[]
+  cardsToCreate: number
+  textsToWrite: number
+  setsToCreate: number
+  linksToAdd: number
+  packTypesToCreate: number
+}
+export type PublishResult = {
+  factions: { faction: string; outcome: 'NEW_SNAPSHOT' | 'REACTIVATED' | 'UNCHANGED' }[]
+  cardsCreated: number
+  textsWritten: number
+  setsCreated: number
+  linksAdded: number
+  packTypesCreated: number
+}
+export type ImportResponse = { dryRun: boolean; report: DraftReport; result: PublishResult | null; cards: number; texts: number; sets: number }
+export type DriftReport = {
+  inSync: boolean
+  missingCards: string[]
+  changedCards: string[]
+  extraCards: string[]
+  missingLinks: string[]
+  missingTexts: string[]
+  differingTexts: string[]
+}
+export type SimulationLog = {
+  result: { outcome: 'A_WIN' | 'B_WIN' | 'DRAW'; reason: string; turns_played: number; life: Record<'A' | 'B', number> }
+  totals?: { players: Record<'A' | 'B', { damage_dealt: number; spill_damage: number; kills: number; creatures_lost: number }> }
+}
+
+// ---------- Chiamate ----------
+const BASE = '/admin/catalogue'
+const e = encodeURIComponent
+const call = <T = null>(method: string, path: string, body?: unknown) => adminRequest<T>(method, BASE + path, body)
+
+export const getExport = () => call<CatalogueExport>('GET', '/export')
+
+/** La bozza aperta con il suo contenuto, o null: il backend risponde 404 quando non ce n'è una. */
+async function getOpenDraft(): Promise<DraftDetail | null> {
+  try {
+    const draft = await call<Draft>('GET', '/draft')
+    return await call<DraftDetail>('GET', `/drafts/${draft.id}`)
+  } catch (err) {
+    if (err instanceof ApiError && err.code === 'catalogue.draft_not_found') return null
+    throw err
+  }
+}
+export const openDraft = (note: string) => call<Draft>('POST', '/drafts', { note: note.trim() || null })
+export const discardDraft = (id: string) => call('DELETE', `/drafts/${id}`)
+export const rebaseDraft = (id: string) => call('POST', `/drafts/${id}/rebase`)
+export const previewDraft = (id: string) => call<DraftReport>('GET', `/drafts/${id}/preview`)
+export const publishDraft = (id: string, note: string) => call<PublishResult>('POST', `/drafts/${id}/publish`, { note: note.trim() || null })
+export const draftCard = (id: string, card: EngineCard) => call('PUT', `/drafts/${id}/cards/${e(card.id)}`, card)
+export const draftSet = (id: string, code: string, body: SetBody) => call('PUT', `/drafts/${id}/sets/${e(code)}`, body)
+export const draftPack = (id: string, code: string, body: PackBody) => call('PUT', `/drafts/${id}/pack-types/${e(code)}`, body)
+export const draftText = (id: string, kind: TextKind, code: string, locale: string, body: object) => call('PUT', `/drafts/${id}/texts/${kind}/${e(code)}/${e(locale)}`, body)
+export const removeDraftItem = (id: string, type: ItemType, key: string) => call('DELETE', `/drafts/${id}/items/${type}/${e(key)}`)
+
+export const putText = (kind: TextKind, code: string, locale: string, body: object) => call('PUT', `/texts/${kind}/${e(code)}/${e(locale)}`, body)
+export const updateSet = (code: string, body: SetBody) => call<SetView>('PUT', `/sets/${e(code)}`, body)
+export const addToSet = (set: string, card: string) => call('PUT', `/sets/${e(set)}/cards/${e(card)}`)
+export const removeFromSet = (set: string, card: string) => call('DELETE', `/sets/${e(set)}/cards/${e(card)}`)
+export const putPack = (code: string, body: PackBody) => call<PackView>('PUT', `/pack-types/${e(code)}`, body)
+export const deletePack = (code: string) => call('DELETE', `/pack-types/${e(code)}`)
+
+export const importBatch = (batch: unknown, mode: ImportMode, dryRun: boolean) => call<ImportResponse>('POST', `/import?mode=${mode}&dryRun=${dryRun}`, batch)
+export const compareBatch = (batch: unknown) => call<DriftReport>('POST', '/drift', batch)
+export const simulate = (input: unknown) => adminRequest<SimulationLog>('POST', '/v1/simulate', input)
+
+// ---------- Errori ----------
+export type AdminError = { message: string; reason: string | null; code: string | null; report: DraftReport | null }
+
+/** L'errore in frasi: `reason` è il dettaglio in inglese che il backend dà agli sviluppatori. */
+export function toAdminError(err: unknown): AdminError {
+  if (!(err instanceof ApiError)) return { message: GENERIC, reason: err instanceof Error ? err.message : null, code: null, report: null }
+  const { reason, report } = err.details
+  return {
+    // Il rifiuto dei permessi arriva senza corpo: il messaggio comune direbbe "server non raggiungibile".
+    message: err.status === 403 ? tx('Questo account non ha i permessi di amministratore.') : err.message,
+    reason: typeof reason === 'string' ? reason : null,
+    code: err.code,
+    report: report && typeof report === 'object' ? (report as DraftReport) : null,
+  }
+}
+
+// ---------- Il catalogo come lo mostra il backoffice ----------
+export type Catalogue = { exported: CatalogueExport; sets: SetView[]; packs: PackView[]; draft: DraftDetail | null }
+
+export async function loadCatalogue(): Promise<Catalogue> {
+  const [exported, sets, packs, draft] = await Promise.all([
+    getExport(),
+    call<SetView[]>('GET', '/sets'),
+    call<PackView[]>('GET', '/pack-types'),
+    getOpenDraft(),
+  ])
+  return { exported, sets, packs, draft }
+}
+
+export type TextEntry = { name: string; extra: string } // extra: testo di colore della carta o descrizione del set
+export type CardRow = {
+  code: string
+  card: EngineCard // quella in bozza, se c'è, altrimenti quella pubblicata
+  published: EngineCard | null
+  inDraft: boolean
+  faction: BackendFaction
+  texts: Record<string, TextEntry>
+  sets: string[]
+}
+
+export const SUBFACTIONS: Record<BackendFaction, string[]> = {
+  RESISTENZA_UMANA: ['ADATTATI', 'SPEZZASIGILLI', 'PORTANOME', 'SEGNATERRA'],
+  POTENZE_ARTIFICIALI: ['SEKTAC', 'MEROZYN', 'EFFRIX', 'YLMOR'],
+}
+export const FACTIONS = Object.keys(SUBFACTIONS) as BackendFaction[]
+
+export const factionOf = (c: EngineCard): BackendFaction =>
+  c.faction ?? (SUBFACTIONS.POTENZE_ARTIFICIALI.includes(c.subfaction ?? '') ? 'POTENZE_ARTIFICIALI' : 'RESISTENZA_UMANA')
+
+export const draftItems = (cat: Catalogue, type: ItemType) => cat.draft?.items.filter((i) => i.type === type) ?? []
+export const draftItem = (cat: Catalogue, type: ItemType, key: string) => draftItems(cat, type).find((i) => i.key === key) ?? null
+
+const str = (v: unknown) => (typeof v === 'string' ? v : '')
+
+/** I testi di una carta o di un set in ogni lingua. Quelli pubblicati vincono: la bozza scrive solo ciò che manca. */
+export function textsOf(cat: Catalogue, kind: TextKind, code: string): Record<string, TextEntry> {
+  const extra = kind === 'CARD' ? 'flavour' : 'description'
+  const out: Record<string, TextEntry> = {}
+  for (const { payload: p } of draftItems(cat, 'TEXT')) {
+    if (p.kind === kind && p.code === code) out[str(p.locale)] = { name: str(p.name), extra: str(p[extra]) }
+  }
+  for (const [locale, table] of Object.entries(cat.exported.texts)) {
+    const prefix = `${kind.toLowerCase()}.${code}.`
+    if (table[`${prefix}name`]) out[locale] = { name: table[`${prefix}name`], extra: table[prefix + extra] ?? '' }
+  }
+  return out
+}
+
+export function cardRows(cat: Catalogue): CardRow[] {
+  const published = new Map(cat.exported.cards.map((c) => [c.id, c]))
+  const drafted = new Map(draftItems(cat, 'CARD').map((i) => [i.key, i.payload as unknown as EngineCard]))
+  return [...new Set([...published.keys(), ...drafted.keys()])].sort((a, b) => a.localeCompare(b, undefined, { numeric: true })).map((code) => {
+    const live = published.get(code) ?? null
+    const card = drafted.get(code) ?? live!
+    return {
+      code,
+      card,
+      published: live,
+      inDraft: drafted.has(code),
+      faction: factionOf(card),
+      texts: textsOf(cat, 'CARD', code),
+      sets: live?.sets ?? card.sets ?? [],
+    }
+  })
+}
+
+export type SetRow = { code: string; live: SetView | null; status: SetStatus; releaseDate: string | null; closeDate: string | null; texts: Record<string, TextEntry> }
+
+/** I set del database e quelli nuovi, ancora solo in bozza. */
+export function setRows(cat: Catalogue): SetRow[] {
+  const live: SetRow[] = cat.sets.map((s) => ({ code: s.code, live: s, status: s.status, releaseDate: s.releaseDate, closeDate: s.closeDate, texts: textsOf(cat, 'SET', s.code) }))
+  const known = new Set(cat.sets.map((s) => s.code))
+  const drafted: SetRow[] = draftItems(cat, 'SET')
+    .filter((i) => !known.has(i.key))
+    .map(({ key, payload: p }) => ({
+      code: key,
+      live: null,
+      status: (str(p.status) || 'BOZZA') as SetStatus,
+      releaseDate: str(p.release_date) || null,
+      closeDate: str(p.close_date) || null,
+      texts: textsOf(cat, 'SET', key),
+    }))
+  return [...live, ...drafted]
+}
+
+export type PackRow = { code: string; live: boolean; body: PackBody }
+
+export function packRows(cat: Catalogue): PackRow[] {
+  const known = new Set(cat.packs.map((p) => p.code))
+  return [
+    ...cat.packs.map((p) => ({ code: p.code, live: true, body: { set: p.set, price: p.price, slots: p.slots, support_slots: p.supportSlots, featured: p.featured } })),
+    ...draftItems(cat, 'PACK_TYPE')
+      .filter((i) => !known.has(i.key))
+      .map(({ key, payload }) => {
+        const p = payload as Partial<PackBody>
+        return {
+          code: key,
+          live: false,
+          body: {
+            set: p.set ?? '',
+            price: p.price ?? 0,
+            slots: { TIER_1: 0, TIER_2: 0, TIER_3: 0, TIER_4: 0, ...p.slots },
+            support_slots: p.support_slots ?? 0,
+            featured: p.featured ?? false,
+          },
+        }
+      }),
+  ]
+}
+
+/** Il nome nella lingua del sito, poi in italiano (che ogni testo ha), altrimenti il codice. */
+export const nameOf = (texts: Record<string, TextEntry>, code: string) => (texts[getLang()] ?? texts.it)?.name || code
+
+/** Per disegnare la carta come la vede il giocatore. */
+export function toGameCard(row: CardRow, card: EngineCard): GameCard {
+  const own = row.texts[getLang()]
+  const text = own ?? row.texts.it
+  return {
+    cardId: row.code,
+    code: row.code,
+    faction: toFaction(row.faction),
+    kind: card.kind,
+    name: text?.name || row.code,
+    subfaction: card.subfaction ?? null,
+    suit: card.suit ?? null,
+    rank: card.rank ?? null,
+    atk: card.atk ?? null,
+    def: card.def ?? null,
+    slot: row.code,
+    flavour: text?.extra || null,
+    textLocale: own ? getLang() : 'it',
+    sets: [],
+    abilities: abilityTexts(card.abilities, card.kind),
+  }
+}
+
+/** La bozza aperta, o una nuova se non ce n'è. Se un altro amministratore l'ha appena aperta, si usa quella. */
+export async function ensureDraft(): Promise<string> {
+  const open = await getOpenDraft()
+  if (open) return open.draft.id
+  try {
+    return (await openDraft('')).id
+  } catch (err) {
+    const other = err instanceof ApiError && err.code === 'catalogue.draft_open_exists' ? await getOpenDraft() : null
+    if (!other) throw err
+    return other.draft.id
+  }
+}
+
+/** Scarica un oggetto come file JSON. */
+export function downloadJson(name: string, value: unknown) {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(value, null, 2)], { type: 'application/json' }))
+  const a = document.createElement('a')
+  a.href = url
+  a.download = name
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
