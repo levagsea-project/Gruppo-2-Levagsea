@@ -94,9 +94,31 @@ Il file `.env` non va su git; `.env.example` sì.
 | `/accedi` | `src/routes/accedi.tsx` | landing con la finestra di accesso, `noindex` |
 | `/registrati` | `src/routes/registrati.tsx` | landing con la finestra di registrazione, `noindex` |
 | `/app/*` | `src/routes/app.tsx` | area di gioco; senza sessione rimanda a `/accedi` |
+| `/backoffice/accedi` | `src/routes/backoffice-accedi.tsx` | accesso degli amministratori, `noindex`, non collegato dal sito |
+| `/backoffice/*` | `src/routes/backoffice.tsx` | gestione del gioco, solo account `ADMIN` (vedi [Backoffice](#backoffice)) |
 
 Gli indirizzi sono in `src/routes.ts`. L'area di gioco per ora cambia schermata con lo stato interno di `App.tsx`
 (home, mazzi, nuovo mazzo): le singole schermate non hanno ancora un loro indirizzo.
+
+## Backoffice
+
+Su `/backoffice`, solo con il backend vero e un account `ADMIN` (la modalità demo non vale). Usa `/admin/catalogue/**` e `/v1/simulate`:
+carte, testi, set, pacchetti, bozza con controllo e pubblicazione, importazione ed esportazione, simulazione di una partita.
+
+Il backend non ha un modo per creare un amministratore. Sul database Docker locale: registra un account **nuovo** da `/registrati`
+(con 0 crediti: un amministratore non può averne), poi
+
+```bash
+docker exec quorma-postgres psql -U quorma -d quorma -c "UPDATE users SET role = 'ADMIN' WHERE username = 'NOME'"
+```
+
+e accedi da `/backoffice/accedi`. Da quel momento l'account non può più giocare.
+
+L'accesso è separato da quello del gioco (`lib/adminAuth.ts`): stesso `POST /auth/login`, ma accetta solo account `ADMIN`, ha una sessione
+propria che finisce chiudendo la scheda, e nello stesso browser si può restare dentro anche come giocatore. `/accedi` rifiuta gli `ADMIN`.
+
+Codice: `components/backoffice/`, chiamate in `lib/admin.ts`, menu in `data/backoffice.ts`, stile in `styles/backoffice.css`, testi inglesi
+in `data/enBackoffice.ts`. **Sezione nuova:** una voce in `SECTIONS` (`data/backoffice.ts`) e la sua pagina nello `switch` di `BackofficeApp.tsx`.
 
 ## Struttura
 
