@@ -2,7 +2,7 @@
 
 Digital, deterministic collectible card game. Two factions (Resistenza Umana, Potenze Artificiali), eight subfactions, four suits. Players make **no decisions during a match**: same decks + same seed = same match (Regola d'Oro 0).
 
-This repo covers the Software team's perimeter (data, engine, backend) plus the project docs. The frontend belongs to the Web team and talks to the backend only through the Swagger/OpenAPI contract.
+This repo covers the Software team's perimeter (data, engine, backend, and the `assistants/` side project) plus the project docs. The frontend belongs to the Web team and talks to the backend only through the Swagger/OpenAPI contract.
 
 ## Repo map
 
@@ -12,6 +12,7 @@ This repo covers the Software team's perimeter (data, engine, backend) plus the 
 | `game-engine/` | Pure Java 25 deterministic simulation core. **No Spring** (enforced in its pom). Tested with plain JUnit | `game-engine/AGENTS.md` |
 | `engine-service/` | Spring Boot 4.1.x HTTP wrapper around `game-engine`, runs in a Docker container (port 8081) | `engine-service/AGENTS.md` |
 | `backend/` | Spring Boot API, PostgreSQL, economy, decks, trades, replays, telemetry | `backend/AGENTS.md` |
+| `assistants/` | A separate, removable Python service (package `lorekeeper`): an archivist over the lore vault and l'Arbitro over the rules and the game text, plus a bring-your-own-key chat page in `web/`. Builds its rules pack from the backend's public endpoints; no other module depends on it | `assistants/AGENTS.md` |
 | `docs/` | Ruleset, lore, architecture proposal, decisions, known issues | `docs/AGENTS.md` |
 
 Working in a subfolder? Its `AGENTS.md` adds to this file. `CLAUDE.md` files only import the matching `AGENTS.md` (`@AGENTS.md`) so Claude Code and other agents read the same text.
@@ -38,7 +39,7 @@ Every text file uses **LF**, on every OS, including Windows checkouts. `.gitattr
 
 ## Language
 
-Game text, card names, lore and faction names are **Italian**, spelled exactly as in the ruleset (SEKTAC, MEROZYN, EFFRIX, YLMOR, Adattati, Spezzasigilli, Portanome, Segnaterra). Code, identifiers, JSON keys, commit messages and agent guides are **English**.
+Game text, card names, lore and faction names are **Italian**, spelled exactly as in the ruleset (SEKTAC, MEROZYN, EFFRIX, YLMOR, Adattati, Spezzasigilli, Portanome, Segnaterra). Code, identifiers, JSON keys and agent guides are **English**. Commit messages are **Italian**.
 
 ## Commands
 
@@ -59,7 +60,7 @@ Maven is multi-module from the root `pom.xml` (`game-engine`, `engine-service`, 
 1. Read the `AGENTS.md` of the folder you work in.
 2. Check `docs/KNOWN-ISSUES.md` and `data/balance.json` → `open_decisions` before touching related mechanics.
 3. If the rules are ambiguous, **do not guess**: add an entry to `docs/KNOWN-ISSUES.md` and ask.
-4. After a design change, add an entry to `docs/DECISIONS.md` and run `make validate`.
+4. After a design change, add an entry to `docs/DECISIONS.md` (one row per decision, not per step) and a line to `docs/rules/CHANGELOG.md` when rules, data or engine behaviour changed, and run `make validate`. Balance passes are also told, step by step, in `balance-changelog/` at the git root.
 5. Do not edit `docs/pdf/`.
 6. Git tags always carry a prefix: `engine-…` and `ruleset-…` for versions (`docs/rules/VERSIONING.md`), `sal-…` for course milestones (the existing `v0.1.0-alpha-SAL` stays as it is).
 
