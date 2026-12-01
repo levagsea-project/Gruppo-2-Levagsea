@@ -1,15 +1,16 @@
 // Testi della landing. Fonti: regolamento v1.0-alpha e dossier lore v2.0
 // (QUORMA-backend-engine/docs). Per cambiare un testo della pagina basta modificarlo qui.
+import { txAll } from '../lib/i18n'
 
 // Voci del menu in alto: portano alle sezioni della pagina.
-export const sections = [
+export const sections = txAll([
   { id: 'il-gioco', label: 'Il gioco' },
   { id: 'come-si-gioca', label: 'Come si gioca' },
   { id: 'fazioni', label: 'Fazioni' },
   { id: 'faq', label: 'FAQ' },
-]
+])
 
-export const features = [
+export const features = txAll([
   {
     title: 'Partite deterministiche',
     text: 'Nessuna decisione durante la partita: le scelte le fai prima, quando componi le tue 32 carte.',
@@ -22,9 +23,9 @@ export const features = [
     title: 'Due fazioni',
     text: 'Resistenza Umana o Potenze Artificiali: otto sottofazioni, quattro semi e cicli di vantaggio da sfruttare.',
   },
-]
+])
 
-export const steps = [
+export const steps = txAll([
   {
     title: 'Costruisci il mazzo',
     text: 'Ogni mazzo ha 32 carte di una sola fazione: creature, magie ed equipaggiamenti. Al massimo una creatura per ogni rango e seme.',
@@ -41,11 +42,11 @@ export const steps = [
     title: 'Traboccamento',
     text: "Il danno in eccesso trabocca sull'avversario, moltiplicato dalla mano. Vince chi porta la vita avversaria a zero o lo lascia senza creature.",
   },
-]
+])
 
 export type Subfaction = { name: string; short: string; color: string; deep: string }
 
-export const factions = [
+export const factions = txAll([
   {
     name: 'Resistenza Umana',
     image: '/images/sfondi/fazione-umana.webp',
@@ -70,22 +71,22 @@ export const factions = [
       { name: 'YLMOR', short: 'YL', color: '#4FD1B0', deep: '#0C1917' },
     ] as Subfaction[],
   },
-]
+])
 
-export const suits = [
+export const suits = txAll([
   { id: 'vincolo', name: 'Vincolo', text: 'Connessioni che si sostengono: premia vicinanza e collaborazione fra creature.' },
   { id: 'frattura', name: 'Frattura', text: 'Pressione offensiva: potenzia gli attacchi e il danno che trabocca.' },
   { id: 'spira', name: 'Spira', text: 'Trasformazione: rafforza le Evoluzioni delle creature.' },
   { id: 'vestigio', name: 'Vestigio', text: 'Eredità e permanenza: recuperare, resistere e rinviare una distruzione.' },
-]
+])
 
 // I due cicli delle dottrine: ogni sottofazione è forte contro la successiva.
-export const cycles = [
+export const cycles = txAll([
   { name: "Ciclo dell'Identità", order: ['Adattati', 'MEROZYN', 'Portanome', 'EFFRIX'] },
   { name: 'Ciclo del Mondo', order: ['Spezzasigilli', 'SEKTAC', 'Segnaterra', 'YLMOR'] },
-]
+])
 
-export const faq = [
+export const faq = txAll([
   {
     q: 'Durante la partita devo prendere decisioni?',
     a: 'No. In QUORMA la partita si svolge da sola ed è completamente deterministica: a parità di mazzi e di mescolamento finisce sempre allo stesso modo. Le tue scelte sono tutte nel mazzo.',
@@ -100,10 +101,10 @@ export const faq = [
   },
   {
     q: 'Come ottengo nuove carte?',
-    a: 'QUORMA è un gioco di carte collezionabili esclusivamente digitale: le carte si raccolgono aprendo le buste e scambiandole con gli altri giocatori.',
+    a: 'QUORMA è un gioco di carte collezionabili esclusivamente digitale: le carte si raccolgono aprendo i pacchetti e scambiandole con gli altri giocatori.',
   },
   {
     q: 'Cosa sono i semi?',
     a: 'Vincolo, Frattura, Spira e Vestigio sono condivisi da entrambe le fazioni. Con tre o più creature dello stesso seme in campo si attiva una sinergia.',
   },
-]
+])

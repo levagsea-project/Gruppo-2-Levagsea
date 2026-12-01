@@ -1,12 +1,13 @@
 import type { NewsItem } from '../../data/news'
 import InfoCard, { CardButton } from './InfoCard'
+import { tx, locale } from '../../lib/i18n'
 
 const MAX_ITEMS = 3 // nella Home bastano le ultime tre: le altre andranno nella pagina News
 
-// Data all'italiana: "19 novembre 2026". Se la data non è valida si mostra com'è.
+// Data per esteso: "19 novembre 2026", "November 19, 2026". Se la data non è valida si mostra com'è.
 function formatDate(iso: string) {
   const d = new Date(iso)
-  return Number.isNaN(d.getTime()) ? iso : new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'long', year: 'numeric' }).format(d)
+  return Number.isNaN(d.getTime()) ? iso : new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'long', year: 'numeric' }).format(d)
 }
 
 type Props = {
@@ -22,12 +23,12 @@ export default function NewsCard({ items, onOpenAll }: Props) {
   return (
     <InfoCard
       seed="vestigio"
-      title="News"
-      meta={empty ? 'Nessuna' : formatDate(latest[0].date)}
-      lead={empty ? 'Ancora nessuna news' : 'Novità del gioco'}
+      title={tx('News')}
+      meta={empty ? tx('Nessuna') : formatDate(latest[0].date)}
+      lead={empty ? tx('Ancora nessuna news') : tx('Novità del gioco')}
     >
       {empty ? (
-        <p className="info-card-body">Qui troverai aggiornamenti, nuove carte e comunicazioni sul gioco.</p>
+        <p className="info-card-body">{tx('Qui troverai aggiornamenti, nuove carte e comunicazioni sul gioco.')}</p>
       ) : (
         <ul className="news">
           {latest.map((n) => (
@@ -39,7 +40,7 @@ export default function NewsCard({ items, onOpenAll }: Props) {
           ))}
         </ul>
       )}
-      {onOpenAll && <CardButton onClick={onOpenAll}>Tutte le news</CardButton>}
+      {onOpenAll && <CardButton onClick={onOpenAll}>{tx('Tutte le news')}</CardButton>}
     </InfoCard>
   )
 }

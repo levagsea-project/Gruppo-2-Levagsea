@@ -50,5 +50,9 @@ export function useDecks() {
     setDecks((old) => old.filter((d) => d.id !== id))
   }
 
-  return { decks, state, error, reload, selected, setSelectedId, deleteDeck }
+  // Dopo che il backend ha accettato: un solo mazzo di difesa per fazione. Senza rileggere la lista, così nulla lampeggia.
+  const markDefense = (id: string, faction: Deck['faction']) =>
+    setDecks((old) => old.map((d) => (d.faction === faction ? { ...d, defense: d.id === id } : d)))
+
+  return { decks, state, error, reload, selected, setSelectedId, deleteDeck, markDefense }
 }

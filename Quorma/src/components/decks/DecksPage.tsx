@@ -4,6 +4,7 @@ import CurrencyBar from '../layout/CurrencyBar'
 import PageTitle from '../layout/PageTitle'
 import DeckGrid from './DeckGrid'
 import DeckDetails from './DeckDetails'
+import { tx } from '../../lib/i18n'
 
 type Props = {
   decks: Deck[]
@@ -20,7 +21,7 @@ type Props = {
   onPlay: () => void
 }
 
-// Pagina Mazzi, dal design "Pagina-Mazzi": titolo + griglia a sinistra, dettagli a destra.
+// Pagina Mazzi, dal design "Pagina-Mazzi": titolo con il numero di mazzi, scatole a sinistra, dettagli a destra.
 // Larghezze (styles/decks.css): pannello 290px sotto i 1280, 330px fino a 1599, 360px oltre; le colonne di carte
 // si adattano allo spazio. La pagina scorre se i mazzi non ci stanno, il pannello resta fermo.
 export default function DecksPage({ decks, state, error, onRetry, selected, onSelect, onEdit, onDuplicate, onDelete, onSetDefense, onNewDeck, onPlay }: Props) {
@@ -29,28 +30,22 @@ export default function DecksPage({ decks, state, error, onRetry, selected, onSe
   return (
     <main className="page decks-page">
       <CurrencyBar />
-      <PageTitle title="MAZZI" subtitle="I TUOI MAZZI" />
+      <PageTitle title={tx('MAZZI')} subtitle={state === 'ready' ? (decks.length === 1 ? tx('1 mazzo') : tx('{0} mazzi', decks.length)) : tx('I tuoi mazzi')} />
 
       <div className="decks-body">
-        <section className="decks-lista" aria-labelledby="i-tuoi-mazzi">
-          <div className="q-marker">
-            <h2 id="i-tuoi-mazzi" className="q-marker__title">I tuoi mazzi</h2>
-            <span className="q-marker__line" aria-hidden="true" />
-            <span className="decks-conta">{state === 'ready' ? `${decks.length} ${decks.length === 1 ? 'mazzo' : 'mazzi'}` : ''}</span>
-          </div>
+        <section className="decks-lista" aria-label={tx('I tuoi mazzi')}>
 
           <div aria-live="polite">
-            {state === 'loading' && <p className="decks-avviso">Caricamento dei mazzi…</p>}
+            {state === 'loading' && <p className="decks-avviso">{tx('Caricamento dei mazzi…')}</p>}
             {state === 'error' && (
               <p className="decks-avviso decks-avviso--errore" role="alert">
-                {error || 'Impossibile caricare i mazzi.'}
-                <button type="button" onClick={onRetry}>Riprova</button>
+                {error || tx('Impossibile caricare i mazzi.')}
+                <button type="button" onClick={onRetry}>{tx('Riprova')}</button>
               </p>
             )}
             {state === 'ready' && outdated > 0 && (
               <p className="decks-avviso decks-avviso--errore">
-                {outdated === 1 ? 'Un mazzo è obsoleto' : `${outdated} mazzi sono obsoleti`}: il pool di carte è
-                cambiato, modificali per usarli di nuovo.
+                {tx('{0}: il pool di carte è cambiato, modificali per usarli di nuovo.', outdated === 1 ? tx('Un mazzo è obsoleto') : tx('{0} mazzi sono obsoleti', outdated))}
               </p>
             )}
           </div>
@@ -63,7 +58,7 @@ export default function DecksPage({ decks, state, error, onRetry, selected, onSe
           />
         </section>
 
-        <DeckDetails deck={selected} onPlay={onPlay} onEdit={onEdit} onDuplicate={onDuplicate} onDelete={onDelete} onSetDefense={onSetDefense} />
+        <DeckDetails deck={selected} decks={decks} onPlay={onPlay} onEdit={onEdit} onDuplicate={onDuplicate} onDelete={onDelete} onSetDefense={onSetDefense} />
       </div>
     </main>
   )

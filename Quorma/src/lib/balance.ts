@@ -2,13 +2,14 @@
 // così non può sopravvivere a un saldo cambiato altrove. null = non ancora letto, oppure lettura non riuscita.
 import { useEffect, useSyncExternalStore } from 'react'
 import { authedRequest, getSession, isDemoSession } from './auth'
+import { getLang } from './i18n'
 
 const listeners = new Set<() => void>()
 let known: { username: string; credits: number } | null = null
 let version = 0 // cresce a ogni saldo ricevuto: una lettura partita prima non può sovrascriverne uno più recente
 
-/** "4.800": in italiano toLocaleString non separa le migliaia sotto 10.000, il design sì. */
-export const formatCredits = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+/** "4.800" ("4,800" in inglese): in italiano toLocaleString non separa le migliaia sotto 10.000, il design sì. */
+export const formatCredits = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, getLang() === 'it' ? '.' : ',')
 
 const read = () => {
   const username = getSession()?.username

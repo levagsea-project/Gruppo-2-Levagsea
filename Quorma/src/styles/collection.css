@@ -64,7 +64,15 @@
 .coll-dettaglio__testa { display: flex; align-items: center; justify-content: space-between; }
 .coll-dettaglio__testa .q-elenco__titolo { margin: 0; }
 .coll-chiudi { display: none; min-height: 44px; padding: 0 4px; cursor: pointer; font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--petrol-300); }
-.coll-giro { width: min(100%, 300px); aspect-ratio: 2 / 3; align-self: center; }
+.coll-giro { width: 100%; aspect-ratio: 2 / 3; }
+.coll-scelta { position: relative; width: min(100%, 300px); align-self: center; }
+.coll-lente { position: absolute; top: 11%; right: 6%; z-index: 2; display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; border: 0; cursor: zoom-in;
+  color: #EEF4F5; background: rgba(8,16,20,.85); box-shadow: inset 0 0 0 1px rgba(213,225,229,.45); transition: color .15s ease, background-color .15s ease; }
+.coll-lente::before { content: ""; position: absolute; inset: -5px; } /* area di tocco */
+.coll-lente:hover { color: var(--ground-950); background: #D5E1E5; }
+.coll-lente:focus-visible { outline: 2px solid var(--petrol-300); outline-offset: 2px; }
+/* la carta ingrandita prende quasi tutta l'altezza: la lore si legge anche sui portatili */
+.coll-zoom { width: min(88vw, calc((100dvh - 110px) * 2 / 3), 520px); filter: drop-shadow(0 18px 40px rgba(0,0,0,.6)); }
 /* gli effetti per esteso, sotto la carta (anche nella carta ingrandita dell'editor) */
 .q-effetti { display: flex; flex-direction: column; gap: 6px; }
 .q-effetti__titolo { margin: 0; font-family: var(--font-sans); font-size: 11px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--steel-300); }
@@ -140,6 +148,23 @@
 .open-conte { display: flex; gap: 28px; }
 .open-bottoni { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
 
+/* Più buste insieme: una riga per busta con la sua etichetta, carte più piccole, azioni ferme in fondo */
+.open-buste { display: flex; flex-direction: column; }
+.open-page--multi .open-buste { gap: 22px; }
+.open-page--multi .open-busta { display: flex; flex-direction: column; align-items: center; gap: 10px; scroll-margin: 24px 0 120px; }
+.open-page--multi .open-busta + .open-busta { padding-top: 20px; border-top: 2px solid rgba(213,225,229,.1); }
+.open-busta__testa { display: flex; align-items: baseline; gap: 14px; width: 100%; max-width: calc(var(--n, 5) * 176px); margin: 0; font-family: var(--font-display); font-size: 14px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--silver-100); }
+.open-busta__nuove { font-family: var(--font-sans); font-size: 11px; font-weight: 600; letter-spacing: .2em; color: var(--ember-500); }
+.open-page--multi .open-carte { grid-template-columns: repeat(var(--n, 5), minmax(0, 160px)); gap: 16px; width: 100%; padding-top: 0; }
+.open-page--multi .b-nota { height: 14px; margin-top: 6px; font-size: 10px; }
+/* da tablet in su la pagina non scorre: scorrono solo le righe, e la barra con conteggi e pulsanti resta sotto, separata */
+@media (min-width: 768px) {
+  .page.open-page--multi { overflow: hidden; }
+  .open-page--multi .open-buste { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin: 0 -10px; padding: 8px 10px 16px; /* spazio per il sollevamento e l'alone delle carte */
+    scrollbar-width: thin; scrollbar-color: rgba(213,225,229,.3) transparent; scrollbar-gutter: stable both-edges; }
+  .open-page--multi .open-azioni { flex: none; margin-top: 0; padding-top: 14px; border-top: 2px solid rgba(213,225,229,.12); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .q-giro__dentro, .g-cella { transition: none; }
 }
@@ -157,6 +182,7 @@
   .coll-corpo { grid-template-columns: minmax(0, 1fr); }
   .coll-dettaglio { position: static; }
   .open-carte { grid-template-columns: repeat(3, minmax(0, 190px)); }
+  .open-page--multi .open-carte { grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); gap: 10px; }
 }
 
 /* ---------- Negozio su desktop: tutto in una schermata, senza scorrere ----------
@@ -184,6 +210,11 @@
 .shop-busta__corpo { position: relative; display: block; height: var(--busta-h); aspect-ratio: 5 / 7; overflow: hidden; background-color: var(--ground-950); background-repeat: no-repeat; background-size: cover;
   -webkit-mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / calc(2 * var(--dente)) 51% repeat-x, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--dente)) 51% repeat-x;
   mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / calc(2 * var(--dente)) 51% repeat-x, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--dente)) 51% repeat-x; }
+/* vignetta sopra l'illustrazione: scura in alto, dove sta il logo argentato, e leggera sui bordi */
+.shop-busta__vignetta { position: absolute; z-index: 1; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse 95% 26% at 50% 7%, rgba(8,16,20,.82), rgba(8,16,20,.5) 55%, rgba(8,16,20,0)),
+    linear-gradient(180deg, rgba(8,16,20,.6), rgba(8,16,20,0) 32%),
+    radial-gradient(ellipse 80% 70% at 50% 50%, rgba(8,16,20,0) 55%, rgba(8,16,20,.55)); }
 /* le due fasce di chiusura, con le righe verticali della saldatura */
 .shop-busta__corpo::before, .shop-busta__corpo::after { content: ""; position: absolute; z-index: 2; left: 0; right: 0; height: var(--sigillo); background: repeating-linear-gradient(90deg, rgba(242,247,248,.3) 0 1px, rgba(8,16,20,.3) 1px 3px), linear-gradient(180deg, #5C707A, #26363D); }
 .shop-busta__corpo::before { top: 0; box-shadow: 0 1px 3px rgba(0,0,0,.7); }
@@ -192,6 +223,8 @@
 .shop-busta__tag { position: absolute; z-index: 1; left: 0; right: 0; top: calc(var(--sigillo) + 36px); font-size: 9.5px; font-style: normal; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--ember-200); text-shadow: 0 1px 4px #000; }
 .shop-busta__info { position: absolute; z-index: 1; left: 0; right: 0; bottom: var(--sigillo); display: flex; flex-direction: column; gap: 1px; padding: 26px 4px 7px; background: linear-gradient(0deg, rgba(8,16,20,.96) 30%, rgba(8,16,20,0)); }
 .shop-busta__info b { font-size: 11.5px; font-weight: 700; letter-spacing: .03em; color: #EEF4F5; }
+/* "Pacchetto da" va a capo sulle bustine piccole: lì basta "8 carte". Torna sul pacchetto grande della pagina Pacchetti (buste.css) */
+.shop-busta__da { display: none; }
 .shop-busta__info small { font-size: 10px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--petrol-300); }
 .shop-busta__nome { font-family: var(--font-display); font-size: 14px; line-height: 18px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #EEF4F5; }
 .pick.shop-busta[aria-checked="true"] .shop-busta__nome { color: var(--petrol-300); }
@@ -265,6 +298,36 @@
   .b-carta:not([aria-pressed="true"]):hover .q-giro__dentro { transform: none; }
 }
 
+/* ---------- Collezione su desktop: la pagina non scorre, scorrono solo le carte ----------
+   Titolo e pulsante (Buste da aprire / Vai alla Collezione) stanno sulla stessa riga; sotto, la griglia delle carte prende
+   l'altezza che resta e scorre al suo interno. Il dettaglio della carta si adatta all'altezza della finestra.
+   Telefono e tablet (sotto i 1280px) restano come prima. */
+.coll-testa { display: contents; }
+@media (min-width: 1280px) {
+  .page.coll-page { overflow: hidden; }
+  .coll-testa { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 28px; padding-right: 340px; } /* a destra ci sono le valute */
+  .coll-testa .coll-vai { margin-bottom: 4px; }
+
+  /* Carte: griglia che scorre, testata e pagine sempre visibili */
+  .coll-page .coll-corpo { flex: 1 1 auto; min-height: 0; grid-template-rows: minmax(0, 1fr); align-items: stretch; }
+  .coll-page .coll-carte { min-height: 0; }
+  .coll-page .coll-griglia { flex: 1 1 auto; min-height: 0; align-content: start; overflow-y: auto; margin: -6px -10px 0 -6px; padding: 6px 10px 10px 6px; /* spazio per il sollevamento e l'alone delle carte */
+    scrollbar-width: thin; scrollbar-color: rgba(213,225,229,.3) transparent; scrollbar-gutter: stable; }
+  .coll-page .coll-pagine { flex: none; }
+
+  /* Dettaglio: la carta si rimpicciolisce sugli schermi bassi; se proprio non basta, scorre solo la colonna */
+  .coll-page .coll-dettaglio { position: static; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(213,225,229,.3) transparent; }
+  .coll-page .coll-scelta { flex: none; width: min(100%, 300px, calc((100dvh - 520px) * 2 / 3)); min-width: 160px; }
+  .coll-page .coll-dettaglio > .q-btn { flex: none; align-self: flex-start; }
+
+  /* Pagina Buste (PacksPage, anche lei coll-page): stessa idea, scorrono solo le buste */
+  .coll-page .shop-corpo { flex: 1 1 auto; min-height: 0; grid-template-rows: minmax(0, 1fr); align-items: start; }
+  .coll-page .shop-articoli { display: flex; flex-direction: column; gap: 12px; height: 100%; min-height: 0; }
+  .coll-page .buste-griglia { flex: 1 1 auto; min-height: 0; align-content: start; overflow-y: auto; padding-right: 8px; scrollbar-width: thin; scrollbar-color: rgba(213,225,229,.3) transparent; }
+  .coll-page .shop-acquisto { max-height: 100%; min-height: 0; }
+  .coll-page .shop-acquisto > .q-tela__in { min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+}
+
 /* ---------- Telefono ---------- */
 @media (max-width: 767px) {
   .page.coll-page, .page.shop-page, .page.open-page { overflow: visible; gap: 16px; }
@@ -276,7 +339,8 @@
   .coll-dettaglio { display: none; }
   .coll-dettaglio--aperto { position: fixed; inset: 0 0 78px; z-index: 30; display: flex; padding: 16px; overflow-y: auto; background: #081014; }
   .coll-chiudi { display: block; }
-  .coll-giro { width: min(72vw, 280px); flex: none; }
+  .coll-scelta { width: min(72vw, 280px); flex: none; }
+  .coll-lente { width: 44px; height: 44px; }
 
   .shop-griglia { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding: 10px 8px 2px 0; }
   .shop-griglia .q-carta { --arte-h: 150px; }
@@ -337,4 +401,6 @@
   .open-conte { justify-content: space-between; }
   .open-bottoni { flex-direction: column; align-items: stretch; }
   .open-bottoni .q-btn { display: flex; }
+  /* su telefono righe da 3 carte, e scorre tutta la pagina come le altre */
+  .open-page--multi .open-carte { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 }

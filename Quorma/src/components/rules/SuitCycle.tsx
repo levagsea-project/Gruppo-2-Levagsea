@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react'
+import { tx } from '../../lib/i18n'
 
 type Node = { short: string; name: string; color: string }
 
@@ -14,7 +15,7 @@ const ARROWS = ['M70 52 Q110 30 150 52', 'M168 70 Q190 110 168 150', 'M150 168 Q
 // Ciclo di 4 sottofazioni: ognuna è forte contro la successiva.
 export default function SuitCycle({ nodes }: { nodes: Node[] }) {
   const names = nodes.map((n) => n.name)
-  const label = 'Ciclo: ' + names.map((n, i) => `${n} forte contro ${names[(i + 1) % names.length]}`).join(', ')
+  const label = tx('Ciclo: ') + names.map((n, i) => tx('{0} forte contro {1}', n, names[(i + 1) % names.length])).join(', ')
   const markerId = `freccia-${nodes[0].short}`
 
   return (

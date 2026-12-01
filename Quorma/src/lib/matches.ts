@@ -3,6 +3,7 @@ import { toFaction } from './cards'
 import { detailFromLog, getReplay, listSeries, resultFor, seriesScore, type SeriesResponse } from './series'
 import type { Game, GameDetail, Series } from '../data/profile'
 import type { FactionId } from '../types/deck'
+import { tx, txAll, locale } from './i18n'
 
 // Lo storico delle partite. La fonte è il backend (GET /matches): serie, partite ed esiti.
 // Nel browser (localStorage, uno per account) teniamo solo quello che il backend non restituisce nello storico:
@@ -71,7 +72,7 @@ export async function loadHistory(): Promise<{ list: SeriesResponse[]; complete:
   return { list, complete: false }
 }
 
-const MODES = { MATCHMAKING: 'Partita libera', ROOM: 'Stanza', CHALLENGE: 'Sfida' } as const
+const MODES = txAll({ MATCHMAKING: 'Partita libera', ROOM: 'Stanza', CHALLENGE: 'Sfida' } as const)
 
 /** Le serie del backend viste da me, con i dettagli e i nomi dei mazzi che il browser ricorda. */
 export function toSeriesList(list: SeriesResponse[]): Series[] {
@@ -126,9 +127,9 @@ const day = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).ge
 /** "Oggi, 18:40" · "Ieri, 22:12" · "12 nov, 20:47" */
 export function formatWhen(timestamp: number): string {
   const d = new Date(timestamp)
-  const time = d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })
+  const time = d.toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })
   const daysAgo = Math.round((day(new Date()) - day(d)) / 86_400_000)
-  if (daysAgo === 0) return `Oggi, ${time}`
-  if (daysAgo === 1) return `Ieri, ${time}`
-  return `${d.getDate()} ${d.toLocaleDateString('it-IT', { month: 'short' }).replace('.', '')}, ${time}`
+  if (daysAgo === 0) return tx('Oggi, {0}', time)
+  if (daysAgo === 1) return tx('Ieri, {0}', time)
+  return `${d.toLocaleDateString(locale(), { day: 'numeric', month: 'short' }).replace('.', '')}, ${time}`
 }

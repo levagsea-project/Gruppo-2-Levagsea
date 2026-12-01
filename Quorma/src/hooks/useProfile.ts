@@ -5,6 +5,7 @@ import { isDemoSession } from '../lib/auth'
 import { loadGameDetail, loadHistory, toSeriesList } from '../lib/matches'
 import type { SeriesResponse } from '../lib/series'
 import { computeOverview } from '../lib/stats'
+import { useLang } from '../lib/i18n'
 
 export type ProfileState = 'loading' | 'ready' | 'error'
 
@@ -43,8 +44,9 @@ export function useProfile() {
     }
   }, [attempt])
 
+  const lang = useLang() // le serie hanno testi già tradotti (modalità)
   // version tra le dipendenze: dopo un loadDetail le serie si rileggono con il nuovo dettaglio
-  const series = useMemo(() => toSeriesList(list), [list, version])
+  const series = useMemo(() => toSeriesList(list), [list, version, lang])
   const overview = useMemo(() => computeOverview(series), [series])
 
   const reload = useCallback(() => setAttempt((n) => n + 1), [])
