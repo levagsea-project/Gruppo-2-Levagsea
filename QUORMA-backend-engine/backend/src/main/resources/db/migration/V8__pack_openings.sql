@@ -1,6 +1,6 @@
 -- Pack types: one row per kind of pack. A pack type has exactly one set; its pool is the definitions of the active
 -- snapshot of the faction that belong to that set (card_set_cards). A pack type is on sale while its set is
--- IN_VENDITA. Price and slots are placeholders until balanced (pack-odds).
+-- IN_VENDITA.
 --   slots_tier_N : number of creatures of Tier N (1: ranks 2-6, 2: 7-10, 3: J/Q/K, 4: Ace); support_slots: extra cards
 --   that are a spell or an equipment (no Tier). A pack holds at least one card.
 CREATE TABLE pack_types
