@@ -12,9 +12,11 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
+@RequestMapping("/me/settings")
 @Tag(name = "Settings", description = "The player's own settings (sound, speed, accessibility, language), kept on the server so they follow the player to every device. Players only.")
 public class SettingsController {
 
@@ -24,7 +26,7 @@ public class SettingsController {
         this.settings = settings;
     }
 
-    @GetMapping("/me/settings")
+    @GetMapping
     @Operation(operationId = "getMySettings", summary = "My settings",
             description = "The saved settings, or the defaults for a player who never saved (music 70, effects 80, not muted, speed `NORMAL`, battle speed 1, hands shown, no confirmation, no reduced motion, no high contrast, language `en`).")
     @ApiResponse(responseCode = "200", description = "The settings.",
@@ -33,7 +35,7 @@ public class SettingsController {
         return settings.get(UUID.fromString(jwt.getSubject()));
     }
 
-    @PutMapping("/me/settings")
+    @PutMapping
     @Operation(operationId = "updateMySettings", summary = "Save my settings",
             description = "Replaces every field and answers with what was stored: send the whole object. `music` and `effects` 0 to 100, `speed` `SLOW`, `NORMAL` or `FAST`, `battleSpeed` 1 to 4, `language` `it` or `en`.")
     @ApiResponse(responseCode = "200", description = "The stored settings.",
