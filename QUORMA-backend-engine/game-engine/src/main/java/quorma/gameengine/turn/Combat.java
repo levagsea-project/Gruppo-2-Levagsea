@@ -98,7 +98,7 @@ final class Combat {
         }
         g.cycle = 0;
         g.phase("Fine del combattimento", log);
-        g.expire(Lasting.END_OF_COMBAT);
+        g.expire(Lasting.END_OF_COMBAT, log);
     }
 
     /**

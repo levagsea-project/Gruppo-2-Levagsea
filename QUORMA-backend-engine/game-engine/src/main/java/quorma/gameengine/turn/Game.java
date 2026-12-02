@@ -9,11 +9,13 @@ import java.util.OptionalInt;
 import quorma.gameengine.data.Ruleset;
 import quorma.gameengine.effects.AbilityBinder;
 import quorma.gameengine.effects.BoundExpansion;
+import quorma.gameengine.effects.DefEffect;
 import quorma.gameengine.effects.Effect;
 import quorma.gameengine.effects.EffectContext;
 import quorma.gameengine.effects.EffectStack;
 import quorma.gameengine.effects.Effects;
 import quorma.gameengine.effects.Followups;
+import quorma.gameengine.effects.NoBonusEffect;
 import quorma.gameengine.effects.Outcome;
 import quorma.gameengine.effects.PlayerEffect;
 import quorma.gameengine.effects.PlayerEffectContext;
@@ -197,6 +199,10 @@ final class Game implements EffectStack.Hooks, EffectContext, PlayerEffectContex
                 triggers.fire(after.events(), stack);
             }
         }
+        List<GameEvent> confined = stripConfined(log);
+        if (!confined.isEmpty()) {
+            triggers.fire(confined, stack);
+        }
     }
 
     // ================================================================ effects on a creature
@@ -278,15 +284,68 @@ final class Game implements EffectStack.Hooks, EffectContext, PlayerEffectContex
 
     // ================================================================ durations
 
-    /** Ends what lasts until {@code moment} ({@link Lasting}) on every creature and spell aura. */
-    void expire(String moment) {
-        for (Side side : Side.values()) {
+    /**
+     * Ends what lasts until {@code moment} ({@link Lasting}) on every creature and spell aura. A creature whose DEF
+     * bonus ended loses that DEF ({@code def_bonus_lost}); at 0 or less it is destroyed by effect unless a T20
+     * replacement saves it, and the destruction triggers resolve (ruleset 4.2.6). Then a Confine that applies again
+     * (a removal that ended) strips what it now reaches.
+     */
+    void expire(String moment, List<MatchEvent> log) {
+        Followups after = new Followups();
+        for (Side side : board().prioritySides()) {
             PlayerState p = state.player(side);
             p.expireAuras(moment, turn());
             for (Creature c : p.creatures()) {
-                c.expire(moment, turn());
+                if (c.destroyed()) {
+                    c.expire(moment, turn());
+                    continue;
+                }
+                int before = c.expire(moment, turn());
+                if (before >= 0) {
+                    after.logs().add(new MatchEvent.DefBonusLost(side, c.lane(), c.card().id(),
+                            MatchEvent.DefBonusLost.EXPIRED, null, before, c.currentDef()));
+                    destruction.defDropped(side, c, null, null, after);
+                }
             }
         }
+        log.addAll(after.logs());
+        fireAndResolve(after.events(), log);
+        enforceConfine(log);
+    }
+
+    /**
+     * E61 (Confine): a creature a Confine reaches loses every DEF bonus it has, for good ({@code def_bonus_lost});
+     * at 0 or less it is destroyed by effect unless a T20 replacement saves it. Bonuses given while it is reached
+     * never apply ({@link DefEffect}), so this runs where a reach can start: a placement, an effect resolved, a spell
+     * cast, durations that ended. Returns the destruction events, for the caller to fire.
+     */
+    List<GameEvent> stripConfined(List<MatchEvent> log) {
+        Board b = board();
+        Followups after = new Followups();
+        for (Side side : b.prioritySides()) {
+            for (Creature c : state.player(side).creatures()) {
+                if (c.destroyed() || !c.hasDefBonuses()) {
+                    continue;
+                }
+                List<Board.Active> confine = b.reaching(NoBonusEffect.ID, c, Board.Ctx.NONE);
+                if (confine.isEmpty()) {
+                    continue;
+                }
+                Board.Active by = confine.get(0);
+                int before = c.currentDef();
+                c.stripDefBonuses();
+                after.logs().add(new MatchEvent.DefBonusLost(side, c.lane(), c.card().id(),
+                        MatchEvent.DefBonusLost.CONFINE, by.e().abilityId(), before, c.currentDef()));
+                destruction.defDropped(side, c, null, null, after);
+            }
+        }
+        log.addAll(after.logs());
+        return after.events();
+    }
+
+    /** {@link #stripConfined}, then the destruction triggers it set off, resolved. */
+    void enforceConfine(List<MatchEvent> log) {
+        fireAndResolve(stripConfined(log), log);
     }
 
     // ================================================================ Refill: draws, spells, equipment
@@ -359,6 +418,7 @@ final class Game implements EffectStack.Hooks, EffectContext, PlayerEffectContex
             equip(side, equipment, creature, log);
             player.discard().add(equipment);
         }
+        enforceConfine(log);
     }
 
     /**
@@ -406,7 +466,9 @@ final class Game implements EffectStack.Hooks, EffectContext, PlayerEffectContex
         for (BoundExpansion e : binder.bindLasting(card)) {
             if ("T0".equals(e.triggerId()) && Effects.find(e.effectId()).map(Effect::appliedOnceWhenStatic).orElse(false)) {
                 BoundExpansion now = e.asImmediate(TargetIds.REPLACEMENT, Lasting.PERMANENT);
+                int bonusesBefore = receiver.defBonusCount();
                 List<StatChange> changes = immediate(owner, now, receiver, log);
+                receiver.markEquipmentDefBonuses(bonusesBefore);
                 log.add(new MatchEvent.CardEffectResolved(owner, card.id(), e.abilityId(), e.effectId(),
                         CreatureRef.of(owner, receiver), changes));
                 continue;
@@ -439,6 +501,7 @@ final class Game implements EffectStack.Hooks, EffectContext, PlayerEffectContex
                 state.player(owner).addAura(new Aura(card.id(), e, lasting));
             }
         }
+        enforceConfine(log);
         fireAndResolve(List.of(new GameEvent.SpellCast(owner, card.id())), log);
     }
 

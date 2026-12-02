@@ -265,7 +265,8 @@
         { "$ref": "#/$defs/ev_cards_milled" },
         { "$ref": "#/$defs/ev_card_moved" },
         { "$ref": "#/$defs/ev_creature_returned" },
-        { "$ref": "#/$defs/ev_refill_prevented" }
+        { "$ref": "#/$defs/ev_refill_prevented" },
+        { "$ref": "#/$defs/ev_def_bonus_lost" }
       ]
     },
     "ev_attack_resolved": {
@@ -542,6 +543,19 @@
         "side": { "$ref": "#/$defs/side" },
         "lane": { "$ref": "#/$defs/lane" },
         "card_id": { "$ref": "#/$defs/card_id" }
+      }
+    },
+    "ev_def_bonus_lost": {
+      "description": "A creature lost DEF bonuses with no effect resolving (ruleset 4.2.6): cause expired (their duration ended; no ability_id) or confine (a Confine reached it; ability_id is the Confine ability, and the bonuses are gone for good). changes holds the one def change, with no floor: at 0 or less a creature_destroyed or creature_saved follows.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "creature", "cause", "changes"],
+      "properties": {
+        "type": { "const": "def_bonus_lost" },
+        "creature": { "$ref": "#/$defs/creature_ref" },
+        "cause": { "enum": ["expired", "confine"] },
+        "ability_id": { "$ref": "#/$defs/ability_id" },
+        "changes": { "type": "array", "minItems": 1, "maxItems": 1, "items": { "$ref": "#/$defs/stat_change" } }
       }
     },
 

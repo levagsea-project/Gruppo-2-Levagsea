@@ -40,22 +40,17 @@ Still not done: the new email is not verified (no mail service), and password re
 
 ### `2026-11-17-base-set-engine-readings`: How the engine reads the base set where the data leaves room
 
-The engine resolves the whole base set (`2026-11-17-base-set-engine`). Where the vocabulary or the card text left a choice, it does the following; confirm or change each one.
+The engine resolves the whole base set (`2026-11-17-base-set-engine`). Where the vocabulary or the card text left a choice, it does the following. All of them are decided (`2026-12-02-engine-readings`); the ones below are still to apply as decided, and each line says the decision.
 
-- **Temporary DEF bonuses** (E2 with a duration): when they end, DEF goes back down by the bonus, never below 1 for a creature still in play. E59 takes DEF bonuses away the same way.
-- **E61** (Confine): positive ATK modifiers are ignored while it applies, and a positive E2 aimed at the creature does nothing; DEF bonuses it already had stay.
-- **E59** (Conformita') removes positive ATK modifiers, DEF bonuses and the keywords and Evolutions granted by triggered effects or spells; what an equipment or a static effect grants comes back at once.
-- **Triggers from a destroyed creature**: T10 (its own destruction), T13 (Eco still reflects the damage that destroyed it), T19 (a killer destroyed in the same exchange) and T38 fire; the others need a living source. T36 does not fire on the destroyed creature itself.
-- **Kills by an effect** trigger T19 on the effect's source creature, even when it destroys an ally (Furia cieca, Ordine pagato), and end its `D_FinoAUccisione` effects.
-- **Order after blows**: destructions (T10, T19, T36, T37) resolve first, then damage (T13, T38, T11), then survivors (T12), each a separate stack.
-- **T6/T7** ("quando attacca", "quando e' attaccata") fire before the blow; in Cycle 1 all of them resolve before the simultaneous blows are worked out. T22 and T39 replacements come first.
-- **E35** (La risposta prima della lettera) draws the top card: a creature goes to the lowest empty lane (with none it stays on the deck), a spell resolves, an equipment waits for the next creature.
-- **E47** (Assegnazione sospesa) keeps every empty lane of the affected player empty for one Refill pass, then it is spent; the deck is not touched.
-- **Spells' static effects**: aimed at a selection (S33-S40) they go to the creature chosen when the spell resolves; aimed at a group (S9, S10, S11, S20) they reach whoever is in it at each moment. A T4 selection (Voce fuori conteggio, Chi conta) is chosen at each Evaluate.
-- **E30 and E32 with C9**: the condition is read on the hand that results; the substitution is used only if it gives the best hand (it is optional).
-- **A DEF malus that brings DEF to 0** (Slancio, Salita, Prelievo, equipment costs) destroys the creature by effect: T20 replacements apply, then T10, T36 and T37.
-- **Card params**: a card may write any number of its ability's balance entry (for example `max_stacks` of Assimilazione), as `$tune` already read them from the card first.
-- **K_CONTA_COME** is `open` on every rank: `limited` with every rank is refused by the validator; the set uses it on ranks 5, 7, 10 and K.
+- **Kills by an effect** trigger T19 on the effect's source creature, even when it destroys an ally (Furia cieca, Ordine pagato), and end its `D_FinoAUccisione` effects. Decided: only a combat kill of an enemy counts.
+- **Order after blows**: destructions (T10, T19, T36, T37) resolve first, then damage (T13, T38, T11), then survivors (T12), each a separate stack. Decided: one stack in ruleset 12.3 order, two abilities of one card in written order.
+- **T6/T7** ("quando attacca", "quando e' attaccata") fire before the blow; in Cycle 1 all of them resolve before the simultaneous blows are worked out. T22 and T39 replacements come first. Decided: confirmed, the whole of Cycle 1 is simultaneous; to write in the rulebook.
+- **E35** (La risposta prima della lettera) draws the top card: a creature goes to the lowest empty lane (with none it stays on the deck), a spell resolves, an equipment waits for the next creature. Decided: the creature goes to the bottom of the deck (a parameter, `bottom` only for now).
+- **E47** (Assegnazione sospesa) keeps every empty lane of the affected player empty for one Refill pass, then it is spent; the deck is not touched. Decided: from when it resolves to the next End of turn it blocks every placement in the affected player's empty lanes.
+- **Spells' static effects**: aimed at a selection (S33-S40) they go to the creature chosen when the spell resolves; aimed at a group (S9, S10, S11, S20) they reach whoever is in it at each moment. A T4 selection (Voce fuori conteggio, Chi conta) is chosen at each Evaluate. Decided: groups and T4 selections are fixed when the spell resolves.
+- **E30 and E32 with C9**: the condition is read on the hand that results; the substitution is used only if it gives the best hand (it is optional). Decided: confirmed; to cover with a test.
+- **Card params**: a card may write any number of its ability's balance entry (for example `max_stacks` of Assimilazione), as `$tune` already read them from the card first. Decided: only the parameters declared per card may be written on a card.
+- **K_CONTA_COME** is `open` on every rank: `limited` with every rank is refused by the validator; the set uses it on ranks 5, 7, 10 and K. Decided: stays `open`, on purpose; to write in `data/AGENTS.md`.
 
 
 ### `2026-11-19-starter-deck-not-validated`: The starter decks are a first rule, not a validated design
