@@ -1,6 +1,6 @@
 package quorma.backend.friend;
 
-public enum FriendStatus {
+public enum FriendRequestStatus {
     PENDING,
     ACCEPTED,
     DECLINED,

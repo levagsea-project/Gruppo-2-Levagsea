@@ -25,6 +25,7 @@ import quorma.backend.collection.CardOwnershipHistoryRepository;
 import quorma.backend.collection.CollectionCardResponse;
 import quorma.backend.collection.OwnershipReason;
 import quorma.backend.deck.DeckCardRepository;
+import quorma.backend.friend.FriendService;
 import quorma.backend.user.Role;
 import quorma.backend.user.User;
 import quorma.backend.user.UserRepository;
@@ -43,9 +44,12 @@ public class TradeService {
     private final CardOwnershipHistoryRepository history;
     private final CollectionService collection;
     private final DeckCardRepository deckCards;
+    private final FriendService friends;
 
     public TradeService(TradeRepository trades, TradeItemRepository tradeItems,
-                        CardInstanceRepository cards, UserRepository users, DeckCardRepository deckCards, CardOwnershipHistoryRepository history, CollectionService collection) {
+                        CardInstanceRepository cards, UserRepository users, 
+                        DeckCardRepository deckCards, CardOwnershipHistoryRepository history,
+                        CollectionService collection, FriendService friends) {
         this.trades = trades;
         this.tradeItems = tradeItems;
         this.cards = cards;
@@ -53,6 +57,7 @@ public class TradeService {
         this.deckCards = deckCards;
         this.history = history;
         this.collection = collection;
+        this.friends = friends;
     }
 
     @Transactional
@@ -123,7 +128,7 @@ public class TradeService {
         return resolve(me, tradeId, true, TradeStatus.CANCELLED);
     }
 
-    public TradeResponse resolve(UUID me, UUID tradeId, boolean byProposer, TradeStatus newStatus){
+    public  TradeResponse resolve(UUID me, UUID tradeId, boolean byProposer, TradeStatus newStatus){
         Trade trade = findMine(me, tradeId);
         UUID allowed = byProposer ? trade.getProposerId() : trade.getRecipientId();
         if(!me.equals(allowed)){
@@ -165,6 +170,8 @@ public class TradeService {
                 throw new TradeException(HttpStatus.CONFLICT, "trade.card_unavailable");
             }
         }
+        deckCards.deleteByCardInstanceIds(cardIds);
+
           Instant now = Instant.now();
         // Transfer each card and separately record the movement in the ownership history.
         for (TradeItem item : items) {
@@ -176,7 +183,7 @@ public class TradeService {
             card.setAcquiredAt(now);
             history.save(new CardOwnershipHistory(card.getId(), from, to, OwnershipReason.TRADE, trade.getId()));
         }
-            deckCards.deleteByCardInstanceIds(cardIds);
+        
             
            // A traded card cannot remain reserved by other pending trades.
           for (UUID otherId : tradeItems.findTradeIdsByCardIds(cardIds)) {
@@ -231,11 +238,9 @@ public class TradeService {
         }
     }
 
-    // TODO (friends): check that a row exists in friendships for the pair
-    // and that there is no block in either direction.
-    // Until the friends system exists it stays true, so you can test the rest.
+   
     private boolean areFriends(UUID a, UUID b) {
-        return true;
+        return friends.areFriends(a, b);
     }
 
       /** Defense deck cards cannot be traded. */
@@ -274,9 +279,9 @@ public class TradeService {
         return collection.toViews(ordered, PreferredLocales.DEFAULT);
     }
 
-    // TODO (profilo): displayName e avatar nascono con /me/profile; per ora username e null
+
     private TradeResponse.TradeUser toUser(User u) {
-        return new TradeResponse.TradeUser(u.getUsername(), u.getUsername(), null);
+        return new TradeResponse.TradeUser(u.getUsername(), u.getDisplayName(), u.getAvatar());
     }
 
 }

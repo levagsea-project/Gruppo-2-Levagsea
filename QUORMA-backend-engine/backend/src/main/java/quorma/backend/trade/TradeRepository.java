@@ -1,6 +1,7 @@
 package quorma.backend.trade;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.data.domain.Page;
@@ -23,4 +24,11 @@ public interface TradeRepository extends JpaRepository<Trade, UUID> {
                      @Param("sent") boolean sent,
                      @Param("received") boolean received,
                      Pageable pageable);
+    /** Trades in either direction between two players, in the given status. */
+    @Query("""
+            select t from Trade t
+            where t.status = :status
+            and ((t.proposerId = :a and t.recipientId = :b) or (t.proposerId = :b and t.recipientId = :a))
+            """)
+    List<Trade> findBetween(@Param("a") UUID a, @Param("b") UUID b, @Param("status") TradeStatus status);
 }
