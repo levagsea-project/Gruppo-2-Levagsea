@@ -220,7 +220,7 @@
 | Spira | 3 | Per ogni Evoluzione innescata su una tua creatura, ogni tua creatura Spira guadagna +[350] ATK. |
 | Spira | 4 | Ogni valore numerico degli effetti Evoluzione delle creature Spira viene moltiplicato per [1,3] prima di essere usato. |
 | Spira | 5 | L'Evoluzione di ogni creatura Spira viene innescata anche se la sua condizione di innesco non è soddisfatta. |
-| Vestigio | 3 | Quando una delle tue creature Vestigio viene distrutta, la creatura (di qualsiasi seme) che la sostituisce in quella corsia durante il Rifornimento guadagna +[1000] ATK finché non distrugge una creatura. |
+| Vestigio | 3 | Quando una delle tue creature Vestigio viene distrutta, la creatura (di qualsiasi seme) che la sostituisce in quella corsia durante il Rifornimento guadagna +[1000] ATK finché non uccide una creatura (9.9). |
 | Vestigio | 4 | All'inizio di ogni Rifornimento, ognuna delle tue creature Vestigio cura [1400] DEF, fino alla sua DEF base. Le creature distrutte non vengono curate. |
 | Vestigio | 5 | Quando una delle tue creature Vestigio sta per essere distrutta, non viene distrutta e torna alla DEF piena. Durante il Rifornimento, se la carta è ancora nella sua corsia, viene distrutta. L'effetto resta poi disattivato finché, dopo un Rifornimento, non hai di nuovo meno di 5 creature Vestigio in gioco. Sostituisce l'effetto del Tier 3. |
 
