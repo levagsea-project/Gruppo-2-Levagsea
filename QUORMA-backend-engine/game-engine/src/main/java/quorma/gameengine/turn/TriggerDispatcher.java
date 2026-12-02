@@ -29,12 +29,14 @@ final class TriggerDispatcher {
         this.board = board;
     }
 
-    private record Candidate(int sideRank, int lane, int seq, EffectStack.Item item) {}
+    private record Candidate(int sideRank, int lane, int written, int seq, EffectStack.Item item) {}
 
     /**
      * Pushes the triggered abilities that listen to {@code events}, in ruleset 12.3 order: Potenze Artificiali
      * first, each side in lane order (the player's own abilities, such as suit tiers, after its creatures), a
-     * creature's abilities in order. Conditions are checked now.
+     * creature's abilities in the order they are written ({@link Board#abilities(Creature)}: the card, its equipment,
+     * what effects granted, its suit tiers), whatever event set each off; then the order of the events. Conditions
+     * are checked now.
      */
     void fire(List<GameEvent> events, EffectStack stack) {
         Board b = board.get();
@@ -114,7 +116,7 @@ final class TriggerDispatcher {
             }
         }
         out.sort(Comparator.comparingInt(Candidate::sideRank).thenComparingInt(Candidate::lane)
-                .thenComparingInt(Candidate::seq));
+                .thenComparingInt(Candidate::written).thenComparingInt(Candidate::seq));
         for (Candidate c : out) {
             stack.push(c.item());
         }
@@ -125,12 +127,15 @@ final class TriggerDispatcher {
         if (source.destroyed() && !evenIfDestroyed) {
             return;
         }
-        for (BoundExpansion e : b.abilities(source, trigger)) {
-            if (e.effectId().equals(RedirectAttackEffect.ID) || e.effectId().equals(ForceEvolutionsEffect.ID) || !params.test(e)
+        List<BoundExpansion> written = b.abilities(source);
+        for (int i = 0; i < written.size(); i++) {
+            BoundExpansion e = written.get(i);
+            if (!trigger.equals(e.triggerId()) || e.effectId().equals(RedirectAttackEffect.ID)
+                    || e.effectId().equals(ForceEvolutionsEffect.ID) || !params.test(e)
                     || !b.holds(e, side, source, Board.Ctx.of(ctx))) {
                 continue;
             }
-            out.add(new Candidate(side == order[0] ? 0 : 1, source.lane(), out.size(),
+            out.add(new Candidate(side == order[0] ? 0 : 1, source.lane(), i, out.size(),
                     EffectStack.Item.triggered(side, source, e, scaleOf(b, side, source, e), ctx)));
         }
     }

@@ -193,11 +193,15 @@ final class Combat {
         final List<GameEvent> damaged = new ArrayList<>();
         final List<GameEvent> survived = new ArrayList<>();
 
-        /** Destructions (T10, T19, T36, T37), then damage (T13, T38, T11), then survivors (T12). */
+        /**
+         * Everything the blows set off (destructions T10, T19, T36, T37; damage T13, T38, T11; survivors T12) enters
+         * one stack, in ruleset 12.3 order, and resolves (12.4).
+         */
         void fire(Game g, List<MatchEvent> log) {
-            g.fireAndResolve(destroyed, log);
-            g.fireAndResolve(damaged, log);
-            g.fireAndResolve(survived, log);
+            List<GameEvent> all = new ArrayList<>(destroyed);
+            all.addAll(damaged);
+            all.addAll(survived);
+            g.fireAndResolve(all, log);
         }
     }
 

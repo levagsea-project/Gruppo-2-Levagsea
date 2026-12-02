@@ -16,7 +16,7 @@ Stack (from the architecture proposal): Java 25, Maven, JUnit. This module is pl
 ## Resolution order (all fixed, never random)
 
 - Turn phases: Valutazione, Dichiarazione, Combattimento (inizio, Ciclo 1, Ciclo 2, fine), Rifornimento, Fine del turno.
-- Stack is LIFO. Triggers fired together are pushed in lane order 1 to 5, **Potenze Artificiali first, then Resistenza Umana** (so the Resistenza resolves first).
+- Stack is LIFO. Triggers fired together are pushed in lane order 1 to 5, **Potenze Artificiali first, then Resistenza Umana** (so the Resistenza resolves first); a creature's abilities in written order (`Board.abilities`), whatever event fired each. What the blows of a cycle (or of one sequential attack) set off is one batch: destructions, damage, spill and survivors together.
 - Replacement effects (class R) have no stack. Ties: lowest lane first, then Potenze Artificiali, then keywords before suit synergies.
 - Refill: lane order 1 to 5, Potenze Artificiali first. Start-of-Refill effects resolve before destroyed creatures are discarded and do not affect destroyed creatures.
 - Hand, multiplier and suit counts are fixed at Valutazione. Conditions written inside an effect are checked in real time.
