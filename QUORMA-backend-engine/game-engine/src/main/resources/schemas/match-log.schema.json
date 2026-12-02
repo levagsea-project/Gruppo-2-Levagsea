@@ -534,7 +534,7 @@
       }
     },
     "ev_refill_prevented": {
-      "description": "A replacement effect (E47) left a lane empty in Refill; card_id is the card whose effect it is.",
+      "description": "A replacement effect (E47) kept a lane empty when a creature would have been placed there (Refill, an E35 draw, an E36 return); card_id is the card whose effect it is.",
       "type": "object",
       "additionalProperties": false,
       "required": ["type", "side", "lane", "card_id"],

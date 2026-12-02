@@ -32,7 +32,7 @@
     }
   },
   "hand_multipliers_permille": {
-    "_note": "Moltiplicatore del danno da traboccamento (spill) per mano di poker (regolamento 7.8), in per-mille: 1100 = x1.1. Chiavi = nomi dell'enum HandType del motore. NONE (nessuna creatura) non infligge spill. Valori segnaposto in attesa di playtest.",
+    "_note": "Moltiplicatore del danno da traboccamento (spill) per mano di poker (regolamento 7.3.1), in per-mille: 1100 = x1.1. Chiavi = nomi dell'enum HandType del motore. NONE (nessuna creatura) non infligge spill. Valori segnaposto in attesa di playtest.",
     "HIGH_CARD": 1000,
     "PAIR": 1150,
     "TWO_PAIR": 1340,
@@ -119,6 +119,7 @@
       "params": {
         "factor": 1200
       },
+      "per_card": ["factor"],
       "display": {
         "multiplier": "×1.2"
       },
@@ -162,6 +163,7 @@
         "permille": 150,
         "max_stacks": 3
       },
+      "per_card": ["max_stacks"],
       "display": {
         "bonus_pct_per_stack": 15,
         "max_stacks": 3
@@ -573,7 +575,7 @@
         "persistence"
       ],
       "cap_class": "open",
-      "intrinsic_limit": "Costo da balance-tuning-1.md.",
+      "intrinsic_limit": "Costo tarato in simulazione (novembre 2026).",
       "tier_scaled": [
         "permille"
       ]
@@ -612,7 +614,7 @@
         "adaptation"
       ],
       "cap_class": "open",
-      "intrinsic_limit": "param scope: adjacent | self_adjacent. Costo da balance-tuning-1.md."
+      "intrinsic_limit": "param scope: adjacent | self_adjacent. Costo tarato in simulazione (novembre 2026)."
     },
     "K_ACCUMULO": {
       "allowed_ranks": [
@@ -638,6 +640,7 @@
         "permille": 60,
         "max_stacks": 3
       },
+      "per_card": ["max_stacks"],
       "display": {
         "bonus_pct": 6,
         "pct": 6,
@@ -656,7 +659,7 @@
         "persistence"
       ],
       "cap_class": "open",
-      "intrinsic_limit": "Costo da balance-tuning-1.md.",
+      "intrinsic_limit": "Costo tarato in simulazione (novembre 2026).",
       "tier_scaled": [
         "permille"
       ]
@@ -700,7 +703,7 @@
         "breakthrough"
       ],
       "cap_class": "open",
-      "intrinsic_limit": "trigger_params T13: source = combattimento Costo da balance-tuning-1.md.",
+      "intrinsic_limit": "trigger_params T13: source = combattimento Costo tarato in simulazione (novembre 2026).",
       "tier_scaled": [
         "permille"
       ]
@@ -744,7 +747,7 @@
         "persistence"
       ],
       "cap_class": "open",
-      "intrinsic_limit": "Costo da balance-tuning-1.md.",
+      "intrinsic_limit": "Costo tarato in simulazione (novembre 2026).",
       "tier_scaled": [
         "x"
       ]
@@ -788,7 +791,7 @@
         "persistence"
       ],
       "cap_class": "open",
-      "intrinsic_limit": "Costo da balance-tuning-1.md.",
+      "intrinsic_limit": "Costo tarato in simulazione (novembre 2026).",
       "tier_scaled": [
         "permille"
       ]
@@ -833,7 +836,7 @@
         "breakthrough"
       ],
       "cap_class": "open",
-      "intrinsic_limit": "Assorbe Taglio dei legami e Ricaduta (balance-tuning-1.md). Parametro on: hit | kill (default hit); kill usa la condizione C27.",
+      "intrinsic_limit": "Assorbe Taglio dei legami e Ricaduta (simulazioni di novembre 2026). Parametro on: hit | kill (default hit); kill usa la condizione C27.",
       "tier_scaled": [
         "permille"
       ]
@@ -871,7 +874,7 @@
         "breakthrough"
       ],
       "cap_class": "open",
-      "intrinsic_limit": "Costo da balance-tuning-1.md."
+      "intrinsic_limit": "Costo tarato in simulazione (novembre 2026)."
     },
     "K_CONTA_COME": {
       "allowed_ranks": [
@@ -906,7 +909,7 @@
         "adaptation"
       ],
       "cap_class": "open",
-      "intrinsic_limit": "Unifica Sinodo, Quasi uguale e Nome preso: una sola regola, parametro rank, valida solo per i gruppi di rango (non per scale e colori). Costo dimezzato rispetto alle versioni per tutte le mani (27 e 20): provvisorio, da simulare. balance-tuning-1.md propone proprio questa restrizione. Regola di cumulo (report-set-base-1): al massimo una sostituzione per mano (vedi vocab_proposed.extensions.E30); senza limite l'abilita' su ogni creatura vinceva il 97,5%."
+      "intrinsic_limit": "Unifica Sinodo, Quasi uguale e Nome preso: una sola regola, parametro rank, valida solo per i gruppi di rango (non per scale e colori). Costo dimezzato rispetto alle versioni per tutte le mani (27 e 20): provvisorio, da simulare. Le simulazioni di novembre 2026 proponevano proprio questa restrizione. Regola di cumulo (simulazioni del set base): al massimo una sostituzione per mano (vedi vocab_proposed.extensions.E30); senza limite l'abilita' su ogni creatura vinceva il 97,5%."
     },
     "K_ALLONTANA": {
       "allowed_ranks": [
@@ -931,6 +934,7 @@
       "params": {
         "permille": 150
       },
+      "per_card": ["permille"],
       "display": {
         "bonus_pct": 15,
         "pct": 15,
@@ -988,7 +992,7 @@
         "persistence"
       ],
       "cap_class": "open",
-      "intrinsic_limit": "Costo da balance-tuning-1.md.",
+      "intrinsic_limit": "Costo tarato in simulazione (novembre 2026).",
       "tier_scaled": [
         "x"
       ]
@@ -1053,6 +1057,7 @@
         "permille": 120,
         "max_stacks": 3
       },
+      "per_card": ["max_stacks"],
       "display": {
         "bonus_pct": 12,
         "pct": 12,
@@ -1070,7 +1075,7 @@
         "growth"
       ],
       "cap_class": "open",
-      "intrinsic_limit": "param scope: allies | any | adjacent (default allies), una espansione per valore via K_PARAM; adjacent usa C28. Tutte condividono stack_key K_ASSIMILA. Costo da balance-tuning-1.md.",
+      "intrinsic_limit": "param scope: allies | any | adjacent (default allies), una espansione per valore via K_PARAM; adjacent usa C28. Tutte condividono stack_key K_ASSIMILA. Costo tarato in simulazione (novembre 2026).",
       "tier_scaled": [
         "permille"
       ]
@@ -1114,7 +1119,7 @@
         "persistence"
       ],
       "cap_class": "open",
-      "intrinsic_limit": "Costo da balance-tuning-1.md.",
+      "intrinsic_limit": "Costo tarato in simulazione (novembre 2026).",
       "tier_scaled": [
         "permille"
       ]
@@ -1159,7 +1164,7 @@
         "growth"
       ],
       "cap_class": "open",
-      "intrinsic_limit": "Costo da balance-tuning-1.md.",
+      "intrinsic_limit": "Costo tarato in simulazione (novembre 2026).",
       "tier_scaled": [
         "permille"
       ]
@@ -1204,7 +1209,7 @@
         "adjacency"
       ],
       "cap_class": "open",
-      "intrinsic_limit": "Riscritta come carburante delle mani strette: carta alta ha 4 non attaccanti, coppia 3. Valore base da 80 a 60 per mille a costo invariato (6): al vecchio valore Tacet +8,8 e Tobia +7,6 (report-set-base-1). Il costo -0.3 di tools/balance-sim/py/tuning_final.json non vale: fa fede questo file. Da tarare nel simulatore Java.",
+      "intrinsic_limit": "Riscritta come carburante delle mani strette: carta alta ha 4 non attaccanti, coppia 3. Valore base da 80 a 60 per mille a costo invariato (6): al vecchio valore Tacet +8,8 e Tobia +7,6 (simulazioni del set base). Fa fede il costo scritto qui, non quello delle tarature precedenti. Da tarare in simulazione.",
       "tier_scaled": [
         "permille"
       ]
@@ -1242,7 +1247,7 @@
         "adjacency"
       ],
       "cap_class": "open",
-      "intrinsic_limit": "Costo da balance-tuning-1.md."
+      "intrinsic_limit": "Costo tarato in simulazione (novembre 2026)."
     },
     "K_APRI_STRADA": {
       "allowed_ranks": [
@@ -1284,7 +1289,7 @@
         "breakthrough"
       ],
       "cap_class": "open",
-      "intrinsic_limit": "Costo da balance-tuning-1.md.",
+      "intrinsic_limit": "Costo tarato in simulazione (novembre 2026).",
       "tier_scaled": [
         "permille"
       ]
@@ -1328,7 +1333,7 @@
         "persistence"
       ],
       "cap_class": "open",
-      "intrinsic_limit": "Costo da balance-tuning-1.md.",
+      "intrinsic_limit": "Costo tarato in simulazione (novembre 2026).",
       "tier_scaled": [
         "permille"
       ]
@@ -1357,6 +1362,7 @@
         "permille": 150,
         "cost_permille": 100
       },
+      "per_card": ["cost_permille"],
       "display": {
         "bonus_pct": 15,
         "pct": 15,
@@ -1374,7 +1380,7 @@
         "growth"
       ],
       "cap_class": "open",
-      "intrinsic_limit": "Costo da balance-tuning-1.md.",
+      "intrinsic_limit": "Costo tarato in simulazione (novembre 2026).",
       "tier_scaled": [
         "permille"
       ]
@@ -1403,6 +1409,7 @@
         "permille": 150,
         "cost_permille": 100
       },
+      "per_card": ["cost_permille"],
       "display": {
         "bonus_pct": 15,
         "pct": 15,
@@ -1421,7 +1428,7 @@
         "breakthrough"
       ],
       "cap_class": "open",
-      "intrinsic_limit": "Costo da balance-tuning-1.md.",
+      "intrinsic_limit": "Costo tarato in simulazione (novembre 2026).",
       "tier_scaled": [
         "permille"
       ]

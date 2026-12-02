@@ -13,10 +13,6 @@ Add an entry here instead of guessing. Remove it when fixed. Date format YYYY-MM
 
 ## Gaps
 
-### `2026-11-29-data-notes-old-rule-numbers`: Three data notes still cite the rulebook's old section numbers
-
-The rulebook rewrite of 2026-11-29 renumbered its sections. Every reference in code, tests, guides and the frontend was updated, except text inside the files of the rule pack hash, because any byte there changes `ruleset_hash` (the three golden logs, and stored replays would be refused): `data/balance.json` `hand_multipliers_permille._note` («regolamento 7.8», now 7.3.1), `data/subfactions.json` `_schema` and the IDENTITA cycle note («regolamento 2.4», now 3.4), `data/vocab.json` E64 description («regolamento 3.4.3», now 4.4.3; its copy in `docs/cards/card-effects.json` was left the same so the two stay identical). One more text must change with them: the `intrinsic_limit` of the ability Tacet's card uses (`data/balance.json`, inside the hash) and its copy, the `note` in `docs/cards/card-effects.json`, cite a tuning file of a local tool that is not in the repository (they must stay identical). Fix with the next data change that changes the hash anyway.
-
 ### `2026-11-28-lorekeeper-presets-untested`: Most provider presets of the lorekeeper page are untested
 
 The lorekeeper chat page (`assistants/web/`, side project) calls the player's provider straight from the browser. Tested with a real request from a browser: **Ollama** and **Gemini** (2026-11-28). Still to test with a key (a question and "Prova connessione" in the page; then set `access` in `assistants/web/src/providers.ts` to `works` or `broken`):
@@ -37,18 +33,6 @@ The web app (`Quorma/`, not ours to edit) still composes ability text itself (`s
 A password change now ends every session opened before it (`2026-12-01-password-change-ends-sessions`), the caller's included, so `PUT /me/password` answers 200 with the body of login (`token`, `expiresInSeconds`, `userId`, `username`, `role`) instead of 204. **Frontend change needed** (`Quorma/`, not ours to edit): the settings screen must call it and store the answer with `saveSession` (keeping the "remember me" choice of the session), otherwise the player is sent to the login at the next call. Checked on the merged `WMD` (2026-12-01): `authedRequest` in `src/lib/auth.ts` already clears the session and goes to `/accedi` on a 401, so other devices and old tabs handle the end of a session; but the Password row of `src/components/profile/SettingsTab.tsx` is still a disabled button and nothing calls `PUT /me/password` or `PUT /me/email`, so there is no code to change yet, only to write. A wrong current password is 403 `auth.current_password_wrong`, which `authedRequest` does not treat as a logout.
 
 Still not done: the new email is not verified (no mail service), and password recovery by email does not exist. A service token for the assistants, if one is built, will carry no version, so a password change will not revoke it; its short life bounds that.
-
-### `2026-11-17-base-set-engine-readings`: How the engine reads the base set where the data leaves room
-
-The engine resolves the whole base set (`2026-11-17-base-set-engine`). Where the vocabulary or the card text left a choice, it does the following. All of them are decided (`2026-12-02-engine-readings`); the ones below are still to apply as decided, and each line says the decision.
-
-Until the next change of the rule pack hash, some data texts still describe the old readings, while the engine and the rulebook follow the new ones: `data/vocab.json` T19 («tramite danno da combattimento o effetto»: now only a combat kill of an enemy, ruleset 9.9), E61/E59 (Confine and Conformità strip DEF bonuses and may destroy, ruleset 4.2.6), and S9/S10/S11 and T4 do not say that a spell fixes its group or selection when it resolves (ruleset 4.3.4). They change with the data pass, together with `2026-11-29-data-notes-old-rule-numbers`.
-
-- **E35** (La risposta prima della lettera) draws the top card: a creature goes to the lowest empty lane (with none it stays on the deck), a spell resolves, an equipment waits for the next creature. Decided: the creature goes to the bottom of the deck (a parameter, `bottom` only for now).
-- **E47** (Assegnazione sospesa) keeps every empty lane of the affected player empty for one Refill pass, then it is spent; the deck is not touched. Decided: from when it resolves to the next End of turn it blocks every placement in the affected player's empty lanes.
-- **Card params**: a card may write any number of its ability's balance entry (for example `max_stacks` of Assimilazione), as `$tune` already read them from the card first. Decided: only the parameters declared per card may be written on a card.
-- **K_CONTA_COME** is `open` on every rank: `limited` with every rank is refused by the validator; the set uses it on ranks 5, 7, 10 and K. Decided: stays `open`, on purpose; to write in `data/AGENTS.md`.
-
 
 ### `2026-11-19-starter-deck-not-validated`: The starter decks are a first rule, not a validated design
 

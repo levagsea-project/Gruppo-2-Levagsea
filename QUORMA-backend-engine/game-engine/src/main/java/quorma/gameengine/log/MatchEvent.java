@@ -159,7 +159,10 @@ public sealed interface MatchEvent {
     /** An effect put a creature back into a lane from the discard pile (E36 with source discard). */
     record CreatureReturned(Side side, int lane, String cardId) implements MatchEvent {}
 
-    /** A replacement effect (E47) left a lane empty in Refill. {@code cardId} is the card whose effect it is. */
+    /**
+     * A replacement effect (E47) kept a lane empty when a creature would have been placed there (Refill, an E35 draw,
+     * an E36 return). {@code cardId} is the card whose effect it is.
+     */
     record RefillPrevented(Side side, int lane, String cardId) implements MatchEvent {}
 
     /**

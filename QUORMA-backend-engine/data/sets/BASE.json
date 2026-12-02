@@ -4009,9 +4009,8 @@
                 "player": "avversario"
               },
               "target_id": "S30",
-              "duration": "D_Permanente",
-              "class": "R",
-              "max_triggers": 1
+              "duration": "D_FinoAllaFineDelTurno",
+              "class": "R"
             },
             {
               "trigger_id": "T29",

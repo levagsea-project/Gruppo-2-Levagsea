@@ -146,7 +146,9 @@ class AbilityBinderTest {
         assertTrue(refused(card(ref("K_SCUDO", "x", "25"))).contains("param 'x' must be an integer"));
         assertTrue(refused(card(ref("K_SCUDO", "x", 25, "kind", "half"))).contains("must be one of [pct, flat]"));
         assertTrue(refused(card(ref("K_TRABOCCANTE", "multiplier", 1500))).contains("unknown param 'multiplier'"),
-                "only declared params and the numbers of the balance entry may be written on the card");
+                "only declared params and the numbers the balance entry lists in tier_scaled or per_card may be written");
+        assertTrue(refused(card(ref("K_LETALE", "spill_def_permille", 300))).contains("unknown param 'spill_def_permille'"),
+                "a number of the balance entry that is not per card is the same on every card");
         assertTrue(refused(card(ref("K_INSAZIABILE", "permille", "lots"))).contains("must be an integer"));
     }
 

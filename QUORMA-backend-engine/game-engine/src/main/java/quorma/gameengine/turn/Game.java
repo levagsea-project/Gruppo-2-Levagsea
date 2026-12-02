@@ -350,6 +350,16 @@ final class Game implements EffectStack.Hooks, EffectContext, PlayerEffectContex
 
     // ================================================================ Refill: draws, spells, equipment
 
+    @Override
+    public boolean placementPrevented(Side side, int lane, List<MatchEvent> log) {
+        Aura by = Refill.refillPrevented(state, side, lane);
+        if (by == null) {
+            return false;
+        }
+        log.add(new MatchEvent.RefillPrevented(side, lane, by.cardId()));
+        return true;
+    }
+
     /** The equipment {@code side} drew and that waits for a creature, if any. */
     EquipmentCard pendingEquipment(Side side) {
         return pendingEquipment.get(side);

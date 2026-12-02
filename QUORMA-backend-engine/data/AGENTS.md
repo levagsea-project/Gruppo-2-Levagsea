@@ -58,7 +58,7 @@ String values in params can point elsewhere. Resolve them before the engine uses
 | Syntax | Resolves to |
 |---|---|
 | `$param.<name>` | The value written on the card instance, e.g. card has `{"id":"K_SCUDO","params":{"x":15}}` so `$param.x` = 15. |
-| `$tune.<KEY>.<name>` | `balance.json` → `keywords[KEY]` or `evolutions[KEY]`. Looks in the card instance's `params` first (values written at pool creation, e.g. tier scaling), then in `params` of the balance entry, then at its top level (e.g. `max_stacks`). |
+| `$tune.<KEY>.<name>` | `balance.json` → `keywords[KEY]` or `evolutions[KEY]`. Looks in the card instance's `params` first (values written at pool creation, e.g. tier scaling; a card may write only the names its entry lists in `tier_scaled` or `per_card`, section 4), then in `params` of the balance entry, then at its top level (e.g. `max_stacks`). |
 | `$tune.synergies.<TIER>.<name>` | `balance.json` → `synergies[TIER][name]`. |
 | `-$param.<name>`, `-$tune.<KEY>.<name>` | The resolved integer, negated: a malus written with the number of a bonus (Slancio's DEF cost). |
 
@@ -83,6 +83,8 @@ The cards are in the set files (`sets/<CODE>.json`, see section 1). The ability 
   - An evolution that grants a capped or limited keyword inherits its ranks (Carnefice A, Vendetta J, Sentinella 7-8, Maturazione 3, Mimetico 2). Otherwise the cap could be bypassed.
 - Rank does not decide the ability. An Ace may carry any open ability, and each (faction, rank, suit) has several versions (`pool_generation.variants_per_rank_suit`) with different abilities.
 - Numeric values of open abilities are scaled by Tier at pool creation (`balance.json` → `tier_scaling`) and written to the card's `params`. The engine never reads Tiers.
+- **What a card may write.** Besides the params its keyword or evolution declares (`params` in the structure file), a card may write only the numbers its `balance.json` entry lists in `tier_scaled` (scaled by Tier at pool creation) or `per_card` (chosen card by card, for example Insaziabile's `max_stacks` or Slancio's `cost_permille`). Every other number of the entry is the same on every card. Both lists name keys of the entry's `params`, and a name is in one of them, not both. `validate.py` (check 12, and check 8 for an E14 grant) and the engine (`AbilityBinder`) refuse any other name.
+- **K_CONTA_COME is `open` on every rank, on purpose.** `limited` with every rank is refused by the validator (more than `globals.limited_max_ranks` ranks), and the base set uses it on ranks 5, 7, 10 and K. Limiting it is a balance choice for later, not a fix.
 - Rank eligibility is checked when the **card pool is created**, not at deckbuilding.
 
 ## 5. Keywords vs evolutions
