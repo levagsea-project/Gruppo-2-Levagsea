@@ -19,7 +19,6 @@ import quorma.gameengine.model.Faction;
 import quorma.gameengine.model.InlineEffect;
 import quorma.gameengine.model.MatchState;
 import quorma.gameengine.model.PlayerState;
-import quorma.gameengine.model.Side;
 import quorma.gameengine.model.SpellCard;
 import quorma.gameengine.model.Subfaction;
 import quorma.gameengine.testkit.Boards;
