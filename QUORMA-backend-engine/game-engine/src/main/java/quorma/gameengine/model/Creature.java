@@ -232,7 +232,7 @@ public final class Creature {
         addAtk(amount, new Lasting(Lasting.UNTIL_KILL, 0, null));
     }
 
-    /** Ends the effects that last until this creature destroys a creature. */
+    /** Ends the effects that last until this creature destroys a creature: an enemy, with a blow in combat. */
     public void endUntilKill() {
         atkMods.removeIf(m -> m.lasting().duration().equals(Lasting.UNTIL_KILL));
         grants.removeIf(g -> g.lasting().duration().equals(Lasting.UNTIL_KILL));

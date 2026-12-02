@@ -42,7 +42,8 @@ Still not done: the new email is not verified (no mail service), and password re
 
 The engine resolves the whole base set (`2026-11-17-base-set-engine`). Where the vocabulary or the card text left a choice, it does the following. All of them are decided (`2026-12-02-engine-readings`); the ones below are still to apply as decided, and each line says the decision.
 
-- **Kills by an effect** trigger T19 on the effect's source creature, even when it destroys an ally (Furia cieca, Ordine pagato), and end its `D_FinoAUccisione` effects. Decided: only a combat kill of an enemy counts.
+Until the next change of the rule pack hash, two data texts still describe the old readings, while the engine and the rulebook follow the new ones: `data/vocab.json` T19 («tramite danno da combattimento o effetto»: now only a combat kill of an enemy, ruleset 9.9) and E61/E59 (Confine and Conformità strip DEF bonuses and may destroy, ruleset 4.2.6). They change with the data pass, together with `2026-11-29-data-notes-old-rule-numbers`.
+
 - **Order after blows**: destructions (T10, T19, T36, T37) resolve first, then damage (T13, T38, T11), then survivors (T12), each a separate stack. Decided: one stack in ruleset 12.3 order, two abilities of one card in written order.
 - **T6/T7** ("quando attacca", "quando e' attaccata") fire before the blow; in Cycle 1 all of them resolve before the simultaneous blows are worked out. T22 and T39 replacements come first. Decided: confirmed, the whole of Cycle 1 is simultaneous; to write in the rulebook.
 - **E35** (La risposta prima della lettera) draws the top card: a creature goes to the lowest empty lane (with none it stays on the deck), a spell resolves, an equipment waits for the next creature. Decided: the creature goes to the bottom of the deck (a parameter, `bottom` only for now).

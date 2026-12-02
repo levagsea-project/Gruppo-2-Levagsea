@@ -116,10 +116,8 @@ final class Destruction {
 
     void destroyed(Side side, Creature t, Side sourceSide, Creature source, Followups after) {
         after.logs().add(new CreatureDestroyed(side, t.lane(), t.card().id()));
-        after.events().add(new GameEvent.Destroyed(side, t, source != null ? sourceSide : null, source));
-        if (source != null) {
-            source.endUntilKill();
-        }
+        // A destruction by an effect is never its source's kill: no T19, and what lasts until a kill goes on.
+        after.events().add(new GameEvent.Destroyed(side, t, source != null ? sourceSide : null, source, false));
     }
 
     /** E13: puts {@code t} in its owner's discard pile, with no destruction (no T10, no T20). */

@@ -12,7 +12,8 @@ import java.util.Objects;
  *   <li>{@code D_FinoAllaFineDelCombattimento}: until the end of the Combat of the turn it started in.</li>
  *   <li>{@code D_FinoAlProssimoRifornimento}: until the start of the next Refill, so one that starts during a Refill
  *       lasts until the Refill of the next turn.</li>
- *   <li>{@code D_FinoAUccisione}: until the creature that has it destroys a creature.</li>
+ *   <li>{@code D_FinoAUccisione}: until the creature that has it destroys an enemy creature with a blow in combat
+ *       (a destruction by an effect, or of an ally, is not a kill).</li>
  *   <li>{@code D_FincheSorgenteInGioco}: while {@code source} is in play and not destroyed; with no source, until the
  *       creature leaves play.</li>
  * </ul>
