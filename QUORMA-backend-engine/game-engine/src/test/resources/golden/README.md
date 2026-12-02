@@ -35,6 +35,6 @@ These four were also compared turn by turn (Evaluation, targets, cycles, damage,
 - The twelve suit synergy tiers (7.4).
 - Equipment (4.4, 10.6), a refill that draws a spell or equipment mid-match (10.5-10.6), and an equipment lost for lack of a creature (10.7).
 - Redirected attacks (9.8); Cycle 2 with several attackers in lane order (9.5).
-- Several effects triggered together on the stack (12.3), and the order after blows (destructions, damage, survivors).
+- Several effects triggered together on the stack (12.3), and what the blows set off entering one stack (12.4).
 - Evolutions and the remaining keywords.
-- The engine readings still open in `docs/KNOWN-ISSUES.md` (`2026-11-17-base-set-engine-readings`), once decided.
+- The readings decided in `2026-12-02-engine-readings` that change an outcome: DEF at 0 when a bonus ends (4.2.6), kills only in combat against an enemy (9.9), one stack after the blows (12.3-12.4), the T6 effects of Cycle 1 before the blows (9.4).

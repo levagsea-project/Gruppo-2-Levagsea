@@ -14,7 +14,8 @@ import quorma.gameengine.model.PlayerState;
 import quorma.gameengine.model.Side;
 
 /**
- * E36: places a creature in the lowest empty lane of the owner (or in {@code lane}, if it is empty). With
+ * E36: places a creature in the lowest empty lane of the owner where it may be placed (or in {@code lane}, if it is
+ * empty; an E47 can keep lanes empty, and then nothing happens). With
  * {@code source: discard} it is the last creature that went to the discard pile, back with full DEF and no modifiers;
  * with {@code source: deck}, the top card if it is a creature. Nothing happens with no empty lane or no creature.
  */
@@ -43,8 +44,14 @@ public final class ReturnCreatureEffect implements PlayerEffect {
         BoundExpansion e = use.expansion();
         Side owner = use.ownerSide();
         PlayerState p = ctx.player(owner);
-        OptionalInt lane = e.effectParams().containsKey("lane") ? (p.creatureAt(e.intParam("lane")).isEmpty()
-                ? OptionalInt.of(e.intParam("lane")) : OptionalInt.empty()) : p.lowestEmptyLane();
+        OptionalInt lane;
+        if (e.effectParams().containsKey("lane")) {
+            int wanted = e.intParam("lane");
+            lane = p.creatureAt(wanted).isEmpty() && !ctx.placementPrevented(owner, wanted, use.log())
+                    ? OptionalInt.of(wanted) : OptionalInt.empty();
+        } else {
+            lane = ctx.lowestOpenLane(owner, use.log());
+        }
         Optional<Resolution> resolved = Optional.of(new Resolution(new TargetRef.PlayerRef(owner), List.of()));
         if (lane.isEmpty()) {
             return resolved;
