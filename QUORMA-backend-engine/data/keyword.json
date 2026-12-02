@@ -93,7 +93,7 @@
     "name": "Insaziabile",
     "class": "T",
     "balance_ref": "K_INSAZIABILE",
-    "description": "Quando questa creatura uccide una creatura: guadagna +{bonus_pct_per_stack}% del suo ATK base in modo permanente, fino a {max_stacks} volte.",
+    "description": "Quando questa creatura uccide in combattimento una creatura avversaria: guadagna +{bonus_pct_per_stack}% del suo ATK base in modo permanente, fino a {max_stacks} volte.",
     "expands_to": [
       {
         "trigger_id": "T19",
@@ -647,7 +647,7 @@
     "class": "T",
     "balance_ref": "K_CONFORMITA",
     "params": {},
-    "description": "Quando questa creatura attacca: il bersaglio perde i modificatori positivi e le keyword concesse.",
+    "description": "Quando questa creatura attacca: il bersaglio perde i bonus di ATK e DEF e le keyword ed Evoluzioni date da effetti (restano quelli dei suoi equipaggiamenti).",
     "expands_to": [
       {
         "trigger_id": "T6",
@@ -807,7 +807,7 @@
     "class": "C",
     "balance_ref": "K_CONFINE",
     "params": {},
-    "description": "Le creature avversarie nelle due corsie adiacenti a quella di questa creatura non ricevono bonus di ATK o DEF.",
+    "description": "Le creature avversarie nelle due corsie adiacenti a quella di questa creatura non ricevono bonus di ATK o DEF e perdono per sempre i bonus di DEF che avevano.",
     "expands_to": [
       {
         "trigger_id": "T0",
@@ -1041,7 +1041,7 @@
     "class": "T",
     "balance_ref": "K_APRI_STRADA",
     "params": {},
-    "description": "Quando questa creatura uccide una creatura: le creature alleate adiacenti guadagnano +{bonus_pct}% del loro ATK base fino alla fine del turno.",
+    "description": "Quando questa creatura uccide in combattimento una creatura avversaria: le creature alleate adiacenti guadagnano +{bonus_pct}% del loro ATK base fino alla fine del turno.",
     "expands_to": [
       {
         "trigger_id": "T19",
