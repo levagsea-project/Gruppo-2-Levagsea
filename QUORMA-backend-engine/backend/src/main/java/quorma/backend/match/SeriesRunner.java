@@ -33,7 +33,7 @@ import tools.jackson.databind.node.ObjectNode;
 @Service
 public class SeriesRunner {
 
-    /** Total time for all the games of a series (2026-11-19-accept-locks-challenge). */
+    /** Total time for all the games of a series (2026-11-19-three-ways-to-start). */
     static final Duration TIME_BUDGET = Duration.ofSeconds(60);
 
     private static final JsonMapper MAPPER = JsonMapper.builder().build();

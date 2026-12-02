@@ -105,7 +105,7 @@ public sealed interface MatchEvent {
         }
     }
 
-    /** The top of the stack did nothing (decision {@code 2026-11-14-stack-resolves-when-quiet}). */
+    /** The top of the stack did nothing (ruleset 12.4). */
     record EffectFizzled(CreatureRef source, String abilityId, String effectId, FizzleReason reason)
             implements MatchEvent {}
 

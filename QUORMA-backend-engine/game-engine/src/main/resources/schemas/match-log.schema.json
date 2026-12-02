@@ -386,7 +386,7 @@
       }
     },
     "ev_effect_fizzled": {
-      "description": "The top of the stack did nothing: its target was destroyed, a redirect found no creature, or no legal target was left (decision 2026-11-14-stack-resolves-when-quiet).",
+      "description": "The top of the stack did nothing: its target was destroyed, a redirect found no creature, or no legal target was left (ruleset 12.4).",
       "type": "object",
       "additionalProperties": false,
       "required": ["type", "source", "ability_id", "effect_id", "reason"],

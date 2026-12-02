@@ -89,7 +89,7 @@ def check_expansion(where, x, origin, card_kind=None):
     """card_kind is "spell" or "equipment" for an ability of such a card, None for keywords, evolutions and synergies."""
     t, e, s, d = x.get("trigger_id"), x["effect_id"], x["target_id"], x["duration"]
     tp = x.get("trigger_params", {})
-    # a spell or equipment has no trigger (2026-11-17-class-i-no-trigger): only class I, only on those cards
+    # a spell or equipment has no trigger (2026-11-17-spells-equipment): only class I, only on those cards
     if t is None:
         if card_kind is None:
             err(where, "only a spell or equipment expansion may have no trigger")

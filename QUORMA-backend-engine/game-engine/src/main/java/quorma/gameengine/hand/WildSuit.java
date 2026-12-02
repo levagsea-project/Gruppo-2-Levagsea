@@ -8,7 +8,7 @@ import java.util.function.Function;
 
 /**
  * Hand input for creatures that count as any suit for Colore and Quattro dello stesso seme (Camaleonte,
- * {@code 2026-11-01-camaleonte-suit}). The evaluator only sees one effective suit per card, so the choice is made
+ * {@code 2026-11-17-camaleonte-best-hand}). The evaluator only sees one effective suit per card, so the choice is made
  * here, before it: every assignment of suits to the wild cards is tried and the best hand wins
  * ({@code 2026-11-17-camaleonte-best-hand}). On a tie the first assignment found wins, trying wild cards in
  * lane order and suits in {@link Suit} ordinal order, so the lowest ordinals are kept and the result is

@@ -1,6 +1,6 @@
 # Ruleset versioning
 
-- **Status:** approved by the team on 2026-11-29 (`2026-11-29-versioning-policy`); the version names are `2026-11-29-version-names`.
+- **Status:** approved by the team on 2026-11-29 (`2026-11-29-versioning-policy`); the version names are `2026-11-29-versioning-policy`.
 - **Goal:** version 1.0 is the release. Until then anything may change, in rules and in code. After it, a released version never changes, and every stored match can be replayed on the engine image that played it.
 
 ## 1. What "a version" is
@@ -57,7 +57,7 @@ If you are not sure whether a change alters an outcome, it does: if any golden f
 2. **The backend sends a replay to the image named by the match's `engine_version`**; a new real match goes to the current released image. To build before the first release after 1.0: today the backend knows one engine (`engine.service.url`) and refuses a replay recorded on another version (409 `replay.engine_version_mismatch`, `ReplayGuard`); it needs a map from engine version to service address, with one `engine-service` container per supported version.
 3. **The engine still checks what it is given:** an input whose ruleset version or hash is not its own is refused, never played "close enough".
 4. **Bug fixes after a release** go into the next version; the released image keeps its old behaviour. A bug that must be fixed in a released version anyway is a decision for `DECISIONS.md`, and the affected stored matches are marked as played on a faulty version, not rewritten.
-5. **Card pools follow the version:** a pool snapshot is pinned to a ruleset version (`pool_snapshots.ruleset_version`), and a new ruleset version needs a new snapshot (what happens to existing decks: `2026-11-17-deck-migration`).
+5. **Card pools follow the version:** a pool snapshot is pinned to a ruleset version (`pool_snapshots.ruleset_version`), and a new ruleset version needs a new snapshot (what happens to existing decks: `2026-11-19-decks-migrate-at-login`).
 
 ## 6. Naming
 

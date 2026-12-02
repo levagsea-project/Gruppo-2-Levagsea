@@ -40,7 +40,7 @@ import quorma.gameengine.testkit.TurnResolvers;
 
 /**
  * Kills trigger T19 (Insaziabile) and the stack resolves: once every Cycle 1 blow has landed, and after each
- * Cycle 2 attack (decision {@code 2026-11-14-stack-resolves-when-quiet}). Side A is Adattati (Resistenza Umana),
+ * Cycle 2 attack (ruleset 12.4). Side A is Adattati (Resistenza Umana),
  * side B is SEKTAC (Potenze Artificiali), no advantage between them. Insaziabile: +150 per mille of base ATK.
  */
 class KillTriggerTest {
