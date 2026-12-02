@@ -13,7 +13,7 @@ import quorma.backend.engine.MatchLog;
 import tools.jackson.databind.node.ObjectNode;
 
 /**
- * Plays a stored game again and proves it is the same game. The log is not stored (2026-11-19-result-hash-from-engine):
+ * Plays a stored game again and proves it is the same game. The log is not stored (2026-11-19-replay-safety):
  * the recipe is, and the engine rebuilds the log from it. The steps, in this order:
  * <ol>
  *   <li>only a player of the series can ask (404 for anyone else);</li>

@@ -7,7 +7,7 @@ import tools.jackson.databind.JsonNode;
 
 /**
  * What the backend keeps from one game the engine played: the header values that go in the replay recipe, the
- * outcome, and the {@code result_hash} the engine wrote. The log itself is not stored (2026-11-19-result-hash-from-engine).
+ * outcome, and the {@code result_hash} the engine wrote. The log itself is not stored (2026-11-19-replay-safety).
  * A log that lacks any of them, or has a hash that is not 64 lowercase hex characters, is refused as an engine fault.
  */
 record PlayedGame(long seed, String rulesetVersion, String rulesetHash, String engineVersion, String prngName,
