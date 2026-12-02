@@ -245,8 +245,11 @@ final class Combat {
             log.add(new CreatureSaved(targetRef.side(), targetRef.lane(), target.card().id(), rescue.e().abilityId()));
         } else if (strike.killed()) {
             log.add(new CreatureDestroyed(targetRef.side(), targetRef.lane(), target.card().id()));
-            windows.destroyed.add(new GameEvent.Destroyed(targetRef.side(), target, attackerSide, attacker));
-            attacker.endUntilKill();
+            GameEvent.Destroyed destroyed = new GameEvent.Destroyed(targetRef.side(), target, attackerSide, attacker, true);
+            windows.destroyed.add(destroyed);
+            if (destroyed.countsAsKill()) {
+                attacker.endUntilKill();
+            }
         } else if (strike.damage() > 0 && !target.destroyed()) {
             windows.survived.add(new GameEvent.Survived(targetRef.side(), target));
         }

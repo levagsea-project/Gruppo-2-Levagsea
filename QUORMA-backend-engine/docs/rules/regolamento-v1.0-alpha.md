@@ -252,6 +252,7 @@
 > **Esempio.** Un attaccante con ATK effettivo 3000 colpisce un bersaglio senza riduzioni che ha 1800 di DEF. Il bersaglio è distrutto e avanzano 1200 danni. Con un moltiplicatore della mano ×2, lo spill toglie 2400 punti alla vita dell'avversario.
 7. Se nel Ciclo 1 due creature si colpiscono e si uccidono a vicenda, nessuna delle due infligge spill. Nel Ciclo 2 lo spill è sempre normale.
 8. Se un effetto reindirizza un attacco, l'attacco reindirizzato si risolve nello stesso ciclo dell'attacco originale. Nel Ciclo 1 si risolve dopo tutti i colpi simultanei, uno alla volta nell'ordine degli attacchi; nel Ciclo 2 si risolve quando si sarebbe risolto l'attacco originale.
+9. **Uccisioni.** Una creatura uccide solo quando un suo colpo in combattimento distrugge una creatura avversaria. Solo allora si innescano i suoi effetti «quando uccide» e finiscono quelli che durano «fino a quando uccide» (per esempio il bonus della sinergia Vestigio 3). Una creatura distrutta da un effetto, anche se l'effetto è di una creatura, o un'alleata distrutta da un colpo, non è un'uccisione di nessuno.
 
 ## 10. Fase di Rifornimento
 

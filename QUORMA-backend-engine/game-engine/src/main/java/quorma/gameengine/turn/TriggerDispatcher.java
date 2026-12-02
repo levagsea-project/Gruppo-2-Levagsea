@@ -53,7 +53,7 @@ final class TriggerDispatcher {
                     for (Creature c : state.player(d.side().other()).creatures()) {
                         listen(b, out, order, d.side().other(), c, "T37", e -> true, ctx, false);
                     }
-                    if (d.killer() != null) {
+                    if (d.countsAsKill()) {
                         listen(b, out, order, d.killerSide(), d.killer(), "T19", e -> true, ctx, true);
                     }
                 }
