@@ -48,7 +48,7 @@ public class TradeService {
     private final FriendService friends;
 
     public TradeService(TradeRepository trades, TradeItemRepository tradeItems,
-                        CardInstanceRepository cards, UserRepository users, 
+                        CardInstanceRepository cards, UserRepository users,
                         DeckCardRepository deckCards, CardOwnershipHistoryRepository history,
                         CollectionService collection, FriendService friends) {
         this.trades = trades;
@@ -62,7 +62,7 @@ public class TradeService {
     }
 
     @Transactional
-    public TradeResponse create(UUID proposerId, TradeRequest req) {
+    public TradeResponse create(UUID proposerId, TradeRequest req, PreferredLocales locales) {
        List<UUID> offer = req.offer() == null ? List.of() : req.offer();
        List<UUID> request = req.request() == null ? List.of() : req.request();
        
@@ -102,15 +102,16 @@ public class TradeService {
        for (UUID cardId : request) {
             tradeItems.save(new TradeItem(new TradeItemId(trade.getId(), cardId),TradeSide.REQUEST));     
        }
-       return toResponse(trade,proposerId);
+       return toResponse(trade, proposerId, locales);
     }
 
     @Transactional(readOnly = true)
-    public TradeResponse get(UUID me, UUID tradeId){
-        return toResponse(findMine(me, tradeId), me);
+    public TradeResponse get(UUID me, UUID tradeId, PreferredLocales locales){
+        return toResponse(findMine(me, tradeId), me, locales);
     }
     @Transactional(readOnly = true)
-    public List<TradeResponse> list(UUID me, TradeStatus status, String role, int page, int size){
+    public List<TradeResponse> list(UUID me, TradeStatus status, String role, int page, int size,
+                                    PreferredLocales locales){
         Collection<TradeStatus> statuses = status == null ? EnumSet.allOf(TradeStatus.class) : EnumSet.of(status);
         if (role != null && !role.equals("SENT") && !role.equals("RECEIVED")) {
             throw new TradeException(HttpStatus.BAD_REQUEST, ErrorCodes.TRADE_INVALID_ROLE, Map.of("role", role));
@@ -119,7 +120,7 @@ public class TradeService {
         boolean received = !"SENT".equals(role);
         int safeSize = Math.max(1, Math.min(size, 100));
         return trades.findMine(me, statuses, sent, received, PageRequest.of(Math.max(page, 0), safeSize))
-                .stream().map(t -> toResponse(t, me)).toList();
+                .stream().map(t -> toResponse(t, me, locales)).toList();
     }
 
     /** Cancels the trades still PENDING since before the cutoff; returns how many. */
@@ -135,16 +136,17 @@ public class TradeService {
     }
 
     @Transactional
-    public TradeResponse decline(UUID me, UUID tradeId){
-        return resolve(me, tradeId, false, TradeStatus.REJECTED);
+    public TradeResponse decline(UUID me, UUID tradeId, PreferredLocales locales){
+        return resolve(me, tradeId, false, TradeStatus.REJECTED, locales);
     }
 
     @Transactional
-    public TradeResponse cancel(UUID me, UUID tradeId){
-        return resolve(me, tradeId, true, TradeStatus.CANCELLED);
+    public TradeResponse cancel(UUID me, UUID tradeId, PreferredLocales locales){
+        return resolve(me, tradeId, true, TradeStatus.CANCELLED, locales);
     }
 
-    private TradeResponse resolve(UUID me, UUID tradeId, boolean byProposer, TradeStatus newStatus){
+    private TradeResponse resolve(UUID me, UUID tradeId, boolean byProposer, TradeStatus newStatus,
+                                  PreferredLocales locales){
         Trade trade = findMine(me, tradeId);
         UUID allowed = byProposer ? trade.getProposerId() : trade.getRecipientId();
         if(!me.equals(allowed)){
@@ -155,17 +157,23 @@ public class TradeService {
         }
         trade.setStatus(newStatus);
         trade.setResolvedAt(Instant.now());
-        return toResponse(trade, me);
+        return toResponse(trade, me, locales);
     }
 
     @Transactional(noRollbackFor = TradeException.class)
-    public TradeResponse accept(UUID me, UUID tradeId){
+    public TradeResponse accept(UUID me, UUID tradeId, PreferredLocales locales){
         Trade trade = findMine(me, tradeId);
         if(!me.equals(trade.getRecipientId())){
             throw new TradeException(HttpStatus.NOT_FOUND, ErrorCodes.TRADE_NOT_FOUND);
         }
         if(trade.getStatus() != TradeStatus.PENDING){
             throw new TradeException(HttpStatus.CONFLICT, ErrorCodes.TRADE_NOT_PENDING);
+        }
+        // Removing a friend or blocking cancels the pending trades; this covers one proposed at that same moment.
+        if(!areFriends(trade.getProposerId(), me)){
+            trade.setStatus(TradeStatus.CANCELLED);
+            trade.setResolvedAt(Instant.now());
+            throw new TradeException(HttpStatus.FORBIDDEN, ErrorCodes.TRADE_NOT_FRIENDS);
         }
 
         // The items describe each card and the side of the trade it belongs to.
@@ -186,9 +194,16 @@ public class TradeService {
                 throw new TradeException(HttpStatus.CONFLICT, ErrorCodes.TRADE_CARD_UNAVAILABLE);
             }
         }
+        // A card may have joined a defense deck since the proposal.
+        if (!deckCards.findCardIdsInDefenseDecks(cardIds).isEmpty()) {
+            trade.setStatus(TradeStatus.CANCELLED);
+            trade.setResolvedAt(Instant.now());
+            throw new TradeException(HttpStatus.CONFLICT, ErrorCodes.TRADE_CARD_IN_DEFENSE_DECK);
+        }
+        // First: a deck row repeats the owner of its card, so it must go before the owner changes.
         deckCards.deleteByCardInstanceIds(cardIds);
 
-          Instant now = Instant.now();
+        Instant now = Instant.now();
         // Transfer each card and separately record the movement in the ownership history.
         for (TradeItem item : items) {
             CardInstance card = locked.get(item.getId().cardInstanceId());
@@ -199,10 +214,9 @@ public class TradeService {
             card.setAcquiredAt(now);
             history.save(new CardOwnershipHistory(card.getId(), from, to, OwnershipReason.TRADE, trade.getId()));
         }
-        
-            
-           // A traded card cannot remain reserved by other pending trades.
-          for (UUID otherId : tradeItems.findTradeIdsByCardIds(cardIds)) {
+
+        // A traded card cannot remain reserved by other pending trades.
+        for (UUID otherId : tradeItems.findTradeIdsByCardIds(cardIds)) {
             if (otherId.equals(trade.getId())) {
                 continue;
             }
@@ -216,7 +230,7 @@ public class TradeService {
 
         trade.setStatus(TradeStatus.ACCEPTED);
         trade.setResolvedAt(now);
-        return toResponse(trade, me);
+        return toResponse(trade, me, locales);
     }
     
       /** The trade exists and I am part of it, otherwise 404 (we do not reveal that it exists). */
@@ -254,7 +268,6 @@ public class TradeService {
         }
     }
 
-   
     private boolean areFriends(UUID a, UUID b) {
         return friends.areFriends(a, b);
     }
@@ -266,7 +279,7 @@ public class TradeService {
         }
     }
 
-    private TradeResponse toResponse(Trade trade, UUID currentUserId) {
+    private TradeResponse toResponse(Trade trade, UUID currentUserId, PreferredLocales locales) {
         User proposer = users.findById(trade.getProposerId()).orElseThrow();
         User recipient = users.findById(trade.getRecipientId()).orElseThrow();
         String myRole = currentUserId.equals(trade.getProposerId()) ? "PROPOSER" : "RECIPIENT";
@@ -279,12 +292,12 @@ public class TradeService {
 
         return new TradeResponse(trade.getId(), trade.getStatus(), myRole,
                 toUser(proposer), toUser(recipient),
-                cardsOf(offerIds), cardsOf(requestIds),
+                cardsOf(offerIds, locales), cardsOf(requestIds, locales),
                 trade.getCreatedAt(), trade.getResolvedAt());
     }
 
     /** Trasforma gli id delle carte nella stessa forma di GET /collection. */
-    private List<CollectionCardResponse> cardsOf(List<UUID> ids) {
+    private List<CollectionCardResponse> cardsOf(List<UUID> ids, PreferredLocales locales) {
         if (ids.isEmpty()) {
             return List.of();
         }
@@ -292,7 +305,7 @@ public class TradeService {
                 .collect(Collectors.toMap(CardInstance::getId, Function.identity()));
         // findAllById non garantisce l'ordine: lo rimetto come nello scambio
         List<CardInstance> ordered = ids.stream().map(byId::get).filter(Objects::nonNull).toList();
-        return collection.toViews(ordered, PreferredLocales.DEFAULT);
+        return collection.toViews(ordered, locales);
     }
 
     private TradeResponse.TradeUser toUser(User u) {

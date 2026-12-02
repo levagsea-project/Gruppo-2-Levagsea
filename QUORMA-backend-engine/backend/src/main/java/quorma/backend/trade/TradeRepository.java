@@ -27,6 +27,7 @@ public interface TradeRepository extends JpaRepository<Trade, UUID> {
                      @Param("sent") boolean sent,
                      @Param("received") boolean received,
                      Pageable pageable);
+
     /** Trades in either direction between two players, in the given status. */
     @Query("""
             select t from Trade t

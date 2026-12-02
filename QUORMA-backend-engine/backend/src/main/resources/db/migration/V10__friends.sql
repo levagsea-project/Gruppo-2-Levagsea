@@ -8,7 +8,7 @@ CREATE TABLE friends_request
     resolved_at timestamptz,
     version     bigint      NOT NULL DEFAULT 0,
 
-    CHECK(sender_id <> recipient_id)
+    CHECK(sender_id <> recipient_id),
     CHECK ((status = 'PENDING') = (resolved_at IS NULL))
 
 );

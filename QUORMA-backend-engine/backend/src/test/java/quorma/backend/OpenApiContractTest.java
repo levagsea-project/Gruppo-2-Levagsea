@@ -23,7 +23,9 @@ class OpenApiContractTest extends ApiTest {
             "DELETE /admin/catalogue/drafts/{id}/items/{type}/{key}",
             "DELETE /admin/catalogue/pack-types/{code}",
             "DELETE /admin/catalogue/sets/{code}/cards/{cardCode}",
+            "DELETE /blocks/{username}",
             "DELETE /decks/{id}",
+            "DELETE /friends/{username}",
             "GET /admin/catalogue/draft",
             "GET /admin/catalogue/drafts/{id}",
             "GET /admin/catalogue/drafts/{id}/preview",
@@ -32,6 +34,7 @@ class OpenApiContractTest extends ApiTest {
             "GET /admin/catalogue/sets",
             "GET /admin/telemetry/cards",
             "GET /avatars",
+            "GET /blocks",
             "GET /cards",
             "GET /challenges",
             "GET /challenges/{id}",
@@ -39,6 +42,9 @@ class OpenApiContractTest extends ApiTest {
             "GET /decks",
             "GET /decks/play-status",
             "GET /decks/{id}",
+            "GET /friends",
+            "GET /friends/requests",
+            "GET /friends/{username}/collection",
             "GET /glossary",
             "GET /labels/{locale}",
             "GET /matches",
@@ -53,6 +59,7 @@ class OpenApiContractTest extends ApiTest {
             "GET /ruleset",
             "GET /trades",
             "GET /trades/{id}",
+            "GET /users/search",
             "GET /users/{username}/profile",
             "GET /users/{username}/stats",
             "GET /wallet",
@@ -69,6 +76,10 @@ class OpenApiContractTest extends ApiTest {
             "POST /challenges/{id}/decline",
             "POST /decks",
             "POST /decks/{id}/defense",
+            "POST /friends/requests",
+            "POST /friends/requests/{id}/accept",
+            "POST /friends/requests/{id}/cancel",
+            "POST /friends/requests/{id}/decline",
             "POST /matches/{seriesId}/seen",
             "POST /matchmaking",
             "POST /packs/open",
@@ -88,6 +99,7 @@ class OpenApiContractTest extends ApiTest {
             "PUT /admin/catalogue/sets/{code}",
             "PUT /admin/catalogue/sets/{code}/cards/{cardCode}",
             "PUT /admin/catalogue/texts/{kind}/{code}/{locale}",
+            "PUT /blocks/{username}",
             "PUT /decks/{id}",
             "PUT /me/email",
             "PUT /me/password",
@@ -119,7 +131,9 @@ class OpenApiContractTest extends ApiTest {
     void everyOperationThatReturnsCardTextTakesAcceptLanguage() throws Exception {
         JsonNode paths = spec().get("paths");
         for (String op : List.of("get /collection", "get /packs", "post /packs/open", "get /decks/{id}", "post /decks",
-                "put /decks/{id}", "post /decks/{id}/defense")) {
+                "put /decks/{id}", "post /decks/{id}/defense",
+                "get /friends/{username}/collection", "post /trades", "get /trades", "get /trades/{id}",
+                "post /trades/{id}/accept", "post /trades/{id}/decline", "post /trades/{id}/cancel")) {
             String[] parts = op.split(" ");
             boolean found = false;
             for (JsonNode p : paths.get(parts[1]).get(parts[0]).get("parameters")) {

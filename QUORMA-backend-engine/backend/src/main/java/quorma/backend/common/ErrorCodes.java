@@ -109,15 +109,7 @@ public final class ErrorCodes {
 
     public static final String NOT_IMPLEMENTED = "error.not_implemented";
 
-    public static final String TRADE_NOT_FOUND = "trade.not_found";
-    public static final String TRADE_NOT_FRIENDS = "trade.not_friends";
-    public static final String TRADE_EMPTY = "trade.empty";
-    public static final String TRADE_TOO_MANY_CARDS = "trade.too_many_cards";
-    public static final String TRADE_CARD_NOT_OWNED = "trade.card_not_owned";
-    public static final String TRADE_CARD_IN_DEFENSE_DECK = "trade.card_in_defense_deck";
-    public static final String TRADE_LIMIT = "trade.limit";
-    public static final String TRADE_NOT_PENDING = "trade.not_pending";
-    public static final String TRADE_CARD_UNAVAILABLE = "trade.card_unavailable";
+    public static final String DECK_INCOMPLETE = "deck.incomplete";
 
     public static final String FRIEND_SELF = "friend.self";
     public static final String FRIEND_ALREADY_FRIENDS = "friend.already_friends";

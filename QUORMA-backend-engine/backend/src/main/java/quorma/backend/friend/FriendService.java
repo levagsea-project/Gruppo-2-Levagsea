@@ -17,6 +17,12 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import quorma.backend.catalogue.PreferredLocales;
+import quorma.backend.collection.CollectionCardResponse;
+import quorma.backend.collection.CollectionResponse;
+import quorma.backend.collection.CollectionService;
+import quorma.backend.common.ErrorCodes;
+import quorma.backend.deck.DeckCardRepository;
 import quorma.backend.trade.Trade;
 import quorma.backend.trade.TradeRepository;
 import quorma.backend.trade.TradeStatus;
@@ -41,14 +47,19 @@ public class FriendService {
     private final UserBlockRepository blocks;
     private final UserRepository users;
     private final TradeRepository trades;
+    private final DeckCardRepository deckCards;
+    private final CollectionService collection;
 
     public FriendService(FriendRequestRepository requests, FriendshipRepository friendships,
-                         UserBlockRepository blocks, UserRepository users, TradeRepository trades) {
+                         UserBlockRepository blocks, UserRepository users, TradeRepository trades,
+                         DeckCardRepository deckCards, CollectionService collection) {
         this.requests = requests;
         this.friendships = friendships;
         this.blocks = blocks;
         this.users = users;
         this.trades = trades;
+        this.deckCards = deckCards;
+        this.collection = collection;
     }
 
     // ---------------------------------------------------------------- friends
@@ -69,13 +80,30 @@ public class FriendService {
     @Transactional
     public void removeFriend(UUID me, String username) {
         User other = users.findByUsernameIgnoreCase(clean(username))
-                .orElseThrow(() -> new FriendException(HttpStatus.NOT_FOUND, "friend.not_found"));
+                .orElseThrow(() -> new FriendException(HttpStatus.NOT_FOUND, ErrorCodes.FRIEND_NOT_FOUND));
         FriendshipId id = FriendshipId.of(me, other.getId());
         if (!friendships.existsById(id)) {
-            throw new FriendException(HttpStatus.NOT_FOUND, "friend.not_found");
+            throw new FriendException(HttpStatus.NOT_FOUND, ErrorCodes.FRIEND_NOT_FOUND);
         }
         friendships.deleteById(id);
         cancelPendingTrades(me, other.getId());
+    }
+
+    /** The cards of a friend that can be traded: all but the ones in a defense deck. */
+    @Transactional(readOnly = true)
+    public CollectionResponse friendCollection(UUID me, String username, PreferredLocales locales) {
+        UUID friend = users.findByUsernameIgnoreCase(clean(username))
+                .map(User::getId)
+                .filter(id -> areFriends(me, id))
+                .orElseThrow(() -> new FriendException(HttpStatus.NOT_FOUND, ErrorCodes.FRIEND_NOT_FOUND));
+        CollectionResponse all = collection.get(friend, locales);
+        if (all.cards().isEmpty()) {
+            return all;
+        }
+        Set<UUID> locked = Set.copyOf(deckCards.findCardIdsInDefenseDecks(
+                all.cards().stream().map(CollectionCardResponse::cardInstanceId).toList()));
+        return new CollectionResponse(all.snapshotIds(),
+                all.cards().stream().filter(c -> !locked.contains(c.cardInstanceId())).toList());
     }
 
     /** True if the two are friends and neither has blocked the other. Used by trades. */
@@ -109,20 +137,21 @@ public class FriendService {
         UUID other = target.getId();
 
         if (other.equals(me)) {
-            throw new FriendException(HttpStatus.BAD_REQUEST, "friend.self");
+            throw new FriendException(HttpStatus.BAD_REQUEST, ErrorCodes.FRIEND_SELF);
         }
+        lockPair(me, other);
         // if the other player blocked me, I must not be able to tell: it looks like the user does not exist
         if (blocks.existsById(new UserBlockId(other, me))) {
-            throw new FriendException(HttpStatus.NOT_FOUND, "user.not_found");
+            throw new FriendException(HttpStatus.NOT_FOUND, ErrorCodes.USER_NOT_FOUND);
         }
         if (blocks.existsById(new UserBlockId(me, other))) {
-            throw new FriendException(HttpStatus.FORBIDDEN, "friend.blocked");
+            throw new FriendException(HttpStatus.FORBIDDEN, ErrorCodes.FRIEND_BLOCKED);
         }
         if (friendships.existsById(FriendshipId.of(me, other))) {
-            throw new FriendException(HttpStatus.CONFLICT, "friend.already_friends");
+            throw new FriendException(HttpStatus.CONFLICT, ErrorCodes.FRIEND_ALREADY_FRIENDS);
         }
         if (requests.findBySenderIdAndRecipientIdAndStatus(me, other, FriendRequestStatus.PENDING).isPresent()) {
-            throw new FriendException(HttpStatus.CONFLICT, "friend.request_pending");
+            throw new FriendException(HttpStatus.CONFLICT, ErrorCodes.FRIEND_REQUEST_PENDING);
         }
 
         // the other player had already invited me: it becomes a friendship right away
@@ -137,7 +166,7 @@ public class FriendService {
 
         checkFriendLimit(me);
         if (requests.countBySenderIdAndStatus(me, FriendRequestStatus.PENDING) >= MAX_PENDING_SENT) {
-            throw new FriendException(HttpStatus.CONFLICT, "friend.limit");
+            throw new FriendException(HttpStatus.CONFLICT, ErrorCodes.FRIEND_LIMIT);
         }
         FriendRequest request = requests.save(new FriendRequest(me, other));
         return new SendResult(toItem(request, target), null);
@@ -173,7 +202,8 @@ public class FriendService {
     public List<UserSearchResult> search(UUID me, String q) {
         String prefix = q == null ? "" : q.trim();
         if (prefix.length() < SEARCH_MIN_LENGTH) {
-            throw new FriendException(HttpStatus.BAD_REQUEST, "search.too_short");
+            throw new FriendException(HttpStatus.BAD_REQUEST, ErrorCodes.SEARCH_TOO_SHORT,
+                    Map.of("min", SEARCH_MIN_LENGTH));
         }
         String pattern = escapeLike(prefix.toLowerCase(Locale.ROOT)) + "%";
         List<User> found = users.searchPlayers(me, pattern, Role.PLAYER, PageRequest.of(0, SEARCH_MAX_RESULTS));
@@ -216,8 +246,9 @@ public class FriendService {
         User target = findPlayer(username);
         UUID other = target.getId();
         if (other.equals(me)) {
-            throw new FriendException(HttpStatus.BAD_REQUEST, "friend.self");
+            throw new FriendException(HttpStatus.BAD_REQUEST, ErrorCodes.FRIEND_SELF);
         }
+        lockPair(me, other);
         UserBlockId id = new UserBlockId(me, other);
         if (blocks.existsById(id)) {
             return; // idempotent
@@ -253,11 +284,21 @@ public class FriendService {
     private FriendRequest findPendingFor(UUID requestId, UUID me, boolean asRecipient) {
         FriendRequest request = requests.findById(requestId)
                 .filter(r -> me.equals(asRecipient ? r.getRecipientId() : r.getSenderId()))
-                .orElseThrow(() -> new FriendException(HttpStatus.NOT_FOUND, "friend.request_not_found"));
+                .orElseThrow(() -> new FriendException(HttpStatus.NOT_FOUND, ErrorCodes.FRIEND_REQUEST_NOT_FOUND));
         if (request.getStatus() != FriendRequestStatus.PENDING) {
-            throw new FriendException(HttpStatus.CONFLICT, "friend.request_not_pending");
+            throw new FriendException(HttpStatus.CONFLICT, ErrorCodes.FRIEND_REQUEST_NOT_PENDING);
         }
         return request;
+    }
+
+    /**
+     * Locks the two accounts until the transaction ends, so that two operations on the same pair (two requests that
+     * cross, a block sent twice) run one after the other. Always in the same order, to avoid deadlocks.
+     */
+    private void lockPair(UUID a, UUID b) {
+        FriendshipId pair = FriendshipId.of(a, b);
+        users.findByIdForUpdate(pair.userAId()).orElseThrow();
+        users.findByIdForUpdate(pair.userBId()).orElseThrow();
     }
 
     /** Marks the request ACCEPTED and creates the friendship. */
@@ -269,7 +310,7 @@ public class FriendService {
 
     private void checkFriendLimit(UUID userId) {
         if (friendships.countOf(userId) >= MAX_FRIENDS) {
-            throw new FriendException(HttpStatus.CONFLICT, "friend.limit");
+            throw new FriendException(HttpStatus.CONFLICT, ErrorCodes.FRIEND_LIMIT);
         }
     }
 
@@ -286,7 +327,7 @@ public class FriendService {
     private User findPlayer(String username) {
         return users.findByUsernameIgnoreCase(clean(username))
                 .filter(u -> u.getRole() == Role.PLAYER)
-                .orElseThrow(() -> new FriendException(HttpStatus.NOT_FOUND, "user.not_found"));
+                .orElseThrow(() -> new FriendException(HttpStatus.NOT_FOUND, ErrorCodes.USER_NOT_FOUND));
     }
 
     private static String clean(String username) {
