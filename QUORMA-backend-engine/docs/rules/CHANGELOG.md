@@ -10,6 +10,7 @@ Anything may change until 1.0 is released. Changes before this log started are i
 
 | Date | Area | Change | Reference |
 |---|---|---|---|
+| 2026-12-02 | erratum | Written down from the engine, no outcome change: 9.4, every «quando attacca» and «quando è attaccata» effect of Cycle 1 resolves before the simultaneous blows; 7.1.6, an effect that makes a creature count as another rank is used only if it gives a better hand, and a hand condition on it is read on the resulting hand. | `2026-12-02-engine-readings` |
 | 2026-12-02 | rules | 4.3.4: a spell's lasting effect on a group reaches the creatures in the group when the spell takes effect, and a selection is made then and kept; the creatures forming the hand's combination still follow each turn's hand. | `2026-12-02-engine-readings` |
 | 2026-12-02 | engine | A spell's aura on S9, S10 or S11 reaches only the creatures in the group when the spell resolves (a creature placed later, even in the same Refill, is not reached), and a T4 selection (E63) is made when the spell resolves and kept; S20 still follows the hand. Base set: the group spells move by -0.39 to +0.37 points, factions by 0.2, over 20,000 matches. Goldens unchanged. | `2026-12-02-engine-readings` |
 | 2026-12-02 | rules | 12.3: a creature's effects enter the stack in the order its abilities are written, whatever event set each off. 12.4: what the blows set off enters one stack. | `2026-12-02-engine-readings` |
