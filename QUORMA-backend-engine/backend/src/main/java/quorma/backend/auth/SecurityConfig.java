@@ -47,6 +47,7 @@ public class SecurityConfig {
                         .requestMatchers("/api-docs/**", "/swagger-ui.html", "/swagger-ui/**", "/error").permitAll()
                         .requestMatchers("/decks/**").hasRole("PLAYER")
                         .requestMatchers("/packs/**", "/collection/**", "/wallet/**", "/me/**", "/users/**", "/avatars/**").hasRole("PLAYER")
+                        .requestMatchers("/friends/**", "/blocks/**", "/trades/**").hasRole("PLAYER")
                         .requestMatchers("/challenges/**", "/rooms/**", "/matchmaking/**", "/matches/**").hasRole("PLAYER")
                         .requestMatchers("/v1/**", "/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
