@@ -10,6 +10,8 @@ Anything may change until 1.0 is released. Changes before this log started are i
 
 | Date | Area | Change | Reference |
 |---|---|---|---|
+| 2026-12-02 | rules | 4.3.4: a spell's lasting effect on a group reaches the creatures in the group when the spell takes effect, and a selection is made then and kept; the creatures forming the hand's combination still follow each turn's hand. | `2026-12-02-engine-readings` |
+| 2026-12-02 | engine | A spell's aura on S9, S10 or S11 reaches only the creatures in the group when the spell resolves (a creature placed later, even in the same Refill, is not reached), and a T4 selection (E63) is made when the spell resolves and kept; S20 still follows the hand. Base set: the group spells move by -0.39 to +0.37 points, factions by 0.2, over 20,000 matches. Goldens unchanged. | `2026-12-02-engine-readings` |
 | 2026-12-02 | rules | 12.3: a creature's effects enter the stack in the order its abilities are written, whatever event set each off. 12.4: what the blows set off enters one stack. | `2026-12-02-engine-readings` |
 | 2026-12-02 | engine | After the blows, destructions (T10, T19, T36, T37), damage (T13, T38, T11) and survivors (T12) enter one stack in ruleset 12.3 order, instead of three stacks in a row; a creature's triggers are pushed in written order (card, equipment, granted, suit tiers), then by event. Base set balance unchanged (no card moved more than 0.11 points over 20,000 matches). Goldens unchanged. | `2026-12-02-engine-readings` |
 | 2026-12-02 | rules | 9.9: a creature kills only when its blow in combat destroys an enemy creature; only then do its «quando uccide» effects trigger and its «fino a quando uccide» effects end (Vestigio 3). | `2026-12-02-engine-readings` |

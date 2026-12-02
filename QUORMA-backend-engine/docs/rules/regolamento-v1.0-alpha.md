@@ -115,6 +115,7 @@
 1. Una magia ha questi attributi: Nome, Fazione (Resistenza Umana o Potenze Artificiali), Effetto.
 2. Quando viene pescata durante il Rifornimento, una magia ha effetto subito; poi viene scartata e il giocatore pesca un'altra carta per la stessa corsia (10.5). Gli effetti che innesca vanno nella pila e si risolvono prima che venga pescata la carta successiva.
 3. Una magia pescata durante la Preparazione non ha effetto (5.4).
+4. Un effetto di una magia che dura nel tempo e riguarda un gruppo di creature (le tue creature, quelle avversarie, tutte le creature) riguarda le creature del gruppo nel momento in cui la magia ha effetto: una creatura che entra in gioco dopo, anche nello stesso Rifornimento, non lo riceve, e una creatura che lascia il gioco non lo riceve più. Allo stesso modo, un effetto che sceglie una creatura (per esempio quella di rango più alto) la sceglie quando la magia ha effetto, e la scelta non cambia. Fa eccezione «le creature che formano la combinazione della mano», che segue la mano di ogni turno.
 
 ### 4.4 Equipaggiamenti
 

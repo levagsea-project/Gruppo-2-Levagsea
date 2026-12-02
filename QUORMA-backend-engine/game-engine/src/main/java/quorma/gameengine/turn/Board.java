@@ -275,6 +275,9 @@ final class Board implements TargetView {
         if (receiver.destroyed()) {
             return false;
         }
+        if (a.aura() != null && a.aura().isFixed()) {
+            return a.aura().reachesFixed(receiver); // chosen when the spell resolved (S9, S10, S11, T4)
+        }
         Creature source = a.source();
         boolean ok = Targets.find(a.e().targetId())
                 .map(t -> t.reaches(this, a.side(), source, side, receiver)).orElse(false);
