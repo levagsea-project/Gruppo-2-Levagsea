@@ -135,7 +135,7 @@ The second assistant, out of the world: plain, exact, game words allowed, every 
 
 **Measured with Ollama** (`web/src/live-rules.test.ts`, `web/README.md` "Measured: l'Arbitro with Ollama"): `qwen2.5:7b-instruct` through the page's loop, 12 cases × 2: 18/24, then **24/24** after three changes (no Regole d'Oro in every result, a named keyword with at most one other block, the page marking a worked sum); on the rewritten ruleset 22/24, and **24/24** again once the examples stayed out of the model's text (2026-11-29). The model still computes the player's case when the question has numbers; the result tells it not to (`CALC_NOTE`) and the page marks it. Questions about the ruleset itself («Dove trovo il regolamento?») get a fixed line with a link to `/regole/testo` (guard kind `ruleset`).
 
-**Not measured yet**: a cloud model (Gemini by hand), whole ruleset in the prompt against retrieval for large models.
+**Cloud models**: tested by hand by the user in the page. **Not measured yet**: the whole ruleset in the prompt against retrieval for large models (the page has no such mode: it always retrieves).
 
 ## Decisions that shape the code
 
@@ -196,3 +196,6 @@ The lore is unapproved work in progress. Tool results go to **the player's model
 - Not ours to settle: confirm deterministic guards with no output guard.
 - **Embeddings and the player's model on one GPU** (2026-11-27, page loop): `search_lore` took about 3 s per call and one model call stalled for about 17 minutes while qwen2.5 and bge-m3 shared the GPU. Keyword-only, the same 5 turns took 13-19 s with no stall. Options: keyword-only for local demos, or an embed setting that keeps bge-m3 on the CPU. See `web/README.md`, "Measured".
 - **Sources per answer** (kept open): a hidden list of the note titles used, for checking, not for players.
+- **L'Arbitro, not measured:** the whole ruleset in the prompt against retrieval for large models.
+- **L'Arbitro, ideas not built:** exact calculators from the engine (hand evaluation, spill) as small `engine-service` endpoints, asked of the engine owners, never reimplemented here; an opt-in «Risposta sbagliata?» button that sends the question, the answer and the sources to the team (off by default: it sends the player's text).
+- **Player data:** the service does not call the backend for the player's cards or replays yet; nothing here holds or forwards a player credential.
