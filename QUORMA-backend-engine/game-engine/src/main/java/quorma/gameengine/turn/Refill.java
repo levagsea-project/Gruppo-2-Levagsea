@@ -35,7 +35,7 @@ final class Refill {
         Side[] order = TurnResolver.prioritySides(state);
 
         // What lasts until the next Refill ends now; then the effects that trigger at its start (10.1).
-        g.expire(Lasting.NEXT_REFILL);
+        g.expire(Lasting.NEXT_REFILL, log);
         startOfRefill(g, order, log);
 
         for (Side side : order) {

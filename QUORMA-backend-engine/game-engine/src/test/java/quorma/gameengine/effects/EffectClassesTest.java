@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import quorma.gameengine.data.Value;
 import quorma.gameengine.log.StatChange;
 import quorma.gameengine.model.Creature;
+import quorma.gameengine.model.Lasting;
 
 /**
  * One focused test per effect class that moved out of {@code Game}, without the stack or the turn: the effect, a
@@ -227,5 +228,41 @@ class EffectClassesTest {
         Outcome o = apply(new CancelBonusesEffect(), new FakeContext(), EffectFixtures.use("E59", Map.of(), t), t);
         assertEquals(new Outcome(List.of(new StatChange(StatChange.Stat.ATK, 1500, 1000),
                 new StatChange(StatChange.Stat.DEF, 3400, 3400)), OptionalInt.empty()), o);
+    }
+
+    @Test
+    void e59KeepsTheDefAnEquipmentGave() {
+        // 3000 + 500 from an equipment + 300 from an effect: only the 300 goes.
+        Creature t = EffectFixtures.creature(1000, 3000);
+        t.addDef(500, Lasting.permanent());
+        t.markEquipmentDefBonuses(0);
+        t.addDef(300, Lasting.permanent());
+        Outcome o = apply(new CancelBonusesEffect(), new FakeContext(), EffectFixtures.use("E59", Map.of(), t), t);
+        assertEquals(new StatChange(StatChange.Stat.DEF, 3800, 3500), o.changes().get(1));
+    }
+
+    @Test
+    void e59DestroysACreatureLeftAtZeroOrLess() {
+        // 3000 + 2000, 4500 damage: 500 left; the bonus goes, -1500: no T20 saves it, so it is destroyed.
+        Creature t = EffectFixtures.creature(1000, 3000);
+        t.addDef(2000, Lasting.permanent());
+        t.takeDamage(4500);
+        FakeContext ctx = new FakeContext();
+        Outcome o = apply(new CancelBonusesEffect(), ctx, EffectFixtures.use("E59", Map.of(), t), t);
+        assertTrue(t.destroyed());
+        assertEquals(new StatChange(StatChange.Stat.DEF, 500, -1500), o.changes().get(1));
+        assertEquals(List.of("save? B", "destroyed B by A"), ctx.calls);
+    }
+
+    @Test
+    void e59LeavesTheCreatureToAT20Rescue() {
+        Creature t = EffectFixtures.creature(1000, 3000);
+        t.addDef(2000, Lasting.permanent());
+        t.takeDamage(4500);
+        FakeContext ctx = new FakeContext();
+        ctx.saves = true;
+        apply(new CancelBonusesEffect(), ctx, EffectFixtures.use("E59", Map.of(), t), t);
+        assertFalse(t.destroyed());
+        assertEquals(List.of("save? B"), ctx.calls);
     }
 }
