@@ -1,15 +1,18 @@
 package quorma.backend.user;
 
-import jakarta.persistence.LockModeType;
+import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-import java.time.Instant;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
+
+import jakarta.persistence.LockModeType;
 
 public interface UserRepository extends JpaRepository<User, UUID> {
 
@@ -78,4 +81,18 @@ public interface UserRepository extends JpaRepository<User, UUID> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select u from User u where u.id = :id")
     Optional<User> findByIdForUpdate(@Param("id") UUID id);
+
+    /**
+    * Players whose username starts with the prefix (pattern already escaped, with '!' as the escape character).
+    * Excludes me and the players who blocked me: the block stays invisible.
+    */
+    @Query("""
+            select u from User u
+            where u.role = :role and u.id <> :me
+            and lower(u.username) like :pattern escape '!'
+            and u.id not in (select b.id.blockerId from UserBlock b where b.id.blockedId = :me)
+            order by u.username
+            """)
+    List<User> searchPlayers(@Param("me") UUID me, @Param("pattern") String pattern,
+                         @Param("role") Role role, Pageable pageable);
 }

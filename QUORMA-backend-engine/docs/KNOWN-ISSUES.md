@@ -36,7 +36,7 @@ The web app (`Quorma/`, not ours to edit) still composes ability text itself (`s
 
 A password change now ends every session opened before it (`2026-12-01-password-change-ends-sessions`), the caller's included, so `PUT /me/password` answers 200 with the body of login (`token`, `expiresInSeconds`, `userId`, `username`, `role`) instead of 204. **Frontend change needed** (`Quorma/`, not ours to edit): the settings screen must call it and store the answer with `saveSession` (keeping the "remember me" choice of the session), otherwise the player is sent to the login at the next call. Checked on the merged `WMD` (2026-12-01): `authedRequest` in `src/lib/auth.ts` already clears the session and goes to `/accedi` on a 401, so other devices and old tabs handle the end of a session; but the Password row of `src/components/profile/SettingsTab.tsx` is still a disabled button and nothing calls `PUT /me/password` or `PUT /me/email`, so there is no code to change yet, only to write. A wrong current password is 403 `auth.current_password_wrong`, which `authedRequest` does not treat as a logout.
 
-Still not done: the new email is not verified (no mail service), and password recovery by email does not exist. The token of the lorekeeper (`lorekeeper-player-token` plan) will carry no version, so a password change will not revoke it; its short life bounds that.
+Still not done: the new email is not verified (no mail service), and password recovery by email does not exist. A service token for the assistants, if one is built, will carry no version, so a password change will not revoke it; its short life bounds that.
 
 ### `2026-11-17-base-set-engine-readings`: How the engine reads the base set where the data leaves room
 
