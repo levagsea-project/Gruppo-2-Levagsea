@@ -3,6 +3,7 @@ import { advantage, matchFacts, pokerHands, ruleSections } from '../../data/rule
 import PageTitle from '../layout/PageTitle'
 import '../../styles/landing/quorma-ds.css'
 import '../../styles/rules.css'
+import { tx } from '../../lib/i18n'
 
 // Una riga del riferimento rapido: numero (facoltativo), voce, valore.
 function Row({ n, label, value }: { n?: number; label: string; value: string }) {
@@ -19,9 +20,10 @@ function Row({ n, label, value }: { n?: number; label: string; value: string }) 
 export default function RulesPage() {
   const [index, setIndex] = useState(0) // sezione aperta
   const textRef = useRef<HTMLDivElement>(null)
-  const section = ruleSections[index]
-  const prev = ruleSections[index - 1]
-  const next = ruleSections[index + 1]
+  const sections = ruleSections()
+  const section = sections[index]
+  const prev = sections[index - 1]
+  const next = sections[index + 1]
 
   const open = (i: number) => {
     setIndex(i)
@@ -40,14 +42,14 @@ export default function RulesPage() {
   return (
     <main className="page rules-page">
       <header className="rules-header">
-        <PageTitle title="REGOLE" subtitle="REGOLAMENTO BASE · V1.0-ALPHA" />
-        <p className="rules-alpha">Versione alpha: le regole e i numeri tra parentesi quadre possono cambiare con il playtesting.</p>
+        <PageTitle title={tx('REGOLE')} subtitle={tx('REGOLAMENTO BASE · V1.0-ALPHA')} />
+        <p className="rules-alpha">{tx('Versione alpha: le regole e i numeri tra parentesi quadre possono cambiare con il playtesting.')}</p>
       </header>
 
       <div className="rules-body">
-        <nav className="r-indice" aria-label="Indice del regolamento">
-          <span className="r-etichetta">Indice</span>
-          {ruleSections.map((s, i) => (
+        <nav className="r-indice" aria-label={tx('Indice del regolamento')}>
+          <span className="r-etichetta">{tx('Indice')}</span>
+          {sections.map((s, i) => (
             <button
               key={s.id}
               type="button"
@@ -75,31 +77,31 @@ export default function RulesPage() {
 
             <div className="r-sfoglia">
               <button type="button" className="q-btn q-btn--acciaio" disabled={!prev} onClick={() => open(index - 1)}>
-                <span className="q-btn__in">{prev ? `← ${prev.title}` : 'Inizio'}</span>
+                <span className="q-btn__in">{prev ? `← ${prev.title}` : tx('Inizio')}</span>
               </button>
               <button type="button" className="q-btn q-btn--acciaio" disabled={!next} onClick={() => open(index + 1)}>
-                <span className="q-btn__in">{next ? `${next.title} →` : 'Fine'}</span>
+                <span className="q-btn__in">{next ? `${next.title} →` : tx('Fine')}</span>
               </button>
             </div>
           </div>
         </article>
 
-        <aside className="r-rapido" aria-label="Riferimento rapido">
+        <aside className="r-rapido" aria-label={tx('Riferimento rapido')}>
           <div className="r-gruppo">
-            <span className="r-etichetta">Mani di poker</span>
+            <span className="r-etichetta">{tx('Mani di poker')}</span>
             {pokerHands.map(([label, value], i) => (
               <Row key={label} n={i + 1} label={label} value={`×${value}`} />
             ))}
-            <span className="r-nota-piccola">Moltiplicatore del danno da traboccamento</span>
+            <span className="r-nota-piccola">{tx('Moltiplicatore del danno da traboccamento')}</span>
           </div>
           <div className="r-gruppo">
-            <span className="r-etichetta">Vantaggio</span>
+            <span className="r-etichetta">{tx('Vantaggio')}</span>
             {advantage.map(([label, value]) => (
               <Row key={label} label={label} value={value} />
             ))}
           </div>
           <div className="r-gruppo">
-            <span className="r-etichetta">Partita</span>
+            <span className="r-etichetta">{tx('Partita')}</span>
             {matchFacts.map(([label, value]) => (
               <Row key={label} label={label} value={value} />
             ))}

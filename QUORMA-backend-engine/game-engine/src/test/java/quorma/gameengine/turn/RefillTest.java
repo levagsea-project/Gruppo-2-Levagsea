@@ -40,7 +40,7 @@ import quorma.gameengine.testkit.TurnResolvers;
  * creature from the top of the deck (index 0), in lane order 1 to 5. A player with no cards leaves the lane empty.
  * Potenze Artificiali go first, then Resistenza Umana, and with the same faction player A:
  * all the discards first in that order, then all the draws, each player finishing all its lanes before the other
- * starts (10.3: "Ogni giocatore pesca ... in ordine di corsia. Le Potenze Artificiali pescano per prime").
+ * starts (10.3: "Pescano prima le Potenze Artificiali, per tutte le loro corsie, poi la Resistenza Umana").
  *
  * <p>A is Adattati (Resistenza Umana), B is SEKTAC (Potenze Artificiali) unless a test says otherwise.
  *
@@ -268,7 +268,7 @@ class RefillTest {
                 log);
     }
 
-    // ---- spells and equipment (10.5 to 10.8) ----
+    // ---- spells and equipment (10.5 to 10.7) ----
 
     /** Remembers every hook call, and what the owner's discard pile held at that moment. */
     private static final class RecordingEffects implements CardEffects {

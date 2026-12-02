@@ -28,6 +28,8 @@ public final class ErrorCodes {
     public static final String CURRENT_PASSWORD_WRONG = "auth.current_password_wrong";
     public static final String INVALID_CREDENTIALS = "auth.invalid_credentials";
 
+    public static final String LABELS_LOCALE_UNKNOWN = "labels.locale_unknown";
+
     public static final String PACK_UNKNOWN_TYPE = "pack.unknown_type";
     public static final String PACK_INSUFFICIENT_CREDITS = "pack.insufficient_credits";
     public static final String PACK_NO_POOL = "pack.no_pool";
@@ -88,6 +90,17 @@ public final class ErrorCodes {
 
     public static final String MATCHMAKING_NO_OPPONENT = "matchmaking.no_opponent";
     public static final String MATCH_NOT_FOUND = "match.not_found";
+
+    public static final String TRADE_EMPTY = "trade.empty";
+    public static final String TRADE_TOO_MANY_CARDS = "trade.too_many_cards";
+    public static final String TRADE_CARD_NOT_OWNED = "trade.card_not_owned";
+    public static final String TRADE_INVALID_ROLE = "trade.invalid_role";
+    public static final String TRADE_NOT_FRIENDS = "trade.not_friends";
+    public static final String TRADE_CARD_IN_DEFENSE_DECK = "trade.card_in_defense_deck";
+    public static final String TRADE_LIMIT = "trade.limit";
+    public static final String TRADE_NOT_FOUND = "trade.not_found";
+    public static final String TRADE_NOT_PENDING = "trade.not_pending";
+    public static final String TRADE_CARD_UNAVAILABLE = "trade.card_unavailable";
 
     public static final String USER_NOT_FOUND = "user.not_found";
 

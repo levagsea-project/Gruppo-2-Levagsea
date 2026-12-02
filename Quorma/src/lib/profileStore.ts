@@ -1,4 +1,5 @@
 import { USERNAME_MAX, USERNAME_MIN, getSession } from './auth'
+import { tx } from './i18n'
 
 // Nome e immagine scelti in "Modifica profilo". Il backend non ha ancora un modo per cambiarli,
 // quindi stanno nel browser (localStorage), uno per ogni account.
@@ -28,12 +29,12 @@ export function saveProfile(profile: StoredProfile): boolean {
 
 // Stessa lunghezza del nome scelto alla registrazione.
 export const NAME_MAX = USERNAME_MAX
-export const NAME_HINT = `Da ${USERNAME_MIN} a ${NAME_MAX} caratteri: lettere, numeri, spazi, punto, trattino e underscore.`
+export const nameHint = () => tx('Da {0} a {1} caratteri: lettere, numeri, spazi, punto, trattino e underscore.', USERNAME_MIN, NAME_MAX)
 
 /** Testo dell'errore se il nome non va bene, altrimenti stringa vuota. */
 export function validateName(name: string): string {
   const n = name.trim()
-  if (n.length < USERNAME_MIN || n.length > NAME_MAX) return `Il nome deve avere da ${USERNAME_MIN} a ${NAME_MAX} caratteri.`
-  if (!/^[A-Za-z0-9À-ÿ _.-]+$/.test(n)) return 'Usa solo lettere, numeri, spazi, punto, trattino e underscore.'
+  if (n.length < USERNAME_MIN || n.length > NAME_MAX) return tx('Il nome deve avere da {0} a {1} caratteri.', USERNAME_MIN, NAME_MAX)
+  if (!/^[A-Za-z0-9À-ÿ _.-]+$/.test(n)) return tx('Usa solo lettere, numeri, spazi, punto, trattino e underscore.')
   return ''
 }

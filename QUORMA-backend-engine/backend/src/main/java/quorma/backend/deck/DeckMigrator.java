@@ -15,7 +15,7 @@ import quorma.backend.catalogue.Faction;
 
 /**
  * Moves a player's decks to the active snapshot of their faction, when the player logs in
- * (2026-11-17-deck-migration, refined by docs/plans/cards-into-game.md). Publishing never touches a deck: a deck is
+ * (2026-11-17-deck-migration, refined by 2026-11-19-catalogue-publishing-pipeline). Publishing never touches a deck: a deck is
  * pinned to a snapshot and each side of a match stores its own, so decks on different snapshots can play each other.
  *
  * <p>For each deck of the owner that is not on the active snapshot of its faction (or is flagged outdated), the deck is

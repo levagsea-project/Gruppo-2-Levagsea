@@ -1,4 +1,5 @@
 import { useEffect, useRef, type CSSProperties, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
+import { tx } from '../../lib/i18n'
 
 type Rule = { ok: boolean; text: string }
 type Props = {
@@ -46,16 +47,16 @@ export default function DeckSheet({ total, size, rules, canSave, saving, onSave,
     >
       <div className="editor-foglio__testa">
         <div className="editor-foglio__titolo">
-          <h2 id="e-foglio-titolo">Il tuo mazzo</h2>
+          <h2 id="e-foglio-titolo">{tx('Il tuo mazzo')}</h2>
           <span>{total}/{size}</span>
-          <button type="button" className="editor-foglio__chiudi" aria-label="Chiudi il mazzo" onClick={onClose}>
+          <button type="button" className="editor-foglio__chiudi" aria-label={tx('Chiudi il mazzo')} onClick={onClose}>
             <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
               <path d="M6 6l12 12M18 6 6 18" />
             </svg>
           </button>
         </div>
         <span className="q-xp" style={{ '--xp': `${Math.min(100, (total / size) * 100)}%` } as CSSProperties}>
-          <span className="q-xp__bar" role="progressbar" aria-label="Carte nel mazzo" aria-valuenow={total} aria-valuemin={0} aria-valuemax={size} />
+          <span className="q-xp__bar" role="progressbar" aria-label={tx('Carte nel mazzo')} aria-valuenow={total} aria-valuemin={0} aria-valuemax={size} />
         </span>
         <div className="editor-foglio__regole" aria-live="polite">
           {rules.map((r) => (
@@ -64,13 +65,13 @@ export default function DeckSheet({ total, size, rules, canSave, saving, onSave,
         </div>
       </div>
 
-      <div className="editor-foglio__corpo" tabIndex={0} aria-label="Carte nel mazzo">
+      <div className="editor-foglio__corpo" tabIndex={0} aria-label={tx('Carte nel mazzo')}>
         {children}
       </div>
 
       <div className="editor-foglio__piede">
         <button type="button" className="q-btn q-btn--argento" aria-disabled={!canSave || saving} onClick={onSave}>
-          <span className="q-btn__in">{saving ? 'Salvataggio…' : 'Salva mazzo'}</span>
+          <span className="q-btn__in">{saving ? tx('Salvataggio…') : tx('Salva mazzo')}</span>
         </button>
       </div>
     </dialog>

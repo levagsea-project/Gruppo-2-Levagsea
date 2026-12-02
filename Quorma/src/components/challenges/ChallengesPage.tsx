@@ -20,15 +20,16 @@ import CurrencyBar from '../layout/CurrencyBar'
 import PageTitle from '../layout/PageTitle'
 import '../../styles/collection.css'
 import '../../styles/challenges.css'
+import { tx, txAll } from '../../lib/i18n'
 
 type Tab = 'ricevute' | 'inviate' | 'stanze'
 type Played = ReturnType<typeof seriesScore>
 
 const FACTION_IDS: FactionId[] = ['artificiali', 'umani']
 const POLL_MS = 10_000 // il backend non manda notifiche: stanze e sfide si rileggono a intervalli
-const STATUS: Record<Challenge['status'], string> = {
+const STATUS: Record<Challenge['status'], string> = txAll({
   PENDING: 'In attesa', ACCEPTED: 'Giocata', DECLINED: 'Rifiutata', CANCELLED: 'Ritirata', EXPIRED: 'Scaduta',
-}
+})
 const STALE_DECKS = new Set(['deck.outdated', 'deck.defense_required', 'deck.not_found'])
 
 const Flag = () => (
@@ -92,7 +93,7 @@ export default function ChallengesPage({ decks, playStatus, onNavigate, onOpenMa
   const a = deckFor('artificiali')
   const u = deckFor('umani')
   const pick: DeckPick | null = a && u ? { artificiali: a.id, umani: u.id } : null
-  const blocked = playBlockReason(playStatus) || (pick ? '' : 'Ti serve un mazzo valido per ogni fazione.')
+  const blocked = playBlockReason(playStatus) || (pick ? '' : tx('Ti serve un mazzo valido per ogni fazione.'))
   const canAct = !demo && !blocked && !busy
 
   // Esegue un'azione, mostra l'eventuale errore e rilegge gli elenchi.
@@ -150,17 +151,17 @@ export default function ChallengesPage({ decks, playStatus, onNavigate, onOpenMa
   const pendingReceived = received.filter((c) => c.status === 'PENDING').length
   const roomOpen = myRoom?.status === 'OPEN' ? myRoom : null
   const rows = tab === 'ricevute' ? received : sent
-  const TABS: [Tab, string, number][] = [['ricevute', 'Ricevute', pendingReceived], ['inviate', 'Inviate', sent.filter((c) => c.status === 'PENDING').length], ['stanze', 'Stanze', rooms.length]]
+  const TABS: [Tab, string, number][] = [['ricevute', tx('Ricevute'), pendingReceived], ['inviate', tx('Inviate'), sent.filter((c) => c.status === 'PENDING').length], ['stanze', tx('Stanze'), rooms.length]]
 
   return (
     <main className="page sfide-page">
       <CurrencyBar />
-      <PageTitle title="SFIDE" subtitle="SFIDA I GIOCATORI E APRI UNA STANZA" />
+      <PageTitle title={tx('SFIDE')} subtitle={tx('SFIDA I GIOCATORI E APRI UNA STANZA')} />
 
       <div className="sfide-corpo">
-        <section className="sfide-lista" aria-label="Sfide e stanze">
+        <section className="sfide-lista" aria-label={tx('Sfide e stanze')}>
           <div className="sfide-schede">
-            <div className="coll-chips" role="radiogroup" aria-label="Tipo di sfida" onKeyDown={onRadioKeyDown}>
+            <div className="coll-chips" role="radiogroup" aria-label={tx('Tipo di sfida')} onKeyDown={onRadioKeyDown}>
               {TABS.map(([id, label, n]) => (
                 <button key={id} type="button" role="radio" className="m-chip" aria-checked={tab === id} tabIndex={tab === id ? 0 : -1} onClick={() => setTab(id)}>
                   {label} <span className="m-chip__n">{n}</span>
@@ -174,22 +175,22 @@ export default function ChallengesPage({ decks, playStatus, onNavigate, onOpenMa
             <div className={`sfide-esito ${error ? 'sfide-esito--errore' : ''}`} role={error ? 'alert' : 'status'}>
               {error || (played && (
                 <>
-                  {resultLabel[played.result]} {played.won}–{played.lost} contro {played.opponent}.{' '}
-                  <button type="button" className="play-link" onClick={onOpenMatches}>Vedi nel profilo</button>
+                  {tx('{0} {1}–{2} contro {3}.', resultLabel[played.result], played.won, played.lost, played.opponent)}{' '}
+                  <button type="button" className="play-link" onClick={onOpenMatches}>{tx('Vedi nel profilo')}</button>
                 </>
               ))}
             </div>
           )}
 
           {demo ? (
-            <p className="coll-vuoto">In modalità demo le sfide non sono disponibili: serve il backend.</p>
+            <p className="coll-vuoto">{tx('In modalità demo le sfide non sono disponibili: serve il backend.')}</p>
           ) : loadError && !challenges ? (
             <div className="coll-vuoto" role="alert">
               <p>{loadError}</p>
-              <button type="button" className="q-btn q-btn--acciaio" onClick={() => void load()}><span className="q-btn__in">Riprova</span></button>
+              <button type="button" className="q-btn q-btn--acciaio" onClick={() => void load()}><span className="q-btn__in">{tx('Riprova')}</span></button>
             </div>
           ) : !challenges ? (
-            <p className="coll-vuoto" role="status">Caricamento delle sfide…</p>
+            <p className="coll-vuoto" role="status">{tx('Caricamento delle sfide…')}</p>
           ) : tab === 'stanze' ? (
             <div className="sfide-righe">
               {roomOpen && (
@@ -197,12 +198,12 @@ export default function ChallengesPage({ decks, playStatus, onNavigate, onOpenMa
                   <div className="q-tela__in x-sfida">
                     <span className="x-sigillo" aria-hidden="true"><Flag /></span>
                     <div>
-                      <h3>La tua stanza</h3>
-                      <p>Codice {roomOpen.code} · in attesa di un avversario · scade tra {timeLeft(roomOpen.expiresAt)}</p>
+                      <h3>{tx('La tua stanza')}</h3>
+                      <p>{tx('Codice {0} · in attesa di un avversario · scade tra {1}', roomOpen.code, timeLeft(roomOpen.expiresAt))}</p>
                     </div>
                     <div className="x-premio">
                       <button type="button" className="q-btn q-btn--acciaio sfide-btn" disabled={!!busy} onClick={() => void run(roomOpen.code, () => cancelRoom(roomOpen.code))}>
-                        <span className="q-btn__in">Chiudi</span>
+                        <span className="q-btn__in">{tx('Chiudi')}</span>
                       </button>
                     </div>
                   </div>
@@ -211,8 +212,8 @@ export default function ChallengesPage({ decks, playStatus, onNavigate, onOpenMa
               {/* /rooms/mine resta sull'ultima stanza: l'avviso vale solo finché la stanza sarebbe stata aperta */}
               {myRoom?.status === 'MATCHED' && Date.parse(myRoom.expiresAt) > Date.now() && (
                 <p className="sfide-esito">
-                  Qualcuno è entrato nella tua stanza e la serie è stata giocata.{' '}
-                  <button type="button" className="play-link" onClick={onOpenMatches}>Vedi nel profilo</button>
+                  {tx('Qualcuno è entrato nella tua stanza e la serie è stata giocata.')}{' '}
+                  <button type="button" className="play-link" onClick={onOpenMatches}>{tx('Vedi nel profilo')}</button>
                 </p>
               )}
               {rooms.map((r) => (
@@ -221,11 +222,11 @@ export default function ChallengesPage({ decks, playStatus, onNavigate, onOpenMa
                     <span className="x-sigillo" aria-hidden="true"><Flag /></span>
                     <div>
                       <h3>{r.creator.username}</h3>
-                      <p>Gioca la prima partita con {factions[toFaction(r.creatorFaction)].name} · scade tra {timeLeft(r.expiresAt)}</p>
+                      <p>{tx('Gioca la prima partita con {0} · scade tra {1}', factions[toFaction(r.creatorFaction)].name, timeLeft(r.expiresAt))}</p>
                     </div>
                     <div className="x-premio">
                       <button type="button" className="q-btn q-btn--argento sfide-btn" disabled={!canAct} aria-busy={busy === r.code} onClick={() => pick && void run(r.code, () => joinRoom(r.code, pick), true)}>
-                        <span className="q-btn__in">{busy === r.code ? 'In corso…' : 'Entra'}</span>
+                        <span className="q-btn__in">{busy === r.code ? tx('In corso…') : tx('Entra')}</span>
                       </button>
                     </div>
                   </div>
@@ -233,14 +234,14 @@ export default function ChallengesPage({ decks, playStatus, onNavigate, onOpenMa
               ))}
               {rooms.length === 0 && !roomOpen && (
                 <div className="coll-vuoto">
-                  <p>{blocked ? `Nessuna stanza aperta. ${blocked}` : 'Nessuna stanza aperta: apri la tua e aspetta che entri qualcuno.'}</p>
+                  <p>{blocked ? tx('Nessuna stanza aperta. {0}', blocked) : tx('Nessuna stanza aperta: apri la tua e aspetta che entri qualcuno.')}</p>
                   {blocked ? (
                     <button type="button" className="q-btn q-btn--argento" onClick={() => onNavigate('mazzi')}>
-                      <span className="q-btn__in">Gestisci mazzi</span>
+                      <span className="q-btn__in">{tx('Gestisci mazzi')}</span>
                     </button>
                   ) : (
                     <button type="button" className="q-btn q-btn--argento" disabled={!canAct} aria-busy={busy === 'stanza'} onClick={openMyRoom}>
-                      <span className="q-btn__in">{busy === 'stanza' ? 'Apertura…' : 'Apri una stanza'}</span>
+                      <span className="q-btn__in">{busy === 'stanza' ? tx('Apertura…') : tx('Apri una stanza')}</span>
                     </button>
                   )}
                 </div>
@@ -248,9 +249,9 @@ export default function ChallengesPage({ decks, playStatus, onNavigate, onOpenMa
             </div>
           ) : rows.length === 0 ? (
             <div className="coll-vuoto">
-              <p>{tab === 'ricevute' ? 'Non hai ricevuto sfide. Puoi lanciarne una tu.' : 'Non hai inviato sfide.'}</p>
+              <p>{tab === 'ricevute' ? tx('Non hai ricevuto sfide. Puoi lanciarne una tu.') : tx('Non hai inviato sfide.')}</p>
               <button type="button" className="q-btn q-btn--argento" onClick={goToChallengeForm}>
-                <span className="q-btn__in">Sfida un giocatore</span>
+                <span className="q-btn__in">{tx('Sfida un giocatore')}</span>
               </button>
             </div>
           ) : (
@@ -266,24 +267,24 @@ export default function ChallengesPage({ decks, playStatus, onNavigate, onOpenMa
                       <span className="x-sigillo" aria-hidden="true"><Flag /></span>
                       <div>
                         <h3>{other}</h3>
-                        <p>{other} inizia con {factions[theirFaction].name} · al meglio delle 3</p>
-                        <span className="sfide-stato">{pending ? `Scade tra ${timeLeft(c.expiresAt)}` : STATUS[c.status]}</span>
+                        <p>{tx('{0} inizia con {1} · al meglio delle 3', other, factions[theirFaction].name)}</p>
+                        <span className="sfide-stato">{pending ? tx('Scade tra {0}', timeLeft(c.expiresAt)) : STATUS[c.status]}</span>
                       </div>
                       <div className="x-premio">
                         {pending && incoming && (
                           <>
                             <button type="button" className="q-btn q-btn--argento sfide-btn" disabled={!canAct} aria-busy={busy === c.id} onClick={() => pick && void run(c.id, () => acceptChallenge(c.id, pick), true)}>
-                              <span className="q-btn__in">{busy === c.id ? 'In corso…' : 'Accetta'}</span>
+                              <span className="q-btn__in">{busy === c.id ? tx('In corso…') : tx('Accetta')}</span>
                             </button>
-                            <button type="button" className="sfide-link" disabled={!!busy} onClick={() => void run(`${c.id}-no`, () => declineChallenge(c.id))}>Rifiuta</button>
+                            <button type="button" className="sfide-link" disabled={!!busy} onClick={() => void run(`${c.id}-no`, () => declineChallenge(c.id))}>{tx('Rifiuta')}</button>
                           </>
                         )}
                         {pending && !incoming && (
                           <button type="button" className="q-btn q-btn--acciaio sfide-btn" disabled={!!busy} onClick={() => void run(c.id, () => cancelChallenge(c.id))}>
-                            <span className="q-btn__in">Ritira</span>
+                            <span className="q-btn__in">{tx('Ritira')}</span>
                           </button>
                         )}
-                        {c.status === 'ACCEPTED' && <button type="button" className="sfide-link" onClick={onOpenMatches}>Vedi risultato</button>}
+                        {c.status === 'ACCEPTED' && <button type="button" className="sfide-link" onClick={onOpenMatches}>{tx('Vedi risultato')}</button>}
                       </div>
                     </div>
                   </article>
@@ -293,15 +294,15 @@ export default function ChallengesPage({ decks, playStatus, onNavigate, onOpenMa
           )}
         </section>
 
-        <aside className="sfide-lato" aria-label="Nuova sfida">
+        <aside className="sfide-lato" aria-label={tx('Nuova sfida')}>
           <form className={`q-tela q-tela--arco ${pendingReceived ? 'q-braci' : ''}`} onSubmit={send}>
             <div className="q-tela__in sfide-form">
-              <h2 className="q-elenco__titolo">Sfida un giocatore</h2>
-              <label htmlFor="sfida-nome">Nome del giocatore</label>
+              <h2 className="q-elenco__titolo">{tx('Sfida un giocatore')}</h2>
+              <label htmlFor="sfida-nome">{tx('Nome del giocatore')}</label>
               <input id="sfida-nome" className="sfide-campo" value={opponent} maxLength={32} autoComplete="off" onChange={(e) => setOpponent(e.target.value)} />
-              <small>Può essere offline: ha 48 ore per rispondere.</small>
+              <small>{tx('Può essere offline: ha 48 ore per rispondere.')}</small>
               <button type="submit" className="q-btn q-btn--argento" disabled={!canAct || !opponent.trim()} aria-busy={busy === 'nuova'}>
-                <span className="q-btn__in">{busy === 'nuova' ? 'Invio…' : 'Invia sfida'}</span>
+                <span className="q-btn__in">{busy === 'nuova' ? tx('Invio…') : tx('Invia sfida')}</span>
               </button>
             </div>
             <span className="q-borchia q-borchia--n" />
@@ -309,19 +310,19 @@ export default function ChallengesPage({ decks, playStatus, onNavigate, onOpenMa
 
           <div className="q-tela">
             <div className="q-tela__in sfide-form">
-              <h2 className="q-elenco__titolo">I tuoi mazzi</h2>
+              <h2 className="q-elenco__titolo">{tx('I tuoi mazzi')}</h2>
               {FACTION_IDS.map((f) => (
                 <div key={f} className="sfide-mazzo">
                   <label htmlFor={`sfida-mazzo-${f}`}>{factions[f].name}</label>
                   <select id={`sfida-mazzo-${f}`} className="sfide-campo" value={deckFor(f)?.id ?? ''} disabled={usable(f).length === 0} onChange={(e) => setChosen((c) => ({ ...c, [f]: e.target.value }))}>
-                    {usable(f).length === 0 && <option value="">Nessun mazzo valido</option>}
+                    {usable(f).length === 0 && <option value="">{tx('Nessun mazzo valido')}</option>}
                     {usable(f).map((d) => (
-                      <option key={d.id} value={d.id}>{d.name}{d.defense ? ' · Difesa' : ''}</option>
+                      <option key={d.id} value={d.id}>{d.name}{d.defense ? tx(' · Difesa') : ''}</option>
                     ))}
                   </select>
                 </div>
               ))}
-              <span id="sfida-inizio" className="sfide-etichetta">Prima partita con</span>
+              <span id="sfida-inizio" className="sfide-etichetta">{tx('Prima partita con')}</span>
               <div role="radiogroup" aria-labelledby="sfida-inizio" className="sfide-inizio" onKeyDown={onRadioKeyDown}>
                 {FACTION_IDS.map((f) => (
                   <button key={f} type="button" role="radio" aria-checked={start === f} tabIndex={start === f ? 0 : -1} onClick={() => setStart(f)}>{factions[f].name}</button>
@@ -329,7 +330,7 @@ export default function ChallengesPage({ decks, playStatus, onNavigate, onOpenMa
               </div>
               {blocked && !demo && (
                 <p className="m-regola m-regola--errore">
-                  {blocked} <button type="button" className="play-link" onClick={() => onNavigate('mazzi')}>Gestisci mazzi</button>
+                  {blocked} <button type="button" className="play-link" onClick={() => onNavigate('mazzi')}>{tx('Gestisci mazzi')}</button>
                 </p>
               )}
               <button
@@ -339,9 +340,9 @@ export default function ChallengesPage({ decks, playStatus, onNavigate, onOpenMa
                 aria-busy={busy === 'stanza'}
                 onClick={openMyRoom}
               >
-                <span className="q-btn__in">{roomOpen ? 'Stanza già aperta' : busy === 'stanza' ? 'Apertura…' : 'Apri una stanza'}</span>
+                <span className="q-btn__in">{roomOpen ? tx('Stanza già aperta') : busy === 'stanza' ? tx('Apertura…') : tx('Apri una stanza')}</span>
               </button>
-              <small>La stanza resta aperta 10 minuti.</small>
+              <small>{tx('La stanza resta aperta 10 minuti.')}</small>
             </div>
           </div>
         </aside>

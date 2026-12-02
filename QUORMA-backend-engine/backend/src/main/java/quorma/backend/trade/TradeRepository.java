@@ -13,6 +13,9 @@ import org.springframework.data.repository.query.Param;
 
 public interface TradeRepository extends JpaRepository<Trade, UUID> {
     long countByProposerIdAndStatus(UUID proposerId, TradeStatus status);
+
+    java.util.List<Trade> findByStatusAndCreatedAtBefore(TradeStatus status, java.time.Instant cutoff);
+
     @Query("""
         select t from Trade t
         where t.status in :statuses

@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * A piece of equipment (ruleset 3.4). Its abilities are written like any other card's: references to keywords,
+ * A piece of equipment (ruleset 4.4). Its abilities are written like any other card's: references to keywords,
  * or whole effects. It applies to the next creature drawn (ruleset 10.6).
  */
 public record EquipmentCard(String id, Faction faction, List<Ability> abilities) implements Card {

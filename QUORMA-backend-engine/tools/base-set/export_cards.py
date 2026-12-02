@@ -31,7 +31,7 @@ SETS = ["BASE"]
 # by an import). The base set is on sale from the start.
 SET_DEFINITIONS = [{"code": "BASE", "status": "IN_VENDITA"}]
 # The pack types of the set: created with it when they do not exist yet (an import never changes an existing pack type;
-# prices and slots are edited through the admin API). Placeholders until balanced (pack-odds). slots = creatures per Tier
+# prices and slots are edited through the admin API). slots = creatures per Tier
 # (TIER_1 ranks 2-6, TIER_2 7-10, TIER_3 J/Q/K, TIER_4 Ace); support_slots = extra cards that are a spell or an equipment.
 PACK_TYPES = [
     {"code": "standard", "set": "BASE", "price": 200, "slots": {"TIER_1": 2, "TIER_2": 2}, "support_slots": 2, "featured": False},

@@ -45,7 +45,7 @@ class TurnResolverTest {
     @Test
     void evaluateGivesEachPlayersCreaturesInLaneOrderAndLooksUpTheMultiplier() {
         PlayerState a = Boards.side(Subfaction.ADATTATI, 12000, "4:5S(1000/1000) 1:9V(1000/1000) 3:KF(1000/1000)");
-        // B's creature in lane 2 is destroyed, and still counts for the hand (ruleset 7.9)
+        // B's creature in lane 2 is destroyed, and still counts for the hand (ruleset 7.3.2)
         PlayerState b = Boards.side(Subfaction.SEKTAC, 12000, "2:2T(1000/1000)! 5:JV(1000/1000)");
         var evaluator = new Evaluators.Recording(Evaluators.sequence(hand(HandType.PAIR, 1), hand(HandType.STRAIGHT, 2, 5)));
 

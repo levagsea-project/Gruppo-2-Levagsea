@@ -88,7 +88,7 @@ public class PackService {
         this.presenter = presenter;
     }
 
-    /** The pack types on sale: the ones whose set is {@code IN_VENDITA}, cheapest first, each with the set it draws from. */
+    /** The pack types on sale: the ones whose set is {@code IN_VENDITA} and that are not closed, cheapest first, each with the set it draws from. */
     @Transactional(readOnly = true)
     public List<PackTypeResponse> list(PreferredLocales locales) {
         List<StoredPackType> types = storedTypes.findAll();
@@ -97,7 +97,7 @@ public class PackService {
                 .forEach(s -> setById.put(s.getId(), s));
         Map<UUID, CardPresenter.SetRef> refs = presenter.setRefs(setById.keySet(), locales);
         return types.stream()
-                .filter(t -> setById.get(t.getSetId()).getStatus() == CardSetStatus.IN_VENDITA)
+                .filter(t -> t.isOnSale() && setById.get(t.getSetId()).getStatus() == CardSetStatus.IN_VENDITA)
                 .sorted(Comparator.comparingLong(StoredPackType::getPrice).thenComparing(StoredPackType::getCode))
                 .map(t -> {
                     PackType type = t.toPackType();
@@ -134,10 +134,10 @@ public class PackService {
             return response(opening, instances.findByOriginRef(opening.getId()), locales);
         }
 
-        // 3b. Only a set that is on sale sells packs. After the replay above, so a retry of a purchase made before the set
-        // closed still gets its pack.
+        // 3b. Only a type that is on sale, in a set that is on sale, sells packs. After the replay above, so a retry of a
+        // purchase made before the closing still gets its pack.
         CardSet set = sets.findById(stored.getSetId()).orElseThrow();
-        if (set.getStatus() != CardSetStatus.IN_VENDITA) {
+        if (!stored.isOnSale() || set.getStatus() != CardSetStatus.IN_VENDITA) {
             throw new PackException(HttpStatus.CONFLICT, ErrorCodes.PACK_NOT_ON_SALE);
         }
 

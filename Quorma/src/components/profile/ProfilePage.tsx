@@ -11,6 +11,7 @@ import MatchesTab from './MatchesTab'
 import SettingsTab from './SettingsTab'
 import '../../styles/landing/quorma-ds.css'
 import '../../styles/profile.css'
+import { tx } from '../../lib/i18n'
 
 // Pagina Profilo: tre schede (Panoramica, Partite, Impostazioni). Si apre dal riquadro del giocatore.
 // Storico e statistiche vengono dal backend (GET /matches) a ogni apertura (hooks/useProfile.ts).
@@ -26,20 +27,20 @@ export default function ProfilePage({ initialTab = 'panoramica', onNavigate }: P
     <main className="page profile-page">
       <CurrencyBar />
       <div className="pf-head">
-        <PageTitle title="PROFILO" subtitle={subtitle} />
+        <PageTitle title={tx('PROFILO')} subtitle={subtitle} />
         <ProfileTabs current={tab} onChange={setTab} />
       </div>
 
       {tab !== 'impostazioni' && (
         <div aria-live="polite">
-          {state === 'loading' && <p className="pf-avviso">Carico le tue partite…</p>}
+          {state === 'loading' && <p className="pf-avviso">{tx('Carico le tue partite…')}</p>}
           {state === 'error' && (
             <p className="pf-avviso pf-avviso--errore" role="alert">
               {error}{' '}
-              <button type="button" onClick={reload}>Riprova</button>
+              <button type="button" onClick={reload}>{tx('Riprova')}</button>
             </p>
           )}
-          {ready && !complete && <p className="pf-avviso">Mostro le {series.length} serie più recenti.</p>}
+          {ready && !complete && <p className="pf-avviso">{tx('Mostro le {0} serie più recenti.', series.length)}</p>}
         </div>
       )}
 

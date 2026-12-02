@@ -1,7 +1,6 @@
 ---
 can: CAN-103
 categoria: Pratica
-definizione: "Nome affidato dai Portanome perché non venga mai pronunciato: resta fuori dai registri finché nessuno lo dice."
 fonte: "[[Il Nome Pronunciato]]"
 stato: Proposta
 can_assorbiti:
@@ -12,6 +11,8 @@ tags:
 ---
 
 # Nome di silenzio
+
+Nome affidato dai Portanome perché non venga mai pronunciato: resta fuori dai registri finché nessuno lo dice.
 
 ## Glossario
 

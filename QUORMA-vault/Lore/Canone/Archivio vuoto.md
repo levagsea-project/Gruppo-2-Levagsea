@@ -1,7 +1,6 @@
 ---
 can: CAN-174
 categoria: Luogo
-definizione: "Archivio sigillato sotto una vecchia università: scaffali ed etichette di campi di studio mai esistiti, senza contenuto."
 fonte: "[[Decifratrice «Carta Bianca»]]"
 stato: Proposta
 can_assorbiti:
@@ -11,6 +10,8 @@ tags:
 ---
 
 # Archivio vuoto
+
+Archivio sigillato sotto una vecchia università: scaffali ed etichette di campi di studio mai esistiti, senza contenuto.
 
 ## Glossario
 

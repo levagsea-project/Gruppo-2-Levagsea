@@ -8,6 +8,7 @@ import { formatWhen } from '../../lib/matches'
 import { getSeries, type SeriesResponse } from '../../lib/series'
 import BattleScreen from '../battle/BattleScreen'
 import ResultLabel from './ResultLabel'
+import { tx, locale } from '../../lib/i18n'
 
 type Props = { series: Series; onLoadDetail: (s: Series, g: Game) => Promise<void> }
 
@@ -68,9 +69,9 @@ export default function MatchDetail({ series, onLoadDetail }: Props) {
   }
 
   return (
-    <section className="q-tela pf-detail" aria-label="Dettaglio serie">
+    <section className="q-tela pf-detail" aria-label={tx('Dettaglio serie')}>
       <div className="q-tela__in">
-        <span className="pf-label">Serie · {series.mode}</span>
+        <span className="pf-label">{tx('Serie · {0}', series.mode)}</span>
         <div className="pf-detail-head">
           <span className="pf-detail-esito">
             <ResultLabel result={series.result} className="pf-detail-result" />
@@ -83,17 +84,17 @@ export default function MatchDetail({ series, onLoadDetail }: Props) {
           <div>
             <b>{player.name}</b>
           </div>
-          <em>Contro</em>
+          <em>{tx('Contro')}</em>
           <div className="is-right">
             <b>{series.opponent}</b>
           </div>
         </div>
 
         {/* Le partite della serie: una scheda per partita, con il suo esito */}
-        <div className="pf-filters pf-partite" role="group" aria-label="Partite della serie">
+        <div className="pf-filters pf-partite" role="group" aria-label={tx('Partite della serie')}>
           {series.games.map((g) => (
             <button key={g.n} type="button" className="pf-tab pf-partita" aria-pressed={g.n === game?.n} onClick={() => setN(g.n)}>
-              Partita {g.n}
+              {tx('Partita {0}', g.n)}
               <small className={`is-${g.result}`}>{resultLabel[g.result]}</small>
             </button>
           ))}
@@ -104,33 +105,33 @@ export default function MatchDetail({ series, onLoadDetail }: Props) {
             <p className="pf-partita-fazioni">
               {factions[game.myFaction].name}
               {game.deck && <span> · {game.deck}</span>}
-              <em> contro </em>
+              <em>{' '}{tx('contro')}{' '}</em>
               {factions[game.oppFaction].name}
             </p>
 
             {detail ? (
               <>
                 <div className="pf-detail-stats">
-                  <div><b>{detail.turns}</b><span>Turni</span></div>
-                  <div><b>{detail.best}</b><span>Mano migliore</span></div>
+                  <div><b>{detail.turns}</b><span>{tx('Turni')}</span></div>
+                  <div><b>{tx(detail.best)}</b><span>{tx('Mano migliore')}</span></div>
                   <div>
-                    <b>{detail.lifeMine.toLocaleString('it-IT')} / {detail.lifeOpp.toLocaleString('it-IT')}</b>
-                    <span>Vita finale tua / sua</span>
+                    <b>{detail.lifeMine.toLocaleString(locale())} / {detail.lifeOpp.toLocaleString(locale())}</b>
+                    <span>{tx('Vita finale tua / sua')}</span>
                   </div>
                 </div>
 
-                <span className="pf-label">Turni</span>
+                <span className="pf-label">{tx('Turni')}</span>
                 <div className="pf-turns">
                   <table>
                     <thead>
-                      <tr><th>Turno</th><th>Tua mano</th><th>Avversario</th></tr>
+                      <tr><th>{tx('Turno')}</th><th>{tx('Tua mano')}</th><th>{tx('Avversario')}</th></tr>
                     </thead>
                     <tbody>
                       {detail.turnHands.map(([mine, theirs], i) => (
                         <tr key={i}>
                           <td>{i + 1}</td>
-                          <td>{mine}</td>
-                          <td>{theirs}</td>
+                          <td>{tx(mine)}</td>
+                          <td>{tx(theirs)}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -142,24 +143,24 @@ export default function MatchDetail({ series, onLoadDetail }: Props) {
                 {error ? (
                   <p className="pf-avviso pf-avviso--errore" role="alert">
                     {error}{' '}
-                    <button type="button" onClick={() => setAttempt((a) => a + 1)}>Riprova</button>
+                    <button type="button" onClick={() => setAttempt((a) => a + 1)}>{tx('Riprova')}</button>
                   </p>
                 ) : (
-                  loading && <p className="pf-avviso">Il motore rigioca la partita per leggerne i turni…</p>
+                  loading && <p className="pf-avviso">{tx('Il motore rigioca la partita per leggerne i turni…')}</p>
                 )}
               </div>
             )}
           </>
         )}
 
-        <p className="pf-note">Ogni partita è deterministica: con il codice della serie si può rivedere esattamente com'è andata.</p>
+        <p className="pf-note">{tx('Ogni partita è deterministica: con il codice della serie si può rivedere esattamente com\'è andata.')}</p>
         <div className="pf-code">
           <code>{code}</code>
-          <button type="button" onClick={copyCode}>{copied ? 'Copiato' : 'Copia codice'}</button>
+          <button type="button" onClick={copyCode}>{copied ? tx('Copiato') : tx('Copia codice')}</button>
         </div>
         {replayError && <p className="pf-avviso pf-avviso--errore" role="alert">{replayError}</p>}
         <button type="button" className="q-btn q-btn--argento" disabled={replayLoading} aria-busy={replayLoading} onClick={() => void openReplay()}>
-          <span className="q-btn__in">{replayLoading ? 'Preparo il replay…' : `Guarda il replay · Partita ${game?.n ?? 1}`}</span>
+          <span className="q-btn__in">{replayLoading ? tx('Preparo il replay…') : tx('Guarda il replay · Partita {0}', game?.n ?? 1)}</span>
         </button>
       </div>
       {replay && <BattleScreen key={replay.id} series={replay} startGame={game?.n} onClose={() => setReplay(null)} onOpenMatches={() => {}} />}

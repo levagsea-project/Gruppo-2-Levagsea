@@ -16,7 +16,7 @@ import quorma.gameengine.model.Side;
 
 /**
  * Turns what happened ({@link GameEvent}s) into triggered effects on the stack. It decides which abilities listen,
- * whether their conditions hold now, and the order they are pushed in (ruleset 4.3); the stack and {@code Game} decide
+ * whether their conditions hold now, and the order they are pushed in (ruleset 12.3); the stack and {@code Game} decide
  * the rest.
  */
 final class TriggerDispatcher {
@@ -32,7 +32,7 @@ final class TriggerDispatcher {
     private record Candidate(int sideRank, int lane, int seq, EffectStack.Item item) {}
 
     /**
-     * Pushes the triggered abilities that listen to {@code events}, in ruleset 4.3 order: Potenze Artificiali
+     * Pushes the triggered abilities that listen to {@code events}, in ruleset 12.3 order: Potenze Artificiali
      * first, each side in lane order (the player's own abilities, such as suit tiers, after its creatures), a
      * creature's abilities in order. Conditions are checked now.
      */

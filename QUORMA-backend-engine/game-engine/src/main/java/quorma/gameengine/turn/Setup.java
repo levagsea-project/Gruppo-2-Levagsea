@@ -38,7 +38,7 @@ public final class Setup {
     private Setup() {}
 
     /**
-     * @param rng the match PRNG, already used to shuffle A's deck then B's (ruleset 12.2)
+     * @param rng the match PRNG, already used to shuffle A's deck then B's (game-engine/AGENTS.md, determinism checklist)
      * @param log where setup appends its events
      */
     public static void run(MatchState state, AbilityBinder binder, SplitMix64 rng, List<MatchEvent> log) {

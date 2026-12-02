@@ -1,4 +1,5 @@
 import type { FactionId } from '../types/deck'
+import { txAll } from '../lib/i18n'
 
 // Le due fazioni. I testi della schermata "Nuovo mazzo" vengono da qui.
 export type Faction = {
@@ -6,18 +7,23 @@ export type Faction = {
   name: string
   cover: string // illustrazione della fazione (1024×427): copertine dei mazzi, Nuovo mazzo, home su telefono
   coverFocus: string // dove sta il soggetto, per il ritaglio (background-position / object-position)
+  tint: string // colore della fazione: bordo e pila delle scatole dei mazzi
+  tintText: string // lo stesso colore, chiaro, per i testi
+
   cards: string
   creatures: string
   spells: string
   subfactions: { name: string; short: string; color: string }[]
 }
 
-export const factions: Record<FactionId, Faction> = {
+export const factions: Record<FactionId, Faction> = txAll({
   umani: {
     id: 'umani',
     name: 'Resistenza Umana',
     cover: '/images/sfondi/fazione-umana.webp',
     coverFocus: '50% 70%', // il falò e i sopravvissuti con le torce
+    tint: '#E0874A', // brace
+    tintText: '#FFD7B0',
     cards: '32',
     creatures: '20–23',
     spells: '9–12',
@@ -33,6 +39,8 @@ export const factions: Record<FactionId, Faction> = {
     name: 'Potenze Artificiali',
     cover: '/images/sfondi/fazione-ia.webp',
     coverFocus: '80% 30%', // il costrutto più vicino, con gli occhi ciano
+    tint: '#4AA6AD', // petrolio
+    tintText: '#8FD6DB',
     cards: '32',
     creatures: '24–27',
     spells: '5–8',
@@ -43,4 +51,4 @@ export const factions: Record<FactionId, Faction> = {
       { name: 'VLMOR', short: 'VL', color: '#3fb89a' },
     ],
   },
-}
+})

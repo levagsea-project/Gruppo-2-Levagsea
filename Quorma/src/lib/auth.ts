@@ -1,6 +1,7 @@
 // Accesso e registrazione verso il backend (POST /auth/login e /auth/register).
 // Le chiamate e la traduzione degli errori sono in api.ts.
 import { ApiError, GENERIC, request, translate } from './api'
+import { tx, subscribeLang } from './i18n'
 
 export type AuthResponse = {
   token: string
@@ -29,8 +30,14 @@ const PASSWORD_MAX = 72 // caratteri e anche byte UTF-8: BCrypt legge solo i pri
 
 const blank = (s: string) => s.trim() === ''
 
-export const USERNAME_HINT = translate('validation.username.pattern')
-export const PASSWORD_HINT = translate('validation.password.size', { min: PASSWORD_MIN, max: PASSWORD_MAX })
+export let USERNAME_HINT = ''
+export let PASSWORD_HINT = ''
+const updateHints = () => {
+  USERNAME_HINT = translate('validation.username.pattern')
+  PASSWORD_HINT = translate('validation.password.size', { min: PASSWORD_MIN, max: PASSWORD_MAX })
+}
+updateHints()
+subscribeLang(updateHints) // seguono il cambio di lingua
 
 export function validateRegister(d: RegisterData, termsAccepted: boolean): FieldErrors {
   const errors: FieldErrors = {}
@@ -48,7 +55,7 @@ export function validateRegister(d: RegisterData, termsAccepted: boolean): Field
     errors.password = translate('validation.max_utf8_bytes', { value: PASSWORD_MAX })
 
   // Solo frontend: il backend non riceve i termini.
-  if (!termsAccepted) errors.terms = 'Per registrarti devi accettare i termini.'
+  if (!termsAccepted) errors.terms = tx('Per registrarti devi accettare i termini.')
   return errors
 }
 
@@ -123,7 +130,7 @@ export async function authedRequest<T>(method: string, path: string, body?: unkn
   const session = getSession()
   if (!session) {
     window.location.replace('/accedi')
-    throw new ApiError(401, null, 'Sessione scaduta: accedi di nuovo.')
+    throw new ApiError(401, null, tx('Sessione scaduta: accedi di nuovo.'))
   }
   try {
     return await request<T>(method, path, { body, token: session.token, headers })

@@ -1,5 +1,6 @@
 import type { Page } from '../../data/navItems'
 import { currentPlayer } from '../../data/player'
+import { tx } from '../../lib/i18n'
 
 // Riquadro del giocatore in basso a sinistra: foto del profilo nell'ogiva e nome di chi ha fatto l'accesso.
 type Props = { current: Page; onNavigate: (page: Page) => void }
@@ -13,7 +14,7 @@ export default function PlayerCard({ current, onNavigate }: Props) {
       href="#"
       className="q-profilo"
       title={player.name}
-      aria-label={`Apri il profilo di ${player.name}`}
+      aria-label={tx('Apri il profilo di {0}', player.name)}
       aria-current={current === 'profilo' || current === 'modifica-profilo' ? 'page' : undefined}
       onClick={(e) => {
         e.preventDefault()

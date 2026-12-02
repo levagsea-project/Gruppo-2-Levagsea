@@ -1,8 +1,9 @@
 // Modalità della pagina Gioca: i tre modi di avviare una serie che il backend offre. paths = tratti dell'icona (viewBox 24×24).
+import { txAll } from '../lib/i18n'
 export type PlayModeId = 'libera' | 'stanza' | 'sfida'
 export type PlayMode = { id: PlayModeId; title: string; desc: string; meta: string; action: string; paths: string[] }
 
-export const playModes: PlayMode[] = [
+export const playModes: PlayMode[] = txAll([
   {
     id: 'libera',
     title: 'Partita libera',
@@ -27,4 +28,4 @@ export const playModes: PlayMode[] = [
     action: 'Invia sfida',
     paths: ['M6 21V3', 'M6 4h12l-3 4.5 3 4.5H6'],
   },
-]
+])

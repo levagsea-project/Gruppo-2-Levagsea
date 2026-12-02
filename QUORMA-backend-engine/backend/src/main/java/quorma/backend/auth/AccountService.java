@@ -19,16 +19,26 @@ public class AccountService {
 
     private final UserRepository users;
     private final PasswordEncoder encoder;
+    private final JwtService jwt;
 
-    public AccountService(UserRepository users, PasswordEncoder encoder) {
+    public AccountService(UserRepository users, PasswordEncoder encoder, JwtService jwt) {
         this.users = users;
         this.encoder = encoder;
+        this.jwt = jwt;
     }
 
+    /**
+     * Stores the new password and ends every session opened before (the token version goes up). Returns a token for
+     * the caller, so that this session goes on: the token it sent is refused from now on.
+     */
     @Transactional
-    public void changePassword(UUID userId, ChangePasswordRequest req) {
+    public AuthResponse changePassword(UUID userId, ChangePasswordRequest req) {
         User user = verified(userId, req.currentPassword());
         users.updatePasswordHash(user.getId(), encoder.encode(req.newPassword()));
+        User updated = users.findById(userId)
+                .orElseThrow(() -> new IllegalStateException("user " + userId + " vanished while changing the password"));
+        return new AuthResponse(jwt.issue(updated), "Bearer", jwt.expiresInSeconds(),
+                updated.getId(), updated.getUsername(), updated.getRole().name());
     }
 
     /** Returns the stored email. Writing the player's own address again is allowed (so is changing its case). */

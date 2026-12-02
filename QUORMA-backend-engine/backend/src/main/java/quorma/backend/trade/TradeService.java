@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import quorma.backend.catalogue.PreferredLocales;
+import quorma.backend.common.ErrorCodes;
 import quorma.backend.collection.CollectionService;
 import quorma.backend.collection.CardInstance;
 import quorma.backend.collection.CardInstanceRepository;
@@ -67,18 +68,18 @@ public class TradeService {
        
        // A proposal must contain at least one card on either side.
        if (offer.isEmpty() && request.isEmpty()) {
-            throw new TradeException(HttpStatus.BAD_REQUEST, "trade.empty");
+            throw new TradeException(HttpStatus.BAD_REQUEST, ErrorCodes.TRADE_EMPTY);
        }
        // Each side of the trade has an independent card limit.
        if (offer.size() > MAX_CARDS_PER_SIDE || request.size() > MAX_CARDS_PER_SIDE) {
-            throw new TradeException(HttpStatus.BAD_REQUEST, "trade.too_many_cards");
+            throw new TradeException(HttpStatus.BAD_REQUEST, ErrorCodes.TRADE_TOO_MANY_CARDS);
        }
 
        User recipient = findPlayer(req.recipientUsername());
        UUID recipientId = recipient.getId();
 
        if(recipientId.equals(proposerId) || !areFriends(proposerId, recipientId)){
-            throw new TradeException(HttpStatus.FORBIDDEN, "trade.not_friends");
+            throw new TradeException(HttpStatus.FORBIDDEN, ErrorCodes.TRADE_NOT_FRIENDS);
        }
 
        // Verify that the IDs exist and belong to the two expected participants.
@@ -91,7 +92,7 @@ public class TradeService {
 
        // Prevent a user from accumulating an unlimited number of pending proposals.
        if (trades.countByProposerIdAndStatus(proposerId, TradeStatus.PENDING) >= MAX_PENDING_SENT) {
-            throw new TradeException(HttpStatus.CONFLICT, "trade.limit");
+            throw new TradeException(HttpStatus.CONFLICT, ErrorCodes.TRADE_LIMIT);
        }
        // Save the trade entity before its items, which reference the trade ID.
        Trade trade = trades.save(new Trade(proposerId, recipientId, TradeStatus.PENDING));
@@ -111,6 +112,9 @@ public class TradeService {
     @Transactional(readOnly = true)
     public List<TradeResponse> list(UUID me, TradeStatus status, String role, int page, int size){
         Collection<TradeStatus> statuses = status == null ? EnumSet.allOf(TradeStatus.class) : EnumSet.of(status);
+        if (role != null && !role.equals("SENT") && !role.equals("RECEIVED")) {
+            throw new TradeException(HttpStatus.BAD_REQUEST, ErrorCodes.TRADE_INVALID_ROLE, Map.of("role", role));
+        }
         boolean sent = !"RECEIVED".equals(role);
         boolean received = !"SENT".equals(role);
         int safeSize = Math.max(1, Math.min(size, 100));
@@ -118,7 +122,19 @@ public class TradeService {
                 .stream().map(t -> toResponse(t, me)).toList();
     }
 
-    @Transactional 
+    /** Cancels the trades still PENDING since before the cutoff; returns how many. */
+    @Transactional
+    public int expirePending(Instant cutoff) {
+        Instant now = Instant.now();
+        List<Trade> stale = trades.findByStatusAndCreatedAtBefore(TradeStatus.PENDING, cutoff);
+        for (Trade t : stale) {
+            t.setStatus(TradeStatus.CANCELLED);
+            t.setResolvedAt(now);
+        }
+        return stale.size();
+    }
+
+    @Transactional
     public TradeResponse decline(UUID me, UUID tradeId){
         return resolve(me, tradeId, false, TradeStatus.REJECTED);
     }
@@ -128,14 +144,14 @@ public class TradeService {
         return resolve(me, tradeId, true, TradeStatus.CANCELLED);
     }
 
-    public  TradeResponse resolve(UUID me, UUID tradeId, boolean byProposer, TradeStatus newStatus){
+    private TradeResponse resolve(UUID me, UUID tradeId, boolean byProposer, TradeStatus newStatus){
         Trade trade = findMine(me, tradeId);
         UUID allowed = byProposer ? trade.getProposerId() : trade.getRecipientId();
         if(!me.equals(allowed)){
-            throw new TradeException(HttpStatus.NOT_FOUND, "trade.not_found");
+            throw new TradeException(HttpStatus.NOT_FOUND, ErrorCodes.TRADE_NOT_FOUND);
         }
         if(trade.getStatus() != TradeStatus.PENDING){
-            throw new TradeException(HttpStatus.CONFLICT, "trade.not_pending");
+            throw new TradeException(HttpStatus.CONFLICT, ErrorCodes.TRADE_NOT_PENDING);
         }
         trade.setStatus(newStatus);
         trade.setResolvedAt(Instant.now());
@@ -146,10 +162,10 @@ public class TradeService {
     public TradeResponse accept(UUID me, UUID tradeId){
         Trade trade = findMine(me, tradeId);
         if(!me.equals(trade.getRecipientId())){
-            throw new TradeException(HttpStatus.NOT_FOUND, "trade.not_found");
+            throw new TradeException(HttpStatus.NOT_FOUND, ErrorCodes.TRADE_NOT_FOUND);
         }
         if(trade.getStatus() != TradeStatus.PENDING){
-            throw new TradeException(HttpStatus.CONFLICT, "trade.not_pending");
+            throw new TradeException(HttpStatus.CONFLICT, ErrorCodes.TRADE_NOT_PENDING);
         }
 
         // The items describe each card and the side of the trade it belongs to.
@@ -167,7 +183,7 @@ public class TradeService {
             if(card == null || !card.getOwnerId().equals(expectedOwner)){
                 trade.setStatus(TradeStatus.CANCELLED);
                 trade.setResolvedAt(Instant.now());
-                throw new TradeException(HttpStatus.CONFLICT, "trade.card_unavailable");
+                throw new TradeException(HttpStatus.CONFLICT, ErrorCodes.TRADE_CARD_UNAVAILABLE);
             }
         }
         deckCards.deleteByCardInstanceIds(cardIds);
@@ -207,24 +223,24 @@ public class TradeService {
     private Trade findMine(UUID me, UUID tradeId) {
         return trades.findById(tradeId)
                 .filter(t -> me.equals(t.getProposerId()) || me.equals(t.getRecipientId()))
-                .orElseThrow(() -> new TradeException(HttpStatus.NOT_FOUND, "trade.not_found"));
+                .orElseThrow(() -> new TradeException(HttpStatus.NOT_FOUND, ErrorCodes.TRADE_NOT_FOUND));
     }
 
      /** Finds a player by username; if missing or an admin: user.not_found. */
     private User findPlayer(String username) {
         if (username == null || username.isBlank()) {
-            throw new TradeException(HttpStatus.NOT_FOUND, "user.not_found");
+            throw new TradeException(HttpStatus.NOT_FOUND, ErrorCodes.USER_NOT_FOUND);
         }
         return users.findByUsernameIgnoreCase(username.trim())
                 .filter(u -> u.getRole() == Role.PLAYER)
-                .orElseThrow(() -> new TradeException(HttpStatus.NOT_FOUND, "user.not_found"));
+                .orElseThrow(() -> new TradeException(HttpStatus.NOT_FOUND, ErrorCodes.USER_NOT_FOUND));
     }
 
     /** Every id must exist and belong to expectedOwner, otherwise trade.card_not_owned. */
     private void checkOwner(List<UUID> ids, UUID expectedOwner) {
         if (new HashSet<>(ids).size() != ids.size()) {
             // la stessa carta due volte nella stessa lista
-            throw new TradeException(HttpStatus.BAD_REQUEST, "trade.card_not_owned",
+            throw new TradeException(HttpStatus.BAD_REQUEST, ErrorCodes.TRADE_CARD_NOT_OWNED,
                     Map.of("instanceId", ids.get(0)));
         }
         Map<UUID, CardInstance> found = cards.findAllById(ids).stream()
@@ -232,7 +248,7 @@ public class TradeService {
         for (UUID id : ids) {
             CardInstance card = found.get(id);
             if (card == null || !card.getOwnerId().equals(expectedOwner)) {
-                throw new TradeException(HttpStatus.BAD_REQUEST, "trade.card_not_owned",
+                throw new TradeException(HttpStatus.BAD_REQUEST, ErrorCodes.TRADE_CARD_NOT_OWNED,
                         Map.of("instanceId", id));
             }
         }
@@ -246,7 +262,7 @@ public class TradeService {
       /** Defense deck cards cannot be traded. */
     private void checkNotInDefenseDeck(List<UUID> cardIds) {
         if (!cardIds.isEmpty() && !deckCards.findCardIdsInDefenseDecks(cardIds).isEmpty()) {
-            throw new TradeException(HttpStatus.CONFLICT, "trade.card_in_defense_deck");
+            throw new TradeException(HttpStatus.CONFLICT, ErrorCodes.TRADE_CARD_IN_DEFENSE_DECK);
         }
     }
 
@@ -278,7 +294,6 @@ public class TradeService {
         List<CardInstance> ordered = ids.stream().map(byId::get).filter(Objects::nonNull).toList();
         return collection.toViews(ordered, PreferredLocales.DEFAULT);
     }
-
 
     private TradeResponse.TradeUser toUser(User u) {
         return new TradeResponse.TradeUser(u.getUsername(), u.getDisplayName(), u.getAvatar());

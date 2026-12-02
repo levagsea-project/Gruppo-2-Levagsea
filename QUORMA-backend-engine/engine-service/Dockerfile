@@ -9,6 +9,8 @@ COPY data data
 COPY game-engine/src game-engine/src
 COPY engine-service/src engine-service/src
 RUN mvn -q -B -pl engine-service -am package -DskipTests
+# The jar is named after the project version: copied under a fixed name so a version bump never breaks the image
+RUN cp engine-service/target/engine-service-*.jar /build/app.jar
 # An image is tagged with the engine version it plays: a replay needs the engine that played the match, so the tag must
 # never say anything else. ENGINE_VERSION is the tag the caller wants (make engine-image, docker compose); the build
 # refuses it if it is not the version the engine itself reports (EngineVersion, from the pom, the one every MatchLog
@@ -21,7 +23,7 @@ ARG ENGINE_VERSION=
 LABEL org.opencontainers.image.title="quorma-engine" org.opencontainers.image.version="${ENGINE_VERSION}"
 WORKDIR /app
 COPY --from=builder /build/ENGINE_VERSION /app/ENGINE_VERSION
-COPY --from=builder /build/engine-service/target/engine-service-1.0.0-SNAPSHOT.jar app.jar
+COPY --from=builder /build/app.jar app.jar
 EXPOSE 8081
 ENV SERVER_PORT=8081
 ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar app.jar"]

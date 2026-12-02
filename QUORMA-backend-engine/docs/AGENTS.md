@@ -4,13 +4,14 @@
 
 | Path | Content | Status |
 |---|---|---|
-| `rules/` | Ruleset (Regolamento v1.0-alpha) as Markdown | **Authoritative source.** Contains the Vincolo 4 correction of 2026-11-01. The PDF in `pdf/` predates it. |
+| `rules/` | Ruleset (Regolamento v1.0-alpha) as Markdown | **Authoritative source.** Contains the Vincolo 4 correction of 2026-11-01. The PDF in `pdf/` predates it. The backend serves the highest `regolamento-v*.md` (`GET /ruleset`) and `RulesetConsistencyTest` fails the build when its numbers disagree with `data/`. |
 | `lore/` | LEVAGSEA lore dossier v2.0 as Markdown | Put the original source here when available. |
 | `architecture/` | Architecture proposal (`Proposta Architettura.md`) | Same. |
 | `pdf/` | External PDF exports for humans to share | **Read-only.** Never edit. Not an export copy of a `.md` in this folder. |
-| `rules/VERSIONING.md` | How versions work: development until 1.0, immutable releases after it, replayability | **Proposed**, not a decision yet. |
+| `rules/VERSIONING.md` | How versions work: development until 1.0, the release steps, immutable releases after it, one engine image per version for replays | **Approved** 2026-11-29 (`2026-11-29-versioning-policy`). |
 | `rules/CHANGELOG.md` | Short list of every change to rules, data and engine behaviour | Add a line with every rule change. |
-| `DECISIONS.md` | Design decisions taken, with status | Committed only (rejected kept). |
+| `cards/card-effects.json` | The base set's cards and abilities: the source `tools/base-set/export_cards.py` turns into `data/sets/BASE.json` | Edit it, then rerun the exporter. |
+| `DECISIONS.md` | Design decisions taken, with status. One row per decision, not per step | Committed only (rejected kept). |
 | `KNOWN-ISSUES.md` | Contradictions, gaps, items to fix | Add before guessing. |
 
 Agents read Markdown far better than PDFs. Prefer `rules/`, `lore/`, `architecture/`, and never read `pdf/` unless nothing else exists.
@@ -25,14 +26,14 @@ Agents read Markdown far better than PDFs. Prefer `rules/`, `lore/`, `architectu
 
 - Ruleset: authoritative for turn structure, hands, spill, tiers, deck limits. Numbers in `[brackets]` are placeholders.
 - Lore: authoritative for names, factions, doctrines. The doctrine cycles give *narrative reasons* for matchups, but do not add abilities by themselves (the dossier says so explicitly).
-- Architecture: a proposal. Open points are in `DECISIONS.md`.
+- Architecture: a proposal. Decisions taken since are in `DECISIONS.md`, open points in `KNOWN-ISSUES.md`.
 
 ## Writing rules
 
 - Italian for anything players will read, English for anything developers will read.
 - Keep the Italian faction and subfaction names exactly as written.
 - Do not assign AI subfactions to planetary sovereigns or alliances: the dossier lists this as open.
-- When you change a rule in `data/`, add the wording change to the ruleset section in `KNOWN-ISSUES.md` until the ruleset itself is updated.
+- When you change a rule in `data/`, change the ruleset in `rules/` in the same change (`RulesetConsistencyTest` fails the backend build when its numbers disagree with `data/`) and add a line to `rules/CHANGELOG.md`.
 
 ## Glossary
 

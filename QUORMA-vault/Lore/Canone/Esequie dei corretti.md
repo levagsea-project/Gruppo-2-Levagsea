@@ -1,7 +1,6 @@
 ---
 can: CAN-156
 categoria: Pratica
-definizione: "Rito Portanome nato dopo l'apertura del protocollo del relè 4: un funerale con il corpo presente per chi è stato corretto."
 fonte: "[[«Velo», Officiante dei Corretti]]"
 stato: Proposta
 can_assorbiti:
@@ -11,6 +10,8 @@ tags:
 ---
 
 # Esequie dei corretti
+
+Rito Portanome nato dopo l'apertura del protocollo del relè 4: un funerale con il corpo presente per chi è stato corretto.
 
 ## Glossario
 

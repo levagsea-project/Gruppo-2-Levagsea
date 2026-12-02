@@ -307,7 +307,7 @@
       }
     },
     "ev_attack_redirected": {
-      "description": "Declare: an effect aimed an attack at another creature. The redirected attack resolves in the cycle of the original attack (ruleset 9.4).",
+      "description": "Declare: an effect aimed an attack at another creature. The redirected attack resolves in the cycle of the original attack (ruleset 9.8).",
       "type": "object",
       "additionalProperties": false,
       "required": ["type", "attacker", "from", "to", "ability_id"],
@@ -430,7 +430,7 @@
       }
     },
     "ev_deck_reshuffled": {
-      "description": "Setup only: the set-aside cards went back into the deck, which was shuffled again (ruleset 5.4 and 12.2).",
+      "description": "Setup only: the set-aside cards went back into the deck, which was shuffled again (ruleset 5.4; order: game-engine/AGENTS.md, determinism checklist).",
       "type": "object",
       "additionalProperties": false,
       "required": ["type", "side", "cards_returned", "draw_order"],
@@ -485,7 +485,7 @@
       }
     },
     "ev_lane_left_empty": {
-      "description": "The deck was empty: the lane stays empty (ruleset 10.8).",
+      "description": "The deck was empty: the lane stays empty (ruleset 10.7).",
       "type": "object",
       "additionalProperties": false,
       "required": ["type", "side", "lane"],
@@ -575,7 +575,7 @@
           "maximum": 50
         },
         "synergies": {
-          "description": "One entry per side and per suit synergy tier of the rule pack (data/synergies.json), side A first, then B, tier ids in alphabetical order. turns_active: turns in which the side had the tier active at Evaluate (ruleset 7.10), at most turns_total. decisive_turns: active turns in which the tier changed the outcome of at least one blow (a kill, a survival or the spill), at most turns_active; see docs/DECISIONS.md 2026-11-24-synergy-telemetry-engine.",
+          "description": "One entry per side and per suit synergy tier of the rule pack (data/synergies.json), side A first, then B, tier ids in alphabetical order. turns_active: turns in which the side had the tier active at Evaluate (ruleset 7.4), at most turns_total. decisive_turns: active turns in which the tier changed the outcome of at least one blow (a kill, a survival or the spill), at most turns_active; see docs/DECISIONS.md 2026-11-24-synergy-telemetry-engine.",
           "type": "array",
           "items": { "$ref": "#/$defs/synergy_totals" }
         },
