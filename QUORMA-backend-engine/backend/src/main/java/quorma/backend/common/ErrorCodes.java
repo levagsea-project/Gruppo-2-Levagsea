@@ -109,6 +109,18 @@ public final class ErrorCodes {
 
     public static final String NOT_IMPLEMENTED = "error.not_implemented";
 
+    public static final String DECK_INCOMPLETE = "deck.incomplete";
+
+    public static final String FRIEND_SELF = "friend.self";
+    public static final String FRIEND_ALREADY_FRIENDS = "friend.already_friends";
+    public static final String FRIEND_REQUEST_PENDING = "friend.request_pending";
+    public static final String FRIEND_BLOCKED = "friend.blocked";
+    public static final String FRIEND_LIMIT = "friend.limit";
+    public static final String FRIEND_REQUEST_NOT_FOUND = "friend.request_not_found";
+    public static final String FRIEND_REQUEST_NOT_PENDING = "friend.request_not_pending";
+    public static final String FRIEND_NOT_FOUND = "friend.not_found";
+    public static final String SEARCH_TOO_SHORT = "search.too_short";
+
     private ErrorCodes() {
     }
 }
