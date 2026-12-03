@@ -132,3 +132,17 @@
   .scambi-riga { transition: none; }
 }
 
+/* nome dell'amico premibile: apre il suo profilo */
+.scambi-amico__profilo { padding: 0; border: 0; text-align: left; color: inherit; background: none; cursor: pointer; }
+.scambi-amico__profilo:hover b { color: var(--petrol-300); }
+.scambi-amico__profilo:focus-visible { outline: 2px solid var(--petrol-300); outline-offset: 2px; }
+
+/* profilo di un amico (PlayerProfileDialog) */
+.scambi-profilo { width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0; border: 0; color: var(--silver-100); background: #0C161B; box-shadow: 0 0 0 2px rgba(213,225,229,.35), 0 24px 60px rgba(0,0,0,.6); }
+.scambi-profilo::backdrop { background: rgba(4,9,11,.72); }
+.scambi-profilo__dentro { display: flex; flex-direction: column; gap: 18px; padding: 22px 24px; }
+.scambi-profilo__testa { display: flex; align-items: center; gap: 14px; }
+.scambi-profilo__testa img { flex: none; width: 64px; height: 64px; object-fit: cover; box-shadow: 0 0 0 2px rgba(213,225,229,.5); }
+.scambi-profilo__testa h2 { margin: 0; font-family: var(--font-display); font-size: 22px; letter-spacing: .08em; text-transform: uppercase; color: #EEF4F5; }
+.scambi-profilo__testa small { font-size: 12px; color: var(--steel-300); }
+.scambi-profilo__chiudi { align-self: flex-end; }

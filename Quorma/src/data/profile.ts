@@ -68,13 +68,14 @@ export type Series = {
   games: Game[]
 }
 
-// Statistiche calcolate dallo storico (lib/stats.ts).
+// Statistiche del giocatore: da GET /me/stats, oppure calcolate dallo storico se il backend non risponde (lib/stats.ts).
 export type Overview = {
   total: number // serie giocate
   wins: number // serie vinte
   losses: number
   draws: number
-  detailed: number // partite di cui conosciamo il log: le statistiche sulle mani si basano su queste
+  detailed: number | null // calcolate dallo storico: partite di cui conosciamo il log (le mani contano solo quelle); null = dal backend, tutte
+  turns: number // turni su cui si contano le mani
   hands: { name: string; percent: number }[] // le 5 mani più frequenti
   bestHand: { name: string; times: number } | null
   faction: { id: FactionId; percent: number; games: number } | null // fazione con cui vinco di più (% partite vinte)

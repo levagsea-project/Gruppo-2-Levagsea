@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { locale, tx } from '../../lib/i18n'
+import PlayerProfileDialog from './PlayerProfileDialog'
 import { initials, when, type Friend, type FriendRequests, type Player, type SearchResult } from '../../lib/trades'
 
 // ---------- Iniziali nell'ogiva d'argento ----------
@@ -38,6 +39,7 @@ export default function FriendsPanel({ friends, requests, blocked, busy, search,
   const [results, setResults] = useState<SearchResult[] | null>(null) // null = nessuna ricerca in corso
   const [menu, setMenu] = useState<string | null>(null) // amico con le azioni aperte
   const [confirm, setConfirm] = useState<{ username: string; action: 'rimuovi' | 'blocca' } | null>(null)
+  const [viewing, setViewing] = useState<string | null>(null) // amico di cui si guarda il profilo
   const query = name.trim()
   const valid = query.length >= SEARCH_MIN
 
@@ -150,7 +152,9 @@ export default function FriendsPanel({ friends, requests, blocked, busy, search,
                 <li key={f.username} className="scambi-amico scambi-amico--azioni">
                   <div className="scambi-amico__riga">
                     <Initials player={f} />
-                    <span className="scambi-amico__nome"><b>{f.displayName}</b><small>{since(f.since)}</small></span>
+                    <button type="button" className="scambi-amico__nome scambi-amico__profilo" aria-label={tx('Profilo di {0}', f.displayName)} onClick={() => setViewing(f.username)}>
+                      <b>{f.displayName}</b><small>{since(f.since)}</small>
+                    </button>
                     <button type="button" className="m-chip" aria-label={tx('Proponi uno scambio a {0}', f.displayName)} onClick={() => onTrade(f.username)}>{tx('Scambia')}</button>
                     <button
                       type="button"
@@ -213,6 +217,7 @@ export default function FriendsPanel({ friends, requests, blocked, busy, search,
           </div>
         )}
       </div>
+      {viewing && <PlayerProfileDialog username={viewing} onClose={() => setViewing(null)} />}
     </section>
   )
 }

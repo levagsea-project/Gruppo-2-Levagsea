@@ -3,6 +3,10 @@
 // {0}, {1}… sono i valori inseriti nella frase; gli spazi all'inizio e alla fine contano.
 // Fazioni, sottofazioni e semi restano uguali nelle due lingue, come nelle etichette del backend.
 export const en: Record<string, string> = {
+  'Non ha ancora giocato una serie.': 'Has not played a series yet.',
+  'Su {0} {1}.': 'Over {0} {1}.',
+  'turno': 'turn',
+  'turni': 'turns',
   'Cerca un giocatore': 'Search for a player',
   'Giocatori trovati': 'Players found',
   'Già amici': 'Already friends',

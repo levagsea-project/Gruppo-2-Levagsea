@@ -1,9 +1,57 @@
 import type { Overview, Series } from '../data/profile'
-import { handOrder } from '../data/profile'
+import { handName, handOrder } from '../data/profile'
 import type { FactionId } from '../types/deck'
+import { authedRequest } from './auth'
+import { toFaction } from './cards'
 
-// Dallo storico alle statistiche del profilo. Si ricalcola ogni volta: niente numeri salvati che si scollegano.
-// Quando il backend avrà le statistiche del giocatore (previste, non ancora fatte), si cambia solo questo file.
+// Statistiche del giocatore. Le dà il backend (GET /me/stats, GET /users/{username}/profile) su tutte le serie
+// giocate: una serie compare qualche secondo dopo la fine. Se il backend non risponde (o in modalità demo) si
+// calcolano dallo storico che il browser ha (computeOverview), con le mani solo delle partite di cui conosce il log.
+
+export type StatsResponse = {
+  series: number
+  wins: number
+  losses: number
+  draws: number
+  gamesPlayed: number
+  gamesWon: number
+  damageDealt: number
+  spillDamage: number
+  kills: number
+  hands: { hand: string; turns: number }[] // dalla più frequente; solo le mani avute
+  factions: { faction: string; gamesPlayed: number; gamesWon: number }[]
+}
+
+/** Un altro giocatore: nome, immagine e statistiche (GET /users/{username}/profile). */
+export type PlayerProfile = { username: string; displayName: string; avatar: string; stats: StatsResponse }
+
+export const getMyStats = () => authedRequest<StatsResponse>('GET', '/me/stats')
+export const getPlayerProfile = (username: string) => authedRequest<PlayerProfile>('GET', `/users/${encodeURIComponent(username)}/profile`)
+
+/** Le statistiche del backend nella forma che mostra il profilo. */
+export function overviewFromStats(s: StatsResponse): Overview {
+  const turns = s.hands.reduce((sum, h) => sum + h.turns, 0)
+  const named = s.hands.map((h) => ({ name: handName(h.hand), turns: h.turns }))
+  const hands = named.slice(0, 5).map((h) => ({ name: h.name, percent: turns ? Math.round((h.turns / turns) * 100) : 0 }))
+  const strongest = [...named].filter((h) => h.name !== handName('NONE')).sort((a, b) => handOrder.indexOf(b.name) - handOrder.indexOf(a.name))[0]
+  const ranked = s.factions
+    .filter((f) => f.gamesPlayed > 0)
+    .sort((a, b) => b.gamesWon / b.gamesPlayed - a.gamesWon / a.gamesPlayed || b.gamesPlayed - a.gamesPlayed)
+  const best = ranked[0]
+  return {
+    total: s.series,
+    wins: s.wins,
+    losses: s.losses,
+    draws: s.draws,
+    detailed: null,
+    turns,
+    hands,
+    bestHand: strongest ? { name: strongest.name, times: strongest.turns } : null,
+    faction: best ? { id: toFaction(best.faction), percent: Math.round((best.gamesWon / best.gamesPlayed) * 100), games: best.gamesPlayed } : null,
+  }
+}
+
+/** Dallo storico alle statistiche del profilo: la riserva quando il backend non le dà. */
 export function computeOverview(series: Series[]): Overview {
   const count = (r: Series['result']) => series.filter((s) => s.result === r).length
   const games = series.flatMap((s) => s.games)
@@ -47,6 +95,7 @@ export function computeOverview(series: Series[]): Overview {
     losses: count('sconfitta'),
     draws: count('pareggio'),
     detailed: detailed.length,
+    turns,
     hands,
     bestHand,
     faction,
