@@ -6,7 +6,7 @@ import { ApiError, GENERIC } from './api'
 import { authedRequest } from './auth'
 import { toOwnedCard, type CardResponse } from './cards'
 import type { OwnedCard } from '../types/deck'
-import { tx, txAll, locale } from './i18n'
+import { tx, locale } from './i18n'
 
 // ---------- Forma dei dati ----------
 export type Player = { username: string; displayName: string; avatar: string | null }
@@ -42,33 +42,12 @@ export type TradeTab = 'arrivo' | 'inviate' | 'concluse'
 export const tabOf = (t: Trade): TradeTab => (t.status !== 'PENDING' ? 'concluse' : t.myRole === 'RECIPIENT' ? 'arrivo' : 'inviate')
 
 // ---------- Errori ----------
-// Il backend non ha ancora le frasi di questi codici in data/labels/it.json: finché mancano le teniamo qui.
-// Se un giorno le aggiunge, vince la sua frase (ApiError.message).
-const MESSAGES: Record<string, string> = txAll({
-  'user.not_found': 'Nessun giocatore con questo nome.',
-  'friend.not_found': 'Questo giocatore non è tra i tuoi amici.',
-  'friend.self': 'Non puoi aggiungere te stesso.',
-  'friend.already_friends': 'Siete già amici.',
-  'friend.request_pending': 'C’è già una richiesta in attesa con questo giocatore.',
-  'friend.blocked': 'Non puoi inviare una richiesta a questo giocatore.',
-  'friend.limit': 'Hai raggiunto il limite di amici o di richieste in attesa.',
-  'friend.request_not_found': 'Questa richiesta non esiste più.',
-  'friend.request_not_pending': 'Questa richiesta è già stata gestita.',
-  'trade.not_friends': 'Puoi scambiare carte solo con i tuoi amici.',
-  'trade.empty': 'Scegli almeno una carta.',
-  'trade.too_many_cards': `Al massimo ${TRADE_MAX_PER_SIDE} carte per parte.`,
-  'trade.card_not_owned': 'Una delle carte scelte non appartiene più a chi la offre.',
-  'trade.card_in_defense_deck': 'Le carte del mazzo di difesa non si possono scambiare.',
-  'trade.limit': 'Hai già troppe proposte in attesa: aspetta una risposta o annullane una.',
-  'trade.not_found': 'Questo scambio non esiste più.',
-  'trade.not_pending': 'Questo scambio è già concluso.',
-  'trade.card_unavailable': 'Una carta non è più disponibile: lo scambio è stato annullato.',
-})
+// Le frasi dei codici friend.*, trade.* e user.not_found sono nelle etichette del backend (data/labels): ApiError le
+// ha già nel messaggio, nella lingua del sito.
 
 /** Frase per il giocatore da un errore di amici o scambi. */
 export function tradeError(err: unknown): string {
   if (!(err instanceof ApiError)) return GENERIC
-  if (err.code && MESSAGES[err.code] && err.message === GENERIC) return MESSAGES[err.code]
   return err.message
 }
 

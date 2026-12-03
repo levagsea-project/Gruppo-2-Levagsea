@@ -7,7 +7,7 @@ import { abilityTexts } from './abilities'
 import { ApiError, GENERIC } from './api'
 import { adminRequest } from './adminAuth'
 import { toFaction } from './cards'
-import { getLang, tx } from './i18n'
+import { getLang } from './i18n'
 import type { CardKind, GameCard, SuitId } from '../types/deck'
 
 // ---------- Tipi del backend ----------
@@ -125,8 +125,7 @@ export function toAdminError(err: unknown): AdminError {
   if (!(err instanceof ApiError)) return { message: GENERIC, reason: err instanceof Error ? err.message : null, code: null, report: null }
   const { reason, report } = err.details
   return {
-    // Il rifiuto dei permessi arriva senza corpo: il messaggio comune direbbe "server non raggiungibile".
-    message: err.status === 403 ? tx('Questo account non ha i permessi di amministratore.') : err.message,
+    message: err.message, // anche 401 e 403 hanno il loro codice (auth.unauthorized, auth.forbidden)
     reason: typeof reason === 'string' ? reason : null,
     code: err.code,
     report: report && typeof report === 'object' ? (report as DraftReport) : null,
