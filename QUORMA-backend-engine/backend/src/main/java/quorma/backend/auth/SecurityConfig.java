@@ -26,12 +26,11 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 import org.springframework.security.web.SecurityFilterChain;
 
 /** Stateless JWT security: only register, login and the API docs are public. */
-import quorma.backend.profile.ProfileProperties;
 import quorma.backend.user.UserRepository;
 
 @Configuration
 @EnableWebSecurity
-@EnableConfigurationProperties({JwtProperties.class, AuthProperties.class, ProfileProperties.class})
+@EnableConfigurationProperties({JwtProperties.class, AuthProperties.class})
 public class SecurityConfig {
 
     @Bean

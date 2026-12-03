@@ -8,6 +8,8 @@ COPY backend/pom.xml backend/pom.xml
 COPY game-engine/src game-engine/src
 COPY backend/src backend/src
 COPY data/labels data/labels
+# The avatar codes, shared with the frontend
+COPY data/profile/avatars.json data/profile/
 # The rulebook is bundled into the jar (GET /ruleset)
 COPY docs/rules/regolamento-v*.md docs/rules/
 # The game text reads the public balance numbers and the params of each ability

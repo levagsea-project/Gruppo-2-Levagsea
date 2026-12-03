@@ -705,6 +705,24 @@ if labels_dir.is_dir():
                 if f"game.{group}.{slug(n)}" not in base:
                     err(f"labels/{base_name}.json", f"no label 'game.{group}.{slug(n)}' for vocab value '{n}'")
 
+# Avatars (profile/avatars.json): a non-empty list of unique codes, each the id of a frontend portrait with a name
+# label avatar.<code> (the other locales are checked against Italian above). The backend refuses to start without it.
+avatars_path = root / "profile" / "avatars.json"
+if avatars_path.is_file():
+    avatar_codes = json.loads(avatars_path.read_text(encoding="utf-8")).get("avatars")
+    if not isinstance(avatar_codes, list) or not avatar_codes:
+        err("profile/avatars.json", "avatars must be a non-empty list of codes")
+    else:
+        if len(set(map(str, avatar_codes))) != len(avatar_codes):
+            err("profile/avatars.json", "avatars has a duplicate code")
+        for code in avatar_codes:
+            if not isinstance(code, str) or not re.fullmatch(r"[a-z0-9_-]{1,32}", code):
+                err("profile/avatars.json", f"'{code}' is not a valid code (a-z, 0-9, _ and -, up to 32)")
+            elif labels_dir.is_dir() and base_name and f"avatar.{code}" not in locales[base_name]:
+                err(f"labels/{base_name}.json", f"no label 'avatar.{code}' for avatar '{code}'")
+else:
+    err("profile/avatars.json", "missing: the backend reads the avatar codes from it")
+
 for w in warnings:
     print("WARN ", w)
 for e_ in errors:

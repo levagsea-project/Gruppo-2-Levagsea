@@ -24,6 +24,13 @@
   "validation.body.max_length": "At most {max} characters",
   "validation.status.unknown": "Unknown status",
 
+  "avatar.atona": "Atona",
+  "avatar.sereno": "Sereno",
+  "avatar.ordito": "Ordito",
+  "avatar.brigida": "Brigida",
+  "avatar.elio": "Elio",
+  "avatar.berenice": "Berenice",
+
   "auth.username_taken": "Username already taken",
   "auth.email_taken": "Email already registered",
   "auth.credentials_taken": "Username or email already in use",

@@ -21,11 +21,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class ProfileController {
 
     private final ProfileService profiles;
-    private final ProfileProperties props;
+    private final AvatarCatalogue avatars;
 
-    public ProfileController(ProfileService profiles, ProfileProperties props) {
+    public ProfileController(ProfileService profiles, AvatarCatalogue avatars) {
         this.profiles = profiles;
-        this.props = props;
+        this.avatars = avatars;
     }
 
     @GetMapping("/me/profile")
@@ -59,6 +59,6 @@ public class ProfileController {
     @Operation(operationId = "listAvatars", summary = "The avatars a player can pick",
             description = "The codes of the predefined avatars, in display order. The images are the frontend's; the first code is the one new players get.")
     public List<String> avatars() {
-        return props.avatars();
+        return avatars.avatars();
     }
 }
