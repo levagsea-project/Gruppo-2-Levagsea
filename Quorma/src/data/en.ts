@@ -3,6 +3,9 @@
 // {0}, {1}… sono i valori inseriti nella frase; gli spazi all'inizio e alla fine contano.
 // Fazioni, sottofazioni e semi restano uguali nelle due lingue, come nelle etichette del backend.
 export const en: Record<string, string> = {
+  ' perde i bonus di DEF per Confine.': ' loses its DEF bonuses to Confine.',
+  ' perde il bonus di DEF: è finito.': ' loses its DEF bonus: it has expired.',
+  'Bonus scaduto': 'Bonus expired',
   'REGOLAMENTO BASE · V{0}': 'BASE RULEBOOK · V{0}',
   'REGOLAMENTO BASE': 'BASE RULEBOOK',
   'Regola {0}': 'Rule {0}',

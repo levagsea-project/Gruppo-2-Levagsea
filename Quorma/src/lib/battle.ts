@@ -31,6 +31,7 @@ type LogEvent = {
   equipment_id?: string
   creature_id?: string
   reason?: string
+  cause?: 'expired' | 'confine' // def_bonus_lost
   damage?: number
   def_after?: number
   killed?: boolean
@@ -357,6 +358,21 @@ export function buildBattle(raw: MatchLog, me: Seat, n: number, names: BattleNam
             current.changes.push(onItself ? [{ text: float.text }] : onCreature ? [cardName(target.side, target.card_id), { text: ` ${float.text}` }] : [who(target.side), { text: ` ${float.text}` }])
             if (onCreature && !current.focus.some((k) => sameLane(k, target))) current.focus.push({ side: target.side, lane: target.lane })
           }
+        } else if (ev.type === 'def_bonus_lost' && ev.creature && ev.changes?.length) {
+          // Un bonus di DEF finito (expired) o tolto da Confine: la DEF scende senza che si risolva un effetto.
+          // Con DEF a 0 o meno segue creature_destroyed (o creature_saved), che mostra la caduta.
+          settle()
+          const c = ev.creature
+          const lane = board[c.side].lanes[c.lane - 1]
+          const change = ev.changes[0]
+          if (lane) lane.def = change.after
+          const float = changeFloat(c.side, c.lane, change)
+          const confine = ev.cause === 'confine'
+          push('effetti', tx('Effetto speciale'), [cardName(c.side, c.card_id), { text: confine ? tx(' perde i bonus di DEF per Confine.') : tx(' perde il bonus di DEF: è finito.') }], {
+            floats: float ? [float] : [],
+            tags: [confine ? abilityName(ev.ability_id) : tx('Bonus scaduto')],
+            focus: [{ side: c.side, lane: c.lane }],
+          })
         } else if (ev.type === 'creature_discarded' && ev.creature) {
           settle()
           board[ev.creature.side].lanes[ev.creature.lane - 1] = null
