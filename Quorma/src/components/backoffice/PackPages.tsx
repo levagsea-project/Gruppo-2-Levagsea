@@ -37,6 +37,7 @@ export function PacksPage({ cat }: PageProps) {
                 <tr key={p.code}>
                   <th scope="row">
                     <Link to={`/backoffice/pacchetti/${p.code}`}>{p.code}</Link> {p.body.featured && <Tag tone="brace">{tx('In evidenza')}</Tag>}{' '}
+                    {p.body.on_sale === false && <Tag>{tx('Non in vendita')}</Tag>}{' '}
                     {!p.live && <Tag tone="petrolio">{tx('Nuovo, in bozza')}</Tag>}
                   </th>
                   <td>{p.body.set}</td>
@@ -70,6 +71,7 @@ export function PackPage({ cat, reload, notify, row }: PageProps & { row: PackRo
     slots: Object.fromEntries(TIERS.map((t) => [t, String(b?.slots[t] ?? 0)])) as Record<TierCode, string>,
     support: String(b?.support_slots ?? 0),
     featured: b?.featured ?? false,
+    onSale: b?.on_sale ?? true,
   }
   const [f, setF] = useState(saved)
   const [asking, setAsking] = useState<'save' | 'remove' | null>(null)
@@ -102,6 +104,7 @@ export function PackPage({ cat, reload, notify, row }: PageProps & { row: PackRo
         slots: Object.fromEntries(TIERS.map((t) => [t, Number(f.slots[t])])) as Record<TierCode, number>,
         support_slots: Number(f.support),
         featured: f.featured,
+        on_sale: f.onSale,
       }
       if (live) await putPack(f.code, body)
       else await draftPack(await ensureDraft(), f.code, body)
@@ -178,7 +181,12 @@ export function PackPage({ cat, reload, notify, row }: PageProps & { row: PackRo
               <input type="checkbox" checked={f.featured} onChange={(e) => set({ featured: e.target.checked })} />
               {tx('In evidenza nel Negozio')}
             </label>
+            <label>
+              <input type="checkbox" checked={f.onSale} onChange={(e) => set({ onSale: e.target.checked })} />
+              {tx('In vendita nel Negozio')}
+            </label>
           </div>
+          <p className="bo-campo__hint">{tx('Togliere la vendita vale solo per questo tipo: il set e gli altri pacchetti restano in vendita.')}</p>
           <ErrorBox error={error} />
           <div className="bo-azioni">
             <Btn main type="submit" disabled={busy || !valid || !dirty}>{live ? tx('Salva subito') : row ? tx('Aggiorna la bozza') : tx('Metti in bozza')}</Btn>
