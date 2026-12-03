@@ -32,6 +32,8 @@ type LogEvent = {
   creature_id?: string
   reason?: string
   cause?: 'expired' | 'confine' // def_bonus_lost
+  position?: 'top' | 'bottom' // card_moved
+  cards_returned?: number // deck_reshuffled
   damage?: number
   def_after?: number
   killed?: boolean
@@ -58,7 +60,7 @@ type Turn = {
 }
 type FullLog = {
   header: { starting_life: number; players: Record<Seat, { faction: string; deck: DeckCard[] }> }
-  setup: { board: Board }
+  setup: { events?: LogEvent[]; board: Board }
   turns: Turn[]
   result: { outcome: 'A_WIN' | 'B_WIN' | 'DRAW'; reason: string; turns_played: number; life: Record<Seat, number> }
   totals: { players: Record<Seat, Totals>; cards: CardTotals[] }
@@ -211,9 +213,16 @@ export function buildBattle(raw: MatchLog, me: Seat, n: number, names: BattleNam
   }
 
   let board = clone(log.setup.board)
+  // Preparazione (regola 5.4): magie ed equipaggiamenti pescati riempiendo le corsie tornano nel mazzo, che si rimescola.
+  const reshuffled = (log.setup.events ?? []).filter((e) => e.type === 'deck_reshuffled' && e.side)
+  const setupStory: StoryPart[] = reshuffled.flatMap((e) => {
+    const n = e.cards_returned ?? 0
+    const text = n === 1 ? tx(': 1 magia o equipaggiamento torna nel mazzo, che si rimescola.') : tx(': {0} magie o equipaggiamenti tornano nel mazzo, che si rimescola.', n)
+    return [{ text: ' ' }, who(e.side!), { text }]
+  })
   const beats: Beat[] = [
     {
-      kind: 'schieramento', turn: 0, label: tx('Schieramento'), story: [{ text: tx('Le creature prendono posto nelle cinque corsie.') }], tags: [],
+      kind: 'schieramento', turn: 0, label: tx('Schieramento'), story: [{ text: tx('Le creature prendono posto nelle cinque corsie.') }, ...setupStory], tags: [],
       ms: BEAT_MS.schieramento, board: clone(board), hands: null, attackers: NO_ATTACKERS, strikes: [], floats: [], focus: [],
     },
   ]
@@ -395,6 +404,28 @@ export function buildBattle(raw: MatchLog, me: Seat, n: number, names: BattleNam
             tags: [tx('Equipaggiamento')],
             focus: [{ side: ev.side, lane: ev.lane }],
           })
+        // effect_triggered (un'abilità entra in pila) non ha una battuta: quello che fa si vede con effect_resolved.
+        } else if (ev.type === 'effect_fizzled' && ev.source) {
+          // Un effetto in pila che non fa niente: il bersaglio è caduto o non ce n'è più uno valido (regola 12.4).
+          settle()
+          const s = ev.source
+          const why = ev.reason === 'TARGET_DESTROYED' ? tx(' non ha effetto: il bersaglio è già caduto.') : tx(' non ha effetto: nessun bersaglio valido.')
+          push('effetti', tx('Effetto speciale'), [cardName(s.side, s.card_id), { text: why }], { tags: [abilityName(ev.ability_id)], focus: [{ side: s.side, lane: s.lane }] })
+        } else if (ev.type === 'card_moved' && ev.side && ev.card_id) {
+          settle()
+          push('effetti', tx('Effetto speciale'), [cardName(ev.side, ev.card_id), { text: ev.position === 'top' ? tx(' va in cima al mazzo.') : tx(' va in fondo al mazzo.') }], { tags: [tx('Mazzo')] })
+        } else if (ev.type === 'equipment_pending' && ev.side && ev.card_id) {
+          settle()
+          push('effetti', tx('Equipaggiamento'), [cardName(ev.side, ev.card_id), { text: tx(' aspetta la prossima creatura pescata.') }], { tags: [tx('Equipaggiamento')] })
+        } else if (ev.type === 'equipment_lost' && ev.side && ev.card_id) {
+          settle()
+          push('effetti', tx('Equipaggiamento'), [cardName(ev.side, ev.card_id), { text: tx(' va perso: nessuna creatura lo riceve.') }], { tags: [tx('Equipaggiamento')] })
+        } else if (ev.type === 'lane_left_empty' && ev.side && ev.lane) {
+          settle()
+          push('effetti', tx('Mazzo finito'), [who(ev.side), { text: tx(': nessuna carta da pescare, la corsia {0} resta vuota.', ev.lane) }], { focus: [{ side: ev.side, lane: ev.lane }] })
+        } else if (ev.type === 'refill_prevented' && ev.side && ev.lane && ev.card_id) {
+          settle()
+          push('effetti', tx('Effetto speciale'), [cardName(ev.side, ev.card_id), { text: tx(' tiene vuota la corsia {0}.', ev.lane) }], { focus: [{ side: ev.side, lane: ev.lane }] })
         } else if (ev.type === 'cards_milled' && ev.side && ev.card_ids?.length) {
           settle()
           push('effetti', tx('Effetto speciale'), [who(ev.side), { text: tx(': {0} {1} dal mazzo.', ev.card_ids.length, ev.card_ids.length === 1 ? tx('carta scartata') : tx('carte scartate')) }], { tags: [abilityName(ev.ability_id)] })

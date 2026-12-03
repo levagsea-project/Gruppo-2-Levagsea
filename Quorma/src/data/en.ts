@@ -3,6 +3,17 @@
 // {0}, {1}… sono i valori inseriti nella frase; gli spazi all'inizio e alla fine contano.
 // Fazioni, sottofazioni e semi restano uguali nelle due lingue, come nelle etichette del backend.
 export const en: Record<string, string> = {
+  ': 1 magia o equipaggiamento torna nel mazzo, che si rimescola.': ': 1 spell or equipment goes back into the deck, which is shuffled again.',
+  ': {0} magie o equipaggiamenti tornano nel mazzo, che si rimescola.': ': {0} spells or equipment go back into the deck, which is shuffled again.',
+  ' non ha effetto: il bersaglio è già caduto.': ' has no effect: the target has already fallen.',
+  ' non ha effetto: nessun bersaglio valido.': ' has no effect: no valid target.',
+  ' va in cima al mazzo.': ' goes to the top of the deck.',
+  ' va in fondo al mazzo.': ' goes to the bottom of the deck.',
+  ' aspetta la prossima creatura pescata.': ' waits for the next creature drawn.',
+  ' va perso: nessuna creatura lo riceve.': ' is lost: no creature receives it.',
+  'Mazzo finito': 'Deck empty',
+  ': nessuna carta da pescare, la corsia {0} resta vuota.': ': no card to draw, lane {0} stays empty.',
+  ' tiene vuota la corsia {0}.': ' keeps lane {0} empty.',
   'Non ha ancora giocato una serie.': 'Has not played a series yet.',
   'Su {0} {1}.': 'Over {0} {1}.',
   'turno': 'turn',
