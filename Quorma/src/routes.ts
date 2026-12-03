@@ -6,4 +6,6 @@ export default [
   route('accedi', 'routes/accedi.tsx'), // /accedi      landing + finestra di accesso
   route('registrati', 'routes/registrati.tsx'), // /registrati  landing + finestra di registrazione
   route('app/*', 'routes/app.tsx'), // /app         area di gioco, solo dopo l'accesso
+  route('backoffice/accedi', 'routes/backoffice-accedi.tsx'), // /backoffice/accedi  accesso degli amministratori
+  route('backoffice/*', 'routes/backoffice.tsx'), // /backoffice  gestione del gioco, solo amministratori
 ] satisfies RouteConfig

@@ -15,7 +15,7 @@ const DEFAULT: Lang = 'en'
 
 // Le pagine pubbliche arrivano come HTML già pronto in inglese: il primo disegno nel browser deve essere uguale, quindi
 // lì la lingua salvata si applica subito dopo (initLang). L'area di gioco non è pre-generata e la usa dall'inizio.
-let current: Lang = typeof window !== 'undefined' && window.location.pathname.startsWith('/app') ? stored() : DEFAULT
+let current: Lang = typeof window !== 'undefined' && /^\/(app|backoffice)(\/|$)/.test(window.location.pathname) ? stored() : DEFAULT
 const listeners = new Set<() => void>()
 
 function stored(): Lang {
@@ -46,6 +46,11 @@ export function setLang(lang: Lang) {
 }
 
 export const getLang = () => current
+/** Aggiunge traduzioni caricate solo dove servono (il backoffice). Quelle del sito vincono. */
+export function addTranslations(more: Record<string, string>) {
+  for (const [key, text] of Object.entries(more)) if (!(key in en)) en[key] = text
+}
+
 /** Per numeri e date. */
 export const locale = () => (current === 'it' ? 'it-IT' : 'en-US')
 /** Per l'header Accept-Language: prima la lingua scelta, poi l'italiano che ogni testo ha. */
