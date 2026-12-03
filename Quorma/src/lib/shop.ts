@@ -4,7 +4,7 @@
 // Se il browser la perde non si perde nessuna carta.
 import { ApiError, GENERIC, translate } from './api'
 import { authedRequest, getSession } from './auth'
-import { toBackendFaction, toOwnedCard, type CardResponse } from './cards'
+import { getCollection, toBackendFaction, toOwnedCard, type CardResponse } from './cards'
 import type { FactionId, OwnedCard } from '../types/deck'
 
 export type PackType = {
@@ -102,3 +102,16 @@ function addPending(pack: OpenedPack) {
 }
 
 export const removePending = (id: string) => savePending(pendingPacks().filter((p) => p.id !== id))
+
+/** Toglie le buste da aprire che l'account non ha più: nessuna delle loro carte è nella collezione.
+ *  Succede quando il database viene azzerato e l'account ricreato con lo stesso nome (le buste restano nel browser
+ *  sotto quel nome) o quando si entra con un altro account omonimo. Una busta con anche una sola carta ancora in
+ *  collezione resta: le altre possono essere state scambiate prima di guardarla. */
+export async function syncPendingPacks() {
+  const list = pendingPacks()
+  if (!list.length) return
+  const owned = await getCollection().then((c) => new Set(c.cards.map((x) => x.instanceId))).catch(() => null)
+  if (!owned) return // senza la collezione non si può decidere: restano tutte
+  const kept = list.filter((p) => p.cards.some((c) => owned.has(c.instanceId)))
+  if (kept.length !== list.length) savePending(kept)
+}

@@ -19,7 +19,7 @@ import DeckEditorPage from './components/editor/DeckEditorPage'
 import DeckSavedPage from './components/editor/DeckSavedPage'
 import { duplicateDeck, setDefenseDeck } from './lib/decks'
 import { applySettings, clearAppliedSettings, loadSettings, syncSettings } from './lib/settings'
-import { pendingCount, subscribePending } from './lib/shop'
+import { pendingCount, subscribePending, syncPendingPacks } from './lib/shop'
 import type { DeckDetail, FactionId } from './types/deck'
 import RulesPage from './components/rules/RulesPage'
 import PlayPage from './components/play/PlayPage'
@@ -88,6 +88,7 @@ export default function App() {
   }, [])
   useEffect(() => {
     void syncSettings() // poi quelle dell'account (GET /me/settings), che seguono il giocatore su ogni dispositivo
+    void syncPendingPacks() // buste da aprire rimaste nel browser ma non più dell'account (database azzerato)
   }, [])
 
   const open = (next: Page) => {

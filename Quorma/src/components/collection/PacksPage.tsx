@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { factions } from '../../data/factions'
 import type { FactionId } from '../../types/deck'
-import { packName, pendingPacks } from '../../lib/shop'
+import { packName, pendingPacks, subscribePending, syncPendingPacks } from '../../lib/shop'
 import CurrencyBar from '../layout/CurrencyBar'
 import SealedPack from '../shop/SealedPack'
 import '../../styles/collection.css'
@@ -15,7 +15,14 @@ type Group = { key: string; packType: string; faction: FactionId; size: number; 
 // l'azione e la descrizione; a destra la busta grande, con la successiva inclinata dietro.
 // Le buste comprate e non ancora rivelate sono raggruppate per tipo e fazione. Poi si passa alla pagina Apertura.
 export default function PacksPage({ onOpen, onShop, onCollection }: Props) {
-  const packs = pendingPacks()
+  // Si ridisegna quando cambiano le buste da aprire; all'ingresso si tolgono quelle che l'account non ha più.
+  const [version, setVersion] = useState(0)
+  useEffect(() => {
+    const stop = subscribePending(() => setVersion((v) => v + 1))
+    void syncPendingPacks()
+    return stop
+  }, [])
+  const packs = useMemo(() => pendingPacks(), [version])
   const groups = useMemo(() => {
     const map = new Map<string, Group>()
     for (const p of packs) {
