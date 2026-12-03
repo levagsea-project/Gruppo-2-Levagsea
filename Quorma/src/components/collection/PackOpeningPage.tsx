@@ -5,6 +5,7 @@ import { packName, pendingCount, pendingPacks, removePending } from '../../lib/s
 import CardFace from '../cards/CardFace'
 import PageTitle from '../layout/PageTitle'
 import '../../styles/collection.css'
+import '../../styles/editor.css' // dorso delle carte coperte (.q-cg)
 import { tx } from '../../lib/i18n'
 
 type Props = { queue: string[]; onCollection: () => void; onShop: () => void; onPacks: () => void }

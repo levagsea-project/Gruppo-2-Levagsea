@@ -106,3 +106,68 @@
 /* l'oro dell'Epica e l'argento della Rara tingono anche il rango */
 .q-cf--t4 .q-cf__rango { color: #E2C788; }
 .q-cf--t3 .q-cf__rango { color: #BFD4E8; }
+
+/* ---------- Magie ed equipaggiamenti con cornice (components/cards/SupportCard.tsx) ----------
+   Cornici 800×1200 come quelle delle creature, una per tipo (sorgenti in tools/cornici/). Caselle misurate sui PNG:
+                      magia                       equipaggiamento
+     illustrazione    x 44–756   y 148–744        x 58–742   y 155–707   (finestra più un filo di margine)
+     nome             x 51–748   y 72–130         x 63–736   y 69–141
+     fazione | tipo   x 52–747   y 749–798        x 48–758   y 714–777   (divisorio della cornice a x 400)
+     lore             x 47–752   y 814–1030       x 55–745   y 789–978
+     effetto          x 48–751   y 1053–1134      x 53–746   y 992–1107
+   Riusa da .q-cf l'immagine (q-cf__img), la cornice (q-cf__cornice) e il segnaposto senza illustrazione (q-cf__vuoto). */
+.q-cs { position: relative; display: block; width: 100%; aspect-ratio: 2 / 3; container: q-cs / inline-size; isolation: isolate;
+  color: #EEF4F5; text-align: center; user-select: none; }
+.q-cs__arte { position: absolute; z-index: 0; background: radial-gradient(circle at 50% 42%, #1E1A30, #0B0A14 72%) center / cover no-repeat; }
+.q-cs__nome, .q-cs__barra, .q-cs__lore, .q-cs__effetto, .q-cs__abilita { position: absolute; z-index: 2; box-sizing: border-box; min-width: 0; }
+
+.q-cs--magia .q-cs__arte { left: 5.5%; top: 12.33%; width: 89%; height: 49.67%; }
+.q-cs--magia .q-cs__nome { left: 6.4%; top: 6%; width: 87.1%; height: 4.83%; }
+.q-cs--magia .q-cs__barra { left: 6.5%; top: 62.42%; width: 86.9%; height: 4.08%; }
+.q-cs--magia .q-cs__lore { left: 5.9%; top: 67.83%; width: 88.1%; height: 18%; }
+.q-cs--magia :is(.q-cs__effetto, .q-cs__abilita) { left: 6%; top: 87.75%; width: 87.9%; height: 6.75%; }
+
+.q-cs--equip .q-cs__arte { left: 7.25%; top: 12.92%; width: 85.5%; height: 46%; background: radial-gradient(circle at 50% 42%, #2A1E1A, #120C0A 72%); }
+.q-cs--equip .q-cs__nome { left: 7.9%; top: 5.75%; width: 84.1%; height: 6%; }
+.q-cs--equip .q-cs__barra { left: 6%; top: 59.5%; width: 88.75%; height: 5.25%; }
+.q-cs--equip .q-cs__lore { left: 6.9%; top: 65.75%; width: 86.25%; height: 15.75%; }
+.q-cs--equip :is(.q-cs__effetto, .q-cs__abilita) { left: 6.6%; top: 82.67%; width: 86.6%; height: 9.58%; }
+
+/* nome su una riga: se è lungo finisce con i puntini, intero nel title della carta */
+.q-cs__nome { display: block; align-content: center; padding: 0 3cqw; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  font-family: var(--font-display); font-size: 4.4cqw; font-weight: 700; line-height: 1.1; letter-spacing: .04em; text-transform: uppercase; }
+/* fazione a sinistra e tipo a destra del divisorio; nell'equipaggiamento ognuno al centro della sua metà, come nei prototipi */
+.q-cs__barra { display: grid; grid-template-columns: 1fr 1fr; align-items: center; font-family: var(--font-sans); font-size: 2.5cqw; font-weight: 600;
+  letter-spacing: .08em; text-transform: uppercase; color: #DCE7EA; }
+.q-cs__barra > span { min-width: 0; padding: 0 2.4cqw; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.q-cs--magia .q-cs__barra > span:first-child { text-align: left; }
+.q-cs--magia .q-cs__barra > span:last-child { text-align: right; }
+.q-cs--equip .q-cs__barra > span { font-weight: 700; }
+
+/* lore ed effetto: solo sulle carte larghe almeno 220px, sotto non si leggono */
+.q-cs__lore { display: none; flex-direction: column; align-items: center; justify-content: center; gap: 1.6cqw; padding: 2cqw 5cqw; overflow: hidden;
+  font-family: var(--font-serif); font-style: italic; color: #E6ECEE; }
+.q-cs__citazione { font-size: 3.2cqw; line-height: 1.35; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; line-clamp: 5; overflow: hidden; }
+.q-cs__fonte { font-size: 2.4cqw; line-height: 1.3; color: var(--steel-300); }
+.q-cs__effetto { display: none; padding: 0 3cqw; align-content: center; overflow: hidden;
+  font-family: var(--font-sans); font-size: 3.1cqw; line-height: 1.3; font-weight: 600; color: #DCE7EA; }
+@container q-cs (min-width: 220px) {
+  .q-cs__lore { display: flex; }
+  .q-cs__effetto { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; }
+}
+
+/* sotto i 220px, nelle griglie di Collezione ed editor: nome dell'abilità leggibile nella casella dell'effetto */
+.q-cs__abilita { display: none; }
+@container q-cs (max-width: 219px) {
+  :is(.e-carta, .g-cella) .q-cs__abilita { display: flex; align-items: center; justify-content: center; gap: 3px; padding: 0 2cqw;
+    font-family: var(--font-sans); font-size: max(3.4cqw, 10px); line-height: 1.1; font-weight: 600; color: #DCE7EA; }
+  :is(.e-carta, .g-cella) .q-cs__abilita span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  :is(.e-carta, .g-cella) .q-cs__abilita b { flex: none; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--petrol-300); }
+  :is(.e-carta, .g-cella) .q-cs__nome { font-size: max(4.4cqw, 10px); letter-spacing: .02em; }
+  :is(.e-carta, .g-cella) .q-cs__barra { font-size: max(2.5cqw, 8px); letter-spacing: .04em; }
+}
+/* carta piccola: il nome sarebbe illeggibile, lo scrive sotto chi mostra la carta; la fascia resta solo col disegno */
+@container q-cs (max-width: 139px) {
+  .q-cs__nome, .q-cs__barra > span { display: none; }
+  :is(.e-carta, .g-cella) .q-cs__abilita { display: none; }
+}

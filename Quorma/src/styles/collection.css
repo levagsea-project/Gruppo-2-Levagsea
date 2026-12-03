@@ -32,10 +32,6 @@
 .q-giro[aria-pressed="true"] .q-giro__dentro { transform: rotateY(180deg); }
 .q-giro .q-giro__faccia { position: absolute; inset: 0; display: flex; flex-direction: column; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .q-giro__retro { transform: rotateY(180deg); }
-.card-face { width: 100%; aspect-ratio: 2 / 3; container: q-carta-mini / inline-size; }
-/* l'effetto di magie ed equipaggiamenti, sotto il nome: solo sulle carte grandi */
-.card-face__effetto { display: none; flex: none; max-height: 48%; padding: 8px 10px; overflow-y: auto; scrollbar-width: thin; font-size: 12px; line-height: 17px; color: #DCE7EA; }
-@container q-carta-mini (min-width: 220px) { .card-face__effetto { display: block; } }
 
 /* ---------- Collezione ---------- */
 .coll-corpo { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 32px; align-items: start; }
