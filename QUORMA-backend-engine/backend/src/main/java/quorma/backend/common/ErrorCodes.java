@@ -21,12 +21,26 @@ public final class ErrorCodes {
     public static final String AVATAR_UNKNOWN = "validation.avatar.unknown";
     public static final String FACTION_UNKNOWN = "validation.faction.unknown";
     public static final String DECK_NAME_MAX_LENGTH = "validation.deck_name.max_length";
+    public static final String REASON_SIZE = "validation.reason.size";
+    public static final String AMOUNT_RANGE = "validation.amount.range";
+    public static final String VOLUME_RANGE = "validation.volume.range";
+    public static final String SPEED_UNKNOWN = "validation.speed.unknown";
+    public static final String BATTLE_SPEED_RANGE = "validation.battle_speed.range";
+    public static final String LANGUAGE_UNKNOWN = "validation.language.unknown";
+    public static final String TOPIC_UNKNOWN = "validation.topic.unknown";
+    public static final String MESSAGE_SIZE = "validation.message.size";
+    public static final String SUBJECT_MAX_LENGTH = "validation.subject.max_length";
+    public static final String TITLE_MAX_LENGTH = "validation.title.max_length";
+    public static final String SUMMARY_MAX_LENGTH = "validation.summary.max_length";
+    public static final String BODY_MAX_LENGTH = "validation.body.max_length";
+    public static final String STATUS_UNKNOWN = "validation.status.unknown";
 
     public static final String USERNAME_TAKEN = "auth.username_taken";
     public static final String EMAIL_TAKEN = "auth.email_taken";
     public static final String CREDENTIALS_TAKEN = "auth.credentials_taken";
     public static final String CURRENT_PASSWORD_WRONG = "auth.current_password_wrong";
     public static final String INVALID_CREDENTIALS = "auth.invalid_credentials";
+    public static final String ACCOUNT_DISABLED = "auth.account_disabled";
 
     public static final String LABELS_LOCALE_UNKNOWN = "labels.locale_unknown";
 
@@ -103,6 +117,18 @@ public final class ErrorCodes {
     public static final String TRADE_CARD_UNAVAILABLE = "trade.card_unavailable";
 
     public static final String USER_NOT_FOUND = "user.not_found";
+
+    public static final String ADMIN_NOT_A_PLAYER = "admin.not_a_player";
+    public static final String ADMIN_AMOUNT_ZERO = "admin.amount_zero";
+    public static final String ADMIN_BALANCE_NEGATIVE = "admin.balance_negative";
+    public static final String ADMIN_RANGE_INVALID = "admin.range_invalid";
+
+    public static final String NEWS_NOT_FOUND = "news.not_found";
+    public static final String NEWS_ITALIAN_REQUIRED = "news.italian_required";
+    public static final String NEWS_LOCALE_INVALID = "news.locale_invalid";
+
+    public static final String CONTACT_NOT_FOUND = "contact.not_found";
+    public static final String CONTACT_RATE_LIMITED = "contact.rate_limited";
 
     public static final String ENGINE_INPUT_INVALID = "engine.input_invalid";
     public static final String ENGINE_UNAVAILABLE = "engine.unavailable";

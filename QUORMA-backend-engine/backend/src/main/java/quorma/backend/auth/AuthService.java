@@ -88,6 +88,10 @@ public class AuthService {
         if (user == null || !ok) {
             throw new AuthException(HttpStatus.UNAUTHORIZED, ErrorCodes.INVALID_CREDENTIALS);
         }
+        if (user.getDisabledAt() != null) {
+            // said only to someone who knows the password, so it does not reveal which usernames exist
+            throw new AuthException(HttpStatus.FORBIDDEN, ErrorCodes.ACCOUNT_DISABLED);
+        }
         // The player's decks move to the active snapshot, or are flagged outdated. A failure is logged and never
         // blocks the login; each deck is migrated in its own transaction.
         deckMigrator.migrateOwnerQuietly(user.getId());
