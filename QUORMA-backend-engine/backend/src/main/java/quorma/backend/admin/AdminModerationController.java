@@ -53,7 +53,7 @@ public class AdminModerationController {
     @ApiResponse(responseCode = "200", description = "A page of series")
     public AdminPage<AdminSeriesSummary> series(
             @Parameter(description = "Only series in this status") @RequestParam(name = "status", required = false) SeriesStatus status,
-            @Parameter(description = "Only `CHALLENGE` or only `MATCHMAKING` series") @RequestParam(name = "kind", required = false) SeriesKind kind,
+            @Parameter(description = "Only `CHALLENGE`, `MATCHMAKING` or `RANKED` series") @RequestParam(name = "kind", required = false) SeriesKind kind,
             @Parameter(description = "Only series where one of the players has this text in the username") @RequestParam(name = "username", required = false) String username,
             @RequestParam(name = "page", defaultValue = "0") int page,
             @Parameter(description = "At most 100") @RequestParam(name = "size", defaultValue = "20") int size) {
