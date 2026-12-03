@@ -65,6 +65,14 @@ export function profileView(): { name: string; avatar: string | undefined } {
 /** L'email dell'account, se il profilo è stato letto. */
 export const profileEmail = () => current()?.email ?? null
 
+/** Dopo il cambio email (PUT /me/email). */
+export function setProfileEmail(email: string) {
+  const p = current()
+  if (!p) return
+  known = { ...p, email }
+  changed()
+}
+
 type ProfileResponse = { username: string; displayName: string; avatar: string; email?: string | null }
 
 const store = (r: ProfileResponse) => {

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { Settings } from '../../data/profile'
 import { defaultSettings, speeds } from '../../data/profile'
 import { applySettings, loadSettings, saveSettings } from '../../lib/settings'
+import AccountRows from './AccountRows'
 import SettingsCard from './SettingsCard'
 import SettingRow from './SettingRow'
 import Toggle from './Toggle'
@@ -37,13 +38,8 @@ export default function SettingsTab() {
       <div className="pf-cards">
         <div className="pf-col">
           <SettingsCard title="Account">
-            {/* Email e password non si possono ancora leggere né cambiare dal backend: righe visibili, pulsanti disattivati */}
-            <SettingRow label="Email">
-              <button type="button" className="pf-text-btn" disabled>{tx('Cambia')}</button>
-            </SettingRow>
-            <SettingRow label="Password">
-              <button type="button" className="pf-text-btn" disabled>{tx('Cambia')}</button>
-            </SettingRow>
+            {/* Email e password: PUT /me/email e PUT /me/password, con un modulo sotto la riga */}
+            <AccountRows />
             {/* Si applica e si ricorda subito: non aspetta Salva */}
             <SettingRow label={tx('Lingua')} hint={tx('Alcuni testi delle carte sono ancora solo in italiano')}>
               <Segmented

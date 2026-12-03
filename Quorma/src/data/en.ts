@@ -3,6 +3,16 @@
 // {0}, {1}… sono i valori inseriti nella frase; gli spazi all'inizio e alla fine contano.
 // Fazioni, sottofazioni e semi restano uguali nelle due lingue, come nelle etichette del backend.
 export const en: Record<string, string> = {
+  'Non disponibile in modalità demo': 'Not available in demo mode',
+  'Email cambiata.': 'Email changed.',
+  'Password cambiata. Sugli altri dispositivi dovrai accedere di nuovo.': 'Password changed. You will need to log in again on your other devices.',
+  'Nuova email': 'New email',
+  'Password attuale': 'Current password',
+  'Nuova password': 'New password',
+  'Ripeti la nuova password': 'Repeat the new password',
+  'Le due password non coincidono.': 'The two passwords do not match.',
+  'Salva l’email': 'Save email',
+  'Salva la password': 'Save password',
   ' perde i bonus di DEF per Confine.': ' loses its DEF bonuses to Confine.',
   ' perde il bonus di DEF: è finito.': ' loses its DEF bonus: it has expired.',
   'Bonus scaduto': 'Bonus expired',
