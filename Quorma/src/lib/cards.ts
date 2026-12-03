@@ -1,6 +1,6 @@
 // Carte: conversione dalle risposte del backend, regole del mazzo e collezione (GET /collection).
 import type { CardKind, FactionId, OwnedCard, SuitId } from '../types/deck'
-import { abilityTexts } from './abilities'
+import { cardAbilityTexts, type CardAbility } from './cardAbilities'
 import { authedRequest } from './auth'
 import { tx } from './i18n'
 
@@ -49,7 +49,7 @@ export type CardResponse = {
   rank: number | null
   atk: number | null
   def: number | null
-  abilities: unknown[] // abilità con i loro parametri: il testo si ricava in lib/abilities.ts
+  abilities: CardAbility[] // abilità già descritte dal backend: il testo si ricava in lib/cardAbilities.ts
   originType?: string // solo in GET /collection: da dove viene la copia (es. STARTER = mazzo iniziale)
   acquiredAt?: string // solo in GET /collection
   deckSlot?: string // solo nei mazzi: il posto nel mazzo (lo calcoliamo anche noi, slotOf)
@@ -59,7 +59,7 @@ export type CardResponse = {
 const slotOf = (c: CardResponse) => (c.kind === 'CREATURE' ? `C:${c.suit}/${c.rank}` : `N:${c.cardCode}`)
 
 export function toOwnedCard(c: CardResponse, faction?: FactionId): OwnedCard {
-  const abilities = abilityTexts(c.abilities, c.kind)
+  const abilities = cardAbilityTexts(c.abilities)
   return {
     instanceId: c.cardInstanceId,
     cardId: c.cardId,
