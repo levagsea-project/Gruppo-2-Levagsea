@@ -3,6 +3,7 @@
 // {0}, {1}… sono i valori inseriti nella frase; gli spazi all'inizio e alla fine contano.
 // Fazioni, sottofazioni e semi restano uguali nelle due lingue, come nelle etichette del backend.
 export const en: Record<string, string> = {
+  'Questo account non può giocare.': 'This account cannot play.',
   '{0} {1} in attesa': '{0} {1} pending',
   'sfida': 'challenge',
   'sfide': 'challenges',

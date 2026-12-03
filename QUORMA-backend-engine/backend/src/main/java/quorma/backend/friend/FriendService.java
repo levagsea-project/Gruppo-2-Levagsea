@@ -89,7 +89,7 @@ public class FriendService {
         cancelPendingTrades(me, other.getId());
     }
 
-    /** The cards of a friend that can be traded: all but the ones in a defense deck. */
+    /** The cards of a friend that can be traded: all but the starter cards and the ones in a defense deck. */
     @Transactional(readOnly = true)
     public CollectionResponse friendCollection(UUID me, String username, PreferredLocales locales) {
         UUID friend = users.findByUsernameIgnoreCase(clean(username))
@@ -103,7 +103,7 @@ public class FriendService {
         Set<UUID> locked = Set.copyOf(deckCards.findCardIdsInDefenseDecks(
                 all.cards().stream().map(CollectionCardResponse::cardInstanceId).toList()));
         return new CollectionResponse(all.snapshotIds(),
-                all.cards().stream().filter(c -> !locked.contains(c.cardInstanceId())).toList());
+                all.cards().stream().filter(c -> !locked.contains(c.cardInstanceId()) && !"STARTER".equals(c.originType())).toList());
     }
 
     /** True if the two are friends and neither has blocked the other. Used by trades. */

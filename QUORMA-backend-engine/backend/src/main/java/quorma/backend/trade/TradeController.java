@@ -43,7 +43,7 @@ public class TradeController {
     @ApiResponse(responseCode = "400", description = "Body `code` + `errors` [{code, params}]: trade.empty, trade.too_many_cards, trade.card_not_owned (params: instanceId).")
     @ApiResponse(responseCode = "403", description = "Body `code` = trade.not_friends.")
     @ApiResponse(responseCode = "404", description = "Body `code` = user.not_found.")
-    @ApiResponse(responseCode = "409", description = "Body `code`: trade.card_in_defense_deck, trade.limit.")
+    @ApiResponse(responseCode = "409", description = "Body `code`: trade.card_starter (a card of a starter deck), trade.card_in_defense_deck, trade.limit.")
     public ResponseEntity<TradeResponse> create(@AuthenticationPrincipal Jwt jwt,
         @RequestBody TradeRequest request,
         @RequestHeader(value = "Accept-Language", required = false) String acceptLanguage) {
@@ -79,12 +79,12 @@ public class TradeController {
 
     @PostMapping("{id}/accept")
     @Operation(operationId = "acceptTrade", summary = "Accept a trade (recipient only)",
-            description = "Swaps the ownership of every card in one transaction, takes the cards out of the decks and cancels the other pending trades that contain them. If a card has changed owner (trade.card_unavailable) or has joined a defense deck (trade.card_in_defense_deck) the trade becomes CANCELLED.")
+            description = "Swaps the ownership of every card in one transaction, takes the cards out of the decks and cancels the other pending trades that contain them. If a card has changed owner (trade.card_unavailable) or has joined a defense deck (trade.card_in_defense_deck), or is a starter card (trade.card_starter, a proposal made before they were blocked), the trade becomes CANCELLED.")
     @ApiResponse(responseCode = "200", description = "The trade, ACCEPTED.",
             content = @Content(schema = @Schema(implementation = TradeResponse.class)))
     @ApiResponse(responseCode = "403", description = "Body `code` = trade.not_friends: the two are no longer friends, and the trade becomes CANCELLED.")
     @ApiResponse(responseCode = "404", description = "Body `code` = trade.not_found (also when I am not the recipient).")
-    @ApiResponse(responseCode = "409", description = "Body `code`: trade.not_pending, trade.card_unavailable, trade.card_in_defense_deck.")
+    @ApiResponse(responseCode = "409", description = "Body `code`: trade.not_pending, trade.card_unavailable, trade.card_in_defense_deck, trade.card_starter.")
     public TradeResponse accept(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id,
             @RequestHeader(value = "Accept-Language", required = false) String acceptLanguage) {
         return service.accept(UUID.fromString(jwt.getSubject()), id, PreferredLocales.parse(acceptLanguage));

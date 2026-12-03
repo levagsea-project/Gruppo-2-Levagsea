@@ -33,7 +33,7 @@ public class PackController {
 
     @GetMapping
     @Operation(summary = "List the pack types on sale", description = "Only the types on sale: their set is on sale and an admin has not closed the type. A closed type is simply not listed, so the list can be empty. Price, cards per Tier and the set each draws from."
-        + "The frontend shows names from its labels: `pack.type.<code>` for a type, `game.tier.<tier>` for a rarity.")
+        + " `name` is the type's name in the language asked for (null if it has none: then the label `pack.type.<code>`); a rarity's name is the label `game.tier.<tier>`.")
     public List<PackTypeResponse> list(@Parameter(description = "Language of the set name: the first language in the list that the set has, Italian as the fallback.") @RequestHeader(value = "Accept-Language", required = false) String acceptLanguage) {
         return packs.list(PreferredLocales.parse(acceptLanguage));
     }

@@ -20,6 +20,8 @@ import quorma.backend.catalogue.CardText;
 import quorma.backend.catalogue.CardTextRepository;
 import quorma.backend.catalogue.Faction;
 import quorma.backend.catalogue.publish.Changeset.TextKey;
+import quorma.backend.pack.PackTypeText;
+import quorma.backend.pack.PackTypeTextRepository;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
 
@@ -51,15 +53,18 @@ public class CatalogueDrift {
     private final CardSetCardRepository links;
     private final CardTextRepository cardTexts;
     private final CardSetTextRepository setTexts;
+    private final PackTypeTextRepository packTypeTexts;
 
     CatalogueDrift(DraftPlanner planner, CardRepository cards, CardSetRepository sets, CardSetCardRepository links,
-                   CardTextRepository cardTexts, CardSetTextRepository setTexts) {
+                   CardTextRepository cardTexts, CardSetTextRepository setTexts,
+                   PackTypeTextRepository packTypeTexts) {
         this.planner = planner;
         this.cards = cards;
         this.sets = sets;
         this.links = links;
         this.cardTexts = cardTexts;
         this.setTexts = setTexts;
+        this.packTypeTexts = packTypeTexts;
     }
 
     @Transactional(readOnly = true)
@@ -107,8 +112,11 @@ public class CatalogueDrift {
             for (Map.Entry<String, String> e : locale.getValue().entrySet()) {
                 TextKey k = TextKey.of(e.getKey());
                 String key = locale.getKey() + ":" + e.getKey();
-                String stored = k.kind().equals("CARD") ? cardText(cardByCode.get(k.code()), locale.getKey(), k.field())
-                        : setText(setByCode.get(k.code()), locale.getKey(), k.field());
+                String stored = switch (k.kind()) {
+                    case "CARD" -> cardText(cardByCode.get(k.code()), locale.getKey(), k.field());
+                    case "SET" -> setText(setByCode.get(k.code()), locale.getKey(), k.field());
+                    default -> packTypeTexts.findById(new PackTypeText.Key(k.code(), locale.getKey())).map(PackTypeText::getName).orElse(null);
+                };
                 if (stored == null) {
                     missingTexts.add(key);
                 } else if (!stored.equals(e.getValue())) {

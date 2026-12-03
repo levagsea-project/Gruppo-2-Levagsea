@@ -117,6 +117,14 @@
                     <include>*.json</include>
                 </includes>
             </resource>
+            <!-- The avatar codes (GET /avatars, the check of PUT /me/profile); the frontend reads the same file. -->
+            <resource>
+                <directory>../data/profile</directory>
+                <targetPath>profile</targetPath>
+                <includes>
+                    <include>avatars.json</include>
+                </includes>
+            </resource>
             <!-- The rulebook (every version; the service serves the highest), served by GET /ruleset. -->
             <resource>
                 <directory>../docs/rules</directory>

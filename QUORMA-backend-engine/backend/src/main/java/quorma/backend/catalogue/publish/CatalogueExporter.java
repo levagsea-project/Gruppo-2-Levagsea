@@ -20,6 +20,8 @@ import quorma.backend.catalogue.CardSetTextRepository;
 import quorma.backend.catalogue.CardText;
 import quorma.backend.catalogue.CardTextRepository;
 import quorma.backend.catalogue.Faction;
+import quorma.backend.pack.PackTypeText;
+import quorma.backend.pack.PackTypeTextRepository;
 import quorma.backend.pack.StoredPackTypeRepository;
 import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
@@ -39,9 +41,11 @@ public class CatalogueExporter {
     private final CardTextRepository cardTexts;
     private final CardSetTextRepository setTexts;
     private final StoredPackTypeRepository packTypes;
+    private final PackTypeTextRepository packTypeTexts;
 
     CatalogueExporter(DraftPlanner planner, CardRepository cards, CardSetRepository sets, CardSetCardRepository links,
-                      CardTextRepository cardTexts, CardSetTextRepository setTexts, StoredPackTypeRepository packTypes) {
+                      CardTextRepository cardTexts, CardSetTextRepository setTexts, StoredPackTypeRepository packTypes,
+                      PackTypeTextRepository packTypeTexts) {
         this.planner = planner;
         this.cards = cards;
         this.sets = sets;
@@ -49,6 +53,7 @@ public class CatalogueExporter {
         this.cardTexts = cardTexts;
         this.setTexts = setTexts;
         this.packTypes = packTypes;
+        this.packTypeTexts = packTypeTexts;
     }
 
     @Transactional(readOnly = true)
@@ -138,6 +143,9 @@ public class CatalogueExporter {
             if (t.getDescription() != null) {
                 table.put("set." + code + ".description", t.getDescription());
             }
+        }
+        for (PackTypeText t : packTypeTexts.findAll()) {
+            texts.computeIfAbsent(t.getLocale(), k -> new TreeMap<>()).put("pack_type." + t.getPackTypeCode() + ".name", t.getName());
         }
         ObjectNode textNode = root.putObject("texts");
         List<String> locales = new ArrayList<>(texts.keySet());

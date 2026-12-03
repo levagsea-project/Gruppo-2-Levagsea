@@ -55,6 +55,12 @@ export default function AuthDialog({ mode }: { mode: AuthMode }) {
     setSending(true)
     try {
       const res = signup ? await register({ username, email, password }) : await login({ username, password })
+      // Gli amministratori non giocano e hanno il loro accesso (/backoffice/accedi): qui non si salva niente.
+      if (res.role === 'ADMIN') {
+        setServerError(tx('Questo account non può giocare.'))
+        setSending(false)
+        return
+      }
       saveSession(res, remember)
       navigate('/app')
     } catch (err) {

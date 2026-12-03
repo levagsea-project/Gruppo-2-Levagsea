@@ -40,8 +40,8 @@ public class OpenApiConfig {
             boolean hasClientError = op.getResponses() != null
                     && op.getResponses().keySet().stream().anyMatch(code -> code.startsWith("4"));
             if (!isPublic && !hasClientError) {
-                op.getResponses().addApiResponse("401", new ApiResponse().description("Missing, invalid or expired token"));
-                op.getResponses().addApiResponse("403", new ApiResponse().description("The role of the account cannot use this endpoint"));
+                op.getResponses().addApiResponse("401", new ApiResponse().description("Missing, invalid, expired or revoked token. Body `code`: auth.unauthorized"));
+                op.getResponses().addApiResponse("403", new ApiResponse().description("The role of the account cannot use this endpoint. Body `code`: auth.forbidden"));
             }
         }));
     }

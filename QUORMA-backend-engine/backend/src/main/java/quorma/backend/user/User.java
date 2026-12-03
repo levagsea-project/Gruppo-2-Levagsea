@@ -36,7 +36,7 @@ public class User {
     /** Shown to other players, not unique. Changed only by {@link UserRepository#updateProfile}, never by saving the entity. */
     private String displayName;
 
-    /** A code from {@code profile.avatars}. */
+    /** A code from {@code data/profile/avatars.json} ({@code AvatarCatalogue}). */
     private String avatar;
 
     @Setter

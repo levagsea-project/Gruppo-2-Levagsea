@@ -149,9 +149,9 @@ public class AdminCatalogueController {
 
     @PutMapping("/drafts/{id}/texts/{kind}/{code}/{locale}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @Operation(summary = "Put a text in the draft", description = "`kind` is CARD or SET. Body `{name, flavour}` or `{name, description}`. "
+    @Operation(summary = "Put a text in the draft", description = "`kind` is CARD, SET or PACK_TYPE. Body `{name, flavour}` (card), `{name, description}` (set) or `{name}` (pack type). "
             + "A publish writes it only if that text is missing; to replace a text use PUT /texts/{kind}/{code}/{locale}. "
-            + "A new card and a new set need their Italian text.")
+            + "A new card and a new set need their Italian text; a pack type's name is optional.")
     public void putText(@PathVariable UUID id, @PathVariable String kind, @PathVariable String code,
                         @PathVariable String locale, @RequestBody JsonNode body) {
         ObjectNode text = body != null && body.isObject() ? ((ObjectNode) body).deepCopy() : MAPPER.createObjectNode();
@@ -164,7 +164,7 @@ public class AdminCatalogueController {
     @DeleteMapping("/drafts/{id}/items/{type}/{key}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Remove an item from the draft", description = "`type` is CARD, SET, TEXT or PACK_TYPE; the key is the card id, the set code or "
-            + "`kind:code:locale`. 404 `catalogue.item_invalid` if the draft has no such item.")
+            + "`kind:code:locale` (kind CARD, SET or PACK_TYPE). 404 `catalogue.item_invalid` if the draft has no such item.")
     public void removeItem(@PathVariable UUID id, @PathVariable DraftItemType type, @PathVariable String key) {
         if (!drafts.removeItem(id, type, key)) {
             throw new CatalogueException(HttpStatus.NOT_FOUND, ErrorCodes.CATALOGUE_ITEM_INVALID);
@@ -237,7 +237,7 @@ public class AdminCatalogueController {
 
     @PutMapping("/texts/{kind}/{code}/{locale}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @Operation(summary = "Replace a text", description = "`kind` is CARD or SET. Body `{name, flavour}` or `{name, description}`. Takes effect "
+    @Operation(summary = "Replace a text", description = "`kind` is CARD, SET or PACK_TYPE. Body `{name, flavour}` (card), `{name, description}` (set) or `{name}` (pack type). Takes effect "
             + "at once and changes no snapshot. 409 `catalogue.text_name_taken` if another card has that name in that language.")
     public void putTextNow(@PathVariable String kind, @PathVariable String code, @PathVariable String locale,
                            @RequestBody JsonNode body) {
@@ -272,7 +272,7 @@ public class AdminCatalogueController {
     }
 
     @GetMapping("/pack-types")
-    @Operation(summary = "The pack types", description = "Each has exactly one set.")
+    @Operation(summary = "The pack types", description = "Each has exactly one set. `names` is the name of the type by language (set with PUT /texts/PACK_TYPE/{code}/{locale}).")
     public List<CatalogueAdminService.PackTypeView> packTypes() {
         return admin.listPackTypes();
     }

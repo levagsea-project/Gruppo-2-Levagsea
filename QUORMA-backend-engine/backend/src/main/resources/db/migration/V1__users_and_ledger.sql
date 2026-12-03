@@ -15,7 +15,7 @@ CREATE TABLE users
     id            uuid PRIMARY KEY     DEFAULT gen_random_uuid(),
     username      varchar(32)  NOT NULL CHECK (username ~ '^[A-Za-z0-9_.-]{3,32}$'),
     email         varchar(254) NOT NULL CHECK (position('@' IN email) > 1),
-    -- Shown to other players; not unique (the username is the identity). The avatar is a code from profile.avatars.
+    -- Shown to other players; not unique (the username is the identity). The avatar is a code from data/profile/avatars.json.
     display_name  varchar(32)  NOT NULL CHECK (display_name ~ '^[A-Za-z0-9_.-]{3,32}$'),
     avatar        varchar(32)  NOT NULL,
     password_hash varchar(100) NOT NULL,

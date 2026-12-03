@@ -146,10 +146,10 @@ export async function authedRequest<T>(method: string, path: string, body?: unkn
 // ---------- Sessione ----------
 // "Ricordami" = localStorage (resta dopo la chiusura del browser), altrimenti sessionStorage.
 const KEY = 'quorma.session'
-type Session = { token: string; username: string; expiresAt: number }
+type Session = { token: string; username: string; expiresAt: number; role?: string } // senza role: accesso salvato prima del backoffice
 
 export function saveSession(r: AuthResponse, remember: boolean) {
-  const session: Session = { token: r.token, username: r.username, expiresAt: Date.now() + r.expiresInSeconds * 1000 }
+  const session: Session = { token: r.token, username: r.username, expiresAt: Date.now() + r.expiresInSeconds * 1000, role: r.role }
   clearSession()
   try {
     ;(remember ? localStorage : sessionStorage).setItem(KEY, JSON.stringify(session))
@@ -172,6 +172,9 @@ export function getSession(): Session | null {
     return null
   }
 }
+
+/** Un accesso di gioco salvato con un account amministratore, che non può giocare: il backoffice ha il suo (adminAuth.ts). */
+export const isAdmin = () => getSession()?.role === 'ADMIN'
 
 export function clearSession() {
   try {

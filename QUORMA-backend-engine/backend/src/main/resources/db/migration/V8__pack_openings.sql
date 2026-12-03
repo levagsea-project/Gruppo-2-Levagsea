@@ -22,6 +22,17 @@ CREATE TABLE pack_types
     UNIQUE (code, set_id)
 );
 
+-- The name of a pack type in each language, like card_set_texts for a set. Mutable, outside every snapshot. Optional:
+-- a type with no name in the language asked for falls back to Italian, then to no name (the client shows its own).
+CREATE TABLE pack_type_texts
+(
+    pack_type_code varchar(32)  NOT NULL REFERENCES pack_types (code) ON DELETE CASCADE,
+    locale         varchar(8)   NOT NULL CHECK (locale ~ '^[a-z]{2}(-[A-Z]{2})?$'),
+    name           varchar(100) NOT NULL CHECK (btrim(name) <> ''),
+    updated_at     timestamptz  NOT NULL DEFAULT now(),
+    PRIMARY KEY (pack_type_code, locale)
+);
+
 -- Pack openings: one row per pack bought. Append-only.
 -- id is the pack id: card_instances.origin_ref and credit_transactions.reference_id of that purchase point to it.
 -- idempotency_key is chosen by the client and is only meaningful together with user_id: a retry of the same

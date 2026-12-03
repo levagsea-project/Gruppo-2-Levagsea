@@ -21,7 +21,7 @@ export default {
   buildEnd({ reactRouterConfig }) {
     const out = join(reactRouterConfig.buildDirectory, 'client')
     // /accedi e /registrati restano visitabili: è il loro meta "noindex" a tenerle fuori da Google.
-    const robots = ['User-agent: *', 'Allow: /', 'Disallow: /app']
+    const robots = ['User-agent: *', 'Allow: /', 'Disallow: /app', 'Disallow: /backoffice']
 
     if (SITE_URL) {
       const urls = PUBLIC_PAGES.map((p) => `  <url><loc>${SITE_URL}${p}</loc></url>`).join('\n')
