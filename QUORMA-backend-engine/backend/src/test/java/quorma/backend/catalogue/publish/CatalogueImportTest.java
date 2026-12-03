@@ -83,7 +83,8 @@ class CatalogueImportTest extends IntegrationTest {
         Changeset c = baseSetFile();
         assertEquals(150, c.cards().size());
         assertEquals("IN_VENDITA", c.sets().get(0).status());
-        assertEquals(302, c.texts().get("it").size(), "150 names, 150 flavours, the set name and description");
+        assertEquals(305, c.texts().get("it").size(), "150 names, 150 flavours, the set name and description, 3 pack type names");
+        assertEquals("Elite Pack", c.texts().get("en").get("pack_type.elite.name"));
     }
 
     // ---- the bootstrap from a folder of set files ----
@@ -274,7 +275,9 @@ class CatalogueImportTest extends IntegrationTest {
 
         assertEquals(150, exported.get("cards").size());
         assertEquals("BASE", exported.get("set_definitions").get(0).get("code").asString());
-        assertEquals(302, exported.get("texts").get("it").size());
+        assertEquals(305, exported.get("texts").get("it").size());
+        assertEquals("Pacchetto Standard", exported.get("texts").get("it").get("pack_type.standard.name").asString());
+        assertEquals("Standard Pack", exported.get("texts").get("en").get("pack_type.standard.name").asString());
         for (JsonNode c : exported.get("cards")) {
             assertEquals("BASE", c.get("sets").get(0).asString());
         }

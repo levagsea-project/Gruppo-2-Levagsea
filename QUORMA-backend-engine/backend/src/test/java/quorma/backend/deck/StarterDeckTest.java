@@ -80,7 +80,7 @@ class StarterDeckTest extends IntegrationTest {
             assertEquals(res ? 6 : 4, kindCount(d.getId(), "EQUIPMENT"));
             assertEquals(res ? "2,3,4,5,6" : "2,3,4,5,6,7", ranks(d.getId()), "the lowest creatures first, no Ace");
         }
-        assertEquals("Mazzo iniziale (Resistenza Umana)", mine.stream().filter(d -> d.getFaction().equals("RESISTENZA_UMANA"))
+        assertEquals("Iniziale Resistenza", mine.stream().filter(d -> d.getFaction().equals("RESISTENZA_UMANA"))
                 .findFirst().orElseThrow().getName());
     }
 

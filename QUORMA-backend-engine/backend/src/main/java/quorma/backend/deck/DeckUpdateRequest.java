@@ -10,7 +10,7 @@ import quorma.backend.common.ErrorCodes;
 
 /** DTO for updating a deck. {@code PUT /decks/{id}}: replaces name, snapshot and cards. The faction of a deck never changes. */
 public record DeckUpdateRequest(
-        @NotBlank(message = ErrorCodes.REQUIRED) @Size(max = 64, message = ErrorCodes.DECK_NAME_MAX_LENGTH) String name,
+        @Schema(description = "Deck name, at most 24 characters") @NotBlank(message = ErrorCodes.REQUIRED) @Size(max = DeckRequest.NAME_MAX, message = ErrorCodes.DECK_NAME_MAX_LENGTH) String name,
         @NotNull(message = ErrorCodes.REQUIRED) UUID snapshotId,
         @Schema(description = "Owned card instances, exactly 32")
         @NotNull(message = ErrorCodes.REQUIRED) List<@NotNull(message = ErrorCodes.REQUIRED) UUID> cardInstanceIds) {

@@ -185,6 +185,6 @@ public class StarterDeckService {
     }
 
     private static String deckName(Faction faction) {
-        return "Mazzo iniziale (" + (faction == Faction.RESISTENZA_UMANA ? "Resistenza Umana" : "Potenze Artificiali") + ")";
+        return faction == Faction.RESISTENZA_UMANA ? "Iniziale Resistenza" : "Iniziale Potenze"; // within DeckRequest.NAME_MAX
     }
 }

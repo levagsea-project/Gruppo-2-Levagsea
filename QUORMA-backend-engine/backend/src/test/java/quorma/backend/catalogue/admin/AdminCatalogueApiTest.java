@@ -297,4 +297,45 @@ class AdminCatalogueApiTest extends IntegrationTest {
         assertEquals(204, asAdmin("DELETE", "/admin/catalogue/pack-types/spare", null).status());
         assertEquals("catalogue.pack_type_not_found", asAdmin("DELETE", "/admin/catalogue/pack-types/spare", null).code());
     }
+
+    @Test
+    void packTypeNamesComeFromTheSetFileAndAreEditedDirectly() throws Exception {
+        seedViaImport();
+        JsonNode standard = packType(asAdmin("GET", "/admin/catalogue/pack-types", null).body(), "standard");
+        assertEquals("Pacchetto Standard", standard.get("names").get("it").asString());
+        assertEquals("Standard Pack", standard.get("names").get("en").asString());
+
+        // the player's list: the language asked for, Italian when the type has no name in it
+        assertEquals("Standard Pack", packType(packs("en"), "standard").get("name").asString());
+        assertEquals("Pacchetto Standard", packType(packs("de"), "standard").get("name").asString());
+
+        // replaced at once, no draft
+        assertEquals(204, asAdmin("PUT", "/admin/catalogue/texts/PACK_TYPE/standard/it", "{\"name\": \"Pacchetto Base\"}").status());
+        assertEquals("Pacchetto Base", packType(packs("it"), "standard").get("name").asString());
+
+        // a type created without a name has none: the client shows its own
+        asAdmin("PUT", "/admin/catalogue/pack-types/spare", "{\"set\": \"BASE\", \"price\": 300, \"slots\": {\"TIER_1\": 2}, \"support_slots\": 1}");
+        assertTrue(packType(packs("it"), "spare").get("name").isNull());
+
+        assertEquals("catalogue.pack_type_not_found", asAdmin("PUT", "/admin/catalogue/texts/PACK_TYPE/nope/it", "{\"name\": \"X\"}").code());
+        assertEquals("catalogue.text_invalid", asAdmin("PUT", "/admin/catalogue/texts/PACK_TYPE/standard/it",
+                "{\"name\": \"X\", \"description\": \"no\"}").code());
+    }
+
+    private JsonNode packs(String language) throws Exception {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/packs"))
+                .header("Authorization", "Bearer " + player).header("Accept-Language", language).GET().build();
+        HttpResponse<String> r = http.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+        assertEquals(200, r.statusCode(), r.body());
+        return BaseSet.MAPPER.readTree(r.body());
+    }
+
+    private static JsonNode packType(JsonNode list, String code) {
+        for (JsonNode t : list) {
+            if (t.get("code").asString().equals(code)) {
+                return t;
+            }
+        }
+        throw new AssertionError("no pack type " + code + " in " + list);
+    }
 }
