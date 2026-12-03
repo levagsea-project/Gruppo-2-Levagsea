@@ -3,6 +3,14 @@
 // {0}, {1}… sono i valori inseriti nella frase; gli spazi all'inizio e alla fine contano.
 // Fazioni, sottofazioni e semi restano uguali nelle due lingue, come nelle etichette del backend.
 export const en: Record<string, string> = {
+  'REGOLAMENTO BASE · V{0}': 'BASE RULEBOOK · V{0}',
+  'REGOLAMENTO BASE': 'BASE RULEBOOK',
+  'Regola {0}': 'Rule {0}',
+  'Esempio': 'Example',
+  'In breve': 'In short',
+  'Numero provvisorio: verrà fissato con il playtesting.': 'Provisional number: it will be set through playtesting.',
+  'Carico il regolamento…': 'Loading the rulebook…',
+  'Non riesco a caricare il regolamento.': 'Unable to load the rulebook.',
   'Questo account non può giocare.': 'This account cannot play.',
   '{0} {1} in attesa': '{0} {1} pending',
   'sfida': 'challenge',
@@ -605,8 +613,6 @@ export const en: Record<string, string> = {
   '{0}% di vittorie su {1} {2}': '{0}% wins over {1} {2}',
   'Nessuna partita': 'No games',
   'REGOLE': 'RULES',
-  'REGOLAMENTO BASE · V1.0-ALPHA': 'BASE RULEBOOK · V1.0-ALPHA',
-  'Versione alpha: le regole e i numeri tra parentesi quadre possono cambiare con il playtesting.': 'Alpha version: rules and numbers in square brackets may change with playtesting.',
   'Indice del regolamento': 'Rulebook contents',
   'Indice': 'Contents',
   'Fine': 'End',

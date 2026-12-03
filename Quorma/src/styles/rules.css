@@ -46,14 +46,22 @@
 .r-tab td:first-child { white-space: nowrap; color: #EEF4F5; font-weight: 500; }
 .r-nota { font-size: 13px; color: var(--steel-300); }
 
-/* cicli delle sottofazioni */
-.r-cicli { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin: 6px 0 8px; }
-.r-ciclo { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.r-ciclo svg { width: 200px; height: 200px; max-width: 100%; }
-.r-ciclo figcaption { font-size: 12px; color: var(--steel-300); text-align: center; }
-.r-freccia { fill: none; stroke: #8FD6DB; stroke-width: 1.6; opacity: .8; }
-.r-nodo circle { fill: #0C161B; stroke: var(--c); stroke-width: 2; }
-.r-nodo text { font-family: var(--font-display); font-size: 13px; font-weight: 700; text-anchor: middle; fill: var(--c); }
+/* una regola: numero a sinistra (link all'ancora #r-…), testo a destra */
+.r-regola { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 12px; padding: 0 0 10px; scroll-margin-top: 16px; }
+.r-num { align-self: start; margin-top: 2px; padding: 1px 0; text-align: center; font-family: var(--font-display); font-size: 12px; font-weight: 700; color: var(--petrol-300); text-decoration: none; box-shadow: inset 0 0 0 1px rgba(143,214,219,.4); }
+.r-num:hover { background: rgba(74,166,173,.14); }
+.r-num:focus-visible { outline: 2px solid var(--petrol-300); outline-offset: 2px; }
+.r-regola__testo > :last-child { margin-bottom: 0; }
+.r-regola:target .r-num { color: var(--ground-950); background: var(--petrol-300); }
+.r-esempio { padding: 8px 12px; font-size: 14px; line-height: 22px; color: var(--silver-100); background: rgba(213,225,229,.05); box-shadow: inset 2px 0 0 var(--steel-300); }
+.r-provvisoria { font-size: 12px; line-height: 18px; color: var(--steel-300); }
+.r-breve { margin: 0 0 18px !important; padding: 10px 14px; background: rgba(74,166,173,.08); box-shadow: inset 2px 0 0 var(--petrol-300); }
+.r-h3__num { font-size: 13px; color: var(--petrol-300); }
+.r-testo section { scroll-margin-top: 16px; }
+
+/* caricamento ed errore */
+.r-stato { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; font-size: 15px; color: var(--silver-100); }
+.r-stato p { margin: 0; }
 
 /* avanti / indietro */
 .r-sfoglia { display: flex; justify-content: space-between; gap: 12px; margin-top: 18px; padding-top: 16px; border-top: 1px solid rgba(213,225,229,.12); }

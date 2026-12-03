@@ -11,7 +11,7 @@ import { defineConfig, loadEnv, type ProxyOptions } from 'vite'
 // In produzione il reverse proxy deve inoltrare lo stesso elenco (sito e backend sotto un solo dominio).
 const BACKEND_PATHS = [
   '/auth', '/decks', '/collection', '/matchmaking', '/matches', '/challenges', '/rooms', '/packs', '/wallet',
-  '/friends', '/trades', '/users', '/blocks', '/me',
+  '/friends', '/trades', '/users', '/blocks', '/me', '/ruleset', '/glossary',
   '/admin', '/v1',
 ]
 
