@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { currentPlayer } from '../../data/player'
+import { useCurrentPlayer } from '../../data/player'
 import type { Page } from '../../data/navItems'
 import { useProfile } from '../../hooks/useProfile'
 import CurrencyBar from '../layout/CurrencyBar'
@@ -20,7 +20,8 @@ type Props = { initialTab?: Tab; onNavigate: (page: Page) => void }
 export default function ProfilePage({ initialTab = 'panoramica', onNavigate }: Props) {
   const [tab, setTab] = useState<Tab>(initialTab)
   const { state, error, complete, series, overview, reload, loadDetail } = useProfile()
-  const subtitle = tabs.find((t) => t.id === tab)?.subtitle || currentPlayer().name.toUpperCase()
+  const player = useCurrentPlayer()
+  const subtitle = tabs.find((t) => t.id === tab)?.subtitle || player.name.toUpperCase()
   const ready = state === 'ready'
 
   return (

@@ -1,4 +1,4 @@
-import { currencies, currentPlayer } from '../../data/player'
+import { currencies, useCurrentPlayer } from '../../data/player'
 import { useBalance } from '../../lib/balance'
 import { tx } from '../../lib/i18n'
 
@@ -15,7 +15,7 @@ type Props = { onHome: () => void; onProfile: () => void; balanceMode: BalanceMo
 export default function MobileTopBar({ onHome, onProfile, balanceMode }: Props) {
   const credits = useBalance()
   const [v1, v2] = currencies(credits)
-  const player = currentPlayer()
+  const player = useCurrentPlayer()
   const showBalance = balanceMode === 'always' || (balanceMode === 'known' && credits !== null)
 
   return (

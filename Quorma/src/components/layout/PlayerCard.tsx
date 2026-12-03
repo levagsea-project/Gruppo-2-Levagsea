@@ -1,5 +1,5 @@
 import type { Page } from '../../data/navItems'
-import { currentPlayer } from '../../data/player'
+import { useCurrentPlayer } from '../../data/player'
 import { tx } from '../../lib/i18n'
 
 // Riquadro del giocatore in basso a sinistra: foto del profilo nell'ogiva e nome di chi ha fatto l'accesso.
@@ -7,7 +7,7 @@ type Props = { current: Page; onNavigate: (page: Page) => void }
 
 // Cliccandolo si apre la pagina Profilo.
 export default function PlayerCard({ current, onNavigate }: Props) {
-  const player = currentPlayer()
+  const player = useCurrentPlayer()
 
   return (
     <a

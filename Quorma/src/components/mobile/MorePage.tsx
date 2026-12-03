@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router'
 import type { Page } from '../../data/navItems'
 import { footerLinks } from '../../data/navItems'
-import { currentPlayer } from '../../data/player'
+import { useCurrentPlayer } from '../../data/player'
 import { clearSession } from '../../lib/auth'
 import NavIcon from '../layout/NavIcon'
 import Arch from './Arch'
@@ -37,7 +37,7 @@ const SettingsIcon = () => (
 // Pagina "Altro" (solo telefono): tutte le sezioni che non stanno nella barra in basso.
 export default function MorePage({ onNavigate, onOpenSettings, challengeAlert, packAlert }: { onNavigate: (page: Page) => void; onOpenSettings: () => void; challengeAlert?: string; packAlert?: string }) {
   const navigate = useNavigate()
-  const player = currentPlayer()
+  const player = useCurrentPlayer()
 
   const logout = () => {
     clearSession()

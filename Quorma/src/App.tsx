@@ -5,6 +5,7 @@ import { rememberDeckStats } from './hooks/useDeckStats'
 import { usePlayStatus } from './hooks/usePlayStatus'
 import { useMatchNews } from './hooks/useMatchNews'
 import { useWalletSync } from './lib/balance'
+import { useProfileSync } from './lib/profile'
 import AwayResults from './components/layout/AwayResults'
 import type { Tab as ProfileTab } from './components/profile/ProfileTabs'
 import Sidebar from './components/layout/Sidebar'
@@ -57,6 +58,7 @@ export default function App() {
   useLang() // tutto il gioco si ridisegna quando cambia la lingua, senza perdere la pagina aperta
   const [page, setPage] = useState<Page>('home') // pagina aperta ora
   useWalletSync(page)
+  useProfileSync() // nome e immagine dal backend (GET /me/profile)
   // Stanno qui così non si perdono cambiando pagina. Entrambi letti dal backend.
   const { decks, state: decksState, error: decksError, reload: reloadDecks, selected, setSelectedId, deleteDeck, markDefense } = useDecks()
   const { playStatus, playStatusFailed, reloadPlayStatus } = usePlayStatus()
