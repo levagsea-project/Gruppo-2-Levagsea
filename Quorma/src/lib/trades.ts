@@ -1,9 +1,7 @@
 // Amici e scambi (design: Pagina-Scambi e Pagina-Scambi-Proposta).
 //
-// Gli endpoint sono quelli del documento "Quorma — API mancanti per il backend" (24 nov 2026): il backend non li ha
-// ancora. Finché mancano, il server risponde 404 senza `code` (rotta inesistente): lo riconosce `isMissingApi`.
-// In sviluppo (npm run dev) la pagina passa allora ai dati di prova di data/demoTrades.ts, così si può provare
-// tutto il giro; nella build di produzione mostra che gli scambi non sono ancora attivi.
+// Endpoint del backend: /friends, /friends/requests, /users/search, /blocks, /trades. Si scambia solo tra amici e
+// mai le carte dei mazzi di difesa: un account nuovo, che ha solo i due mazzi iniziali, non ha ancora niente da scambiare.
 import { ApiError, GENERIC } from './api'
 import { authedRequest } from './auth'
 import { toOwnedCard, type CardResponse } from './cards'
@@ -15,6 +13,8 @@ export type Player = { username: string; displayName: string; avatar: string | n
 export type Friend = Player & { since: string }
 export type FriendRequest = Player & { id: string; createdAt: string }
 export type FriendRequests = { received: FriendRequest[]; sent: FriendRequest[] }
+export type Relation = 'NONE' | 'FRIEND' | 'REQUEST_SENT' | 'REQUEST_RECEIVED'
+export type SearchResult = Player & { relation: Relation } // GET /users/search
 
 export type TradeStatus = 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'CANCELLED'
 export type Trade = {
@@ -72,8 +72,6 @@ export function tradeError(err: unknown): string {
   return err.message
 }
 
-/** Il server non ha ancora questo endpoint: 404 (o 405) senza un codice nostro. */
-export const isMissingApi = (err: unknown) => err instanceof ApiError && (err.status === 404 || err.status === 405) && !err.code
 
 // ---------- Risposte del backend ----------
 type TradeCardResponse = CardResponse & { instanceId?: string }
@@ -96,6 +94,14 @@ export const sendFriendRequest = (username: string) =>
 export const acceptFriendRequest = (id: string) => authedRequest<Friend>('POST', `/friends/requests/${id}/accept`)
 export const declineFriendRequest = (id: string) => authedRequest<null>('POST', `/friends/requests/${id}/decline`)
 export const cancelFriendRequest = (id: string) => authedRequest<null>('POST', `/friends/requests/${id}/cancel`)
+/** Toglie l'amicizia: le proposte in attesa tra i due vengono annullate. */
+export const removeFriend = (username: string) => authedRequest<null>('DELETE', `/friends/${user(username)}`)
+/** Giocatori per nome (almeno 3 caratteri, al massimo 20 risultati), con il rapporto che hai con ciascuno. */
+export const searchUsers = (q: string) => authedRequest<SearchResult[]>('GET', `/users/search?q=${encodeURIComponent(q.trim())}`)
+export const listBlocks = () => authedRequest<Player[]>('GET', '/blocks')
+/** Blocca un giocatore: toglie l'amicizia e chiude le richieste e le proposte in attesa tra i due. */
+export const blockUser = (username: string) => authedRequest<null>('PUT', `/blocks/${user(username)}`)
+export const unblockUser = (username: string) => authedRequest<null>('DELETE', `/blocks/${user(username)}`)
 
 /** Le carte scambiabili di un amico (stessa forma di GET /collection). */
 export async function getFriendCollection(username: string): Promise<OwnedCard[]> {
@@ -115,25 +121,13 @@ export const declineTrade = async (id: string) => toTrade(await authedRequest<Tr
 export const cancelTrade = async (id: string) => toTrade(await authedRequest<TradeResponse>('POST', `/trades/${id}/cancel`))
 
 // ---------- Sorgente dei dati ----------
-// La pagina parla con questo insieme di funzioni: il backend vero, oppure i dati di prova (data/demoTrades.ts).
-export type TradesApi = {
-  listFriends: () => Promise<Friend[]>
-  listFriendRequests: () => Promise<FriendRequests>
-  sendFriendRequest: (username: string) => Promise<FriendRequest | { friend: Friend }>
-  acceptFriendRequest: (id: string) => Promise<Friend>
-  declineFriendRequest: (id: string) => Promise<null>
-  getFriendCollection: (username: string) => Promise<OwnedCard[]>
-  listTrades: () => Promise<Trade[]>
-  createTrade: (recipientUsername: string, offer: string[], request: string[]) => Promise<Trade>
-  acceptTrade: (id: string) => Promise<Trade>
-  declineTrade: (id: string) => Promise<Trade>
-  cancelTrade: (id: string) => Promise<Trade>
-}
-
-export const backendTrades: TradesApi = {
-  listFriends, listFriendRequests, sendFriendRequest, acceptFriendRequest, declineFriendRequest,
+// La pagina parla con questo insieme di funzioni (prima c'erano anche i dati di prova, quando il backend non aveva gli scambi).
+export const backendTrades = {
+  listFriends, listFriendRequests, sendFriendRequest, acceptFriendRequest, declineFriendRequest, cancelFriendRequest, removeFriend,
+  searchUsers, listBlocks, blockUser, unblockUser,
   getFriendCollection, listTrades, createTrade, acceptTrade, declineTrade, cancelTrade,
 }
+export type TradesApi = typeof backendTrades
 
 // ---------- Testi ----------
 /** Iniziali per l'ogiva: due lettere dal nome visualizzato. */
