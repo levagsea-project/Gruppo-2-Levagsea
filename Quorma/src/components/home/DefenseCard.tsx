@@ -16,6 +16,8 @@ function rowFor(faction: FactionId, decks: Deck[]): Row {
   const defense = decks.find((d) => d.faction === faction && d.defense)
   if (!defense) return { faction, tone: 'manca', text: tx('Da scegliere') }
   if (defense.outdated) return { faction, tone: 'obsoleto', text: tx('{0} · obsoleto', defense.name) }
+  // ha perso carte in uno scambio: stesso avviso di un mazzo obsoleto
+  if (defense.cards < defense.maxCards) return { faction, tone: 'obsoleto', text: tx('{0} · incompleto', defense.name) }
   return { faction, tone: 'ok', text: defense.name }
 }
 

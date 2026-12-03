@@ -62,4 +62,6 @@ export type PlayStatus = {
   missingDefense: FactionId[] // fazioni senza mazzo di difesa
   outdatedDefense: FactionId[] // fazioni con il mazzo di difesa obsoleto
   outdatedDecks: { id: string; name: string; faction: FactionId; defense: boolean }[]
+  incompleteDefense: FactionId[] // fazioni con il mazzo di difesa a cui mancano carte (cedute in uno scambio)
+  incompleteDecks: { id: string; name: string; faction: FactionId; defense: boolean; cardCount: number }[]
 }
