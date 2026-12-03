@@ -30,11 +30,18 @@ type Props = {
   onRemove: (f: Friend) => void
   onBlock: (p: Player) => void
   onUnblock: (p: Player) => void
-  onTrade: (username: string) => void
+  selected?: string // l'amico scelto: a destra ci sono i patti con lui
+  onSelect: (username: string) => void
+  pacts?: Record<string, FriendPacts> // patti aperti per amico: la riga lo dice senza doverla aprire
+  others?: Player[] // non più amici ma con un patto ancora aperto: si possono aprire per rifiutarlo o ritirarlo
 }
 
-// Colonna degli amici: aggiungi (con la ricerca mentre scrivi), richieste, elenco con Scambia e le altre azioni, bloccati.
-export default function FriendsPanel({ friends, requests, blocked, busy, search, onAdd, onAccept, onDecline, onCancel, onRemove, onBlock, onUnblock, onTrade }: Props) {
+/** I patti aperti con un amico: da sigillare (tocca a te) e in attesa (tocca a lui). */
+export type FriendPacts = { incoming: number; waiting: number }
+
+// Colonna degli amici, il punto di partenza della pagina: si sceglie l'amico e a destra compaiono i patti con lui.
+// Ogni riga dice lo stato dei patti aperti (da sigillare, in attesa). Sotto: richieste, aggiungi un amico, bloccati.
+export default function FriendsPanel({ friends, requests, blocked, busy, search, onAdd, onAccept, onDecline, onCancel, onRemove, onBlock, onUnblock, selected, onSelect, pacts = {}, others = [] }: Props) {
   const [name, setName] = useState('')
   const [results, setResults] = useState<SearchResult[] | null>(null) // null = nessuna ricerca in corso
   const [menu, setMenu] = useState<string | null>(null) // amico con le azioni aperte
@@ -78,40 +85,6 @@ export default function FriendsPanel({ friends, requests, blocked, busy, search,
     <section className="q-tela scambi-amici" aria-labelledby="scambi-amici-titolo">
       <div className="q-tela__in">
         <span id="scambi-amici-titolo" className="q-elenco__titolo">{tx('Amici · {0}', friends.length)}</span>
-        <form className="scambi-cerca" onSubmit={submit} role="search">
-          <label className="sr-only" htmlFor="scambi-nuovo-amico">{tx('Nome del giocatore da aggiungere')}</label>
-          <input
-            id="scambi-nuovo-amico"
-            className="sfide-campo scambi-campo"
-            type="search"
-            placeholder={tx('Cerca un giocatore')}
-            maxLength={32}
-            autoComplete="off"
-            aria-controls="scambi-risultati"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-          />
-          <button type="submit" className="m-chip" disabled={!valid || busy === 'aggiungi'}>{tx('Aggiungi')}</button>
-        </form>
-
-        {results && (
-          <div id="scambi-risultati" className="scambi-gruppo" aria-live="polite">
-            <span className="scambi-freccia">{tx('Giocatori trovati')}</span>
-            {results.length === 0 && <p className="scambi-vuoto">{tx('Nessun giocatore con questo nome.')}</p>}
-            {results.map((r) => (
-              <div key={r.username} className="scambi-amico">
-                <Initials player={r} />
-                <span className="scambi-amico__nome"><b>{r.displayName}</b><small>{relationLabel(r) || r.username}</small></span>
-                {r.relation === 'NONE' && (
-                  <button type="button" className="m-chip" disabled={busy === 'aggiungi'} aria-label={tx('Chiedi l’amicizia a {0}', r.displayName)} onClick={() => add(r.username)}>
-                    {tx('Aggiungi')}
-                  </button>
-                )}
-              </div>
-            ))}
-          </div>
-        )}
-
         {requests.received.length > 0 && (
           <div className="scambi-gruppo">
             <span className="scambi-freccia">{tx('Richieste')}</span>
@@ -141,7 +114,7 @@ export default function FriendsPanel({ friends, requests, blocked, busy, search,
 
         <span className="scambi-freccia">{tx('I tuoi amici')}</span>
         {friends.length === 0 ? (
-          <p className="scambi-vuoto">{tx('Non hai ancora amici. Cerca un giocatore per nome per poter scambiare carte.')}</p>
+          <p className="scambi-vuoto">{tx('Non hai ancora amici. Cerca un giocatore per nome: i patti si stringono solo tra amici.')}</p>
         ) : (
           <ul className="scambi-elenco">
             {friends.map((f) => {
@@ -149,13 +122,15 @@ export default function FriendsPanel({ friends, requests, blocked, busy, search,
               const asking = confirm?.username === f.username ? confirm.action : null
               const working = busy === `amico-${f.username}`
               return (
-                <li key={f.username} className="scambi-amico scambi-amico--azioni">
+                <li key={f.username} className="scambi-amico scambi-amico--azioni amico" aria-current={selected === f.username || undefined}>
                   <div className="scambi-amico__riga">
-                    <Initials player={f} />
-                    <button type="button" className="scambi-amico__nome scambi-amico__profilo" aria-label={tx('Profilo di {0}', f.displayName)} onClick={() => setViewing(f.username)}>
-                      <b>{f.displayName}</b><small>{since(f.since)}</small>
+                    <button type="button" className="amico__scegli" aria-current={selected === f.username || undefined} onClick={() => onSelect(f.username)}>
+                      <Initials player={f} />
+                      <span className="scambi-amico__nome">
+                        <b>{f.displayName}</b>
+                        <FriendState pacts={pacts[f.username]} fallback={since(f.since)} />
+                      </span>
                     </button>
-                    <button type="button" className="m-chip" aria-label={tx('Proponi uno scambio a {0}', f.displayName)} onClick={() => onTrade(f.username)}>{tx('Scambia')}</button>
                     <button
                       type="button"
                       className="m-chip scambi-x"
@@ -171,6 +146,7 @@ export default function FriendsPanel({ friends, requests, blocked, busy, search,
                   </div>
                   {open && !asking && (
                     <div className="scambi-amico__menu">
+                      <button type="button" className="m-chip" onClick={() => { setMenu(null); setViewing(f.username) }}>{tx('Profilo')}</button>
                       <button type="button" className="m-chip" onClick={() => setConfirm({ username: f.username, action: 'rimuovi' })}>{tx('Togli dagli amici')}</button>
                       <button type="button" className="m-chip scambi-pericolo" onClick={() => setConfirm({ username: f.username, action: 'blocca' })}>{tx('Blocca')}</button>
                     </div>
@@ -204,6 +180,60 @@ export default function FriendsPanel({ friends, requests, blocked, busy, search,
           </ul>
         )}
 
+        {others.length > 0 && (
+          <div className="scambi-gruppo">
+            <span className="scambi-freccia">{tx('Non più amici')}</span>
+            <ul className="scambi-elenco">
+              {others.map((p) => (
+                <li key={p.username} className="scambi-amico amico" aria-current={selected === p.username || undefined}>
+                  <button type="button" className="amico__scegli" aria-current={selected === p.username || undefined} onClick={() => onSelect(p.username)}>
+                    <Initials player={p} />
+                    <span className="scambi-amico__nome"><b>{p.displayName}</b><FriendState pacts={pacts[p.username]} fallback={p.username} /></span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        <div className="scambi-gruppo amici__aggiungi">
+          <span className="scambi-freccia">{tx('Aggiungi un amico')}</span>
+          <form className="scambi-cerca" onSubmit={submit} role="search">
+            <label className="sr-only" htmlFor="scambi-nuovo-amico">{tx('Nome del giocatore da aggiungere')}</label>
+            <input
+              id="scambi-nuovo-amico"
+              className="sfide-campo scambi-campo"
+              type="search"
+              placeholder={tx('Cerca un giocatore')}
+              maxLength={32}
+              autoComplete="off"
+              aria-controls="scambi-risultati"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
+            <button type="submit" className="m-chip" disabled={!valid || busy === 'aggiungi'}>{tx('Aggiungi')}</button>
+          </form>
+
+          {results && (
+            <div id="scambi-risultati" className="scambi-gruppo" aria-live="polite">
+              <span className="scambi-freccia">{tx('Giocatori trovati')}</span>
+              {results.length === 0 && <p className="scambi-vuoto">{tx('Nessun giocatore con questo nome.')}</p>}
+              {results.map((r) => (
+                <div key={r.username} className="scambi-amico">
+                  <Initials player={r} />
+                  <span className="scambi-amico__nome"><b>{r.displayName}</b><small>{relationLabel(r) || r.username}</small></span>
+                  {r.relation === 'NONE' && (
+                    <button type="button" className="m-chip" disabled={busy === 'aggiungi'} aria-label={tx('Chiedi l’amicizia a {0}', r.displayName)} onClick={() => add(r.username)}>
+                      {tx('Aggiungi')}
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+
+        </div>
+
         {blocked.length > 0 && (
           <div className="scambi-gruppo">
             <span className="scambi-freccia">{tx('Bloccati')}</span>
@@ -220,4 +250,11 @@ export default function FriendsPanel({ friends, requests, blocked, busy, search,
       {viewing && <PlayerProfileDialog username={viewing} onClose={() => setViewing(null)} />}
     </section>
   )
+}
+
+/** Sotto il nome: lo stato dei patti aperti con quell'amico, o (se non ce ne sono) da quando siete amici. */
+function FriendState({ pacts, fallback }: { pacts?: FriendPacts; fallback: string }) {
+  if (pacts?.incoming) return <small className="amico__stato amico__stato--azione">{pacts.incoming === 1 ? tx('1 patto da sigillare') : tx('{0} patti da sigillare', pacts.incoming)}</small>
+  if (pacts?.waiting) return <small className="amico__stato amico__stato--attesa">{pacts.waiting === 1 ? tx('Patto in attesa della sua risposta') : tx('{0} patti in attesa della sua risposta', pacts.waiting)}</small>
+  return <small>{fallback}</small>
 }

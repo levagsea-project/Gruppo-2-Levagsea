@@ -91,6 +91,9 @@ export async function getFriendCollection(username: string): Promise<OwnedCard[]
 // ---------- Scambi ----------
 /** I miei scambi, più recenti prima (il backend li pagina: chiediamo una pagina larga). */
 export const listTrades = async () => items(await authedRequest<Paged<TradeResponse>>('GET', '/trades?page=0&size=100')).map(toTrade)
+/** Una pagina di patti, dal più recente (per i patti più vecchi dei primi 100). */
+export const listTradesPage = async (page: number, size = 100) =>
+  items(await authedRequest<Paged<TradeResponse>>('GET', `/trades?page=${page}&size=${size}`)).map(toTrade)
 /** Proposte ricevute in attesa di risposta (braci sulla voce Scambi). */
 export const listPendingReceived = async () =>
   items(await authedRequest<Paged<TradeResponse>>('GET', '/trades?status=PENDING&role=RECEIVED&page=0&size=100')).length
@@ -107,7 +110,7 @@ export const cancelTrade = async (id: string) => toTrade(await authedRequest<Tra
 export const backendTrades = {
   listFriends, listFriendRequests, sendFriendRequest, acceptFriendRequest, declineFriendRequest, cancelFriendRequest, removeFriend,
   searchUsers, listBlocks, blockUser, unblockUser,
-  getFriendCollection, listTrades, createTrade, acceptTrade, declineTrade, cancelTrade,
+  getFriendCollection, listTrades, listTradesPage, createTrade, acceptTrade, declineTrade, cancelTrade,
 }
 export type TradesApi = typeof backendTrades
 

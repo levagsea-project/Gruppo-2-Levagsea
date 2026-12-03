@@ -296,7 +296,7 @@ export default function App() {
         />
       )}
       {page === 'negozio' && <ShopPage onOpenPacks={openPacks} />}
-      {page === 'scambi' && <TradesPage />}
+      {page === 'scambi' && <TradesPage onChange={reloadTrades} />}
 
       {page === 'regole' && <RulesPage />}
 

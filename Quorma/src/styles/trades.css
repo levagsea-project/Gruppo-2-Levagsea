@@ -4,7 +4,8 @@
    su telefono tutto in colonna. */
 
 .page.scambi-page { gap: 18px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(213,225,229,.3) transparent; }
-.scambi-page .q-tela__in { display: flex; flex-direction: column; gap: 12px; padding: 18px 16px; }
+/* i pannelli della pagina; non il riquadro delle valute (resta in riga come nelle altre pagine) né il tavolo del patto (patto.css) */
+.scambi-page .q-tela:not(.currency-bar, .patto) > .q-tela__in { display: flex; flex-direction: column; gap: 12px; padding: 18px 16px; }
 .scambi-page .q-elenco__titolo { margin: 0; }
 .scambi-page .q-btn[disabled], .scambi-page .q-btn[aria-disabled="true"] { opacity: .5; cursor: not-allowed; }
 .scambi-page .m-chip[disabled] { opacity: .5; cursor: not-allowed; }
@@ -83,8 +84,8 @@
 .scambi-nota--alta { display: flex; align-items: center; min-height: 32px; } /* alta come i filtri accanto: le griglie partono alla stessa altezza */
 .scambi-griglia-box { padding: 4px; }
 .scambi-griglia { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; align-content: start; margin: 0; padding: 0; list-style: none; }
-.scambi-cella[disabled] { opacity: .45; cursor: not-allowed; }
-.scambi-cella[disabled]:hover { transform: none; filter: none; }
+.scambi-cella[aria-disabled="true"] { opacity: .45; cursor: not-allowed; } /* resta premibile per l'anteprima grande */
+.scambi-cella[aria-disabled="true"]:hover { transform: none; filter: none; }
 .scambi-tag { position: absolute; left: 50%; top: 46%; z-index: 3; transform: translate(-50%, -50%); padding: 2px 6px; box-shadow: 0 2px 8px rgba(0,0,0,.6); white-space: nowrap; font-size: 9px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ground-950); background: var(--ember-200, #FFD7B0); }
 .scambi-tag--difesa { color: #EEF4F5; background: rgba(8,16,20,.9); box-shadow: 0 0 0 1px rgba(213,225,229,.35), 0 2px 8px rgba(0,0,0,.6); }
 .scambi-spunta { position: absolute; right: 6px; top: 6px; z-index: 3; display: none; align-items: center; justify-content: center; width: 22px; height: 22px; background: var(--petrol-500); box-shadow: 0 0 8px rgba(74,166,173,.8); }
@@ -138,7 +139,7 @@
 .scambi-amico__profilo:focus-visible { outline: 2px solid var(--petrol-300); outline-offset: 2px; }
 
 /* profilo di un amico (PlayerProfileDialog) */
-.scambi-profilo { width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0; border: 0; color: var(--silver-100); background: #0C161B; box-shadow: 0 0 0 2px rgba(213,225,229,.35), 0 24px 60px rgba(0,0,0,.6); }
+.scambi-profilo { margin: auto; width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0; border: 0; color: var(--silver-100); background: #0C161B; box-shadow: 0 0 0 2px rgba(213,225,229,.35), 0 24px 60px rgba(0,0,0,.6); }
 .scambi-profilo::backdrop { background: rgba(4,9,11,.72); }
 .scambi-profilo__dentro { display: flex; flex-direction: column; gap: 18px; padding: 22px 24px; }
 .scambi-profilo__testa { display: flex; align-items: center; gap: 14px; }
