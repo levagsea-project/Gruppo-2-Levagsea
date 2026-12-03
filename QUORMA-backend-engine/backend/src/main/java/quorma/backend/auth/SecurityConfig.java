@@ -51,7 +51,13 @@ public class SecurityConfig {
                         .requestMatchers("/challenges/**", "/rooms/**", "/matchmaking/**", "/matches/**").hasRole("PLAYER")
                         .requestMatchers("/v1/**", "/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
-                .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(jwtAuthenticationConverter())))
+                .oauth2ResourceServer(o -> o
+                        .jwt(j -> j.jwtAuthenticationConverter(jwtAuthenticationConverter()))
+                        .authenticationEntryPoint(SecurityErrorWriter.unauthorized())
+                        .accessDeniedHandler(SecurityErrorWriter.forbidden()))
+                .exceptionHandling(x -> x
+                        .authenticationEntryPoint(SecurityErrorWriter.unauthorized())
+                        .accessDeniedHandler(SecurityErrorWriter.forbidden()))
                 .httpBasic(c -> c.disable())
                 .formLogin(c -> c.disable());
         return http.build();

@@ -41,6 +41,8 @@ public final class ErrorCodes {
     public static final String CURRENT_PASSWORD_WRONG = "auth.current_password_wrong";
     public static final String INVALID_CREDENTIALS = "auth.invalid_credentials";
     public static final String ACCOUNT_DISABLED = "auth.account_disabled";
+    public static final String UNAUTHORIZED = "auth.unauthorized";
+    public static final String FORBIDDEN = "auth.forbidden";
 
     public static final String LABELS_LOCALE_UNKNOWN = "labels.locale_unknown";
 

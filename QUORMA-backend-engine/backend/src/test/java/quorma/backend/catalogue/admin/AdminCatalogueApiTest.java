@@ -84,8 +84,16 @@ class AdminCatalogueApiTest extends IntegrationTest {
 
     @Test
     void onlyAnAdminMayCallIt() throws Exception {
-        assertEquals(401, call("GET", "/admin/catalogue/draft", null, null).status());
-        assertEquals(403, call("GET", "/admin/catalogue/draft", player, null).status());
+        Reply anonymous = call("GET", "/admin/catalogue/draft", null, null);
+        assertEquals(401, anonymous.status());
+        assertEquals("auth.unauthorized", anonymous.body().get("code").asString());
+        Reply badToken = call("GET", "/admin/catalogue/draft", "not-a-token", null);
+        assertEquals(401, badToken.status());
+        assertEquals("auth.unauthorized", badToken.body().get("code").asString());
+        Reply asPlayer = call("GET", "/admin/catalogue/draft", player, null);
+        assertEquals(403, asPlayer.status());
+        assertEquals("auth.forbidden", asPlayer.body().get("code").asString());
+        assertEquals("auth.forbidden", asPlayer.body().get("detail").asString());
         assertEquals(403, call("GET", "/admin/catalogue/export", player, null).status());
         assertEquals(404, asAdmin("GET", "/admin/catalogue/draft", null).status());
     }
