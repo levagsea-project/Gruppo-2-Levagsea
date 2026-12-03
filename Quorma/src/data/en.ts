@@ -30,6 +30,8 @@ export const en: Record<string, string> = {
   'Mazzo finito': 'Deck empty',
   ': nessuna carta da pescare, la corsia {0} resta vuota.': ': no card to draw, lane {0} stays empty.',
   ' tiene vuota la corsia {0}.': ' keeps lane {0} empty.',
+  'proposta': 'proposal',
+  'proposte': 'proposals',
   'Non ha ancora giocato una serie.': 'Has not played a series yet.',
   'Su {0} {1}.': 'Over {0} {1}.',
   'turno': 'turn',

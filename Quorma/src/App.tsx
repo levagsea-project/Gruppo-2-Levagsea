@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { Page } from './data/navItems'
 import { useDecks } from './hooks/useDecks'
+import { useTradeAlert } from './hooks/useTradeAlert'
 import { rememberDeckStats } from './hooks/useDeckStats'
 import { usePlayStatus } from './hooks/usePlayStatus'
 import { useMatchNews } from './hooks/useMatchNews'
@@ -75,6 +76,8 @@ export default function App() {
   const [editing, setEditing] = useState<{ faction: FactionId; deckId: string | null; name: string }>({ faction: 'artificiali', deckId: null, name: '' })
   const [saved, setSaved] = useState<{ id: string; deck: DeckDetail | null } | null>(null)
   const { pendingChallenges, reloadChallenges } = useChallengeAlert() // sfide ricevute in attesa (braci sul menu)
+  const { pendingTrades, reloadTrades } = useTradeAlert() // proposte di scambio ricevute in attesa (braci su Scambi)
+  const tradeAlert = pendingTrades > 0 ? tx('{0} {1} in attesa', pendingTrades, pendingTrades === 1 ? tx('proposta') : tx('proposte')) : undefined
   const challengeAlert = pendingChallenges > 0 ? tx('{0} {1} in attesa', pendingChallenges, pendingChallenges === 1 ? tx('sfida') : tx('sfide')) : undefined
   const packsToOpen = useSyncExternalStore(subscribePending, pendingCount) // buste comprate e non ancora rivelate
   const packAlert = packsToOpen > 0 ? tx('{0} {1} da aprire', packsToOpen, packsToOpen === 1 ? tx('pacchetto') : tx('pacchetti')) : undefined
@@ -98,6 +101,7 @@ export default function App() {
     if (next === 'home' || next === 'gioca' || next === 'sfide') reloadPlayStatus()
     if (next === 'home') reloadNews() // dopo una partita l'ultima serie della home cambia
     if (next === 'home' || next === 'sfide') reloadChallenges()
+    if (next === 'home' || next === 'scambi') reloadTrades()
     if (next === 'profilo') setProfileTab('panoramica')
   }
 
@@ -181,7 +185,7 @@ export default function App() {
 
   return (
     <div className="app">
-      <Sidebar current={page} onNavigate={go} challengeAlert={challengeAlert} packAlert={packAlert} />
+      <Sidebar current={page} onNavigate={go} challengeAlert={challengeAlert} packAlert={packAlert} tradeAlert={tradeAlert} />
       <MobileTopBar onHome={() => go('home')} onProfile={() => go('profilo')} balanceMode={page === 'negozio' ? 'always' : page === 'home' ? 'never' : 'known'} />
 
       {page === 'home' && (
@@ -316,10 +320,11 @@ export default function App() {
           }}
           challengeAlert={challengeAlert}
           packAlert={packAlert}
+          tradeAlert={tradeAlert}
         />
       )}
 
-      <MobileTabBar current={page} onNavigate={go} challengeAlert={challengeAlert} packAlert={packAlert} />
+      <MobileTabBar current={page} onNavigate={go} challengeAlert={challengeAlert} packAlert={packAlert} tradeAlert={tradeAlert} />
 
       {awayOpen && unread.length > 0 && (
         <AwayResults

@@ -35,7 +35,7 @@ const SettingsIcon = () => (
 )
 
 // Pagina "Altro" (solo telefono): tutte le sezioni che non stanno nella barra in basso.
-export default function MorePage({ onNavigate, onOpenSettings, challengeAlert, packAlert }: { onNavigate: (page: Page) => void; onOpenSettings: () => void; challengeAlert?: string; packAlert?: string }) {
+export default function MorePage({ onNavigate, onOpenSettings, challengeAlert, packAlert, tradeAlert }: { onNavigate: (page: Page) => void; onOpenSettings: () => void; challengeAlert?: string; packAlert?: string; tradeAlert?: string }) {
   const navigate = useNavigate()
   const player = useCurrentPlayer()
 
@@ -52,7 +52,7 @@ export default function MorePage({ onNavigate, onOpenSettings, challengeAlert, p
       </div>
 
       <Group title={tx('Gioco')}>
-        <MobileRow title={tx('Scambi')} detail={tx('Scambia i doppioni con altri giocatori')} icon={<Arch><NavIcon name="scambi" /></Arch>} onClick={() => onNavigate('scambi')} />
+        <MobileRow title={tx('Scambi')} detail={tradeAlert ?? tx('Scambia i doppioni con altri giocatori')} icon={<Arch alert={!!tradeAlert}><NavIcon name="scambi" /></Arch>} onClick={() => onNavigate('scambi')} />
         <MobileRow title={tx('Sfide')} detail={challengeAlert ?? tx('Sfida gli altri giocatori')} icon={<Arch alert={!!challengeAlert}><NavIcon name="sfide" /></Arch>} onClick={() => onNavigate('sfide')} />
         <MobileRow title={tx('Negozio')} detail={tx('Pacchetti')} icon={<Arch><NavIcon name="negozio" /></Arch>} onClick={() => onNavigate('negozio')} />
         <MobileRow title={tx('Pacchetti')} detail={packAlert ?? tx('Apri i pacchetti comprati')} icon={<Arch alert={!!packAlert}><NavIcon name="buste" /></Arch>} onClick={() => onNavigate('buste')} />

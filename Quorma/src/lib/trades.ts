@@ -91,6 +91,9 @@ export async function getFriendCollection(username: string): Promise<OwnedCard[]
 // ---------- Scambi ----------
 /** I miei scambi, più recenti prima (il backend li pagina: chiediamo una pagina larga). */
 export const listTrades = async () => items(await authedRequest<Paged<TradeResponse>>('GET', '/trades?page=0&size=100')).map(toTrade)
+/** Proposte ricevute in attesa di risposta (braci sulla voce Scambi). */
+export const listPendingReceived = async () =>
+  items(await authedRequest<Paged<TradeResponse>>('GET', '/trades?status=PENDING&role=RECEIVED&page=0&size=100')).length
 
 export const createTrade = async (recipientUsername: string, offer: string[], request: string[]) =>
   toTrade(await authedRequest<TradeResponse>('POST', '/trades', { recipientUsername, offer, request }))
