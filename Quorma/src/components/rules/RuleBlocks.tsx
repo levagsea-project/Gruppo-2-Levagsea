@@ -30,14 +30,30 @@ export function Table({ head, rows }: { head: ReactNode[]; rows: ReactNode[][] }
 // Il testo usa poco Markdown: una riga per paragrafo, elenchi "- " e "1. ", tabelle "| a | b |", **grassetto** e
 // *corsivo*. Lo trasformiamo in elementi React (niente HTML inserito a mano, quindi niente da ripulire).
 
-/** **grassetto** e *corsivo* dentro una riga. */
+/** **grassetto** e *corsivo* dentro una riga, con i rimandi ad altre regole come link. */
 export function inline(text: string): ReactNode {
   const parts = text.split(/(\*\*[^*]+\*\*|\*[^*\s][^*]*\*)/g)
   return parts.map((part, i) => {
-    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) return <b key={i}>{part.slice(2, -2)}</b>
-    if (part.startsWith('*') && part.endsWith('*') && part.length > 2) return <i key={i}>{part.slice(1, -1)}</i>
-    return <Fragment key={i}>{part}</Fragment>
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) return <b key={i}>{refs(part.slice(2, -2))}</b>
+    if (part.startsWith('*') && part.endsWith('*') && part.length > 2) return <i key={i}>{refs(part.slice(1, -1))}</i>
+    return <Fragment key={i}>{refs(part)}</Fragment>
   })
+}
+
+// Un rimando a un'altra regola nel testo, «(9.1)»: il numero diventa un link alla sua ancora (#r-9.1).
+const REF = /\((\d+\.\d+(?:\.\d+)?)\)/
+function refs(text: string): ReactNode {
+  const parts = text.split(new RegExp(REF, 'g')) // i numeri catturati stanno nelle posizioni dispari
+  if (parts.length === 1) return text
+  return parts.map((part, i) =>
+    i % 2 === 0 ? (
+      <Fragment key={i}>{part}</Fragment>
+    ) : (
+      <Fragment key={i}>
+        (<a className="r-rimando" href={`#r-${part}`}>{part}</a>)
+      </Fragment>
+    ),
+  )
 }
 
 const cells = (line: string) => line.trim().replace(/^\||\|$/g, '').split('|').map((c) => inline(c.trim()))

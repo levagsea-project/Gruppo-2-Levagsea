@@ -103,3 +103,8 @@
   .r-sfoglia .q-btn { min-width: 0; max-width: 48%; }
   .r-sfoglia .q-btn__in { overflow: hidden; text-overflow: ellipsis; }
 }
+
+/* rimando a un'altra regola nel testo: «(9.1)» */
+.r-rimando { color: var(--petrol-300); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+.r-rimando:hover { color: #EEF4F5; }
+.r-rimando:focus-visible { outline: 2px solid var(--petrol-300); outline-offset: 2px; }

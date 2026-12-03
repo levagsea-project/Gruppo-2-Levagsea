@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState, useSyncExternalStore } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { Page } from './data/navItems'
 import { useDecks } from './hooks/useDecks'
 import { rememberDeckStats } from './hooks/useDeckStats'
@@ -52,11 +52,15 @@ import './styles/cifre.css'
 import './styles/preferences.css' // per ultimo: movimento ridotto e contrasto elevato vincono su tutto
 import { tx, useLang } from './lib/i18n'
 
+// Un indirizzo che porta a una regola: /app#r-7.3.1 (i link «§») oppure /app/regole.
+const isRuleAnchor = () => window.location.hash.startsWith('#r-') || window.location.pathname.replace(/\/+$/, '').endsWith('/regole')
+
 // Tutta l'app: sidebar a sinistra + la pagina scelta a destra.
 // Su telefono la sidebar sparisce e al suo posto ci sono la barra in alto e le schede in basso.
 export default function App() {
   useLang() // tutto il gioco si ridisegna quando cambia la lingua, senza perdere la pagina aperta
-  const [page, setPage] = useState<Page>('home') // pagina aperta ora
+  // Pagina aperta ora. Un indirizzo con l'ancora di una regola (/app/regole#r-7.3.1, /app#r-7.3.1: i link «§») apre le Regole.
+  const [page, setPage] = useState<Page>(() => (isRuleAnchor() ? 'regole' : 'home'))
   useWalletSync(page)
   useProfileSync() // nome e immagine dal backend (GET /me/profile)
   // Stanno qui così non si perdono cambiando pagina. Entrambi letti dal backend.
@@ -98,6 +102,17 @@ export default function App() {
 
   // Per i comandi sempre visibili (menu, barra in alto, schede): dall'editor chiedono conferma se ci sono modifiche.
   const go = (next: Page) => leave(() => open(next))
+
+  // Un link a una regola seguito dentro l'app (#r-…): si passa alle Regole, che poi scorrono fino all'ancora.
+  const current = useRef({ go, page })
+  current.current = { go, page }
+  useEffect(() => {
+    const onHash = () => {
+      if (window.location.hash.startsWith('#r-') && current.current.page !== 'regole') current.current.go('regole')
+    }
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
 
   const openPacks = (ids: string[]) => {
     setPackQueue(ids)

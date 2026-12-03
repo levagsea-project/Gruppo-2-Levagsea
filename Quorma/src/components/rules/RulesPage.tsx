@@ -114,6 +114,8 @@ export default function RulesPage() {
   const open = (i: number) => {
     setIndex(i)
     setTarget('')
+    // via l'ancora dall'indirizzo: così un rimando alla stessa regola, seguito di nuovo, cambia l'indirizzo e funziona
+    if (window.location.hash) history.replaceState(null, '', window.location.pathname + window.location.search)
     const text = textRef.current
     if (!text) return
     // Sotto i 1024px scorre tutta la pagina: si torna all'inizio del testo
