@@ -11,7 +11,7 @@
 | `rules/VERSIONING.md` | How versions work: development until 1.0, the release steps, immutable releases after it, one engine image per version for replays | **Approved** 2026-11-29 (`2026-11-29-versioning-policy`). |
 | `rules/CHANGELOG.md` | Short list of every change to rules, data and engine behaviour | Add a line with every rule change. |
 | `cards/card-effects.json` | The base set's cards and abilities: the source `tools/base-set/export_cards.py` turns into `data/sets/BASE.json` | Edit it, then rerun the exporter. |
-| `DECISIONS.md` | Design decisions taken, with status. One row per decision, not per step | Committed only (rejected kept). |
+| `DECISIONS.md` | Design decisions taken, with their reason and status. One row per topic; a rule the rulebook, a guide or the code already states is not repeated | Committed only (rejected kept). |
 | `KNOWN-ISSUES.md` | Contradictions, gaps, items to fix | Add before guessing. |
 
 Agents read Markdown far better than PDFs. Prefer `rules/`, `lore/`, `architecture/`, and never read `pdf/` unless nothing else exists.

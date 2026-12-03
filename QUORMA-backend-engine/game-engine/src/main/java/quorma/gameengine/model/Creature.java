@@ -21,8 +21,13 @@ import quorma.gameengine.effects.BoundExpansion;
  */
 public final class Creature {
 
-    /** An ATK or DEF change left by an effect. */
-    public record StatMod(int amount, Lasting lasting) {}
+    /** An ATK or DEF change left by an effect; {@code equipment} for the DEF an equipment gave (E59 keeps it). */
+    public record StatMod(int amount, Lasting lasting, boolean equipment) {
+
+        public StatMod(int amount, Lasting lasting) {
+            this(amount, lasting, false);
+        }
+    }
 
     /** Something an effect left with a duration: a removed keyword, a creature this one cannot damage. */
     public record Timed<T>(T value, Lasting lasting) {}
@@ -227,7 +232,7 @@ public final class Creature {
         addAtk(amount, new Lasting(Lasting.UNTIL_KILL, 0, null));
     }
 
-    /** Ends the effects that last until this creature destroys a creature. */
+    /** Ends the effects that last until this creature destroys a creature: an enemy, with a blow in combat. */
     public void endUntilKill() {
         atkMods.removeIf(m -> m.lasting().duration().equals(Lasting.UNTIL_KILL));
         grants.removeIf(g -> g.lasting().duration().equals(Lasting.UNTIL_KILL));
@@ -236,10 +241,11 @@ public final class Creature {
 
     /**
      * Ends what lasts until {@code moment} ({@code D_FinoAllaFineDelTurno}, {@code D_FinoAllaFineDelCombattimento} or
-     * {@code D_FinoAlProssimoRifornimento}) in turn {@code now}. A DEF bonus that ends takes its DEF back, never below
-     * 1 for a creature still in play.
+     * {@code D_FinoAlProssimoRifornimento}) in turn {@code now}. A DEF bonus that ends takes its DEF back, with no
+     * floor: DEF may reach 0 or less, and the turn code then destroys the creature (ruleset 4.2.6). Returns the DEF
+     * before, or -1 if no DEF bonus ended.
      */
-    public void expire(String moment, int now) {
+    public int expire(String moment, int now) {
         Predicate<Lasting> ends = l -> l.endsAt(moment, now);
         atkMods.removeIf(m -> ends.test(m.lasting()));
         grants.removeIf(g -> ends.test(g.lasting()));
@@ -254,29 +260,67 @@ public final class Creature {
             atkSetToBase = null;
         }
         List<StatMod> ending = defBonuses.stream().filter(m -> ends.test(m.lasting())).toList();
+        if (ending.isEmpty()) {
+            return -1;
+        }
+        int before = currentDef;
         for (StatMod m : ending) {
             defBonuses.remove(m);
             loseDefBonus(m.amount());
         }
+        return before;
     }
 
+    /** Takes a DEF bonus back, with no floor. A destroyed creature keeps its DEF. */
     private void loseDefBonus(int amount) {
-        if (!destroyed && currentDef > 1) {
-            currentDef = Math.max(1, Math.subtractExact(currentDef, amount));
+        if (!destroyed) {
+            currentDef = Math.subtractExact(currentDef, amount);
         }
     }
 
     /**
-     * E59: takes away the positive ATK modifiers, the DEF bonuses (DEF never below 1) and the keywords and
-     * Evolutions granted by effects. The printed values stay.
+     * E59: takes away the positive ATK modifiers, the DEF bonuses (except the DEF an equipment gave) and the keywords
+     * and Evolutions granted by effects. The printed values stay. DEF may reach 0 or less: the effect then destroys
+     * the creature.
      */
     public void cancelBonuses() {
         atkMods.removeIf(m -> m.amount() > 0);
         for (StatMod m : List.copyOf(defBonuses)) {
+            if (!m.equipment()) {
+                defBonuses.remove(m);
+                loseDefBonus(m.amount());
+            }
+        }
+        grants.removeIf(Grant::byEffect);
+    }
+
+    /** True if an effect left a DEF bonus on the creature (an equipment's included). */
+    public boolean hasDefBonuses() {
+        return !defBonuses.isEmpty();
+    }
+
+    /**
+     * E61 (Confine): takes away every DEF bonus the creature has, an equipment's included, for good. DEF may reach 0
+     * or less: the turn code then destroys the creature.
+     */
+    public void stripDefBonuses() {
+        for (StatMod m : List.copyOf(defBonuses)) {
             loseDefBonus(m.amount());
         }
         defBonuses.clear();
-        grants.removeIf(Grant::byEffect);
+    }
+
+    /** How many DEF bonuses the creature has: with {@link #markEquipmentDefBonuses} it marks an equipment's own. */
+    public int defBonusCount() {
+        return defBonuses.size();
+    }
+
+    /** Marks the DEF bonuses added since there were {@code from} of them as an equipment's (E59 keeps them). */
+    public void markEquipmentDefBonuses(int from) {
+        for (int i = from; i < defBonuses.size(); i++) {
+            StatMod m = defBonuses.get(i);
+            defBonuses.set(i, new StatMod(m.amount(), m.lasting(), true));
+        }
     }
 
     /** Sets the ATK to the printed ATK for as long as {@code lasting} says (E4 with value {@code base}). */

@@ -1,6 +1,7 @@
 package quorma.gameengine.turn;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static quorma.gameengine.testkit.Attacks.hit;
 import static quorma.gameengine.testkit.Blows.plain;
 import static quorma.gameengine.testkit.Evaluators.evaluation;
@@ -8,8 +9,14 @@ import static quorma.gameengine.testkit.Evaluators.hand;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.OptionalInt;
 import org.junit.jupiter.api.Test;
+import quorma.gameengine.data.ConditionDef;
+import quorma.gameengine.data.ExpansionDef;
+import quorma.gameengine.data.ResClass;
+import quorma.gameengine.data.Value;
 import quorma.gameengine.hand.HandType;
 import quorma.gameengine.log.CreatureRef;
 import quorma.gameengine.log.FizzleReason;
@@ -23,15 +30,17 @@ import quorma.gameengine.log.StatChange;
 import quorma.gameengine.model.AbilityRef;
 import quorma.gameengine.model.Attack;
 import quorma.gameengine.model.Creature;
+import quorma.gameengine.model.InlineEffect;
 import quorma.gameengine.model.MatchState;
 import quorma.gameengine.model.Side;
 import quorma.gameengine.model.Subfaction;
+import quorma.gameengine.model.Target;
 import quorma.gameengine.testkit.Boards;
 import quorma.gameengine.testkit.TurnResolvers;
 
 /**
  * Kills trigger T19 (Insaziabile) and the stack resolves: once every Cycle 1 blow has landed, and after each
- * Cycle 2 attack (decision {@code 2026-11-14-stack-resolves-when-quiet}). Side A is Adattati (Resistenza Umana),
+ * Cycle 2 attack (ruleset 12.4). Side A is Adattati (Resistenza Umana),
  * side B is SEKTAC (Potenze Artificiali), no advantage between them. Insaziabile: +150 per mille of base ATK.
  */
 class KillTriggerTest {
@@ -154,5 +163,101 @@ class KillTriggerTest {
                         EffectResolved.class, AttackResolved.class),
                 log.stream().map(Object::getClass).toList());
         assertEquals(grew(Side.A, killer, 4000, 4600, 1), log.get(3));
+    }
+
+    // ---- Only a combat kill of an enemy counts (T19, D_FinoAUccisione)
+
+    /** Furia cieca as the base set writes it inline: when it kills, the adjacent ally in the lowest lane takes damage. */
+    private static InlineEffect furiaCieca(int amount) {
+        return new InlineEffect(List.of(new ExpansionDef("T19", Map.of(), "E7", Map.of("amount", new Value.IntV(amount)),
+                "S7", Map.of(), "D_Istantanea", List.of(), ResClass.T)));
+    }
+
+    /** Ordine pagato's damage as the base set writes it inline: at the start of Cycle 1, if attacking, the adjacent ally takes damage. */
+    private static InlineEffect ordinePagato(int amount) {
+        return new InlineEffect(List.of(new ExpansionDef("T2", Map.of("phase", new Value.StrV("Ciclo 1")), "E7",
+                Map.of("amount", new Value.IntV(amount)), "S7", Map.of(), "D_Istantanea",
+                List.of(new ConditionDef("C1", Map.of())), ResClass.T)));
+    }
+
+    private static long kills(List<MatchEvent> log) {
+        return log.stream().filter(e -> e instanceof EffectTriggered t && t.triggerId().equals("T19")).count();
+    }
+
+    @Test
+    void anAllyKilledByFuriaCiecaIsNotAKillAndDoesNotChain() {
+        // The kill of B's 9F fires Insaziabile (+600) and Furia cieca: the 2V in lane 2 takes 600 and dies. That
+        // destruction is an effect's, of an ally: no T19 again, so Insaziabile grows once and Furia cieca does not
+        // hit the 4T in lane 4.
+        MatchState state = match("2:2V(100/500) 3:4V(4000/9000) 4:4T(100/500)", "3:9F(1000/1500)");
+        Creature killer = Boards.give(state.player(Side.A), 3, INSAZIABILE, furiaCieca(600));
+
+        List<MatchEvent> log = cycle1(state, List.of(hit(Side.A, 3, 3)));
+
+        assertEquals(2, kills(log), log.toString());
+        assertTrue(log.contains(new CreatureDestroyed(Side.A, 2, "2V")));
+        assertEquals(4600, killer.currentAtk());
+        assertEquals(500, Boards.creature(state.player(Side.A), 4).currentDef());
+    }
+
+    @Test
+    void anAllyKilledByOrdinePagatoIsNotAKillAndTheUntilKillBonusStays() {
+        // At the start of Cycle 1 the attacker's effect kills the 2V next to it: not a kill, so Insaziabile does not
+        // fire and its +1000 until it kills (as Vestigio 3 gives) stays. Its blow on B's 9F (DEF 9000) does not kill.
+        MatchState state = match("2:2V(100/500) 3:4V(4000/9000)", "3:9F(1000/9000)");
+        Creature attacker = Boards.give(state.player(Side.A), 3, INSAZIABILE, ordinePagato(800));
+        attacker.addUntilKillAtk(1000);
+
+        List<MatchEvent> log = cycle1(state, List.of(hit(Side.A, 3, 3)));
+
+        assertTrue(log.contains(new CreatureDestroyed(Side.A, 2, "2V")), log.toString());
+        assertEquals(0, kills(log));
+        assertEquals(5000, attacker.currentAtk());
+    }
+
+    @Test
+    void aCombatKillOfAnEnemyStillCounts() {
+        // Ordine pagato finds no adjacent ally and does nothing; the blow kills B's 9F: a combat kill of an enemy
+        // still counts, so the +1000 until a kill ends and Insaziabile grows.
+        MatchState state = match("3:4V(4000/9000)", "3:9F(1000/1500)");
+        Creature killer = Boards.give(state.player(Side.A), 3, INSAZIABILE, ordinePagato(800));
+        killer.addUntilKillAtk(1000);
+
+        List<MatchEvent> log = cycle1(state, List.of(hit(Side.A, 3, 3)));
+
+        assertEquals(1, kills(log));
+        assertEquals(4600, killer.currentAtk()); // the +1000 until a kill ended with the blow, then +600
+    }
+
+    @Test
+    void anEffectKillOfAnEnemyIsNotAKill() {
+        // At the start of Cycle 1 the attacker's effect deals 2000 to the creature in front of it (S6), which dies
+        // before the blow: a kill by an effect, so no T19 and the +1000 until a kill stays.
+        MatchState state = match("3:4V(4000/9000)", "3:9F(1000/1500)");
+        InlineEffect strikeFirst = new InlineEffect(List.of(new ExpansionDef("T2", Map.of("phase", new Value.StrV("Ciclo 1")),
+                "E7", Map.of("amount", new Value.IntV(2000)), "S6", Map.of(), "D_Istantanea",
+                List.of(new ConditionDef("C1", Map.of())), ResClass.T)));
+        Creature attacker = Boards.give(state.player(Side.A), 3, INSAZIABILE, strikeFirst);
+        attacker.addUntilKillAtk(1000);
+
+        List<MatchEvent> log = cycle1(state, List.of(hit(Side.A, 3, 3)));
+
+        assertTrue(log.contains(new CreatureDestroyed(Side.B, 3, "9F")), log.toString());
+        assertEquals(0, kills(log));
+        assertEquals(5000, attacker.currentAtk());
+    }
+
+    @Test
+    void aCombatKillOfAnAllyIsNotAKill() {
+        // An attack aimed at an ally (as a redirect can do) that destroys it: no T19, the until-kill bonus stays.
+        MatchState state = match("2:2V(100/500) 3:4V(4000/9000)", "3:9F(1000/9000)");
+        Creature attacker = Boards.give(state.player(Side.A), 3, INSAZIABILE);
+        attacker.addUntilKillAtk(1000);
+
+        List<MatchEvent> log = cycle2(state, List.of(new Attack(Side.A, 3, Optional.of(new Target(Side.A, 2)))));
+
+        assertTrue(log.contains(new CreatureDestroyed(Side.A, 2, "2V")), log.toString());
+        assertEquals(0, kills(log));
+        assertEquals(5000, attacker.currentAtk());
     }
 }

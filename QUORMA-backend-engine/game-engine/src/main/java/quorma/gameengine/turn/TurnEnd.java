@@ -50,7 +50,7 @@ final class TurnEnd {
 
         } else if (state.turn() != MatchState.LAST_TURN) {
             g.fireAndResolve(List.of(new GameEvent.EndOfTurn()), log);
-            g.expire(Lasting.END_OF_TURN);
+            g.expire(Lasting.END_OF_TURN, log);
             for (Side side : Side.values()) {
                 state.player(side).creatures().forEach(Creature::newTurn);
             }

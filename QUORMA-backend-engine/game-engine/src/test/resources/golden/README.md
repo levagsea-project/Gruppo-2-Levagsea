@@ -13,6 +13,15 @@ Every creature below has no ability, subfaction advantage is neutral (Adattati a
 | `turn-50-hand` | A: RU-FRA-9, B: PA-VES-5, both ATK 0, DEF 1000 | 50 turns of opposite-lane attacks for 0 damage; no creature dies, both lives stay 12000 | Equal life; last Evaluation Carta alta 9 against 5 (7.2.2): A wins, `TURN_50_HAND` |
 | `turn-50-draw` | A: RU-FRA-7, B: PA-VES-7, both ATK 0, DEF 1000 | As above | Equal life, equal hands (suits never break a tie, 7.2.6): `DRAW`, `TURN_50_DRAW` |
 
+The four below cover readings decided on 2026-12-02 (`2026-12-02-engine-readings`). Each ends in turn 1, the decks hold only the creatures shown, and the seed is chosen so the shuffle puts them in the lanes written. Each scenario would play differently under the old reading, which the last column says.
+
+| Scenario | Board (lane: card) | Worked out | Result | Before |
+|---|---|---|---|---|
+| `def-bonus-ends-destroys` | A 1: RU-FRA-5, ATK 0, DEF 1000, at the start of Cycle 1 +2000 DEF until the end of Combat. B 1: PA-VES-5, ATK 2500, DEF 5000 | Carta alta both, one attacker each. Start of Cycle 1: DEF 1000 + 2000 = 3000. Cycle 1: B deals 2500, DEF 500; A deals 0. End of Combat: the bonus ends, 500 − 2000 = −1500, destroyed (4.2.6, `def_bonus_lost`) | Refill discards it, deck empty: A has no creature at the End of turn, B wins, `NO_CREATURES` (11.1) | DEF stopped at 1, the match went on |
+| `effect-kill-is-no-kill` | A 1: RU-VES-2 (DEF 500), 2: RU-FRA-9 (ATK 4000, Insaziabile, Furia cieca 600 inline), 3: RU-SPI-3 (DEF 500). B 1: PA-VES-5, ATK 0, DEF 1500. Seed 4 | Carta alta: A's attacker is the 9 in lane 2; nothing opposite, so it attacks B's lane 1 in Cycle 2 (8.2). B's 5 hits A's lane 1 for 0 in Cycle 1. The 9 kills: spill (4000 − 1500) × 1000 / 1000 = 2500, B at 9500. T19: Insaziabile enters first (written first), Furia cieca second, so Furia cieca resolves first: 600 to the adjacent ally in the lowest lane, the 2 in lane 1, 500 − 600 = −100, destroyed. That is an effect's destruction of an ally: no T19 (9.9). Then Insaziabile: +150 per mille of 4000 = 4600, stack 1 | B has no creature: A wins, `NO_CREATURES` | The ally's death was a kill: Insaziabile again (stack 2) and Furia cieca on the 3 in lane 3 |
+| `one-stack-after-blows` | A 1: RU-FRA-5 (ATK 13000, when it kills +100 ATK), 2: RU-SPI-5 (ATK 100, when damaged +200 ATK). B 1: PA-VES-9 (ATK 100, DEF 1500), 2: PA-VIN-9 (ATK 1000, DEF 50000). Seed 2 | Pair against pair (×1,15), two attackers each, all in Cycle 1. A's lane 1 kills: spill (13000 − 1500) × 1150 / 1000 = 13225, B at −1225. B's lane 2 deals 1000 to A's lane 2 (DEF 8000), which survives. One stack (12.4): lane 1's T19 enters first, lane 2's T13 second, so lane 2 resolves first (100 → 300 ATK), then lane 1 (13000 → 13100) | B's life at 0 or less: A wins, `LIFE_ZERO` | Every destruction trigger first: lane 1 before lane 2 |
+| `cycle1-attack-bonus` | A 1: RU-FRA-5 (ATK 13000, when it attacks +1000 ATK to the adjacent ally in the lowest lane until the end of the turn), 2: RU-SPI-5 (ATK 1000). B 1: PA-VES-9 (DEF 1500), 2: PA-VIN-9 (DEF 2000), both ATK 0. Seed 2 | Pair against pair, all in Cycle 1. Lane 1's T6 resolves before the blows (9.4): lane 2 at 2000. Blows: lane 1 kills B's lane 1 (spill 13225); lane 2 deals 2000 to DEF 2000, 0 left, killed, spill 0 | B has no creature (and life −1225; 11.1 is checked first): A wins, `NO_CREATURES` | Unchanged: the reading was confirmed; the file keeps it fixed |
+
 These four were also compared turn by turn (Evaluation, targets, cycles, damage, DEF, spill, life, result) against an independent reading of the rules for boards without abilities, written apart from the engine.
 
 ## What the files cover
@@ -27,6 +36,10 @@ These four were also compared turn by turn (Evaluation, targets, cycles, damage,
 | Empty deck at Refill (10.7) | every scenario |
 | Spells and set-aside cards in Preparazione (5.4, 4.3) | `setup-inline-cycle2-insaziabile` |
 | Keywords Scudo, Perforante, Traboccante, Insaziabile; an inline ability | `all-four-keywords`, `mutual-kill-flat-scudo`, `setup-inline-cycle2-insaziabile` |
+| DEF at 0 when a bonus ends (4.2.6), `def_bonus_lost` | `def-bonus-ends-destroys` |
+| Only a combat kill of an enemy is a kill (9.9); two abilities of one card in written order (12.3) | `effect-kill-is-no-kill` |
+| What the blows set off enters one stack (12.4) | `one-stack-after-blows` |
+| «Quando attacca» effects of Cycle 1 before the blows (9.4) | `cycle1-attack-bonus` |
 
 **Still without a golden.** A change that alters an outcome needs a new version (`docs/rules/VERSIONING.md` section 4), and only a golden shows that it does, so these gaps matter:
 
@@ -35,6 +48,5 @@ These four were also compared turn by turn (Evaluation, targets, cycles, damage,
 - The twelve suit synergy tiers (7.4).
 - Equipment (4.4, 10.6), a refill that draws a spell or equipment mid-match (10.5-10.6), and an equipment lost for lack of a creature (10.7).
 - Redirected attacks (9.8); Cycle 2 with several attackers in lane order (9.5).
-- Several effects triggered together on the stack (12.3), and the order after blows (destructions, damage, survivors).
+- Several effects of both players triggered together on the stack (12.3: Potenze Artificiali first).
 - Evolutions and the remaining keywords.
-- The engine readings still open in `docs/KNOWN-ISSUES.md` (`2026-11-17-base-set-engine-readings`), once decided.

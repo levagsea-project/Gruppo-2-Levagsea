@@ -89,7 +89,7 @@ def check_expansion(where, x, origin, card_kind=None):
     """card_kind is "spell" or "equipment" for an ability of such a card, None for keywords, evolutions and synergies."""
     t, e, s, d = x.get("trigger_id"), x["effect_id"], x["target_id"], x["duration"]
     tp = x.get("trigger_params", {})
-    # a spell or equipment has no trigger (2026-11-17-class-i-no-trigger): only class I, only on those cards
+    # a spell or equipment has no trigger (2026-11-17-spells-equipment): only class I, only on those cards
     if t is None:
         if card_kind is None:
             err(where, "only a spell or equipment expansion may have no trigger")
@@ -159,7 +159,7 @@ def check_expansion(where, x, origin, card_kind=None):
         else:
             schema, given = k.get("params", {}), p.get("keyword_params", {})
             b_ = bal["keywords"].get(k.get("balance_ref"), {})
-            scaled = list(b_.get("tier_scaled", [])) + list(b_.get("params", {}))  # as the engine allows them
+            scaled = list(b_.get("tier_scaled", [])) + list(b_.get("per_card", []))  # as the engine allows them
             for n, spec in schema.items():
                 if spec.get("required") and n not in given:
                     err(where, f"E14 missing required keyword param {n}")
@@ -252,6 +252,11 @@ for table, name in ((bal["keywords"], "keyword"), (bal["evolutions"], "evolution
         for p in v.get("tier_scaled", []):
             if p not in v.get("params", {}):
                 err(f"{name} {k}", f"tier_scaled param '{p}' not in params")
+        for p in v.get("per_card", []):
+            if p not in v.get("params", {}):
+                err(f"{name} {k}", f"per_card param '{p}' not in params")
+            if p in v.get("tier_scaled", []):
+                err(f"{name} {k}", f"per_card param '{p}' is already tier_scaled")
         if cc != "open" and v.get("tier_scaled"):
             err(f"{name} {k}", "only open abilities are tier scaled")
 # an evolution that grants a capped keyword may not be wider than that keyword
@@ -592,8 +597,8 @@ for set_path in set_files:
             for n_, spec in schema.items():
                 if spec.get("required") and n_ not in given:
                     err(aw, f"{aid} missing required param {n_}")
-            for n_ in given:  # a card may also write a tier-scaled number or a number of the ability's balance.json entry
-                if n_ not in schema and n_ not in bal_entry.get("tier_scaled", []) and n_ not in bal_entry.get("params", {}):
+            for n_ in given:  # a card may also write a number its balance.json entry lists in tier_scaled or per_card
+                if n_ not in schema and n_ not in bal_entry.get("tier_scaled", []) and n_ not in bal_entry.get("per_card", []):
                     err(aw, f"{aid} unknown param {n_}")
             allowed = bal_entry.get("allowed_ranks")
             if allowed is not None and rank_name is not None and rank_name not in allowed:

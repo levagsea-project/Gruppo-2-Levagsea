@@ -395,6 +395,15 @@ final class MatchLogWriter {
                 e.put("lane", p.lane());
                 e.put("card_id", p.cardId());
             }
+            case MatchEvent.DefBonusLost d -> {
+                e.put("type", "def_bonus_lost");
+                e.put("creature", ref(d.side(), d.lane(), d.cardId()));
+                e.put("cause", d.cause());
+                if (d.abilityId() != null) {
+                    e.put("ability_id", d.abilityId());
+                }
+                e.put("changes", List.of(change(new StatChange(StatChange.Stat.DEF, d.defBefore(), d.defAfter()))));
+            }
             case MatchEvent.HandEvaluated h -> throw notAPhaseEvent(h);
             case MatchEvent.TargetDeclared d -> throw notAPhaseEvent(d);
             case MatchEvent.MatchEnded m -> throw notAPhaseEvent(m);

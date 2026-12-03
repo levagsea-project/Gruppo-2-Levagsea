@@ -222,7 +222,7 @@
   "EVO_PREDATORE": {
     "name": "Predatore",
     "balance_ref": "EVO_PREDATORE",
-    "description": "Evoluzione — Quando questa creatura uccide una creatura: ottiene Perforante (X).",
+    "description": "Evoluzione — Quando questa creatura uccide in combattimento una creatura avversaria: ottiene Perforante (X).",
     "expands_to": [
       {
         "trigger_id": "T_EVO",
@@ -347,7 +347,7 @@
   "EVO_CARNEFICE": {
     "name": "Carnefice",
     "balance_ref": "EVO_CARNEFICE",
-    "description": "Evoluzione — Quando questa creatura uccide una creatura: ottiene Letale.",
+    "description": "Evoluzione — Quando questa creatura uccide in combattimento una creatura avversaria: ottiene Letale.",
     "expands_to": [
       {
         "trigger_id": "T_EVO",

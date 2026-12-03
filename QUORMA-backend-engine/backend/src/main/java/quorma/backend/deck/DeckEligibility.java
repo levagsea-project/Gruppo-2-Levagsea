@@ -12,7 +12,7 @@ import quorma.backend.catalogue.Faction;
 import quorma.backend.common.ErrorCodes;
 
 /**
- * Which decks a player may use (2026-11-17-deck-migration). An outdated deck cannot be selected, and a player must
+ * Which decks a player may use (2026-11-19-decks-migrate-at-login). An outdated deck cannot be selected, and a player must
  * have a legal defense deck for both factions to play: challenge, accept a challenge or matchmaking. The code that
  * starts a challenge or a series calls {@link #requireCanPlay}, and {@link #requireSelectable} for every deck it takes.
  */
