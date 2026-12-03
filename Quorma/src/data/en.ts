@@ -3,6 +3,7 @@
 // {0}, {1}… sono i valori inseriti nella frase; gli spazi all'inizio e alla fine contano.
 // Fazioni, sottofazioni e semi restano uguali nelle due lingue, come nelle etichette del backend.
 export const en: Record<string, string> = {
+  'Impostazioni salvate solo su questo browser.': 'Settings saved in this browser only.',
   'Non disponibile in modalità demo': 'Not available in demo mode',
   'Email cambiata.': 'Email changed.',
   'Password cambiata. Sugli altri dispositivi dovrai accedere di nuovo.': 'Password changed. You will need to log in again on your other devices.',

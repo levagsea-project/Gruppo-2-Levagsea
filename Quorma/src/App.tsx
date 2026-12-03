@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState, useSyncExternalStore } from 'react'
+import { useEffect, useLayoutEffect, useState, useSyncExternalStore } from 'react'
 import type { Page } from './data/navItems'
 import { useDecks } from './hooks/useDecks'
 import { rememberDeckStats } from './hooks/useDeckStats'
@@ -18,7 +18,7 @@ import NewDeckPage from './components/newdeck/NewDeckPage'
 import DeckEditorPage from './components/editor/DeckEditorPage'
 import DeckSavedPage from './components/editor/DeckSavedPage'
 import { duplicateDeck, setDefenseDeck } from './lib/decks'
-import { applySettings, clearAppliedSettings, loadSettings } from './lib/settings'
+import { applySettings, clearAppliedSettings, loadSettings, syncSettings } from './lib/settings'
 import { pendingCount, subscribePending } from './lib/shop'
 import type { DeckDetail, FactionId } from './types/deck'
 import RulesPage from './components/rules/RulesPage'
@@ -81,6 +81,9 @@ export default function App() {
   useLayoutEffect(() => {
     applySettings(loadSettings())
     return clearAppliedSettings
+  }, [])
+  useEffect(() => {
+    void syncSettings() // poi quelle dell'account (GET /me/settings), che seguono il giocatore su ogni dispositivo
   }, [])
 
   const open = (next: Page) => {

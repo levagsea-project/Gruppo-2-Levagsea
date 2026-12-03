@@ -86,6 +86,7 @@ export type Settings = {
   effects: number
   muteAll: boolean
   speed: 'Lenta' | 'Normale' | 'Veloce'
+  battleSpeed: number // ×1, ×2 o ×4 della battaglia (il backend accetta da 1 a 4)
   showHands: boolean
   confirmPlay: boolean
   reduceMotion: boolean
@@ -93,7 +94,7 @@ export type Settings = {
 }
 
 export const defaultSettings: Settings = {
-  music: 70, effects: 80, muteAll: false, speed: 'Normale',
+  music: 70, effects: 80, muteAll: false, speed: 'Normale', battleSpeed: 1,
   showHands: true, confirmPlay: false, reduceMotion: false, highContrast: false,
 }
 export const speeds: Settings['speed'][] = ['Lenta', 'Normale', 'Veloce']
