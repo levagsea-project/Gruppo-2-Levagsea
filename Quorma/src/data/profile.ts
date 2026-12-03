@@ -79,6 +79,8 @@ export type Overview = {
   hands: { name: string; percent: number }[] // le 5 mani più frequenti
   bestHand: { name: string; times: number } | null
   faction: { id: FactionId; percent: number; games: number } | null // fazione con cui vinco di più (% partite vinte)
+  // Partite singole e combattimento: solo dal backend (lo storico del browser non ha i danni). null = dallo storico.
+  combat: { games: number; gamesWon: number; damage: number; spill: number; kills: number } | null
 }
 
 // Impostazioni

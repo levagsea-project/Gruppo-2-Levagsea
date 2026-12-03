@@ -26,6 +26,20 @@ export type StatsResponse = {
 export type PlayerProfile = { username: string; displayName: string; avatar: string; stats: StatsResponse }
 
 export const getMyStats = () => authedRequest<StatsResponse>('GET', '/me/stats')
+
+/** Le cifre di una carta giocata (GET /me/stats/cards): dalla più giocata; le carte mai giocate non ci sono. */
+export type CardStats = {
+  cardId: string
+  cardCode: string
+  name: string // nella lingua chiesta, se la carta ce l'ha (altrimenti in italiano)
+  matchesPlayed: number // partite in cui era nel mazzo
+  matchesWon: number
+  timesDrawn: number
+  damageDealt: number
+  spillDamage: number
+  kills: number
+}
+export const getMyCardStats = () => authedRequest<CardStats[]>('GET', '/me/stats/cards')
 export const getPlayerProfile = (username: string) => authedRequest<PlayerProfile>('GET', `/users/${encodeURIComponent(username)}/profile`)
 
 /** Le statistiche del backend nella forma che mostra il profilo. */
@@ -48,6 +62,7 @@ export function overviewFromStats(s: StatsResponse): Overview {
     hands,
     bestHand: strongest ? { name: strongest.name, times: strongest.turns } : null,
     faction: best ? { id: toFaction(best.faction), percent: Math.round((best.gamesWon / best.gamesPlayed) * 100), games: best.gamesPlayed } : null,
+    combat: { games: s.gamesPlayed, gamesWon: s.gamesWon, damage: s.damageDealt, spill: s.spillDamage, kills: s.kills },
   }
 }
 
@@ -99,5 +114,6 @@ export function computeOverview(series: Series[]): Overview {
     hands,
     bestHand,
     faction,
+    combat: null,
   }
 }

@@ -1,13 +1,20 @@
 import type { Overview } from '../../data/profile'
 import { factions } from '../../data/factions'
-import { tx } from '../../lib/i18n'
+import { locale, tx } from '../../lib/i18n'
 
 // Colonna centrale della panoramica (e profilo di un amico). Tutti i numeri arrivano da `overview` (lib/stats.ts):
 // dal backend, oppure calcolati dallo storico. Vittorie e sconfitte contano le serie (al meglio delle 3); le mani
 // contano i turni (dallo storico, solo quelli delle partite di cui conosciamo il log).
 // emptyText: la frase quando non ci sono serie (per un amico non è "gioca la tua prima serie").
 export default function StatsPanel({ ready, overview, emptyText }: { ready: boolean; overview: Overview; emptyText?: string }) {
-  const { total, wins, losses, draws, detailed, turns, hands, bestHand, faction } = overview
+  const { total, wins, losses, draws, detailed, turns, hands, bestHand, faction, combat } = overview
+  const n = (v: number) => v.toLocaleString(locale())
+  const fight = combat && [
+    { label: tx('Partite'), value: n(combat.games), extra: combat.games ? tx('{0} vinte', n(combat.gamesWon)) : undefined },
+    { label: tx('Danni inflitti'), value: n(combat.damage) },
+    { label: tx('Traboccamento'), value: n(combat.spill) },
+    { label: tx('Creature distrutte'), value: n(combat.kills) },
+  ]
   const fromHistory = detailed !== null // dallo storico le mani si leggono aprendo le partite
   const numbers = [
     { label: tx('Serie'), value: total },
@@ -30,6 +37,18 @@ export default function StatsPanel({ ready, overview, emptyText }: { ready: bool
           </div>
         ))}
       </div>
+
+      {fight && (
+        <div className="pf-numbers pf-numbers--combattimento" aria-label={tx('Partite e combattimento')}>
+          {fight.map((f) => (
+            <div key={f.label}>
+              <b>{ready ? f.value : '—'}</b>
+              <span>{f.label}</span>
+              {f.extra && <small>{f.extra}</small>}
+            </div>
+          ))}
+        </div>
+      )}
 
       <span className="pf-label">{tx('Mani più frequenti')}</span>
       {hands.length === 0 ? (

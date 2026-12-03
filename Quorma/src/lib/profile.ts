@@ -44,7 +44,7 @@ function saveLocal(local: Local) {
   }
 }
 
-const isFrontAvatar = (id: string | undefined) => !!id && avatars.some((a) => a.id === id)
+const isFrontAvatar = (id: string | undefined): id is string => !!id && avatars.some((a) => a.id === id)
 
 // ---------- Lettura ----------
 const current = () => {

@@ -67,6 +67,23 @@ button.mb-avatar { padding: 0; border: 0; background: none; cursor: pointer; }
 .pf-recent-list b { display: block; font-size: 14px; font-weight: 500; color: #EEF4F5; }
 .pf-recent-list small { display: block; margin-top: 2px; font-size: 12px; color: var(--steel-300); }
 
+/* partite singole e combattimento (solo con le statistiche del backend) */
+.pf-numbers--combattimento b { font-size: 22px; }
+
+/* ---------- Carte (statistiche per carta) ---------- */
+.pf-carte { display: block; }
+.pf-carte > .q-tela > .q-tela__in { padding: 22px 24px 20px; }
+.pf-tabella-wrap { overflow-x: auto; margin-top: 14px; scrollbar-width: thin; scrollbar-color: rgba(213,225,229,.3) transparent; }
+.pf-tabella { width: 100%; min-width: 620px; border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; color: var(--silver-100); }
+.pf-tabella th, .pf-tabella td { padding: 10px 12px; text-align: right; box-shadow: inset 0 -1px 0 rgba(213,225,229,.06); }
+.pf-tabella thead th { padding: 0; font-weight: 500; box-shadow: inset 0 -1px 0 rgba(74,166,173,.35); }
+.pf-tabella thead th:first-child { padding: 10px 12px; text-align: left; font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--steel-300); }
+.pf-tabella thead button { width: 100%; min-height: 36px; padding: 8px 12px; border: 0; text-align: right; font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--steel-300); background: none; cursor: pointer; }
+.pf-tabella thead button:hover, .pf-tabella th[aria-sort="descending"] button { color: #EEF4F5; }
+.pf-tabella thead button:focus-visible { outline: 2px solid var(--petrol-300); outline-offset: -2px; }
+.pf-tabella tbody th { text-align: left; font-weight: 500; color: #EEF4F5; }
+.pf-tabella tbody tr:hover { background: rgba(213,225,229,.04); }
+
 /* ---------- Partite ---------- */
 .pf-matches { grid-template-columns: minmax(0, 1fr) 465px; }
 .pf-list { min-height: 0; display: flex; flex-direction: column; gap: 14px; }

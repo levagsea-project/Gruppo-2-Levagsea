@@ -3,6 +3,22 @@
 // {0}, {1}… sono i valori inseriti nella frase; gli spazi all'inizio e alla fine contano.
 // Fazioni, sottofazioni e semi restano uguali nelle due lingue, come nelle etichette del backend.
 export const en: Record<string, string> = {
+  'Le tue carte in partita': 'Your cards in play',
+  'Le cifre di ogni carta che hai giocato, per scegliere cosa tenere nei mazzi. Tocca una colonna per ordinare.': 'The figures of every card you have played, to choose what to keep in your decks. Tap a column to sort.',
+  'Carico le statistiche delle carte…': 'Loading card statistics…',
+  'Nessuna carta giocata ancora: dopo la prima partita qui trovi le cifre di ogni carta.': 'No cards played yet: after your first game you will find each card\x27s figures here.',
+  'Partite in cui la carta era nel mazzo': 'Games in which the card was in the deck',
+  'Vinte': 'Won',
+  'Percentuale di quelle partite vinte': 'Share of those games won',
+  'Pescata': 'Drawn',
+  'Volte in cui è stata pescata': 'Times it was drawn',
+  'Danni': 'Damage',
+  'Danni inflitti': 'Damage dealt',
+  'Danni all’avversario dopo le sue uccisioni': 'Damage to the opponent after its kills',
+  'Uccisioni': 'Kills',
+  '{0} vinte': '{0} won',
+  'Partite e combattimento': 'Games and combat',
+  'STATISTICHE DELLE CARTE': 'CARD STATISTICS',
   ': 1 magia o equipaggiamento torna nel mazzo, che si rimescola.': ': 1 spell or equipment goes back into the deck, which is shuffled again.',
   ': {0} magie o equipaggiamenti tornano nel mazzo, che si rimescola.': ': {0} spells or equipment go back into the deck, which is shuffled again.',
   ' non ha effetto: il bersaglio è già caduto.': ' has no effect: the target has already fallen.',
