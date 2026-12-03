@@ -1,6 +1,7 @@
 package quorma.backend.friend;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -207,6 +208,30 @@ class FriendFlowTest extends ApiTest {
         Reply english = call("GET", "/trades/" + trade.body().get("id").asString(), anna, null, Map.of("Accept-Language", "en"));
         assertEquals("English name", english.body().get("offer").get(0).get("name").asString(), english.body().toString());
         assertEquals("en", english.body().get("offer").get(0).get("textLocale").asString());
+    }
+
+    @Test
+    void starterCardsAreNeverTradedEvenOutOfTheDefenseDeck() throws Exception {
+        befriend();
+        // a starter card of Bruno's that no defense deck holds any more
+        String starter = jdbc.queryForObject("select i.id::text from card_instances i join users u on u.id = i.owner_id "
+                + "where u.username = 'bruno_verdi' and i.origin_type = 'STARTER' limit 1", String.class);
+        jdbc.update("delete from deck_cards where card_instance_id = ?::uuid", starter);
+        assertFalse(holds(call("GET", "/friends/bruno_verdi/collection", anna, null).body(), starter), "a starter card is not offered");
+
+        String mine = freeCard(anna); // a new player can afford one pack
+        Reply refused = propose(anna, "bruno_verdi", mine, starter);
+        assertEquals(409, refused.status());
+        assertEquals("trade.card_starter", refused.code());
+
+        // a proposal made before the block is cancelled at accept
+        Reply trade = propose(anna, "bruno_verdi", mine, freeCard(bruno));
+        assertEquals(201, trade.status(), trade.body().toString());
+        jdbc.update("insert into trade_items (trade_id, card_instance_id, side) values (?::uuid, ?::uuid, 'REQUEST')",
+                trade.body().get("id").asString(), starter);
+        Reply accepted = call("POST", "/trades/" + trade.body().get("id").asString() + "/accept", bruno, null);
+        assertEquals("trade.card_starter", accepted.code(), accepted.body().toString());
+        assertEquals("CANCELLED", call("GET", "/trades/" + trade.body().get("id").asString(), bruno, null).body().get("status").asString());
     }
 
     @Test

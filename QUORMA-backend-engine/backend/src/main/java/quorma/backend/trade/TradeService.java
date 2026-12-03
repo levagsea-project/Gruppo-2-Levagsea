@@ -20,6 +20,7 @@ import quorma.backend.catalogue.PreferredLocales;
 import quorma.backend.common.ErrorCodes;
 import quorma.backend.collection.CollectionService;
 import quorma.backend.collection.CardInstance;
+import quorma.backend.collection.CardOrigin;
 import quorma.backend.collection.CardInstanceRepository;
 import quorma.backend.collection.CardOwnershipHistory;
 import quorma.backend.collection.CardOwnershipHistoryRepository;
@@ -85,6 +86,10 @@ public class TradeService {
        // Verify that the IDs exist and belong to the two expected participants.
        checkOwner(offer, proposerId);
        checkOwner(request, recipientId);
+
+       // Starter cards never leave their first owner, so a new account cannot be farmed for them.
+       checkNotStarter(offer);
+       checkNotStarter(request);
 
        // Cards assigned to a defense deck cannot be traded.
        checkNotInDefenseDeck(offer);
@@ -193,6 +198,12 @@ public class TradeService {
                 trade.setResolvedAt(Instant.now());
                 throw new TradeException(HttpStatus.CONFLICT, ErrorCodes.TRADE_CARD_UNAVAILABLE);
             }
+            // a proposal made before starter cards were blocked
+            if (card.getOriginType() == CardOrigin.STARTER) {
+                trade.setStatus(TradeStatus.CANCELLED);
+                trade.setResolvedAt(Instant.now());
+                throw new TradeException(HttpStatus.CONFLICT, ErrorCodes.TRADE_CARD_STARTER);
+            }
         }
         // A card may have joined a defense deck since the proposal.
         if (!deckCards.findCardIdsInDefenseDecks(cardIds).isEmpty()) {
@@ -270,6 +281,13 @@ public class TradeService {
 
     private boolean areFriends(UUID a, UUID b) {
         return friends.areFriends(a, b);
+    }
+
+    /** Starter cards cannot be traded (the ids are already known to exist). */
+    private void checkNotStarter(List<UUID> cardIds) {
+        if (!cardIds.isEmpty() && cards.findAllById(cardIds).stream().anyMatch(c -> c.getOriginType() == CardOrigin.STARTER)) {
+            throw new TradeException(HttpStatus.CONFLICT, ErrorCodes.TRADE_CARD_STARTER);
+        }
     }
 
       /** Defense deck cards cannot be traded. */

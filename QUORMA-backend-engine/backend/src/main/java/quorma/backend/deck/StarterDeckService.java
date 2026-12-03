@@ -3,10 +3,12 @@ package quorma.backend.deck;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
-import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.SplittableRandom;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
@@ -37,13 +39,16 @@ import quorma.backend.collection.OwnershipReason;
 /**
  * Every player starts with two pre-made decks, one per faction, owned through {@code card_instances} (origin
  * {@code STARTER}) and set as the defense decks, so a new player can play at once (a player must have a legal defense
- * deck for both factions to play).
+ * deck for both factions to play). Starter cards can never be traded ({@code trade.card_starter}), so a new account is
+ * not a free source of cards.
  *
  * <p>The cards come from the starter set ({@code catalogue.starter.set}, the base set) as it is in the active snapshot of
- * the faction, chosen by a fixed rule so every player gets the same deck: the lowest creatures first (rank 2 upwards, the
- * Ace last, suits in alphabetical order, one per suit and rank) up to the fewest creatures the faction's deck rules
- * allow, then spells and equipment alternately by code up to 32 cards. The deck is saved through {@link DeckService}, so
- * {@link DeckValidator} checks it like any deck: a starter deck that breaks a rule is refused, never saved.
+ * the faction, drawn by {@link #choose} with the player's id as the seed: every player gets a different deck, and the
+ * same player always gets the same one. The shape is fixed: one Ace, three or four face
+ * cards, then Tier 2 and Tier 1 creatures in a 1:2 ratio; the number of spells and equipment is drawn within what the
+ * faction's deck rules allow, and no suit holds more than 40% of the creatures, so no deck leans on one suit's synergies.
+ * The deck is saved through {@link DeckService}, so {@link DeckValidator} checks it like any deck: a starter deck that
+ * breaks a rule is refused, never saved.
  *
  * <p>Each faction is provisioned in its own transaction, separate from the caller's, and a failure is logged and never
  * propagates: a catalogue that is empty, or a starter set too small for a deck, must not stop a player from
@@ -55,10 +60,8 @@ public class StarterDeckService {
 
     private static final Logger LOG = LoggerFactory.getLogger(StarterDeckService.class);
 
-    private static final Comparator<Card> LOWEST_CREATURE_FIRST = Comparator
-            .<Card>comparingInt(c -> c.getRank() == 1 ? 14 : c.getRank())
-            .thenComparing(Card::getSuit)
-            .thenComparing(Card::getCardCode);
+    /** The most creatures of one suit, as a share of the deck's creatures (per mille). */
+    static final int SUIT_CAP_PERMILLE = 400;
 
     private final CatalogueProperties props;
     private final CardSetRepository sets;
@@ -126,7 +129,7 @@ public class StarterDeckService {
         List<Card> pool = cards.findAllById(inSet.stream().filter(inSnapshot::contains).toList()).stream()
                 .filter(c -> c.getFaction().equals(faction.name())).toList();
 
-        List<Card> chosen = choose(faction, pool);
+        List<Card> chosen = choose(faction, pool, seed(userId, faction));
         if (chosen == null) {
             LOG.warn("no starter deck in {}: the starter set {} has too few cards of the faction for a legal deck", faction,
                     set.getCode());
@@ -147,40 +150,74 @@ public class StarterDeckService {
         return deck.id();
     }
 
+    /** The seed of a player's deck of one faction: the same player and faction always draw the same deck. */
+    static long seed(UUID userId, Faction faction) {
+        return userId.getMostSignificantBits() ^ Long.rotateLeft(userId.getLeastSignificantBits(), 17) ^ (faction.ordinal() + 1L) * 0x9E3779B97F4A7C15L;
+    }
+
     /**
-     * The fixed starter selection: the lowest creatures up to the fewest the faction needs, then spells and equipment
-     * alternately up to a full deck; null if the pool cannot make one.
+     * Draws a starter deck from the pool: the number of spells and equipment within the faction's deck rules, one Ace,
+     * three or four face cards (J, Q, K), then Tier 2 (7-10) and Tier 1 (2-6) creatures in a 1:2 ratio, one
+     * creature per suit and rank and no suit above {@link #SUIT_CAP_PERMILLE} of the creatures. A tier with too few cards
+     * leaves its places to the next one down. Null if the pool cannot make a legal deck.
      */
-    static List<Card> choose(Faction faction, List<Card> pool) {
-        int creatures = DeckValidator.minCreatures(faction);
+    static List<Card> choose(Faction faction, List<Card> pool, long seed) {
+        SplittableRandom random = new SplittableRandom(seed);
+        List<Card> sorted = pool.stream().sorted(Comparator.comparing(Card::getCardCode)).toList(); // the draw must not depend on database order
+        List<Card> support = new ArrayList<>(sorted.stream().filter(c -> c.getKind() != CardKind.CREATURE).toList());
+
+        int minCreatures = DeckValidator.minCreatures(faction);
+        int maxCreatures = minCreatures + 3;
+        int minSupport = Math.max(DeckValidator.DECK_SIZE - maxCreatures, 0);
+        int maxSupport = Math.min(DeckValidator.DECK_SIZE - minCreatures, support.size());
+        if (maxSupport < minSupport) {
+            return null;
+        }
+        int supportCount = minSupport + random.nextInt(maxSupport - minSupport + 1);
+        int creatureCount = DeckValidator.DECK_SIZE - supportCount;
+        int suitCap = Math.max(1, creatureCount * SUIT_CAP_PERMILLE / 1000);
+
+        int aces = 1;
+        int faces = 3 + random.nextInt(2);
+        int rest = creatureCount - aces - faces;
+        int tier2 = Math.round(rest / 3f);
+        int[] wanted = {aces, faces, tier2, rest - tier2}; // Ace, face cards, Tier 2, Tier 1
+        int[][] ranks = {{1}, {11, 12, 13}, {7, 8, 9, 10}, {2, 3, 4, 5, 6}};
+
         List<Card> chosen = new ArrayList<>();
         Set<String> slots = new HashSet<>();
-        for (Card c : pool.stream().filter(c -> c.getKind() == CardKind.CREATURE).sorted(LOWEST_CREATURE_FIRST).toList()) {
-            if (chosen.size() < creatures && slots.add(c.getDeckSlot())) {
-                chosen.add(c);
+        Map<String, Integer> perSuit = new HashMap<>();
+        int carry = 0;
+        for (int tier = 0; tier < wanted.length; tier++) {
+            Set<Integer> tierRanks = new HashSet<>();
+            for (int r : ranks[tier]) {
+                tierRanks.add(r);
             }
+            List<Card> candidates = new ArrayList<>(sorted.stream()
+                    .filter(c -> c.getKind() == CardKind.CREATURE && c.getRank() != null && tierRanks.contains((int) c.getRank()))
+                    .toList());
+            int need = wanted[tier] + carry;
+            while (need > 0) {
+                List<Card> open = candidates.stream()
+                        .filter(c -> !slots.contains(c.getDeckSlot()) && perSuit.getOrDefault(c.getSuit(), 0) < suitCap)
+                        .toList();
+                if (open.isEmpty()) {
+                    break;
+                }
+                Card pick = open.get(random.nextInt(open.size()));
+                chosen.add(pick);
+                slots.add(pick.getDeckSlot());
+                perSuit.merge(pick.getSuit(), 1, Integer::sum);
+                need--;
+            }
+            carry = need; // what this tier could not give goes to the next one down
         }
-        if (chosen.size() < creatures) {
+        if (chosen.size() != creatureCount) {
             return null;
         }
-        List<Card> spells = pool.stream().filter(c -> c.getKind() == CardKind.SPELL)
-                .sorted(Comparator.comparing(Card::getCardCode)).toList();
-        List<Card> equipment = pool.stream().filter(c -> c.getKind() == CardKind.EQUIPMENT)
-                .sorted(Comparator.comparing(Card::getCardCode)).toList();
-        Set<Card> support = new LinkedHashSet<>();
-        for (int i = 0; i < Math.max(spells.size(), equipment.size()); i++) {
-            if (i < spells.size()) {
-                support.add(spells.get(i));
-            }
-            if (i < equipment.size()) {
-                support.add(equipment.get(i));
-            }
+        for (int i = 0; i < supportCount; i++) {
+            chosen.add(support.remove(random.nextInt(support.size())));
         }
-        int needed = DeckValidator.DECK_SIZE - chosen.size();
-        if (support.size() < needed) {
-            return null;
-        }
-        chosen.addAll(support.stream().limit(needed).toList());
         return chosen;
     }
 

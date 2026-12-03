@@ -149,6 +149,7 @@
   "trade.card_not_owned": "Una delle carte scelte non appartiene al giocatore giusto",
   "trade.invalid_role": "Filtro degli scambi non valido",
   "trade.not_friends": "Puoi scambiare carte solo con i tuoi amici",
+  "trade.card_starter": "Le carte dei mazzi iniziali non si possono scambiare",
   "trade.card_in_defense_deck": "Le carte di un mazzo di difesa non si possono scambiare",
   "trade.limit": "Hai troppe proposte di scambio in attesa",
   "trade.not_found": "Scambio non trovato",

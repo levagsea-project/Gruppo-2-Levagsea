@@ -50,7 +50,7 @@ public class FriendController {
 
     @GetMapping("/friends/{username}/collection")
     @Operation(operationId = "getFriendCollection", summary = "A friend's tradeable cards",
-            description = "Same shape as GET /collection, without the cards in the friend's defense decks. The card text follows Accept-Language.")
+            description = "Same shape as GET /collection, without the friend's starter cards and the cards in their defense decks (neither can be traded). The card text follows Accept-Language.")
     @ApiResponse(responseCode = "200", description = "The cards.",
             content = @Content(schema = @Schema(implementation = CollectionResponse.class)))
     @ApiResponse(responseCode = "404", description = "Body `code` = friend.not_found (unknown player or not my friend).")

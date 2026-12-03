@@ -149,6 +149,7 @@
   "trade.card_not_owned": "One of the chosen cards does not belong to the expected player",
   "trade.invalid_role": "Invalid trade filter",
   "trade.not_friends": "You can only trade cards with your friends",
+  "trade.card_starter": "Starter deck cards cannot be traded",
   "trade.card_in_defense_deck": "Cards in a defense deck cannot be traded",
   "trade.limit": "You have too many pending trade proposals",
   "trade.not_found": "Trade not found",

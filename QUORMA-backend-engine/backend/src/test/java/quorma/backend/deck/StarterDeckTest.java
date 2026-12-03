@@ -2,9 +2,11 @@ package quorma.backend.deck;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -13,6 +15,10 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import quorma.backend.auth.AuthService;
 import quorma.backend.auth.LoginRequest;
 import quorma.backend.auth.RegisterRequest;
+import quorma.backend.catalogue.Card;
+import quorma.backend.catalogue.CardKind;
+import quorma.backend.catalogue.CardRepository;
+import quorma.backend.catalogue.Faction;
 import quorma.backend.catalogue.publish.CatalogueBootstrap;
 import quorma.backend.support.BaseSet;
 import quorma.backend.support.IntegrationTest;
@@ -40,6 +46,8 @@ class StarterDeckTest extends IntegrationTest {
     DeckRepository decks;
     @Autowired
     PasswordEncoder encoder;
+    @Autowired
+    CardRepository cards;
 
     private UUID register(String name) {
         auth.register(new RegisterRequest(name, name + "@quorma.local", "password123"));
@@ -51,9 +59,9 @@ class StarterDeckTest extends IntegrationTest {
                 + "where dc.deck_id = ? and c.kind = ?", Integer.class, deckId, kind);
     }
 
-    private String ranks(UUID deckId) {
-        return String.join(",", jdbc.queryForList("select distinct c.rank::text from deck_cards dc join cards c on c.id = dc.card_id "
-                + "where dc.deck_id = ? and c.kind = 'CREATURE' order by 1", String.class, deckId));
+    private int rankCount(UUID deckId, String condition) {
+        return jdbc.queryForObject("select count(*) from deck_cards dc join cards c on c.id = dc.card_id "
+                + "where dc.deck_id = ? and c.kind = 'CREATURE' and " + condition, Integer.class, deckId);
     }
 
     @Test
@@ -75,25 +83,50 @@ class StarterDeckTest extends IntegrationTest {
             UUID active = jdbc.queryForObject("select snapshot_id from active_snapshots where faction = ?", UUID.class, d.getFaction());
             assertEquals(active, d.getSnapshotId());
             boolean res = d.getFaction().equals("RESISTENZA_UMANA");
-            assertEquals(res ? 20 : 24, kindCount(d.getId(), "CREATURE"), "the fewest creatures the faction's rules allow");
-            assertEquals(res ? 6 : 4, kindCount(d.getId(), "SPELL"), "spells and equipment alternate");
-            assertEquals(res ? 6 : 4, kindCount(d.getId(), "EQUIPMENT"));
-            assertEquals(res ? "2,3,4,5,6" : "2,3,4,5,6,7", ranks(d.getId()), "the lowest creatures first, no Ace");
+            int creatures = kindCount(d.getId(), "CREATURE");
+            assertTrue(creatures >= (res ? 20 : 24) && creatures <= (res ? 23 : 27), "within the faction's deck rules: " + creatures);
+            assertEquals(1, rankCount(d.getId(), "c.rank = 1"), "one Ace");
+            int faces = rankCount(d.getId(), "c.rank between 11 and 13");
+            assertTrue(faces == 3 || faces == 4, "three or four face cards: " + faces);
+            int maxSuit = jdbc.queryForObject("select coalesce(max(n), 0) from (select count(*) n from deck_cards dc join cards c on c.id = dc.card_id "
+                    + "where dc.deck_id = ? and c.kind = 'CREATURE' group by c.suit) s", Integer.class, d.getId());
+            assertTrue(maxSuit <= creatures * 400 / 1000, "no suit above 40% of the creatures: " + maxSuit + " of " + creatures);
         }
         assertEquals("Iniziale Resistenza", mine.stream().filter(d -> d.getFaction().equals("RESISTENZA_UMANA"))
                 .findFirst().orElseThrow().getName());
     }
 
     @Test
-    void everyPlayerGetsTheSameStarterDecks() {
+    void theDeckDependsOnThePlayerAndNeverChangesForThem() {
         bootstrap.bootstrap(BaseSet.SETS_DIR);
         UUID a = register("primo");
         UUID b = register("secondo");
         String sql = "select string_agg(c.card_code, ',' order by c.card_code) from deck_cards dc join cards c on c.id = dc.card_id "
                 + "join decks d on d.id = dc.deck_id where d.owner_id = ? and d.faction = ?";
-        for (String faction : List.of("RESISTENZA_UMANA", "POTENZE_ARTIFICIALI")) {
-            assertEquals(jdbc.queryForObject(sql, String.class, a, faction), jdbc.queryForObject(sql, String.class, b, faction));
+        assertNotEquals(jdbc.queryForObject(sql, String.class, a, "RESISTENZA_UMANA"), jdbc.queryForObject(sql, String.class, b, "RESISTENZA_UMANA"),
+                "two players draw different decks");
+
+        // the same seed draws the same deck, and every draw of many players keeps the shape
+        for (Faction faction : Faction.values()) {
+            List<Card> pool = cards.findAll().stream().filter(c -> c.getFaction().equals(faction.name())).toList();
+            UUID someone = UUID.randomUUID();
+            assertEquals(codes(StarterDeckService.choose(faction, pool, StarterDeckService.seed(someone, faction))),
+                    codes(StarterDeckService.choose(faction, new ArrayList<>(pool).reversed(), StarterDeckService.seed(someone, faction))),
+                    "the draw does not depend on the order of the pool");
+            for (int i = 0; i < 500; i++) {
+                List<Card> deck = StarterDeckService.choose(faction, pool, StarterDeckService.seed(UUID.randomUUID(), faction));
+                assertNotNull(deck);
+                assertEquals(32, deck.size());
+                assertEquals(32, deck.stream().map(Card::getDeckSlot).distinct().count(), "one card per slot");
+                long creatures = deck.stream().filter(c -> c.getKind() == CardKind.CREATURE).count();
+                assertTrue(creatures >= DeckValidator.minCreatures(faction) && creatures <= DeckValidator.minCreatures(faction) + 3);
+                assertEquals(1, deck.stream().filter(c -> c.getRank() != null && c.getRank() == 1).count());
+            }
         }
+    }
+
+    private static List<String> codes(List<Card> deck) {
+        return deck.stream().map(Card::getCardCode).sorted().toList();
     }
 
     @Test

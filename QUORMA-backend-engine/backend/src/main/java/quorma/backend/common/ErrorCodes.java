@@ -113,6 +113,8 @@ public final class ErrorCodes {
     public static final String TRADE_INVALID_ROLE = "trade.invalid_role";
     public static final String TRADE_NOT_FRIENDS = "trade.not_friends";
     public static final String TRADE_CARD_IN_DEFENSE_DECK = "trade.card_in_defense_deck";
+    /** A card of a starter deck (origin STARTER) never leaves its first owner. */
+    public static final String TRADE_CARD_STARTER = "trade.card_starter";
     public static final String TRADE_LIMIT = "trade.limit";
     public static final String TRADE_NOT_FOUND = "trade.not_found";
     public static final String TRADE_NOT_PENDING = "trade.not_pending";
