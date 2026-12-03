@@ -3,10 +3,10 @@
    La busta si misura sulla scena (container query), così su desktop la pagina non scorre a nessuna altezza.
    --tinta e --tinta-chiara: il colore della fazione della busta scelta. */
 
-.buste-corpo { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(300px, 440px) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: var(--space-8); align-items: center; }
+.buste-corpo { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(300px, 440px) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: var(--space-8); align-items: center; overflow: clip; }
 
 /* ---------- Colonna di sinistra ---------- */
-.buste-lato { display: flex; flex-direction: column; align-items: center; gap: 20px; min-width: 0; padding-top: 56px; text-align: center; }
+.buste-lato { z-index: 2; /* niente position: il tasto indietro resta ancorato alla pagina; z-index vale lo stesso negli elementi di una griglia */ display: flex; flex-direction: column; align-items: center; gap: 20px; min-width: 0; padding-top: 56px; text-align: center; }
 
 /* ritorno alla Collezione, in alto a sinistra come il titolo delle altre pagine */
 .buste-indietro { position: absolute; z-index: 2; top: 28px; left: 30px; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px 0 10px; cursor: pointer;
@@ -34,6 +34,9 @@
 .buste-freccia:first-child:hover { transform: translateX(-3px); }
 .buste-freccia:last-child:hover { transform: translateX(3px); }
 .buste-freccia:focus-visible { outline: 2px solid var(--petrol-300); outline-offset: 2px; }
+/* alla prima e all'ultima busta: la freccia resta al suo posto ma spenta */
+.buste-freccia:disabled { opacity: .25; cursor: default; }
+.buste-freccia:disabled:hover { color: var(--steel-300); transform: none; }
 
 /* stato: quante buste di questo tipo aspettano */
 .buste-stato { display: flex; flex-direction: column; align-items: center; gap: 6px; }
@@ -61,11 +64,16 @@
 
 /* ---------- Scena: carosello, la busta scelta al centro e le altre ai lati ----------
    Tutte le buste stanno nella stessa cella e si spostano con transform: data-d è la distanza dalla scelta
-   (-2 … 2; "lontano" = fuori scena, pronta a rientrare). Le laterali sono più piccole e in ombra, e si premono. */
-.buste-scena { position: relative; height: 100%; min-height: 0; min-width: 0; overflow: hidden; container-type: size; display: grid; place-items: center; }
-.buste-slot { --busta-h: min(80cqh, 100cqw * .36 * 7 / 5, 660px); --dente: 7px; --sigillo: 20px; --scorri: .75s cubic-bezier(.33, 1, .68, 1);
+   (-2 … 2; "lontano" = fuori scena, pronta a rientrare). Le laterali sono più piccole e in ombra; nessuna si preme.
+   La scena non taglia: le laterali di sinistra passano sotto la colonna di controllo e vengono tagliate solo ai bordi
+   della pagina (overflow: clip su .buste-corpo). z-index: 0 chiude i livelli delle buste dentro la scena,
+   così la colonna (z-index 2) sta sempre sopra. */
+.buste-scena { position: relative; z-index: 0; pointer-events: none; height: 100%; min-height: 0; min-width: 0; overflow: visible; container-type: size; display: grid; place-items: center; }
+/* larghezza della busta: il 36% della scena lascia posto alle laterali intere; quando la scena è stretta
+   (finestre desktop piccole) sale fino al 62%, al massimo 340px, e le laterali spuntano solo da dietro */
+.buste-slot { --busta-w: max(100cqw * .36, min(100cqw * .62, 340px)); --busta-h: min(80cqh, var(--busta-w) * 7 / 5, 660px); --dente: 7px; --sigillo: 20px; --scorri: .75s cubic-bezier(.33, 1, .68, 1);
   grid-area: 1 / 1; position: relative; z-index: 1; will-change: transform; transition: transform var(--scorri), opacity .5s ease; }
-.buste-slot[data-d="0"] { z-index: 5; transform: rotate(2deg); }
+.buste-slot[data-d="0"] { z-index: 5; transform: rotate(2deg); pointer-events: auto; /* solo per il riflesso al passaggio */ }
 .buste-slot[data-d="1"] { z-index: 4; transform: translateX(70%) scale(.76) rotate(6deg); }
 .buste-slot[data-d="-1"] { z-index: 4; transform: translateX(-70%) scale(.76) rotate(-6deg); }
 .buste-slot[data-d="2"] { z-index: 3; transform: translateX(118%) scale(.58) rotate(10deg); }
@@ -73,14 +81,11 @@
 .buste-slot[data-d="lontano"] { opacity: 0; pointer-events: none; transform: translateX(150%) scale(.45); }
 .buste-slot[data-d="-lontano"] { opacity: 0; pointer-events: none; transform: translateX(-150%) scale(.45); }
 
-/* le laterali: in ombra, si schiariscono al passaggio; niente scritte né pila, solo copertina e logo.
+/* le laterali: in ombra; niente scritte né pila, solo copertina e logo.
    Tutto sfuma con lo stesso passo dello scorrimento, così la busta si accende mentre arriva al centro. */
 .buste-slot__busta { display: block; transition: filter var(--scorri); }
 .buste-slot:not([data-d="0"]) .buste-slot__busta { filter: brightness(.46) saturate(.7); }
 .buste-slot[data-d="2"] .buste-slot__busta, .buste-slot[data-d="-2"] .buste-slot__busta { filter: brightness(.28) saturate(.6); }
-.buste-slot:has(.buste-slot__vai:hover) .buste-slot__busta { filter: brightness(.72) saturate(.9); transition-duration: .25s; }
-.buste-slot__vai { position: absolute; z-index: 6; inset: 0; padding: 0; cursor: pointer; background: transparent; }
-.buste-slot__vai:focus-visible { outline: 2px solid var(--petrol-300); outline-offset: 6px; }
 .buste-slot .shop-busta__info, .buste-slot .shop-busta__strato, .buste-slot .shop-busta__conta { transition: opacity var(--scorri); }
 .buste-slot:not([data-d="0"]) :is(.shop-busta__info, .shop-busta__strato, .shop-busta__conta) { opacity: 0; }
 
@@ -109,13 +114,13 @@
 
 /* ---------- Telefono: una colonna, la busta fra lo stato e l'azione ---------- */
 @media (max-width: 767px) {
-  .buste-corpo { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+  .buste-corpo { display: flex; flex-direction: column; align-items: center; gap: 18px; overflow: visible; }
   .buste-lato { display: contents; }
   .buste-indietro { position: static; align-self: flex-start; order: 0; }
   .buste-stemma { order: 1; width: 76px; height: 76px; }
   .buste-giro { order: 2; }
   .buste-stato { order: 3; }
-  .buste-scena { order: 4; container-type: normal; width: 100%; height: auto; padding: 18px 0 8px; }
+  .buste-scena { order: 4; container-type: normal; width: 100%; height: auto; padding: 18px 0 8px; overflow: hidden; }
   .buste-azioni { order: 5; margin-top: 0; }
   .buste-descrizione { order: 6; margin-top: 0; }
   .buste-nome { font-size: 28px; }

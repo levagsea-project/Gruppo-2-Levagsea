@@ -290,7 +290,6 @@ export const en: Record<string, string> = {
   'Le carte sono già nella tua collezione: si rivelano una alla volta, premendole per girarle, oppure tutte insieme.': 'The cards are already in your collection: reveal them one at a time, pressing to flip them, or all together.',
   'carosello': 'carousel',
   'Pacchetti da aprire': 'Packs to open',
-  'Passa a {0}, {1}': 'Switch to {0}, {1}',
   'Gioca': 'Play',
   'Copia…': 'Copying…',
   'Duplica': 'Duplicate',
