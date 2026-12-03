@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "seed": 2,
+  "ruleset_version": "1.0-alpha",
+  "players": {
+    "A": {
+      "faction": "RESISTENZA_UMANA",
+      "deck": [
+        {
+          "id": "RU-FRA-5",
+          "kind": "CREATURE",
+          "rank": 5,
+          "suit": "FRATTURA",
+          "subfaction": "ADATTATI",
+          "atk": 13000,
+          "def": 9000,
+          "abilities": [
+            {
+              "expansions": [
+                {
+                  "trigger_id": "T6",
+                  "effect_id": "E1",
+                  "effect_params": {
+                    "mode": "flat",
+                    "amount": 1000
+                  },
+                  "target_id": "S7",
+                  "duration": "D_FinoAllaFineDelTurno",
+                  "class": "T"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "RU-SPI-5",
+          "kind": "CREATURE",
+          "rank": 5,
+          "suit": "SPIRA",
+          "subfaction": "ADATTATI",
+          "atk": 1000,
+          "def": 9000,
+          "abilities": []
+        }
+      ]
+    },
+    "B": {
+      "faction": "POTENZE_ARTIFICIALI",
+      "deck": [
+        {
+          "id": "PA-VES-9",
+          "kind": "CREATURE",
+          "rank": 9,
+          "suit": "VESTIGIO",
+          "subfaction": "SEKTAC",
+          "atk": 0,
+          "def": 1500,
+          "abilities": []
+        },
+        {
+          "id": "PA-VIN-9",
+          "kind": "CREATURE",
+          "rank": 9,
+          "suit": "VINCOLO",
+          "subfaction": "SEKTAC",
+          "atk": 0,
+          "def": 2000,
+          "abilities": []
+        }
+      ]
+    }
+  }
+}

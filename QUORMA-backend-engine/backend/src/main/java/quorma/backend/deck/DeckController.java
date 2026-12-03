@@ -85,7 +85,7 @@ public class DeckController {
     }
 
     @GetMapping("/play-status")
-    @Operation(summary = "Can I play?", description = "A player needs a legal (not outdated) defense deck for both factions to start or accept a challenge or matchmaking. Lists the factions whose defense deck is outdated or missing, and every outdated deck. Ask for it when the home page opens: the state can change during a session.")
+    @Operation(summary = "Can I play?", description = "A player needs a legal (not outdated, with all its cards) defense deck for both factions to start or accept a challenge or matchmaking. Lists the factions whose defense deck is outdated or missing, every outdated deck and every incomplete deck (`incompleteDecks`: cards traded away). Ask for it when the home page opens: the state can change during a session.")
     public DeckEligibility.PlayStatus playStatus(@AuthenticationPrincipal Jwt jwt) {
         return eligibility.status(userId(jwt));
     }

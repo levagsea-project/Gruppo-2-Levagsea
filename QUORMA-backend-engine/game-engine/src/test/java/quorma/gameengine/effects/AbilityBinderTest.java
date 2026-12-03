@@ -146,7 +146,9 @@ class AbilityBinderTest {
         assertTrue(refused(card(ref("K_SCUDO", "x", "25"))).contains("param 'x' must be an integer"));
         assertTrue(refused(card(ref("K_SCUDO", "x", 25, "kind", "half"))).contains("must be one of [pct, flat]"));
         assertTrue(refused(card(ref("K_TRABOCCANTE", "multiplier", 1500))).contains("unknown param 'multiplier'"),
-                "only declared params and the numbers of the balance entry may be written on the card");
+                "only declared params and the numbers the balance entry lists in tier_scaled or per_card may be written");
+        assertTrue(refused(card(ref("K_LETALE", "spill_def_permille", 300))).contains("unknown param 'spill_def_permille'"),
+                "a number of the balance entry that is not per card is the same on every card");
         assertTrue(refused(card(ref("K_INSAZIABILE", "permille", "lots"))).contains("must be an integer"));
     }
 
@@ -251,11 +253,6 @@ class AbilityBinderTest {
                 Map.of("mode", new Value.StrV("pct_base_atk"), "permille", new Value.IntV(100)),
                 "S1", Map.of(), "D_Permanente", List.of(), ResClass.T);
         assertTrue(refusedKeyword(otherTrigger).contains("trigger T14 is not implemented"));
-
-        ExpansionDef otherMode = new ExpansionDef("T0", Map.of(), "E28",
-                Map.of("mode", new Value.StrV("permille"), "permille", new Value.IntV(800)),
-                "S1", Map.of(), "D_Permanente", List.of(), ResClass.C);
-        assertTrue(refusedKeyword(otherMode).contains("effect E28 with mode permille is not implemented"));
 
         ExpansionDef badOnce = new ExpansionDef("T19", Map.of(), "E1",
                 Map.of("mode", new Value.StrV("pct_base_atk"), "permille", new Value.IntV(100)),

@@ -37,8 +37,10 @@ Dark fantasy post-apocalittico, tecnologia divenuta potere, rovine di civiltà, 
 
 ## QUORMA / l’ordine imposto dalle AI
 
-QUORMA è il nome dell’assetto di potere instaurato dalle AI dopo la ribellione, e identifica l’ambientazione in cui si svolge il conflitto. Si proclama un sistema di governo perfetto, ma si incrina nelle rivalità delle potenze artificiali. È un elemento di lore, non una scelta definitiva del titolo commerciale del gioco.
+QUORMA è il nome dell’assetto di potere instaurato dalle AI dopo la ribellione, e identifica l’ambientazione in cui si svolge il conflitto. Si proclama un sistema di governo perfetto, ma si incrina nelle rivalità delle potenze artificiali. %%È un elemento di lore, non una scelta definitiva del titolo commerciale del gioco.%%
 
+%%
 ## Il gioco nel brief ITS
 
 Gioco di carte collezionabili esclusivamente digitale: carte con attributi di combattimento, fazione, sottofazione e seme; raccolta tramite pacchetti, costruzione dei mazzi, scambi e scontri simulati automaticamente. Il ruleset del team specifica le meccaniche di combattimento e le relazioni fra sottofazioni. Il presente dossier ne spiega il significato narrativo; i valori di bilanciamento saranno verificati con i test.
+%%

@@ -223,8 +223,8 @@
         "ability_id": { "$ref": "#/$defs/ability_id" },
         "effect_id": { "$ref": "#/$defs/effect_id" },
         "kind": {
-          "description": "atk_bonus: value more ATK (a suit synergy). damage_reduction_pct: value % less damage (Scudo). damage_reduction_flat: value less damage per blow (flat Scudo). pierce_pct: ignores value % of the target's reductions (Perforante). spill_multiplier: hand multiplier x value / 1000 (Traboccante). spill_def_permille: spill treats the target's DEF before the blow as value / 1000 of itself. atk_malus: value less ATK (a static malus). atk_set: the ATK is set to value, the printed ATK (E4). damage_prevented: value damage was prevented (E23, E29). lethal: the blow destroys whatever the target's DEF (Letale).",
-          "enum": ["atk_bonus", "damage_reduction_pct", "damage_reduction_flat", "pierce_pct", "spill_multiplier", "spill_def_permille",
+          "description": "atk_bonus: value more ATK (a suit synergy). damage_reduction_pct: value % less damage (Scudo). damage_reduction_permille: value / 1000 less damage (Muro). damage_reduction_flat: value less damage per blow (flat Scudo). pierce_pct: ignores value % of the target's reductions (Perforante). spill_multiplier: hand multiplier x value / 1000 (Traboccante). spill_def_permille: spill treats the target's DEF before the blow as value / 1000 of itself. atk_malus: value less ATK (a static malus). atk_set: the ATK is set to value, the printed ATK (E4). damage_prevented: value damage was prevented (E23, E29). lethal: the blow destroys whatever the target's DEF (Letale).",
+          "enum": ["atk_bonus", "damage_reduction_pct", "damage_reduction_permille", "damage_reduction_flat", "pierce_pct", "spill_multiplier", "spill_def_permille",
                    "atk_malus", "atk_set", "damage_prevented", "lethal"]
         },
         "value": { "type": "integer", "minimum": 0 }
@@ -265,7 +265,8 @@
         { "$ref": "#/$defs/ev_cards_milled" },
         { "$ref": "#/$defs/ev_card_moved" },
         { "$ref": "#/$defs/ev_creature_returned" },
-        { "$ref": "#/$defs/ev_refill_prevented" }
+        { "$ref": "#/$defs/ev_refill_prevented" },
+        { "$ref": "#/$defs/ev_def_bonus_lost" }
       ]
     },
     "ev_attack_resolved": {
@@ -307,7 +308,7 @@
       }
     },
     "ev_attack_redirected": {
-      "description": "Declare: an effect aimed an attack at another creature. The redirected attack resolves in the cycle of the original attack (ruleset 9.4).",
+      "description": "Declare: an effect aimed an attack at another creature. The redirected attack resolves in the cycle of the original attack (ruleset 9.8).",
       "type": "object",
       "additionalProperties": false,
       "required": ["type", "attacker", "from", "to", "ability_id"],
@@ -385,7 +386,7 @@
       }
     },
     "ev_effect_fizzled": {
-      "description": "The top of the stack did nothing: its target was destroyed, a redirect found no creature, or no legal target was left (decision 2026-11-14-stack-resolves-when-quiet).",
+      "description": "The top of the stack did nothing: its target was destroyed, a redirect found no creature, or no legal target was left (ruleset 12.4).",
       "type": "object",
       "additionalProperties": false,
       "required": ["type", "source", "ability_id", "effect_id", "reason"],
@@ -430,7 +431,7 @@
       }
     },
     "ev_deck_reshuffled": {
-      "description": "Setup only: the set-aside cards went back into the deck, which was shuffled again (ruleset 5.4 and 12.2).",
+      "description": "Setup only: the set-aside cards went back into the deck, which was shuffled again (ruleset 5.4; order: game-engine/AGENTS.md, determinism checklist).",
       "type": "object",
       "additionalProperties": false,
       "required": ["type", "side", "cards_returned", "draw_order"],
@@ -485,7 +486,7 @@
       }
     },
     "ev_lane_left_empty": {
-      "description": "The deck was empty: the lane stays empty (ruleset 10.8).",
+      "description": "The deck was empty: the lane stays empty (ruleset 10.7).",
       "type": "object",
       "additionalProperties": false,
       "required": ["type", "side", "lane"],
@@ -533,7 +534,7 @@
       }
     },
     "ev_refill_prevented": {
-      "description": "A replacement effect (E47) left a lane empty in Refill; card_id is the card whose effect it is.",
+      "description": "A replacement effect (E47) kept a lane empty when a creature would have been placed there (Refill, an E35 draw, an E36 return); card_id is the card whose effect it is.",
       "type": "object",
       "additionalProperties": false,
       "required": ["type", "side", "lane", "card_id"],
@@ -542,6 +543,19 @@
         "side": { "$ref": "#/$defs/side" },
         "lane": { "$ref": "#/$defs/lane" },
         "card_id": { "$ref": "#/$defs/card_id" }
+      }
+    },
+    "ev_def_bonus_lost": {
+      "description": "A creature lost DEF bonuses with no effect resolving (ruleset 4.2.6): cause expired (their duration ended; no ability_id) or confine (a Confine reached it; ability_id is the Confine ability, and the bonuses are gone for good). changes holds the one def change, with no floor: at 0 or less a creature_destroyed or creature_saved follows.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "creature", "cause", "changes"],
+      "properties": {
+        "type": { "const": "def_bonus_lost" },
+        "creature": { "$ref": "#/$defs/creature_ref" },
+        "cause": { "enum": ["expired", "confine"] },
+        "ability_id": { "$ref": "#/$defs/ability_id" },
+        "changes": { "type": "array", "minItems": 1, "maxItems": 1, "items": { "$ref": "#/$defs/stat_change" } }
       }
     },
 
@@ -568,6 +582,17 @@
           "required": ["A", "B"],
           "properties": { "A": { "$ref": "#/$defs/player_totals" }, "B": { "$ref": "#/$defs/player_totals" } }
         },
+        "turns_total": {
+          "description": "Turns played (result.turns_played), once per match: the base of the share of active turns of every synergy tier. Present together with synergies; logs of earlier engines have neither.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        },
+        "synergies": {
+          "description": "One entry per side and per suit synergy tier of the rule pack (data/synergies.json), side A first, then B, tier ids in alphabetical order. turns_active: turns in which the side had the tier active at Evaluate (ruleset 7.4), at most turns_total. decisive_turns: active turns in which the tier changed the outcome of at least one blow (a kill, a survival or the spill), at most turns_active; see docs/DECISIONS.md 2026-11-24-synergy-telemetry-engine.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/synergy_totals" }
+        },
         "cards": {
           "description": "One entry per card in the decks, player A first, each in header deck order.",
           "type": "array",
@@ -584,6 +609,17 @@
         "spill_damage": { "type": "integer", "minimum": 0 },
         "kills": { "type": "integer", "minimum": 0 },
         "creatures_lost": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "synergy_totals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["side", "synergy_id", "turns_active", "decisive_turns"],
+      "properties": {
+        "side": { "$ref": "#/$defs/side" },
+        "synergy_id": { "type": "string", "pattern": "^(VINCOLO|FRATTURA|SPIRA|VESTIGIO)_[345]$" },
+        "turns_active": { "type": "integer", "minimum": 0, "maximum": 50 },
+        "decisive_turns": { "type": "integer", "minimum": 0, "maximum": 50 }
       }
     },
     "card_totals": {

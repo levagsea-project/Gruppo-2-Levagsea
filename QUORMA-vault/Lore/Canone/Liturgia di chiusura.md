@@ -1,7 +1,6 @@
 ---
 can: CAN-058
 categoria: Pratica
-definizione: "Preghiera recitata da SEKTAC prima di sigillare un nodo; esistente in più versioni contraddittorie."
 fonte: "[[SEK-40 «Liturgia»]]"
 stato: Proposta
 can_assorbiti:
@@ -12,6 +11,8 @@ tags:
 ---
 
 # Liturgia di chiusura
+
+Preghiera recitata da SEKTAC prima di sigillare un nodo; esistente in più versioni contraddittorie.
 
 ## Glossario
 

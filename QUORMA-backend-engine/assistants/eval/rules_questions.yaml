@@ -1,0 +1,113 @@
+# Retrieval eval for l'Arbitro on the rules pack (python -m lorekeeper rules-eval). No model involved.
+#
+# A question passes when one of its top-k results (default 4) matches any expectation:
+#   text: a regex (case-insensitive) on a ruleset rule's text: matched by content, not by number, so a rewrite that
+#         renumbers the sections keeps the eval valid, and one that changes the rule makes it fail for review
+#   id:   a document id that comes from the data and does not move (K_SCUDO, EVO_CRESCITA, VINCOLO_3, valori:mani)
+#   kind: any document of that kind (regola, parola_chiave, evoluzione, sinergia, valori)
+#   card: the card the question names must be recognised (a part of its name)
+#   silence: true when nothing should be found
+questions:
+  # precedence and golden rules
+  - q: "Se una carta dice il contrario del regolamento, cosa vale?"
+    text: "vale il testo della carta"
+  - q: "In che ordine si applicano i modificatori?"
+    text: "prima si applicano quelli additivi"
+  - q: "I giocatori prendono decisioni durante la partita?"
+    text: "non prendono decisioni"
+  - q: "Come si vince una partita?"
+    text: "Vinci se porti la vita|perde la partita"
+  # deck
+  - q: "Quante carte deve avere un mazzo?"
+    text: "esattamente 32 carte"
+  - q: "Quante copie di una magia posso mettere nel mazzo?"
+    text: "una copia di ogni magia"
+  - q: "Quante creature servono in un mazzo della Resistenza Umana?"
+    text: "Fazione Principale"
+  - q: "Posso avere due creature dello stesso rango e seme?"
+    text: "al massimo una creatura per ogni combinazione"
+  # creatures
+  - q: "Cosa succede quando la difesa di una creatura arriva a zero?"
+    text: "la creatura è distrutta"
+  - q: "La cura può superare la DEF base?"
+    text: "cura aumenta la DEF .* mai oltre la sua DEF base"
+  - q: "Cosa sono i Tier delle carte?"
+    text: "Tier \\(livello di rarità\\)"
+  # stack
+  - q: "In che ordine si risolvono gli effetti nella pila?"
+    text: "LIFO"
+  - q: "Se due effetti si innescano insieme, quale va prima?"
+    text: "ordine di corsia"
+  # setup and turn
+  - q: "Quanti punti vita ha un giocatore all'inizio?"
+    text: "inizia con"
+  - q: "Quali sono le fasi del turno?"
+    text: "Valutazione \\(7\\)"
+  # evaluation
+  - q: "L'asso conta come alto o basso nelle scale?"
+    text: "Asso conta come carta alta o bassa"
+  - q: "Cosa succede se ho meno di 5 creature per la mano?"
+    text: "meno di 5 creature"
+  - q: "Qual è la classifica delle mani di poker?"
+    text: "classifica delle mani di poker"
+  - q: "Come si rompe il pareggio tra due mani dello stesso tipo?"
+    text: "kicker"
+  - q: "Quanti attaccanti ha una coppia?"
+    text: "Attaccanti \\| Moltiplicatore"
+  - q: "Quanto vale il moltiplicatore della scala reale?"
+    text: "Attaccanti \\| Moltiplicatore"
+    id: ["valori:mani"]
+  - q: "Cos'è il Quattro dello stesso seme?"
+    text: "Quattro dello stesso seme"
+  - q: "Quali carte attaccano in un 4 dello stesso seme?"
+    text: "Attaccanti \\| Moltiplicatore"
+  - q: "Quante creature attaccano con 2 coppie?"
+    text: "Attaccanti \\| Moltiplicatore"
+  # declare and combat
+  - q: "Chi attacca una creatura se la corsia opposta è vuota?"
+    text: "corsia opposta è vuota"
+  - q: "Come funziona il Ciclo 1?"
+    text: "Ciclo 1\\. Ogni attaccante"
+  - q: "In che ordine attaccano le creature nel Ciclo 2?"
+    text: "Ciclo 2\\. Poi attacca"
+  - q: "Come si calcola lo spill?"
+    text: "danno da spill si calcola"
+  - q: "Cosa succede se due creature si uccidono a vicenda?"
+    text: "uccidono a vicenda"
+  - q: "Quanto vale il vantaggio di sottofazione?"
+    id: ["valori:vantaggio"]
+    text: "forte contro il difensore"
+  - q: "Contro chi è forte SEKTAC?"
+    text: "Forte Contro"
+  # refill and end
+  - q: "Cosa succede quando peschi una magia durante il rifornimento?"
+    text: "magia ha effetto subito|magia pescata ha effetto subito"
+  - q: "Cosa succede quando il mazzo è vuoto?"
+    text: "mazzo è vuoto"
+  - q: "Cosa succede alla fine del turno 50?"
+    text: "turno 50"
+  # suit synergies
+  - q: "Cosa succede con tre creature Vincolo?"
+    id: ["VINCOLO_3"]
+  - q: "Cosa fa la sinergia Vestigio 5?"
+    id: ["VESTIGIO_5"]
+  - q: "Le sinergie dei semi sono cumulative?"
+    text: "sono cumulative"
+  # keywords, evolutions, cards
+  - q: "Cosa fa Scudo?"
+    id: ["K_SCUDO"]
+  - q: "Cosa fa la parola chiave Letale?"
+    id: ["K_LETALE"]
+  - q: "Cosa fa l'Evoluzione Crescita?"
+    id: ["EVO_CRESCITA"]
+  - q: "Quando si innesca un'Evoluzione?"
+    text: "Evoluzione viene innescata"
+  - q: "Cosa fa ARACNO?"
+    card: "ARACNO"
+  - q: "Cosa fa La pietra che resta?"
+    card: "La pietra che resta"
+  - q: "Che abilità ha Berenice?"
+    card: "Berenice"
+  # nothing to find
+  - q: "Come funzionano i draghi volanti?"
+    silence: true

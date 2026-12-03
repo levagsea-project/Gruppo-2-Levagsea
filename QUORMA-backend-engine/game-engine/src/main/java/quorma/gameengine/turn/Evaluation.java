@@ -6,7 +6,7 @@ import quorma.gameengine.model.Side;
 
 /**
  * The Evaluate phase result: each player's hand and spill multiplier, and the suit synergy tiers each has active,
- * fixed for the whole turn (ruleset 7.9, 7.10).
+ * fixed for the whole turn (ruleset 7.3.2, 7.4).
  */
 public record Evaluation(HandResult a, HandResult b, int multiplierA, int multiplierB, Synergies synergies) {
 

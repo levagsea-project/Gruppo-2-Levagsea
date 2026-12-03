@@ -14,7 +14,7 @@ import quorma.gameengine.model.Side;
 /**
  * The stack of triggered effects.
  *
- * <p>The caller pushes the effects triggered together, already in ruleset 4.3 order, then calls
+ * <p>The caller pushes the effects triggered together, already in ruleset 12.3 order, then calls
  * {@link #resolveAll()}. Effects resolve last in, first out; one triggered while another resolves goes on top
  * and resolves next. Every push, resolution and fizzle is appended to the log. The stack only decides the order:
  * what an effect does, and whether it may fire, is up to its {@link Hooks}.</p>

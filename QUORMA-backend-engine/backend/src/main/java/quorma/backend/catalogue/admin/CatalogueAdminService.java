@@ -45,7 +45,7 @@ public class CatalogueAdminService {
     }
 
     public record PackTypeView(String code, String set, long price, Map<String, Integer> slots, int supportSlots,
-                               boolean featured) {
+                               boolean featured, boolean onSale) {
     }
 
     private final CardRepository cards;
@@ -196,7 +196,9 @@ public class CatalogueAdminService {
     }
 
     /**
-     * Creates or updates a pack type: {@code {set, price, slots: {TIER_1..TIER_4: n}, support_slots, featured}}. The set
+     * Creates or updates a pack type: {@code {set, price, slots: {TIER_1..TIER_4: n}, support_slots, featured, on_sale?}}.
+     * {@code on_sale} closes this type alone (false) or opens it again (true); left out, a new type is on sale and an
+     * existing one keeps its value. The set
      * of a type that exists cannot change (create a new type instead). Whether the pool of the set can fill the slots
      * is checked by the engine at every publish, and the shop refuses to sell a pack it cannot fill.
      */
@@ -212,7 +214,8 @@ public class CatalogueAdminService {
 
         StoredPackType type = packTypes.findById(code).orElse(null);
         if (type == null) {
-            type = new StoredPackType(code, set.getId(), spec.price(), t1, t2, t3, t4, (short) spec.support(), spec.featured());
+            type = new StoredPackType(code, set.getId(), spec.price(), t1, t2, t3, t4, (short) spec.support(), spec.featured(),
+                    spec.onSale() == null || spec.onSale());
         } else {
             if (!type.getSetId().equals(set.getId())) {
                 throw new CatalogueException(HttpStatus.CONFLICT, ErrorCodes.CATALOGUE_PACK_TYPE_CONFLICT,
@@ -225,6 +228,9 @@ public class CatalogueAdminService {
             type.setSlotsTier4(t4);
             type.setSupportSlots((short) spec.support());
             type.setFeatured(spec.featured());
+            if (spec.onSale() != null) {
+                type.setOnSale(spec.onSale());
+            }
         }
         return view(packTypes.save(type), set.getCode());
     }
@@ -261,7 +267,7 @@ public class CatalogueAdminService {
         slots.put("TIER_2", (int) t.getSlotsTier2());
         slots.put("TIER_3", (int) t.getSlotsTier3());
         slots.put("TIER_4", (int) t.getSlotsTier4());
-        return new PackTypeView(t.getCode(), setCode, t.getPrice(), slots, t.getSupportSlots(), t.isFeatured());
+        return new PackTypeView(t.getCode(), setCode, t.getPrice(), slots, t.getSupportSlots(), t.isFeatured(), t.isOnSale());
     }
 
     private static String string(JsonNode node, String field) {

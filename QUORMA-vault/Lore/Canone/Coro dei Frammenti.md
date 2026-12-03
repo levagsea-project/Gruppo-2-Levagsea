@@ -1,7 +1,6 @@
 ---
 can: CAN-091
 categoria: Entità
-definizione: "Fenomeno MEROZYN: frammenti che non tornano al nodo e parlano all'unisono, ma non con il Telaio."
 fonte: "[[MER-4B-N12-113-41 «Profezia»]]"
 stato: Proposta
 can_assorbiti:
@@ -11,6 +10,8 @@ tags:
 ---
 
 # Coro dei Frammenti
+
+Fenomeno MEROZYN: frammenti che non tornano al nodo e parlano all'unisono, ma non con il Telaio.
 
 ## Glossario
 

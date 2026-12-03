@@ -11,7 +11,7 @@ import java.util.Optional;
  * @param target       the enemy creature it aims at. Empty when the opponent has nothing to target: such an
  *                     attack does not happen.
  * @param redirectedFrom the target the attack had when it was declared, if an effect redirected it (E24); the attack
- *                     then keeps the cycle of that original target (ruleset 9.4)
+ *                     then keeps the cycle of that original target (ruleset 9.8)
  */
 public record Attack(Side attacker, int attackerLane, Optional<Target> target, Optional<Target> redirectedFrom) {
 
@@ -31,7 +31,7 @@ public record Attack(Side attacker, int attackerLane, Optional<Target> target, O
 
     /**
      * True if the attack aimed at the creature in the opposite lane when it was declared: it is resolved in Cycle 1
-     * (ruleset 9.2). A redirected attack keeps the cycle of the attack it was (ruleset 9.4).
+     * (ruleset 9.4). A redirected attack keeps the cycle of the attack it was (ruleset 9.8).
      */
     public boolean inCycle1() {
         Optional<Target> original = redirectedFrom.isPresent() ? redirectedFrom : target;

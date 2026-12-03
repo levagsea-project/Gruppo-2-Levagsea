@@ -1,7 +1,6 @@
 ---
 can: CAN-035
 categoria: Entità
-definizione: "Frammento del nodo che rifiuta il ricongiungimento vicino al relè 4; non è ancora tornato."
 fonte: "[[MER-4B-N12-113-37 «Nodo Ponte»]]"
 stato: Proposta
 can_assorbiti:
@@ -11,6 +10,8 @@ tags:
 ---
 
 # Frammento 7
+
+Frammento del nodo che rifiuta il ricongiungimento vicino al relè 4; non è ancora tornato.
 
 ## Glossario
 

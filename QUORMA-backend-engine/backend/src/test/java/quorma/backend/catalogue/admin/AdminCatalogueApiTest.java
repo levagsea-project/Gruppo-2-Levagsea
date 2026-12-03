@@ -55,8 +55,8 @@ class AdminCatalogueApiTest extends IntegrationTest {
 
     @BeforeEach
     void tokens() {
-        admin = jwt.issue(users.save(new User("admin1", "admin1@quorma.local", "x", Role.ADMIN, 0)));
-        player = jwt.issue(users.save(new User("giocatore", "g@quorma.local", "x", Role.PLAYER, 0)));
+        admin = jwt.issue(users.save(new User("admin1", "admin1@quorma.local", "x", Role.ADMIN, 0, "admin1", "avatar-01")));
+        player = jwt.issue(users.save(new User("giocatore", "g@quorma.local", "x", Role.PLAYER, 0, "giocatore", "avatar-01")));
     }
 
     private Reply call(String method, String path, String token, String body) throws Exception {
@@ -84,8 +84,16 @@ class AdminCatalogueApiTest extends IntegrationTest {
 
     @Test
     void onlyAnAdminMayCallIt() throws Exception {
-        assertEquals(401, call("GET", "/admin/catalogue/draft", null, null).status());
-        assertEquals(403, call("GET", "/admin/catalogue/draft", player, null).status());
+        Reply anonymous = call("GET", "/admin/catalogue/draft", null, null);
+        assertEquals(401, anonymous.status());
+        assertEquals("auth.unauthorized", anonymous.body().get("code").asString());
+        Reply badToken = call("GET", "/admin/catalogue/draft", "not-a-token", null);
+        assertEquals(401, badToken.status());
+        assertEquals("auth.unauthorized", badToken.body().get("code").asString());
+        Reply asPlayer = call("GET", "/admin/catalogue/draft", player, null);
+        assertEquals(403, asPlayer.status());
+        assertEquals("auth.forbidden", asPlayer.body().get("code").asString());
+        assertEquals("auth.forbidden", asPlayer.body().get("detail").asString());
         assertEquals(403, call("GET", "/admin/catalogue/export", player, null).status());
         assertEquals(404, asAdmin("GET", "/admin/catalogue/draft", null).status());
     }
@@ -277,7 +285,7 @@ class AdminCatalogueApiTest extends IntegrationTest {
 
         // a type that was sold keeps its set and cannot be deleted
         asAdmin("PUT", "/admin/catalogue/sets/BASE", "{}");
-        jdbc.update("insert into users (username, email, password_hash, credits) values ('buyer', 'b@quorma.local', 'x', 1000)");
+        jdbc.update("insert into users (username, email, password_hash, credits, display_name, avatar) values ('buyer', 'b@quorma.local', 'x', 1000, 'buyer', 'avatar-01')");
         jdbc.update("insert into pack_openings (user_id, idempotency_key, pack_type, set_id, faction, snapshot_id, price, credits_after) "
                 + "select u.id, gen_random_uuid(), 'standard', t.set_id, 'RESISTENZA_UMANA', (select snapshot_id from active_snapshots where faction = 'RESISTENZA_UMANA'), 250, 750 "
                 + "from users u, pack_types t where u.username = 'buyer' and t.code = 'standard'");

@@ -355,7 +355,7 @@
         "T",
         "I"
       ],
-      "description": "Aggiunge params.amount alla DEF attuale del bersaglio. Non è una cura: non aumenta la DEF massima. Come effetto continuo (classe C) vale solo su un equipaggiamento (target S27, vedi IC015): si applica una volta sola quando l'equipaggiamento viene assegnato.",
+      "description": "Aggiunge params.amount alla DEF attuale del bersaglio. Non è una cura: non aumenta la DEF massima. Come effetto continuo (classe C) vale solo su un equipaggiamento (target S27, vedi IC015): si applica una volta sola quando l'equipaggiamento viene assegnato. Quando un bonus con una durata finisce, o un effetto lo toglie (E59, E61), la DEF scende della stessa quantità senza fermarsi a 1: a 0 o meno la creatura è distrutta (regolamento 4.2.6).",
       "params": {
         "mode": {
           "type": "enum",
@@ -836,7 +836,7 @@
         "C",
         "R"
       ],
-      "description": "Per la determinazione della mano di poker, il bersaglio conta come rango params.rank in aggiunta al suo rango reale. Valori ammessi: 'A', 'K', 'Q', 'J', '10', '9', '8', '7', '6', '5', '4', '3', '2'. Al massimo una sostituzione E30 per mano e per giocatore: il motore prova la mano senza sostituzioni e con ciascuna singola sostituzione e tiene la migliore (a parita' la prima in ordine di corsia). E54 e E55 non contano in questo limite.",
+      "description": "Per la determinazione della mano di poker, il bersaglio conta come rango params.rank in aggiunta al suo rango reale. Valori ammessi: 'A', 'K', 'Q', 'J', '10', '9', '8', '7', '6', '5', '4', '3', '2'. Al massimo una sostituzione E30 per mano e per giocatore: il motore prova la mano senza sostituzioni e con ciascuna singola sostituzione e tiene la migliore (a parita' la prima in ordine di corsia): la sostituzione e' facoltativa, si usa solo se da' una mano migliore, e una condizione C9 si legge sulla mano che risulta. E54 e E55 non contano in questo limite.",
       "params": {
         "rank": {
           "type": "enum",
@@ -868,7 +868,7 @@
         "C",
         "R"
       ],
-      "description": "Sostituisce il rango del bersaglio con params.rank per la determinazione della mano. Diverso da E30: sostituisce, non aggiunge.",
+      "description": "Sostituisce il rango del bersaglio con params.rank per la determinazione della mano. Diverso da E30: sostituisce, non aggiunge. Facoltativo come E30: si usa solo se da' una mano migliore, e una condizione C9 si legge sulla mano che risulta.",
       "params": {
         "rank": {
           "type": "enum",
@@ -902,7 +902,17 @@
         "I",
         "T"
       ],
-      "description": "Pesca la carta in cima al mazzo. Se è una magia o un equipaggiamento, risolvila immediatamente prima di continuare.",
+      "description": "Pesca la carta in cima al mazzo. Una creatura va nella corsia vuota più bassa in cui si può piazzare; se non ce n'è, params.creature_without_lane dice dove va. Una magia si risolve subito; un equipaggiamento aspetta la prossima creatura pescata.",
+      "params": {
+        "creature_without_lane": {
+          "type": "enum",
+          "values": [
+            "bottom"
+          ],
+          "default": "bottom",
+          "description": "Dove va una creatura pescata senza una corsia vuota in cui piazzarla: 'bottom', in fondo al mazzo."
+        }
+      },
       "target_kind": [
         "player"
       ],
@@ -973,7 +983,7 @@
         "R",
         "T"
       ],
-      "description": "Impedisci il rifornimento della corsia params.lane o del giocatore params.player. Se params.lane è assente, vale per tutte le corsie vuote.",
+      "description": "Impedisce i piazzamenti nella corsia params.lane o nelle corsie vuote del giocatore params.player: Rifornimento, corsie riempite di nuovo nello stesso Rifornimento, creature pescate da E35, creature tornate in gioco con E36. Se params.lane è assente, vale per tutte le corsie vuote. Dura quanto la sua durata (con D_FinoAllaFineDelTurno, fino alla Fine del turno in cui si risolve).",
       "params": {
         "lane": {
           "type": "enum",
@@ -1156,7 +1166,7 @@
       ],
       "duration_mode": "instant_only",
       "params": {},
-      "description": "Rimuove dal bersaglio i modificatori positivi di ATK e DEF attuali e le keyword concesse da effetti. Non tocca i valori stampati."
+      "description": "Rimuove dal bersaglio i modificatori positivi di ATK e DEF attuali e le keyword ed Evoluzioni concesse da effetti; la DEF data da un equipaggiamento resta. Non tocca i valori stampati. Se la DEF scende a 0 o meno la creatura è distrutta (regolamento 4.2.6)."
     },
     "E60": {
       "name": "Isola dalle adiacenze",
@@ -1180,7 +1190,7 @@
       ],
       "duration_mode": "sustained_only",
       "params": {},
-      "description": "I modificatori positivi di ATK e DEF attuali non si applicano al bersaglio (simmetrico di E52, che protegge dalle riduzioni)."
+      "description": "I modificatori positivi di ATK e DEF non si applicano al bersaglio (simmetrico di E52, che protegge dalle riduzioni). I bonus di DEF che il bersaglio ha quando l'effetto comincia a raggiungerlo, anche quello di un equipaggiamento, sono tolti per sempre e non tornano quando l'effetto finisce; a DEF 0 o meno la creatura è distrutta (regolamento 4.2.6)."
     },
     "E63": {
       "name": "Escludi dalla mano",
@@ -1214,7 +1224,7 @@
           "type": "duration_id"
         }
       },
-      "description": "Registra sulla corsia bersaglio un effetto in sospeso: la prossima creatura piazzata in quella corsia (Rifornimento o E36) riceve params.effect_id con params.effect_params e params.duration, come un equipaggiamento in sospeso (regolamento 3.4.3). L'effetto in sospeso resta anche se la sorgente lascia il gioco; si consuma alla prima creatura piazzata. Non cambia bersagli gia' dichiarati, quindi e' compatibile con IC011."
+      "description": "Registra sulla corsia bersaglio un effetto in sospeso: la prossima creatura piazzata in quella corsia (Rifornimento o E36) riceve params.effect_id con params.effect_params e params.duration, come un equipaggiamento in sospeso (regolamento 4.4.3). L'effetto in sospeso resta anche se la sorgente lascia il gioco; si consuma alla prima creatura piazzata. Non cambia bersagli gia' dichiarati, quindi e' compatibile con IC011."
     }
   },
   "triggers": {
@@ -1297,7 +1307,7 @@
       "name": "Quando uccide una creatura",
       "class": "T",
       "uses_stack": true,
-      "description": "Quando la creatura distrugge un'altra creatura tramite danno da combattimento o effetto.",
+      "description": "Quando un colpo in combattimento della creatura distrugge una creatura avversaria. Una distruzione da effetto, anche di un effetto della creatura, o un'alleata distrutta da un colpo non sono uccisioni (regolamento 9.9).",
       "provides": [
         "killer",
         "killed",
@@ -1482,7 +1492,7 @@
       "name": "Quando una creatura sta per essere piazzata in una corsia",
       "class": "R",
       "uses_stack": false,
-      "description": "Sostituzione: una creatura sta per essere piazzata in una corsia durante setup o rifornimento. Non usa la pila.",
+      "description": "Sostituzione: una creatura sta per essere piazzata in una corsia (setup, Rifornimento, pescata da un effetto, ritorno in gioco da un effetto). Non usa la pila.",
       "provides": [
         "triggerer"
       ]
@@ -1531,7 +1541,7 @@
       "name": "Fase di Valutazione (mano di poker)",
       "class": "R",
       "uses_stack": false,
-      "description": "Modifica il modo in cui la mano di poker viene determinata. Sostituzione, non usa la pila.",
+      "description": "Modifica il modo in cui la mano di poker viene determinata. Sostituzione, non usa la pila. Se è l'effetto di una magia che sceglie una creatura, la scelta si fa quando la magia si risolve e non cambia alle Valutazioni successive (regolamento 4.3.4).",
       "provides": []
     },
     "T6": {
@@ -1619,7 +1629,7 @@
     },
     "S9": {
       "name": "Tutte le tue creature",
-      "description": "Tutte le creature controllate dal giocatore che possiede l'effetto.",
+      "description": "Tutte le creature controllate dal giocatore che possiede l'effetto. Per un effetto duraturo di una magia, le creature del gruppo quando la magia si risolve: una creatura che entra in gioco dopo non è raggiunta (regolamento 4.3.4).",
       "kind": [
         "creature"
       ],
@@ -1631,7 +1641,7 @@
     },
     "S10": {
       "name": "Tutte le creature avversarie",
-      "description": "Tutte le creature controllate dall'avversario.",
+      "description": "Tutte le creature controllate dall'avversario. Per un effetto duraturo di una magia, le creature del gruppo quando la magia si risolve: una creatura che entra in gioco dopo non è raggiunta (regolamento 4.3.4).",
       "kind": [
         "creature"
       ],
@@ -1689,7 +1699,7 @@
     },
     "S11": {
       "name": "Tutte le creature",
-      "description": "Tutte le creature in gioco, di entrambi i giocatori. Per l'ordine di risoluzione: corsia crescente, poi Potenze Artificiali prima di Resistenza Umana.",
+      "description": "Tutte le creature in gioco, di entrambi i giocatori. Per l'ordine di risoluzione: corsia crescente, poi Potenze Artificiali prima di Resistenza Umana. Per un effetto duraturo di una magia, le creature del gruppo quando la magia si risolve: una creatura che entra in gioco dopo non è raggiunta (regolamento 4.3.4).",
       "kind": [
         "creature"
       ],
@@ -1723,7 +1733,7 @@
     },
     "S20": {
       "name": "Creature accoppiate",
-      "description": "Le creature che formano la combinazione di mano (coppia, doppia coppia, tris, poker, full, ecc.). Per un effetto sostenuto di classe C l'insieme si ricalcola a ogni Valutazione: le creature che formano la combinazione della mano di quel turno; senza combinazione l'insieme e' vuoto.",
+      "description": "Le creature che formano la combinazione di mano (coppia, doppia coppia, tris, poker, full, ecc.). Per un effetto sostenuto di classe C l'insieme si ricalcola a ogni Valutazione: le creature che formano la combinazione della mano di quel turno; senza combinazione l'insieme e' vuoto. Vale anche per un effetto di una magia: a differenza di S9, S10 e S11 l'insieme non si fissa quando la magia si risolve.",
       "kind": [
         "creature"
       ],
@@ -1895,7 +1905,7 @@
       }
     },
     "S45": {
-      "name": "Creature avversarie nella corsia della sorgente e in quelle adiacenti",
+      "name": "Creature avversarie nelle corsie adiacenti a quella della sorgente",
       "kind": [
         "creature"
       ],
@@ -1903,7 +1913,7 @@
         "C"
       ],
       "requires_context": null,
-      "description": "Le creature avversarie nella corsia opposta alla sorgente e nelle due corsie adiacenti."
+      "description": "Le creature avversarie nelle due corsie adiacenti a quella della sorgente (la corsia opposta alla sorgente non e' inclusa)."
     },
     "S47": {
       "name": "Creatura di rango piu' alto tra le prime carte del mazzo [COUNT]",

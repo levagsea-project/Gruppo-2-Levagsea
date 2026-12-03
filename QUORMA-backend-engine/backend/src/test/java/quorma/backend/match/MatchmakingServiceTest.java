@@ -46,7 +46,7 @@ class MatchmakingServiceTest {
             new DeckChoice("RESISTENZA_UMANA", UUID.randomUUID()), new DeckChoice("POTENZE_ARTIFICIALI", UUID.randomUUID())));
 
     private static DeckEligibility.PlayStatus status(boolean canPlay) {
-        return new DeckEligibility.PlayStatus(canPlay, List.of(), List.of(), List.of());
+        return new DeckEligibility.PlayStatus(canPlay, List.of(), List.of(), List.of(), List.of());
     }
 
     @BeforeEach

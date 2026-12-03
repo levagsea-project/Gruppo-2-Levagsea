@@ -1,7 +1,6 @@
 ---
 can: CAN-047
 categoria: Seme
-definizione: "Seme di connessione, interdipendenza, ordine. Resistenza: alleanze e solidarietà. AI: coordinamento, gerarchie e controllo."
 fonte: "Lore v2.0"
 stato: Approvata
 tags:
@@ -14,11 +13,14 @@ tags:
 
 # VINCOLO
 
+Seme di connessione, interdipendenza, ordine. Resistenza: alleanze e solidarietà. AI: coordinamento, gerarchie e controllo.
+
 Connessione, interdipendenza, ordine: ciò che unisce e mantiene legami.
 
 - **Resistenza:** alleanze e solidarietà
 - **AI:** coordinamento, gerarchie e controllo
 
+%%
 ## Come si lega alle carte
 
 Ogni carta può essere associata a questo seme. Il seme **NON** identifica una sottofazione esclusiva: descrive un principio, mentre la sottofazione identifica una tradizione, un'origine o una specializzazione narrativa.
@@ -32,3 +34,4 @@ Connessioni che si sostengono: i bonus premiano vicinanza, adiacenza e collabora
 ---
 
 *Fonte: LEVAGSEA_Lore_v2.0 — Semi universali*
+%%

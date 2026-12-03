@@ -24,7 +24,7 @@ import quorma.gameengine.testkit.Boards;
 import quorma.gameengine.testkit.TurnResolvers;
 
 /**
- * Cycle 1 (ruleset 9.2, 9.5 to 9.7): attacks on the opposite lane, all at the same time. Damage and spill come
+ * Cycle 1 (ruleset 9.2, 9.4, 9.6, 9.7): attacks on the opposite lane, all at the same time. Damage and spill come
  * from the state at the start of the cycle. Each {@code AttackResolved} is followed by a {@code CreatureDestroyed}
  * when the attack killed. All expected values are worked out by hand.
  *

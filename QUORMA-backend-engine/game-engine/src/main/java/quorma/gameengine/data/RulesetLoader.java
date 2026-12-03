@@ -73,7 +73,7 @@ public final class RulesetLoader {
 
     /**
      * SHA-256 of the canonical JSON of an object whose keys are the {@link #HASHED_FILES} names, in that order, and
-     * whose values are the parsed files. The MatchLog records it; a replay must match it (ruleset 12.6).
+     * whose values are the parsed files. The MatchLog records it; a replay must match it (docs/rules/VERSIONING.md section 5).
      */
     private static String rulesetHash(Source source) {
         Map<String, Object> pack = new LinkedHashMap<>();
@@ -197,7 +197,7 @@ public final class RulesetLoader {
             }
         }
         ResClass cls = resClass(requireString(m, "class", path), path + ".class");
-        // Spells and equipment have no trigger (2026-11-17-class-i-no-trigger): only a class I expansion may omit it.
+        // Spells and equipment have no trigger (2026-11-17-spells-equipment): only a class I expansion may omit it.
         String triggerId = cls == ResClass.I && (m.get("trigger_id") == null || m.get("trigger_id") instanceof Value.NullV)
                 ? null : requireString(m, "trigger_id", path);
         return new ExpansionDef(

@@ -23,7 +23,7 @@ import quorma.gameengine.testkit.Boards;
 import quorma.gameengine.testkit.TurnResolvers;
 
 /**
- * Cycle 2 (ruleset 9.3): the attackers that did not attack in Cycle 1 attack one at a time,
+ * Cycle 2 (ruleset 9.5): the attackers that did not attack in Cycle 1 attack one at a time,
  * in the order of the list (attacker lane order, players interleaved, as {@code declare} returns it). Each attack
  * applies at once. If the target is destroyed, or the attacker was destroyed before its turn, there is no attack.
  * Spill is always normal. All expected values are worked out by hand.

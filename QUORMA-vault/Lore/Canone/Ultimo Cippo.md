@@ -1,7 +1,6 @@
 ---
 can: CAN-112
 categoria: Luogo
-definizione: "Pietra con la Prima Incisione che segna il limite estremo del territorio Segnaterra; non si varca."
 fonte: "[[Sentinella dell'Ultimo Cippo]]"
 stato: Proposta
 can_assorbiti:
@@ -11,6 +10,8 @@ tags:
 ---
 
 # Ultimo Cippo
+
+Pietra con la Prima Incisione che segna il limite estremo del territorio Segnaterra; non si varca.
 
 ## Glossario
 

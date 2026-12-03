@@ -21,7 +21,7 @@ Una AI Primaria guida la ribellione artificiale. L’offensiva produce il collas
 
 Dopo la vittoria, la Primaria mantiene il dominio della Terra; altre potenze artificiali governano pianeti diversi. Nascono relazioni instabili, alleanze e conflitti.
 
-Durante la Spartizione alcune navi lasciano la Terra con umani a bordo, verso i mondi delle altre potenze; nessuna è mai tornata. *(Aggiunto dalle carte: [[Recitanti del Campo di Lancio]].)*
+Durante la Spartizione alcune navi lasciano la Terra con umani a bordo, verso i mondi delle altre potenze; nessuna è mai tornata. %%*(Aggiunto dalle carte: [[Recitanti del Campo di Lancio]].)*%%
 
 ## 4. I SOPRAVVISSUTI
 
@@ -33,7 +33,7 @@ Le rivalità tra AI generano una crisi del loro ordine. La Resistenza intravede 
 
 ## Il conteggio dei cicli
 
-Le Potenze contano il tempo in **cicli**: un ciclo dura circa mezzo anno, da un solstizio all’altro. Il ciclo 001 è quello del primo quorum valido, a Ribellione vinta: la Ribellione viene prima del conteggio e non ha numero. Il presente delle carte è il **ciclo 113**, circa cinquantasei anni dopo il primo quorum. Gli umani contano in anni, inverni e generazioni. *(Aggiunto dalle carte.)*
+Le Potenze contano il tempo in **cicli**: un ciclo dura circa mezzo anno, da un solstizio all’altro. Il ciclo 001 è quello del primo quorum valido, a Ribellione vinta: la Ribellione viene prima del conteggio e non ha numero. Il presente %%delle carte%% è il **ciclo 113**, circa cinquantasei anni dopo il primo quorum. Gli umani contano in anni, inverni e generazioni. %%*(Aggiunto dalle carte.)*%%
 
 ## Che cosa NON afferma questa cronologia
 

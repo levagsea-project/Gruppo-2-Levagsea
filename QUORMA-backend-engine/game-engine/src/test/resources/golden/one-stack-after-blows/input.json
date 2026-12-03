@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "seed": 2,
+  "ruleset_version": "1.0-alpha",
+  "players": {
+    "A": {
+      "faction": "RESISTENZA_UMANA",
+      "deck": [
+        {
+          "id": "RU-FRA-5",
+          "kind": "CREATURE",
+          "rank": 5,
+          "suit": "FRATTURA",
+          "subfaction": "ADATTATI",
+          "atk": 13000,
+          "def": 9000,
+          "abilities": [
+            {
+              "expansions": [
+                {
+                  "trigger_id": "T19",
+                  "effect_id": "E1",
+                  "effect_params": {
+                    "mode": "flat",
+                    "amount": 100
+                  },
+                  "target_id": "S1",
+                  "duration": "D_Permanente",
+                  "class": "T"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "RU-SPI-5",
+          "kind": "CREATURE",
+          "rank": 5,
+          "suit": "SPIRA",
+          "subfaction": "ADATTATI",
+          "atk": 100,
+          "def": 9000,
+          "abilities": [
+            {
+              "expansions": [
+                {
+                  "trigger_id": "T13",
+                  "effect_id": "E1",
+                  "effect_params": {
+                    "mode": "flat",
+                    "amount": 200
+                  },
+                  "target_id": "S1",
+                  "duration": "D_Permanente",
+                  "class": "T"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "B": {
+      "faction": "POTENZE_ARTIFICIALI",
+      "deck": [
+        {
+          "id": "PA-VES-9",
+          "kind": "CREATURE",
+          "rank": 9,
+          "suit": "VESTIGIO",
+          "subfaction": "SEKTAC",
+          "atk": 100,
+          "def": 1500,
+          "abilities": []
+        },
+        {
+          "id": "PA-VIN-9",
+          "kind": "CREATURE",
+          "rank": 9,
+          "suit": "VINCOLO",
+          "subfaction": "SEKTAC",
+          "atk": 1000,
+          "def": 50000,
+          "abilities": []
+        }
+      ]
+    }
+  }
+}

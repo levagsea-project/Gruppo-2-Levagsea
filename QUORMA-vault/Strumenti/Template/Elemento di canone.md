@@ -1,7 +1,6 @@
 ---
 can: CAN-
 categoria: Pratica
-definizione: ""
 fonte: "[[]]"
 stato: Proposta
 aliases: []
@@ -10,3 +9,5 @@ tags:
 ---
 
 # {{title}}
+
+Definizione in una o due frasi: chi o che cosa è, che cosa fa.
