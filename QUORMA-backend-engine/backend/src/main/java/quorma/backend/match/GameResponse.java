@@ -16,6 +16,7 @@ public record GameResponse(
         @Schema(description = "A_WIN, B_WIN or DRAW") MatchOutcome outcome,
         @Schema(description = "SHA-256 of the match log, as the engine wrote it") String resultHash,
         Instant playedAt,
+        @Schema(description = "The name my deck had when the series started; absent when it is not known") String myDeckName,
         @Schema(description = "The match log, turn by turn (engine schema match-log). Only in the response that ran the "
                 + "series; later it is rebuilt by the replay endpoint") JsonNode log) {
 }
