@@ -77,6 +77,35 @@ public interface UserRepository extends JpaRepository<User, UUID> {
             + " order by random() limit :max", nativeQuery = true)
     List<UUID> findRecentPlayers(@Param("me") UUID me, @Param("since") Instant since, @Param("max") int max);
 
+    /**
+     * The pool for ranked matchmaking: the same random players as {@link #findRecentPlayers}, the closest rating to
+     * mine first.
+     */
+    @Query(value = "select c.id from (select id, rating from users where role = 'PLAYER' and disabled_at is null"
+            + " and id <> :me and last_login_at >= :since order by random() limit :max) c"
+            + " order by abs(c.rating - (select rating from users where id = :me))", nativeQuery = true)
+    List<UUID> findRankedOpponents(@Param("me") UUID me, @Param("since") Instant since, @Param("max") int max);
+
+    /** The rating is not mapped on {@link User}: only these queries read and write it. */
+    @Query(value = "select rating from users where id = :id", nativeQuery = true)
+    int findRating(@Param("id") UUID id);
+
+    /**
+     * The rating, with the row locked until the transaction ends. {@code FOR NO KEY UPDATE}, not {@code FOR UPDATE}:
+     * the series rows just inserted hold a key share lock on both players, and two series sharing a player would
+     * deadlock on the stronger lock.
+     */
+    @Query(value = "select rating from users where id = :id for no key update", nativeQuery = true)
+    int lockRating(@Param("id") UUID id);
+
+    /**
+     * A plain UPDATE for the same reason as {@link #updateProfile}: it must not bump {@code users.version}. It does not
+     * clear the persistence context, which holds the series being rated.
+     */
+    @Modifying(flushAutomatically = true)
+    @Query(value = "update users set rating = rating + :change where id = :id", nativeQuery = true)
+    void addRating(@Param("id") UUID id, @Param("change") int change);
+
     /** SELECT ... FOR UPDATE: blocks other transactions on this row until the caller's transaction ends. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select u from User u where u.id = :id")

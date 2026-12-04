@@ -38,3 +38,13 @@ Still not done: the new email is not verified (no mail service), and password re
 
 `/admin/catalogue` can do everything (a draft, its preview and publish, batch import and export, drift, direct edits of texts, set status and membership, and pack types, with their names by language). The web team's backoffice (`/backoffice` in `Quorma/`) covers the catalogue and the simulation; the problem codes of a draft report have labels, and a pack type's name is data (`pack_type_texts`). Still missing in that tool: the `onSale` switch of a pack type and the names of pack types, and screens for the rest of `/admin` (accounts, credits, audit, statistics, news, contact), which the web team may leave out for lack of time. A shop page that stays open keeps listing a type closed after it loaded until it is reloaded (the purchase is refused with `pack.not_on_sale`, nothing is lost: the web team may reload the list on that error). Only one draft can be open at a time, so two admins cannot work in parallel.
 
+
+### `2026-12-03-web-ranked`: The web app has no ranked mode yet
+
+**Frontend change needed** (`Quorma/`, not ours to edit): a ranked entry that calls `POST /ranked` (request and response of `/matchmaking`), shows the rating from `GET /ranked/me` and the `ratingChange` of a series (present only when `kind` is `RANKED`, also in the history and in the unread results of the defender). A series `kind` can now be `RANKED`: code that treats every kind other than `CHALLENGE` as matchmaking must be checked. No new error codes.
+
+Not done: leaderboard, rating in the public profile, seasons.
+
+### `2026-12-03-ranked-schema`: Recreate local databases for ranked
+
+`V1` (`users.rating`) and `V6` (`RANKED` kind, `match_series.rating_change_a`/`_b`) were edited in place (`2026-11-06-flyway-migrations`): a database created before fails the Flyway checksum and must be recreated: with Docker Compose, `docker compose down`, then `docker volume rm <project>_quorma_postgres_data` (**deletes all local data**; the exact name is in `docker volume ls`), then `make up` (without make: `ENGINE_VERSION=<pom version> docker compose up --build`).
