@@ -30,7 +30,7 @@ const POLL_MS = 10_000 // il backend non manda notifiche: stanze e sfide si rile
 const STATUS: Record<Challenge['status'], string> = txAll({
   PENDING: 'In attesa', ACCEPTED: 'Giocata', DECLINED: 'Rifiutata', CANCELLED: 'Ritirata', EXPIRED: 'Scaduta',
 })
-const STALE_DECKS = new Set(['deck.outdated', 'deck.defense_required', 'deck.not_found'])
+const STALE_DECKS = new Set(['deck.outdated', 'deck.incomplete', 'deck.defense_required', 'deck.not_found'])
 
 const Flag = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -85,7 +85,7 @@ export default function ChallengesPage({ decks, playStatus, onNavigate, onOpenMa
     return () => window.clearInterval(timer)
   }, [demo, load])
 
-  const usable = (f: FactionId) => decks.filter((d) => d.faction === f && !d.outdated)
+  const usable = (f: FactionId) => decks.filter((d) => d.faction === f && !d.outdated && d.cards >= d.maxCards)
   const deckFor = (f: FactionId) => {
     const own = usable(f)
     return own.find((d) => d.id === chosen[f]) ?? own.find((d) => d.defense) ?? own[0] ?? null

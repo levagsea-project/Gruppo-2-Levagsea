@@ -1,12 +1,12 @@
 import { useNavigate } from 'react-router'
-import { currentPlayer } from '../../data/player'
+import { useCurrentPlayer } from '../../data/player'
 import { clearSession } from '../../lib/auth'
 import ProfileCard from './ProfileCard'
 import { tx } from '../../lib/i18n'
 
 // Scheda a sinistra della panoramica: "Modifica profilo" e, sotto, Esci (come nella pagina Altro del telefono).
 export default function PlayerPanel({ onEdit }: { onEdit: () => void }) {
-  const player = currentPlayer()
+  const player = useCurrentPlayer()
   const navigate = useNavigate()
 
   // Esci: cancella l'accesso e torna alla landing. Dal profilo non c'è un editor aperto, quindi nulla da confermare.

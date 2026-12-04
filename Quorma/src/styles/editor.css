@@ -59,7 +59,7 @@
 
 /* Carta della collezione: libera (+), nel mazzo (spunta, accesa) o bloccata (spenta, con il motivo) */
 .e-carta { position: relative; display: flex; flex-direction: column; gap: 6px; width: 100%; padding: 0; border: 0; background: none; color: inherit; text-align: center; cursor: pointer; font: inherit; }
-/* e-faccia = la carta disegnata: con cornice (creature, card-frame.css) o mini (magie ed equipaggiamenti) */
+/* e-faccia = la carta disegnata con la sua cornice (card-frame.css): del Tier per le creature, del tipo per magie ed equipaggiamenti */
 .e-carta .e-faccia { width: 100%; aspect-ratio: 2 / 3; transition: transform .15s ease, filter .15s ease; }
 .e-carta:hover .e-faccia { transform: translateY(-2px); }
 .e-carta:focus-visible { outline: 2px solid var(--petrol-300); outline-offset: 4px; }
@@ -67,8 +67,6 @@
 .e-carta--bloccata .e-faccia { filter: grayscale(1) brightness(.45); }
 .e-carta--bloccata:hover .e-faccia { transform: none; }
 .e-carta--dentro .e-faccia { filter: drop-shadow(0 4px 12px rgba(74,166,173,.7)); }
-.e-arte { align-items: center; justify-content: center; gap: 2px; background: radial-gradient(circle at 50% 45%, #16353B, #0A1418 75%); }
-.e-arte__rango { font-family: var(--font-display); font-size: 34px; line-height: 1; font-weight: 700; color: var(--petrol-300); }
 /* il segno +/✓ sta nell'angolo della finestra dell'illustrazione, non sopra rango e seme della cornice
    (cqw = larghezza della carta; la finestra inizia al 9,1% dell'altezza = 13,65% della larghezza) */
 .e-carta { container: e-carta / inline-size; }
@@ -107,8 +105,6 @@
 .e-zoom::backdrop { background: rgba(5,10,13,.84); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
 /* la carta prende tutto lo spazio che resta sopra alle informazioni, senza superare 380px */
 .e-zoom__carta { width: min(82vw, calc((100dvh - 220px) * 2 / 3), 380px); filter: drop-shadow(0 18px 40px rgba(0,0,0,.6)); }
-.e-zoom__mini { width: 100%; aspect-ratio: 2 / 3; }
-.e-zoom__mini .e-arte__rango { font-size: 96px; }
 .e-zoom__info { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; max-width: 380px; text-align: center; }
 .e-zoom__info h2 { margin: 0; font-family: var(--font-display); font-size: 20px; line-height: 1.2; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #EEF4F5; text-wrap: balance; }
 .e-zoom__tipo { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--petrol-300); }
@@ -204,7 +200,6 @@
   .editor-barra__azioni .q-btn { flex: 1; display: flex; }
   .editor-pannello { display: flex; flex-direction: column; gap: 20px; }
   .editor-griglia { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 10px; }
-  .e-arte__rango { font-size: 28px; }
   .editor-mazzo > .q-tela__in { padding: 14px; }
   .editor-pezzo { min-height: 44px; }
 

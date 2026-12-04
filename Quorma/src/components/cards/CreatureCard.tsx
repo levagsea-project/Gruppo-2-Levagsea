@@ -1,6 +1,6 @@
 import { Fragment } from 'react'
 import { cardArt, creatureFrame, TIER_NAMES } from '../../data/cardArt'
-import { abilityFront, frontParts } from '../../lib/abilities'
+import { abilityFront, frontParts } from '../../lib/cardAbilities'
 import { SUIT_NAMES, creatureTier, rankLabel } from '../../lib/cards'
 import type { GameCard } from '../../types/deck'
 import AbilityButton from './AbilityButton'

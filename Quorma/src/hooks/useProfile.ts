@@ -4,19 +4,20 @@ import { ApiError, GENERIC } from '../lib/api'
 import { isDemoSession } from '../lib/auth'
 import { loadGameDetail, loadHistory, toSeriesList } from '../lib/matches'
 import type { SeriesResponse } from '../lib/series'
-import { computeOverview } from '../lib/stats'
+import { computeOverview, getMyStats, overviewFromStats, type StatsResponse } from '../lib/stats'
 import { useLang } from '../lib/i18n'
 
 export type ProfileState = 'loading' | 'ready' | 'error'
 
-// Storico e statistiche del giocatore: lo storico arriva dal backend (GET /matches) a ogni apertura del profilo,
-// le statistiche si ricalcolano da lì. loadDetail chiede al replay il dettaglio di una partita che il browser
-// non conosce ancora: arrivato, si aggiornano anche le statistiche sulle mani.
+// Storico e statistiche del giocatore, a ogni apertura del profilo: lo storico da GET /matches, le statistiche da
+// GET /me/stats (su tutte le serie). Se le statistiche non arrivano si calcolano dallo storico; in quel caso
+// loadDetail (il dettaglio di una partita dal replay) aggiorna anche le mani.
 export function useProfile() {
   const [list, setList] = useState<SeriesResponse[]>([])
   const [state, setState] = useState<ProfileState>('loading')
   const [error, setError] = useState('')
   const [complete, setComplete] = useState(true)
+  const [stats, setStats] = useState<StatsResponse | null>(null) // null = dallo storico
   const [attempt, setAttempt] = useState(0) // incrementarlo rilegge lo storico
   const [version, setVersion] = useState(0) // incrementato quando il browser impara il dettaglio di una partita
 
@@ -27,6 +28,9 @@ export function useProfile() {
     }
     let current = true
     setState('loading')
+    getMyStats()
+      .then((s) => current && setStats(s))
+      .catch(() => current && setStats(null)) // restano quelle calcolate dallo storico
     loadHistory()
       .then((h) => {
         if (!current) return
@@ -47,7 +51,7 @@ export function useProfile() {
   const lang = useLang() // le serie hanno testi già tradotti (modalità)
   // version tra le dipendenze: dopo un loadDetail le serie si rileggono con il nuovo dettaglio
   const series = useMemo(() => toSeriesList(list), [list, version, lang])
-  const overview = useMemo(() => computeOverview(series), [series])
+  const overview = useMemo(() => (stats ? overviewFromStats(stats) : computeOverview(series)), [stats, series])
 
   const reload = useCallback(() => setAttempt((n) => n + 1), [])
   const loadDetail = useCallback(async (s: Series, g: Game) => {

@@ -47,7 +47,7 @@ public class SecurityConfig {
                         .requestMatchers("/decks/**").hasRole("PLAYER")
                         .requestMatchers("/packs/**", "/collection/**", "/wallet/**", "/me/**", "/users/**", "/avatars/**").hasRole("PLAYER")
                         .requestMatchers("/friends/**", "/blocks/**", "/trades/**").hasRole("PLAYER")
-                        .requestMatchers("/challenges/**", "/rooms/**", "/matchmaking/**", "/matches/**").hasRole("PLAYER")
+                        .requestMatchers("/challenges/**", "/rooms/**", "/matchmaking/**", "/ranked/**", "/matches/**").hasRole("PLAYER")
                         .requestMatchers("/v1/**", "/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(o -> o

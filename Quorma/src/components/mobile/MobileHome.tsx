@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 import { factions } from '../../data/factions'
 import type { Page } from '../../data/navItems'
-import { currentPlayer } from '../../data/player'
+import { useCurrentPlayer } from '../../data/player'
 import type { LoadState } from '../../hooks/useDecks'
 import type { PlayNotice } from '../../hooks/usePlayStatus'
 import type { Deck } from '../../types/deck'
@@ -41,7 +41,7 @@ const ACTION_LABEL: Record<NonNullable<PlayNotice['action']>, string> = txAll({ 
 // Home su telefono: riprendi a giocare, partite, scorciatoie.
 export default function MobileHome({ lastDeck, decksState, onRetry, notice, onNoticeAction, onNavigate, latestSeries, onOpenMatches }: Props) {
   const action = notice.action
-  const player = currentPlayer()
+  const player = useCurrentPlayer()
   const faction = lastDeck ? factions[lastDeck.faction] : factions.artificiali
   const ready = decksState === 'ready'
 

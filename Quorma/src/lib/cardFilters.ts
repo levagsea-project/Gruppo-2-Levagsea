@@ -1,5 +1,5 @@
 // Ricerca e ordinamento delle carte, uguali in Collezione ed editor.
-import type { AbilityText } from './abilities'
+import type { AbilityText } from './cardAbilities'
 import type { GameCard } from '../types/deck'
 import { tx, txAll, locale } from './i18n'
 

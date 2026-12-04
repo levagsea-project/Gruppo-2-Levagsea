@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from 're
 import { buildBattle, type BattleGame } from '../../lib/battle'
 import { NO_NAMES, loadBattleNames } from '../../lib/battleNames'
 import { getReplay, type SeriesResponse } from '../../lib/series'
-import { battleRate } from '../../lib/settings'
+import { battleRate, loadSettings, saveBattleSpeed } from '../../lib/settings'
 import BattleBoard, { Story } from './BattleBoard'
 import BattleResult from './BattleResult'
 import '../../styles/battle.css'
@@ -18,18 +18,14 @@ type Props = {
 type Phase = 'partita' | 'intermezzo' | 'esito'
 
 const SPEEDS = [1, 2, 4]
-const SPEED_KEY = 'quorma.battaglia.velocita'
 const INTERLUDE_MS = 3600
 const IMPACT_AT = 0.52 // il punto della battuta in cui il colpo arriva (battle.css, bt-colpo)
 const CHRONICLE_MAX = 40
 
+// La velocità ×1/×2/×4 è un'impostazione dell'account (battleSpeed di /me/settings, lib/settings.ts).
 function readSpeed() {
-  try {
-    const n = Number(localStorage.getItem(SPEED_KEY))
-    return SPEEDS.includes(n) ? n : 1
-  } catch {
-    return 1
-  }
+  const n = loadSettings().battleSpeed
+  return SPEEDS.includes(n) ? n : 1
 }
 
 const NextIcon = ({ double }: { double?: boolean }) => (
@@ -119,11 +115,7 @@ export default function BattleScreen({ series, startGame, onClose, onOpenMatches
 
   const changeSpeed = (s: number) => {
     setSpeed(s)
-    try {
-      localStorage.setItem(SPEED_KEY, String(s))
-    } catch {
-      /* la velocità vale solo per questa battaglia */
-    }
+    void saveBattleSpeed(s) // resta per le prossime battaglie, anche su un altro dispositivo
   }
 
   const impacted = !beat?.strikes.length || impactKey === key

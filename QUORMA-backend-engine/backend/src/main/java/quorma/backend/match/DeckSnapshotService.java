@@ -115,7 +115,8 @@ public class DeckSnapshotService {
             }
             array.add(engineCard(card, def));
         }
-        return new LockedDeck(Faction.valueOf(deck.getFaction()), deck.getSnapshotId(), MAPPER.writeValueAsString(array));
+        return new LockedDeck(Faction.valueOf(deck.getFaction()), deck.getSnapshotId(), MAPPER.writeValueAsString(array),
+                deck.getName());
     }
 
     /** One card in the engine's input format (match-input.schema.json). */

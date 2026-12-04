@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import type { AbilityText } from '../../lib/abilities'
+import type { AbilityText } from '../../lib/cardAbilities'
 import '../../styles/card-frame.css'
 import { tx } from '../../lib/i18n'
 
 const kindOf = (a: AbilityText) => (a.id.startsWith('EVO_') ? tx('Evoluzione') : a.id.startsWith('K_') ? tx('Parola chiave') : tx('Effetto'))
-const plainText = (a: AbilityText) => a.text.replace(/^Evoluzione — /, '')
+const plainText = (a: AbilityText) => a.text.replace(/^(?:Evoluzione|Evolution) — /, '')
 
 function Explanation({ ability }: { ability: AbilityText }) {
   return (

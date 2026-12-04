@@ -36,6 +36,7 @@ type PlayStatusResponse = {
   outdatedDefense: string[]
   missingDefense: string[]
   outdatedDecks: { id: string; name: string; faction: string; defense: boolean }[]
+  incompleteDecks?: { id: string; name: string; faction: string; defense: boolean; cardCount: number }[] // carte cedute in uno scambio
 }
 
 // ---------- Conversioni ----------
@@ -157,6 +158,13 @@ export async function duplicateDeck(id: string, takenNames: string[]): Promise<D
   return saveDeck({ name: copyName(deck.name, takenNames), faction: deck.faction, snapshotIds, instanceIds: deck.cardList.map((c) => c.instanceId) })
 }
 
+// Un mazzo di difesa incompleto rende canPlay falso, ma il backend non lo elenca per fazione: lo ricaviamo dai mazzi.
+function incomplete(list: NonNullable<PlayStatusResponse['incompleteDecks']>) {
+  const incompleteDecks = list.map((d) => ({ ...d, faction: toFaction(d.faction) }))
+  const incompleteDefense = [...new Set(incompleteDecks.filter((d) => d.defense).map((d) => d.faction))]
+  return { incompleteDecks, incompleteDefense }
+}
+
 export async function getPlayStatus(): Promise<PlayStatus> {
   const s = await authedRequest<PlayStatusResponse>('GET', '/decks/play-status')
   return {
@@ -164,5 +172,6 @@ export async function getPlayStatus(): Promise<PlayStatus> {
     missingDefense: s.missingDefense.map(toFaction),
     outdatedDefense: s.outdatedDefense.map(toFaction),
     outdatedDecks: s.outdatedDecks.map((d) => ({ ...d, faction: toFaction(d.faction) })),
+    ...incomplete(s.incompleteDecks ?? []),
   }
 }

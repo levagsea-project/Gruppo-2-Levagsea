@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react'
-import { PROBLEMS, factionName } from '../../data/backoffice'
+import { factionName } from '../../data/backoffice'
+import { label } from '../../lib/api'
 import type { useUnsaved } from '../../hooks/useBackoffice'
 import type { AdminError, DraftReport, Problem, PublishResult } from '../../lib/admin'
 import { tx } from '../../lib/i18n'
@@ -92,7 +93,7 @@ function Problems({ items }: { items: Problem[] }) {
     <ul className="bo-problemi">
       {items.map((p, i) => (
         <li key={i}>
-          <b>{PROBLEMS[p.code] ?? p.code}</b>
+          <b>{label(p.code) ?? p.code}</b>
           <span>{[p.subject, p.faction && factionName(p.faction)].filter(Boolean).join(' · ')}</span>
           <span className="bo-tecnico">{p.message}</span>
         </li>

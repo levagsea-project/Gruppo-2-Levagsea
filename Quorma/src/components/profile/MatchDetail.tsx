@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { currentPlayer } from '../../data/player'
+import { useCurrentPlayer } from '../../data/player'
 import { factions } from '../../data/factions'
 import { resultLabel } from '../../data/profile'
 import type { Game, Series } from '../../data/profile'
@@ -24,7 +24,7 @@ export default function MatchDetail({ series, onLoadDetail }: Props) {
   const [replay, setReplay] = useState<SeriesResponse | null>(null) // la serie da rivedere a tutto schermo
   const [replayLoading, setReplayLoading] = useState(false)
   const [replayError, setReplayError] = useState('')
-  const player = currentPlayer()
+  const player = useCurrentPlayer()
   const game = series.games.find((g) => g.n === n) ?? series.games[0]
   const missing = !!game && !game.detail
 
