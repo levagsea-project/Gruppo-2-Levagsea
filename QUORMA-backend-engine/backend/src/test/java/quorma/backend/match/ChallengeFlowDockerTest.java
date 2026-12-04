@@ -606,6 +606,7 @@ class ChallengeFlowDockerTest {
         SeriesResponse series = matchmaking.play(attacker, new MatchmakingRequest("RESISTENZA_UMANA", choices(attackerDecks)));
 
         assertEquals(SeriesKind.MATCHMAKING, series.kind());
+        assertEquals(0, series.creditsEarned()); // only ranked series pay
         assertEquals(defender, series.playerB().id());
         assertEquals(2, series.games().size());
         assertEquals(0, count("select count(*) from match_series where kind = 'MATCHMAKING' and challenge_id is not null"));
@@ -651,6 +652,12 @@ class ChallengeFlowDockerTest {
         assertEquals(1019, ranked.rating(attacker));
         assertEquals(990, ranked.rating(defender));
         assertEquals(-10, matchService.list(defender, true, 0, 20).get(0).ratingChange());
+        // a new account: the first series of the day and the first win, both doubled; the defender earns nothing
+        assertEquals(40, series.creditsEarned());
+        assertEquals(40, matchService.get(attacker, series.id()).creditsEarned());
+        assertEquals(0, matchService.list(defender, true, 0, 20).get(0).creditsEarned());
+        assertEquals(40, count("select credits from users where id = ?", attacker));
+        assertEquals(0, count("select credits from users where id = ?", defender));
     }
 
     // -- authorization over HTTP ------------------------------------------------------------------------------

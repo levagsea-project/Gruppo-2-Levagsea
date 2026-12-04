@@ -47,13 +47,15 @@ CREATE TABLE credit_transactions
     balance_after  bigint      NOT NULL CHECK (balance_after >= 0),
     type           varchar(24) NOT NULL CHECK (type IN
                                                 ('REGISTRATION_BONUS', 'PACK_PURCHASE', 'TRADE', 'MATCH_REWARD',
-                                                 'ADJUSTMENT')),
+                                                 'MATCH_WIN_BONUS', 'ADJUSTMENT')),
     reference_type varchar(32),
     reference_id   uuid,
     created_at     timestamptz NOT NULL DEFAULT now(),
     CHECK ((reference_type IS NULL) = (reference_id IS NULL))
 );
 CREATE INDEX credit_transactions_user_idx ON credit_transactions (user_id, created_at);
+-- the credits a player earned with one series (MATCH_REWARD, MATCH_WIN_BONUS: reference_type 'MATCH_SERIES')
+CREATE INDEX credit_transactions_reference_idx ON credit_transactions (reference_id) WHERE reference_id IS NOT NULL;
 
 CREATE TRIGGER credit_transactions_immutable
     BEFORE UPDATE OR DELETE
