@@ -78,6 +78,7 @@ public final class ErrorCodes {
     public static final String CATALOGUE_ITEM_INVALID = "catalogue.item_invalid";
     public static final String CATALOGUE_IMPORT_INVALID = "catalogue.import_invalid";
     public static final String CATALOGUE_IMPORT_TOO_LARGE = "catalogue.import_too_large";
+    public static final String CATALOGUE_ABILITIES_INVALID = "catalogue.abilities_invalid";
     public static final String CATALOGUE_CARD_NOT_FOUND = "catalogue.card_not_found";
     public static final String CATALOGUE_SET_NOT_FOUND = "catalogue.set_not_found";
     public static final String CATALOGUE_SET_INVALID = "catalogue.set_invalid";

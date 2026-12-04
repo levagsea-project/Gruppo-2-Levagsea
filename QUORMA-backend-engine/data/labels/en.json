@@ -77,6 +77,7 @@
   "catalogue.draft_invalid": "The draft is not valid: check the listed problems",
   "catalogue.item_invalid": "Invalid draft item",
   "catalogue.import_invalid": "The file to import is not in the right format",
+  "catalogue.abilities_invalid": "The abilities to describe are not in the right format",
   "catalogue.import_too_large": "The file to import is too large",
   "catalogue.card_not_found": "Card not found",
   "catalogue.set_not_found": "Set not found",

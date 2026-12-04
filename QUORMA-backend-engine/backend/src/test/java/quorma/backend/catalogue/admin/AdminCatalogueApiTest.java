@@ -338,4 +338,20 @@ class AdminCatalogueApiTest extends IntegrationTest {
         }
         throw new AssertionError("no pack type " + code + " in " + list);
     }
+
+    @Test
+    void abilitiesAreDescribedAsPlayersReadThem() throws Exception {
+        String cards = """
+                [{"id":"X1","kind":"CREATURE","atk":3,"abilities":[{"id":"K_SCUDO","params":{"x":800,"kind":"flat"}}]},
+                 {"id":"X2","kind":"SPELL"}]""";
+        Reply described = asAdmin("POST", "/admin/catalogue/abilities/describe", cards);
+        assertEquals(200, described.status());
+        assertEquals("X1", described.body().get(0).get("id").asString());
+        assertEquals("game.keyword.K_SCUDO.text.flat", described.body().get(0).get("abilities").get(0).get("textKey").asString());
+        assertEquals(0, described.body().get(1).get("abilities").size());
+
+        assertEquals("catalogue.abilities_invalid", asAdmin("POST", "/admin/catalogue/abilities/describe", "{\"id\":\"X1\"}").code());
+        assertEquals("catalogue.abilities_invalid", asAdmin("POST", "/admin/catalogue/abilities/describe", "[{\"id\":\"X1\",\"kind\":\"creature\"}]").code());
+        assertEquals(403, call("POST", "/admin/catalogue/abilities/describe", player, cards).status());
+    }
 }

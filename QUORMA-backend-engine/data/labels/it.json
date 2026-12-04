@@ -77,6 +77,7 @@
   "catalogue.draft_invalid": "La bozza non è valida: controlla i problemi elencati",
   "catalogue.item_invalid": "Elemento della bozza non valido",
   "catalogue.import_invalid": "Il file da importare non ha il formato giusto",
+  "catalogue.abilities_invalid": "Le abilità da descrivere non hanno il formato giusto",
   "catalogue.import_too_large": "Il file da importare è troppo grande",
   "catalogue.card_not_found": "Carta non trovata",
   "catalogue.set_not_found": "Set non trovato",
