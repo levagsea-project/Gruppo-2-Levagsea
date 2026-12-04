@@ -51,6 +51,7 @@ public final class ErrorCodes {
     public static final String PACK_INSUFFICIENT_CREDITS = "pack.insufficient_credits";
     public static final String PACK_NO_POOL = "pack.no_pool";
     public static final String PACK_NOT_ON_SALE = "pack.not_on_sale";
+    public static final String PACK_NOT_FOUND = "pack.not_found";
     public static final String PACK_IDEMPOTENCY_KEY_INVALID = "pack.idempotency_key_invalid";
     public static final String PACK_IDEMPOTENCY_KEY_REUSED = "pack.idempotency_key_reused";
 
@@ -78,6 +79,7 @@ public final class ErrorCodes {
     public static final String CATALOGUE_ITEM_INVALID = "catalogue.item_invalid";
     public static final String CATALOGUE_IMPORT_INVALID = "catalogue.import_invalid";
     public static final String CATALOGUE_IMPORT_TOO_LARGE = "catalogue.import_too_large";
+    public static final String CATALOGUE_ABILITIES_INVALID = "catalogue.abilities_invalid";
     public static final String CATALOGUE_CARD_NOT_FOUND = "catalogue.card_not_found";
     public static final String CATALOGUE_SET_NOT_FOUND = "catalogue.set_not_found";
     public static final String CATALOGUE_SET_INVALID = "catalogue.set_invalid";
@@ -127,6 +129,8 @@ public final class ErrorCodes {
     public static final String ADMIN_AMOUNT_ZERO = "admin.amount_zero";
     public static final String ADMIN_BALANCE_NEGATIVE = "admin.balance_negative";
     public static final String ADMIN_RANGE_INVALID = "admin.range_invalid";
+    public static final String ADMIN_NOT_AN_ADMIN = "admin.not_an_admin";
+    public static final String ADMIN_OWN_PASSWORD = "admin.own_password";
 
     public static final String NEWS_NOT_FOUND = "news.not_found";
     public static final String NEWS_ITALIAN_REQUIRED = "news.italian_required";

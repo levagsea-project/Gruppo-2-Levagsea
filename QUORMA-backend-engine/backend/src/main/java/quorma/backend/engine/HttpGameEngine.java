@@ -19,6 +19,8 @@ import tools.jackson.databind.json.JsonMapper;
 public class HttpGameEngine implements CardChecker, EngineInfoSource {
 
     private static final JsonMapper MAPPER = JsonMapper.builder().build();
+    /** The largest response read from the engine. Spring's default (256 KB) is less than the log of a long match. */
+    static final int MAX_RESPONSE_BYTES = 16 * 1024 * 1024;
 
     private final WebClient client;
     private final Duration timeout;
@@ -33,6 +35,7 @@ public class HttpGameEngine implements CardChecker, EngineInfoSource {
         this.client = WebClient.builder()
                 .baseUrl(baseUrl)
                 .clientConnector(new ReactorClientHttpConnector(httpClient))
+                .codecs(c -> c.defaultCodecs().maxInMemorySize(MAX_RESPONSE_BYTES))
                 .build();
     }
 

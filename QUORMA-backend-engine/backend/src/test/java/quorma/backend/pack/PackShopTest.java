@@ -115,8 +115,9 @@ class PackShopTest extends ApiTest {
         Reply again = open("standard", key);
         assertEquals(201, again.status());
         assertEquals(first.body().get("packId"), again.body().get("packId"));
+        assertEquals(1, count("pack_purchases"));
         assertEquals(1, count("pack_openings"));
-        assertEquals("BASE", jdbc.queryForObject("select s.code from pack_openings o join card_sets s on s.id = o.set_id", String.class));
+        assertEquals("BASE", jdbc.queryForObject("select s.code from pack_purchases p join card_sets s on s.id = p.set_id", String.class));
     }
 
     // ---- what is in a pack ----
@@ -151,7 +152,7 @@ class PackShopTest extends ApiTest {
         assertEquals(404, r.status(), "a pack of this type needs spells or equipment");
         assertEquals("pack.no_pool", r.code());
         assertEquals(5000, jdbc.queryForObject("select credits from users where username = 'giocatore'", Integer.class), "nothing was charged");
-        assertEquals(0, count("pack_openings"));
+        assertEquals(0, count("pack_purchases"));
         assertEquals(23, count("cards where faction = 'RESISTENZA_UMANA' and kind <> 'CREATURE'"), "the cards are still in the game");
 
         support.forEach(code -> admin.addCardToSet("BASE", code));

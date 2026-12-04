@@ -1,0 +1,13 @@
+# The demo database: players, collections, friends, trades and matches already there, in its own volume, so it never
+# touches the local or production database. Not used alone: compose.demo.yaml (server) and compose.local-demo.yaml
+# (PC) include it on top of QUORMA-backend-engine/docker-compose.yml, so its paths start from that folder.
+# When the volume is new, PostgreSQL loads every .sql file of deploy/demo/ (written by tools/db/demo_seed.py).
+
+services:
+  postgres:
+    volumes: !override
+      - quorma_demo_postgres_data:/var/lib/postgresql/data
+      - ../deploy/demo:/docker-entrypoint-initdb.d:ro
+
+volumes:
+  quorma_demo_postgres_data:

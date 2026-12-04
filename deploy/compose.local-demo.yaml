@@ -1,0 +1,12 @@
+# The demo database on a PC: the local stack (every port published, development defaults) on the demo volume.
+#   docker compose -f deploy/compose.local-demo.yaml up -d --build
+# tools/db/demo_seed.py builds deploy/demo/quorma-demo.sql with it. The containers have the same names as the
+# backend's local stack, so the two do not run at the same time (their volumes stay apart).
+
+name: quorma
+
+include:
+  - path:
+      - ../QUORMA-backend-engine/docker-compose.yml
+      - backend.demo.yml
+    project_directory: ../QUORMA-backend-engine

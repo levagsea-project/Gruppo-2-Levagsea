@@ -255,7 +255,7 @@ public class CatalogueAdminService {
         return view(packTypes.save(type), set.getCode());
     }
 
-    /** Deletes a pack type that was never sold; 409 if packs of it were opened (they keep a reference to it). */
+    /** Deletes a pack type that was never sold; 409 if packs of it were bought (they keep a reference to it). */
     @Transactional
     public void deletePackType(String code) {
         StoredPackType type = packTypes.findById(code)
@@ -265,7 +265,7 @@ public class CatalogueAdminService {
             packTypes.flush();
         } catch (DataIntegrityViolationException e) {
             throw new CatalogueException(HttpStatus.CONFLICT, ErrorCodes.CATALOGUE_PACK_TYPE_CONFLICT,
-                    "packs of this type were already opened");
+                    "packs of this type were already sold");
         }
     }
 

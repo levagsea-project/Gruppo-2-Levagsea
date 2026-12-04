@@ -63,14 +63,16 @@ CREATE TRIGGER credit_transactions_immutable
     FOR EACH ROW
 EXECUTE FUNCTION forbid_update_delete();
 
--- What an admin did to a player's account: one row per action, append-only. A credit adjustment also writes its ledger
+-- What an admin did to an account: to a player's, or to another admin's (created, or given a new password after
+-- forgetting it). One row per action, append-only. A credit adjustment also writes its ledger
 -- row (type ADJUSTMENT, reference_type 'ADMIN_ACTION', reference_id = this row's id). Publishing the catalogue has its
 -- own trail (snapshot_publications).
 CREATE TABLE admin_actions
 (
     id             uuid PRIMARY KEY     DEFAULT gen_random_uuid(),
     admin_id       uuid        NOT NULL REFERENCES users (id) ON DELETE RESTRICT,
-    action         varchar(24) NOT NULL CHECK (action IN ('CREDIT_ADJUSTMENT', 'ACCOUNT_DISABLED', 'ACCOUNT_ENABLED')),
+    action         varchar(24) NOT NULL CHECK (action IN ('CREDIT_ADJUSTMENT', 'ACCOUNT_DISABLED', 'ACCOUNT_ENABLED',
+                                                            'ADMIN_CREATED', 'ADMIN_PASSWORD_RESET')),
     target_user_id uuid        NOT NULL REFERENCES users (id) ON DELETE RESTRICT,
     amount         bigint,
     reason         varchar(200) NOT NULL CHECK (length(btrim(reason)) > 0),

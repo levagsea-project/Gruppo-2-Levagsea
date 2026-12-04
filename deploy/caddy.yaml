@@ -1,0 +1,29 @@
+# Caddy in front of everything (HTTPS, the frontend's build, /api and /assistant): see Caddyfile. Included by
+# compose.yaml and compose.demo.yaml; its paths start from this folder.
+
+services:
+  caddy:
+    image: quorma-caddy
+    build:
+      context: ..                                          # the repository root: the image builds Quorma/
+      dockerfile: deploy/caddy.Dockerfile
+      args:
+        VITE_SITE_URL: https://${DOMAIN:?set DOMAIN in deploy/.env}
+    container_name: quorma-caddy
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"                                      # HTTP/3
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in deploy/.env}
+    volumes:
+      - caddy_data:/data                                   # certificates: keep them, Let's Encrypt limits new ones
+      - caddy_config:/config
+    depends_on:
+      - backend
+      - lorekeeper
+    restart: unless-stopped
+
+volumes:
+  caddy_data:
+  caddy_config:

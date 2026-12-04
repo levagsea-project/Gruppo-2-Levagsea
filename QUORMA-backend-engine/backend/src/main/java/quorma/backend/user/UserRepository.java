@@ -24,6 +24,10 @@ public interface UserRepository extends JpaRepository<User, UUID> {
 
     boolean existsByEmailIgnoreCase(String email);
 
+    /** Admins other than {@code except} (the system account): whether the first admin exists. */
+    @Query(value = "select count(*) from users where role = 'ADMIN' and lower(username) <> lower(:except)", nativeQuery = true)
+    long countAdminsExcept(@Param("except") String except);
+
     /**
      * Records a login with a plain UPDATE: saving the entity would bump {@code users.version}, which guards the
      * credit balance, and make a login race with a pack purchase.

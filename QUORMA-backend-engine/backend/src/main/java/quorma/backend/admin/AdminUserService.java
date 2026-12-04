@@ -74,7 +74,7 @@ public class AdminUserService {
                         + " u.last_login_at, u.disabled_at,"
                         + " (select count(*) from card_instances where owner_id = u.id) as cards,"
                         + " (select count(*) from decks where owner_id = u.id) as decks,"
-                        + " (select count(*) from pack_openings where user_id = u.id) as packs,"
+                        + " (select count(*) from pack_purchases where user_id = u.id) as packs,"
                         + " (select count(*) from match_series where player_a_id = u.id or player_b_id = u.id) as series,"
                         + " (select count(*) from trades where proposer_id = u.id) as proposed,"
                         + " (select count(*) from trades where recipient_id = u.id) as received"
