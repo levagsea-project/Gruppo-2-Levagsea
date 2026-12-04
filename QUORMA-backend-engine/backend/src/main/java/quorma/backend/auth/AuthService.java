@@ -11,7 +11,7 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 import quorma.backend.common.ErrorCodes;
 import quorma.backend.deck.DeckMigrator;
 import quorma.backend.deck.StarterDeckService;
-import quorma.backend.profile.ProfileProperties;
+import quorma.backend.profile.AvatarCatalogue;
 import quorma.backend.user.CreditTransaction;
 import quorma.backend.user.CreditTransactionRepository;
 import quorma.backend.user.CreditTransactionType;
@@ -32,11 +32,11 @@ public class AuthService {
     private final AuthProperties props;
     private final DeckMigrator deckMigrator;
     private final StarterDeckService starterDecks;
-    private final ProfileProperties profile;
+    private final AvatarCatalogue avatars;
 
     public AuthService(UserRepository users, CreditTransactionRepository ledger, PasswordEncoder encoder,
                        JwtService jwt, AuthProperties props, DeckMigrator deckMigrator,
-                       StarterDeckService starterDecks, ProfileProperties profile) {
+                       StarterDeckService starterDecks, AvatarCatalogue avatars) {
         this.users = users;
         this.ledger = ledger;
         this.encoder = encoder;
@@ -44,7 +44,7 @@ public class AuthService {
         this.props = props;
         this.deckMigrator = deckMigrator;
         this.starterDecks = starterDecks;
-        this.profile = profile;
+        this.avatars = avatars;
         this.dummyHash = encoder.encode("this-user-does-not-exist");
     }
 
@@ -58,7 +58,7 @@ public class AuthService {
         }
         long bonus = Math.max(0, props.registrationBonus());
         User user = new User(req.username(), req.email(), encoder.encode(req.password()), Role.PLAYER, bonus,
-                req.username(), profile.defaultAvatar());
+                req.username(), avatars.defaultAvatar());
         try {
             users.saveAndFlush(user);
         } catch (DataIntegrityViolationException e) {
@@ -87,6 +87,10 @@ public class AuthService {
         boolean ok = encoder.matches(req.password(), user == null ? dummyHash : user.getPasswordHash());
         if (user == null || !ok) {
             throw new AuthException(HttpStatus.UNAUTHORIZED, ErrorCodes.INVALID_CREDENTIALS);
+        }
+        if (user.getDisabledAt() != null) {
+            // said only to someone who knows the password, so it does not reveal which usernames exist
+            throw new AuthException(HttpStatus.FORBIDDEN, ErrorCodes.ACCOUNT_DISABLED);
         }
         // The player's decks move to the active snapshot, or are flagged outdated. A failure is logged and never
         // blocks the login; each deck is migrated in its own transaction.

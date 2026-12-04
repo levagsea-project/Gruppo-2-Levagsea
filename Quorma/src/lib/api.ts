@@ -43,13 +43,15 @@ export class ApiError extends Error {
   code: string | null
   fieldErrors: Record<string, FieldError>
   errors: FieldError[] // regole violate, una per voce (es. mazzo non valido: "deck.size", "deck.creature_count"...)
+  details: Record<string, unknown> // il corpo dell'errore com'è arrivato: il backoffice ci legge reason e report
 
-  constructor(status: number, code: string | null, message: string, fieldErrors: Record<string, FieldError> = {}, errors: FieldError[] = []) {
+  constructor(status: number, code: string | null, message: string, fieldErrors: Record<string, FieldError> = {}, errors: FieldError[] = [], details: Record<string, unknown> = {}) {
     super(message)
     this.status = status
     this.code = code
     this.fieldErrors = fieldErrors
     this.errors = errors
+    this.details = details
   }
 }
 
@@ -85,5 +87,5 @@ export async function request<T>(method: string, path: string, { body, token, he
   if (code && label(code)) message = translate(code)
   else if (res.status >= 500 || !data) message = UNREACHABLE
   else message = GENERIC
-  throw new ApiError(res.status, code, message, fieldErrors, errors)
+  throw new ApiError(res.status, code, message, fieldErrors, errors, data ?? {})
 }

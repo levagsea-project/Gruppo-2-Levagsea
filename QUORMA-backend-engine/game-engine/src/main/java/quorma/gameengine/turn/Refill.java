@@ -35,7 +35,7 @@ final class Refill {
         Side[] order = TurnResolver.prioritySides(state);
 
         // What lasts until the next Refill ends now; then the effects that trigger at its start (10.1).
-        g.expire(Lasting.NEXT_REFILL);
+        g.expire(Lasting.NEXT_REFILL, log);
         startOfRefill(g, order, log);
 
         for (Side side : order) {
@@ -96,10 +96,11 @@ final class Refill {
     }
 
     /**
-     * T25 with E47: an aura of a spell keeps the lanes of {@code side} empty in this Refill ({@code player}: the
-     * spell's controller or its opponent; {@code lane}: one lane, or every lane). Returns that aura, or null.
+     * T25 with E47: an aura of a spell keeps the lanes of {@code side} empty while it lasts, for every placement
+     * ({@code player}: the spell's controller or its opponent; {@code lane}: one lane, or every lane). Returns that
+     * aura, or null.
      */
-    private static Aura refillPrevented(MatchState state, Side side, int lane) {
+    static Aura refillPrevented(MatchState state, Side side, int lane) {
         for (Side owner : TurnResolver.prioritySides(state)) {
             for (Aura aura : state.player(owner).auras()) {
                 BoundExpansion e = aura.expansion();

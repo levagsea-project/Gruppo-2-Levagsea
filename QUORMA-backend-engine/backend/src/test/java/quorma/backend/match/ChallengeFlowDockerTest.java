@@ -77,6 +77,7 @@ class ChallengeFlowDockerTest {
     private static final JsonMapper MAPPER = JsonMapper.builder().build();
     private static final String RULESET = "1.0-alpha";
     private static final Map<Faction, UUID> SNAPSHOT = new EnumMap<>(Faction.class);
+    private static final String[] SUITS = {"VINCOLO", "FRATTURA", "SPIRA", "VESTIGIO"};
     private static final Map<Faction, List<UUID>> CARDS = new EnumMap<>(Faction.class);
 
     @MockitoBean
@@ -85,6 +86,7 @@ class ChallengeFlowDockerTest {
     @Autowired ChallengeService challenges;
     @Autowired RoomService rooms;
     @Autowired MatchmakingService matchmaking;
+    @Autowired RankedService ranked;
     @Autowired MatchService matchService;
     @Autowired JdbcTemplate jdbc;
     @Autowired TransactionTemplate tx;
@@ -108,16 +110,21 @@ class ChallengeFlowDockerTest {
                         UUID.class, f.name(), RULESET, (human ? "1" : "2").repeat(64));
                 SNAPSHOT.put(f, snapshot);
                 List<UUID> cards = new ArrayList<>();
-                for (int rank : new int[] {2, 3}) {
+                // a whole deck: ranks 2 to 9 of the four suits
+                for (int n = 0; n < 32; n++) {
+                    int rank = 2 + n % 8;
+                    String suit = SUITS[n / 8];
+                    // the first suit keeps the plain code (RU-T2)
+                    String code = (human ? "RU-T" : "PA-T") + (n < 8 ? "" : suit.charAt(0) + "-") + rank;
                     UUID card = jdbc.queryForObject(
                             "insert into cards (card_code, faction, kind, subfaction, suit, rank)"
-                                    + " values (?, ?, 'CREATURE', ?, 'VINCOLO', ?) returning id",
-                            UUID.class, (human ? "RU-T" : "PA-T") + rank, f.name(), human ? "ADATTATI" : "SEKTAC", rank);
+                                    + " values (?, ?, 'CREATURE', ?, ?, ?) returning id",
+                            UUID.class, code, f.name(), human ? "ADATTATI" : "SEKTAC", suit, rank);
                     jdbc.update("insert into card_definitions (snapshot_id, card_id, faction, kind, atk, def, abilities)"
                             + " values (?, ?, ?, 'CREATURE', 4000, 7000, '[]'::jsonb)", snapshot, card, f.name());
                     // the name lives in card_texts, and a card with no Italian text is refused when the transaction commits
                     jdbc.update("insert into card_texts (card_id, locale, name) values (?, 'it', ?)", card,
-                            (human ? "Umano " : "Artificiale ") + rank);
+                            (human ? "Umano " : "Artificiale ") + code);
                     cards.add(card);
                 }
                 CARDS.put(f, cards);
@@ -129,7 +136,7 @@ class ChallengeFlowDockerTest {
     private UUID newUser(String prefix) {
         String name = prefix + UUID.randomUUID().toString().substring(0, 8);
         return jdbc.queryForObject("insert into users (username, email, password_hash, role, display_name, avatar)"
-                + " values (?, ?, ?, 'PLAYER', ?, 'avatar-01') returning id", UUID.class, name, name + "@test.it", "x".repeat(60), name);
+                + " values (?, ?, ?, 'PLAYER', ?, 'atona') returning id", UUID.class, name, name + "@test.it", "x".repeat(60), name);
     }
 
     /** A player with one legal deck per faction, both of them defense decks. */
@@ -138,12 +145,11 @@ class ChallengeFlowDockerTest {
         for (Faction f : Faction.values()) {
             UUID deck = jdbc.queryForObject("insert into decks (owner_id, name, faction, snapshot_id, is_defense)"
                     + " values (?, ?, ?, ?, true) returning id", UUID.class, user, "mazzo-" + f.name(), f.name(), SNAPSHOT.get(f));
-            int rank = 2;
             for (UUID card : CARDS.get(f)) {
                 UUID instance = jdbc.queryForObject("insert into card_instances (owner_id, card_id, origin_type)"
                         + " values (?, ?, 'STARTER') returning id", UUID.class, user, card);
                 jdbc.update("insert into deck_cards (deck_id, card_instance_id, owner_id, card_id, faction, snapshot_id, deck_slot)"
-                        + " values (?, ?, ?, ?, ?, ?, ?)", deck, instance, user, card, f.name(), SNAPSHOT.get(f), "C:VINCOLO/" + rank++);
+                        + " values (?, ?, ?, ?, ?, ?, ?)", deck, instance, user, card, f.name(), SNAPSHOT.get(f), jdbc.queryForObject("select deck_slot from cards where id = ?", String.class, card));
             }
             decks.put(f, deck);
         }
@@ -622,6 +628,27 @@ class ChallengeFlowDockerTest {
         assertEquals(0, count("select count(*) from match_series where player_a_id = ?", attacker));
     }
 
+    // -- ranked -----------------------------------------------------------------------------------------------
+
+    @Test
+    void aRankedSeriesMovesBothRatingsAndTheDefenderGetsHalf() {
+        UUID attacker = newUser("attacker");
+        UUID defender = newUser("defender");
+        Map<Faction, UUID> attackerDecks = withDecks(attacker);
+        withDecks(defender);
+        jdbc.update("update users set last_login_at = null where id <> ?", defender);
+        jdbc.update("update users set last_login_at = now() where id = ?", defender);
+        engineAlways("A_WIN", "LIFE_ZERO", 9);
+
+        SeriesResponse series = ranked.play(attacker, new MatchmakingRequest("RESISTENZA_UMANA", choices(attackerDecks)));
+
+        assertEquals(SeriesKind.RANKED, series.kind());
+        assertEquals(19, series.ratingChange()); // 2-0 between equal ratings
+        assertEquals(1019, ranked.rating(attacker));
+        assertEquals(990, ranked.rating(defender));
+        assertEquals(-10, matchService.list(defender, true, 0, 20).get(0).ratingChange());
+    }
+
     // -- authorization over HTTP ------------------------------------------------------------------------------
 
     private HttpResponse<String> http(String method, String path, String token, String body) throws Exception {
@@ -654,6 +681,8 @@ class ChallengeFlowDockerTest {
             assertEquals(200, http("GET", path, token(luca), null).statusCode(), path + " as a player");
         }
         assertEquals(403, http("POST", "/matchmaking", token(admin), "{}").statusCode());
+        assertEquals(403, http("POST", "/ranked", token(admin), "{}").statusCode());
+        assertEquals(200, http("GET", "/ranked/me", token(luca), null).statusCode());
 
         String create = MAPPER.writeValueAsString(new CreateChallengeRequest(username(mattia), "RESISTENZA_UMANA", choices(lucaDecks)));
         HttpResponse<String> created = http("POST", "/challenges", token(luca), create);

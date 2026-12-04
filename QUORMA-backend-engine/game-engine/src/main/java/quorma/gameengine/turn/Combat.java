@@ -98,7 +98,7 @@ final class Combat {
         }
         g.cycle = 0;
         g.phase("Fine del combattimento", log);
-        g.expire(Lasting.END_OF_COMBAT);
+        g.expire(Lasting.END_OF_COMBAT, log);
     }
 
     /**
@@ -193,11 +193,15 @@ final class Combat {
         final List<GameEvent> damaged = new ArrayList<>();
         final List<GameEvent> survived = new ArrayList<>();
 
-        /** Destructions (T10, T19, T36, T37), then damage (T13, T38, T11), then survivors (T12). */
+        /**
+         * Everything the blows set off (destructions T10, T19, T36, T37; damage T13, T38, T11; survivors T12) enters
+         * one stack, in ruleset 12.3 order, and resolves (12.4).
+         */
         void fire(Game g, List<MatchEvent> log) {
-            g.fireAndResolve(destroyed, log);
-            g.fireAndResolve(damaged, log);
-            g.fireAndResolve(survived, log);
+            List<GameEvent> all = new ArrayList<>(destroyed);
+            all.addAll(damaged);
+            all.addAll(survived);
+            g.fireAndResolve(all, log);
         }
     }
 
@@ -245,8 +249,11 @@ final class Combat {
             log.add(new CreatureSaved(targetRef.side(), targetRef.lane(), target.card().id(), rescue.e().abilityId()));
         } else if (strike.killed()) {
             log.add(new CreatureDestroyed(targetRef.side(), targetRef.lane(), target.card().id()));
-            windows.destroyed.add(new GameEvent.Destroyed(targetRef.side(), target, attackerSide, attacker));
-            attacker.endUntilKill();
+            GameEvent.Destroyed destroyed = new GameEvent.Destroyed(targetRef.side(), target, attackerSide, attacker, true);
+            windows.destroyed.add(destroyed);
+            if (destroyed.countsAsKill()) {
+                attacker.endUntilKill();
+            }
         } else if (strike.damage() > 0 && !target.destroyed()) {
             windows.survived.add(new GameEvent.Survived(targetRef.side(), target));
         }

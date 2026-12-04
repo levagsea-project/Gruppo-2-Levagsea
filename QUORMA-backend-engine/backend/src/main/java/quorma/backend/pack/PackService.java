@@ -66,12 +66,14 @@ public class PackService {
     private final CardSetRepository sets;
     private final CardSetCardRepository links;
     private final CardPresenter presenter;
+    private final PackTypeTextRepository packTypeTexts;
 
     public PackService(UserRepository users, CreditTransactionRepository ledger, ActiveSnapshotService activeSnapshots,
                        CardDefinitionRepository definitions, CardRepository cards, CardInstanceRepository instances,
                        CardOwnershipHistoryRepository history, PackOpeningRepository openings,
                        CollectionService collection, PackDrawer drawer, StoredPackTypeRepository storedTypes,
-                       CardSetRepository sets, CardSetCardRepository links, CardPresenter presenter) {
+                       CardSetRepository sets, CardSetCardRepository links, CardPresenter presenter,
+                       PackTypeTextRepository packTypeTexts) {
         this.users = users;
         this.ledger = ledger;
         this.activeSnapshots = activeSnapshots;
@@ -86,6 +88,7 @@ public class PackService {
         this.sets = sets;
         this.links = links;
         this.presenter = presenter;
+        this.packTypeTexts = packTypeTexts;
     }
 
     /** The pack types on sale: the ones whose set is {@code IN_VENDITA} and that are not closed, cheapest first, each with the set it draws from. */
@@ -96,13 +99,24 @@ public class PackService {
         sets.findAllById(types.stream().map(StoredPackType::getSetId).collect(Collectors.toSet()))
                 .forEach(s -> setById.put(s.getId(), s));
         Map<UUID, CardPresenter.SetRef> refs = presenter.setRefs(setById.keySet(), locales);
+        // the name of each type in the first language of the list it has (Italian last); none if it has no name at all
+        List<String> candidates = locales.candidates();
+        Map<String, PackTypeText> names = new HashMap<>();
+        for (PackTypeText row : packTypeTexts.findByPackTypeCodeIn(types.stream().map(StoredPackType::getCode).toList())) {
+            PackTypeText current = names.get(row.getPackTypeCode());
+            int rank = candidates.indexOf(row.getLocale());
+            if (rank >= 0 && (current == null || rank < candidates.indexOf(current.getLocale()))) {
+                names.put(row.getPackTypeCode(), row);
+            }
+        }
         return types.stream()
                 .filter(t -> t.isOnSale() && setById.get(t.getSetId()).getStatus() == CardSetStatus.IN_VENDITA)
                 .sorted(Comparator.comparingLong(StoredPackType::getPrice).thenComparing(StoredPackType::getCode))
                 .map(t -> {
                     PackType type = t.toPackType();
-                    return new PackTypeResponse(t.getCode(), type.price(), type.size(), type.slots(), type.supportSlots(),
-                            type.featured(), refs.get(t.getSetId()));
+                    PackTypeText name = names.get(t.getCode());
+                    return new PackTypeResponse(t.getCode(), name == null ? null : name.getName(), type.price(), type.size(),
+                            type.slots(), type.supportSlots(), type.featured(), refs.get(t.getSetId()));
                 })
                 .toList();
     }

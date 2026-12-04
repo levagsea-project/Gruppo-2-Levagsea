@@ -66,7 +66,11 @@ final class Hands {
             for (Aura aura : b.state().player(owner).auras()) {
                 BoundExpansion e = aura.expansion();
                 if ("T4".equals(e.triggerId()) && e.effectId().equals(ExcludeFromHandEffect.ID)) {
-                    pick(b, e, owner, null).ifPresent(out::add);
+                    if (aura.isFixed()) { // chosen when the spell resolved; nothing if it is gone
+                        aura.fixed().stream().filter(aura::reachesFixed).findFirst().ifPresent(out::add);
+                    } else {
+                        pick(b, e, owner, null).ifPresent(out::add);
+                    }
                 }
             }
         }

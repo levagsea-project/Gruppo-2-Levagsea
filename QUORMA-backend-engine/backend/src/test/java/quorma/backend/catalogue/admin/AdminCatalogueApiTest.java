@@ -55,8 +55,8 @@ class AdminCatalogueApiTest extends IntegrationTest {
 
     @BeforeEach
     void tokens() {
-        admin = jwt.issue(users.save(new User("admin1", "admin1@quorma.local", "x", Role.ADMIN, 0, "admin1", "avatar-01")));
-        player = jwt.issue(users.save(new User("giocatore", "g@quorma.local", "x", Role.PLAYER, 0, "giocatore", "avatar-01")));
+        admin = jwt.issue(users.save(new User("admin1", "admin1@quorma.local", "x", Role.ADMIN, 0, "admin1", "atona")));
+        player = jwt.issue(users.save(new User("giocatore", "g@quorma.local", "x", Role.PLAYER, 0, "giocatore", "atona")));
     }
 
     private Reply call(String method, String path, String token, String body) throws Exception {
@@ -84,8 +84,16 @@ class AdminCatalogueApiTest extends IntegrationTest {
 
     @Test
     void onlyAnAdminMayCallIt() throws Exception {
-        assertEquals(401, call("GET", "/admin/catalogue/draft", null, null).status());
-        assertEquals(403, call("GET", "/admin/catalogue/draft", player, null).status());
+        Reply anonymous = call("GET", "/admin/catalogue/draft", null, null);
+        assertEquals(401, anonymous.status());
+        assertEquals("auth.unauthorized", anonymous.body().get("code").asString());
+        Reply badToken = call("GET", "/admin/catalogue/draft", "not-a-token", null);
+        assertEquals(401, badToken.status());
+        assertEquals("auth.unauthorized", badToken.body().get("code").asString());
+        Reply asPlayer = call("GET", "/admin/catalogue/draft", player, null);
+        assertEquals(403, asPlayer.status());
+        assertEquals("auth.forbidden", asPlayer.body().get("code").asString());
+        assertEquals("auth.forbidden", asPlayer.body().get("detail").asString());
         assertEquals(403, call("GET", "/admin/catalogue/export", player, null).status());
         assertEquals(404, asAdmin("GET", "/admin/catalogue/draft", null).status());
     }
@@ -277,7 +285,7 @@ class AdminCatalogueApiTest extends IntegrationTest {
 
         // a type that was sold keeps its set and cannot be deleted
         asAdmin("PUT", "/admin/catalogue/sets/BASE", "{}");
-        jdbc.update("insert into users (username, email, password_hash, credits, display_name, avatar) values ('buyer', 'b@quorma.local', 'x', 1000, 'buyer', 'avatar-01')");
+        jdbc.update("insert into users (username, email, password_hash, credits, display_name, avatar) values ('buyer', 'b@quorma.local', 'x', 1000, 'buyer', 'atona')");
         jdbc.update("insert into pack_openings (user_id, idempotency_key, pack_type, set_id, faction, snapshot_id, price, credits_after) "
                 + "select u.id, gen_random_uuid(), 'standard', t.set_id, 'RESISTENZA_UMANA', (select snapshot_id from active_snapshots where faction = 'RESISTENZA_UMANA'), 250, 750 "
                 + "from users u, pack_types t where u.username = 'buyer' and t.code = 'standard'");
@@ -288,5 +296,46 @@ class AdminCatalogueApiTest extends IntegrationTest {
         assertEquals(200, asAdmin("PUT", "/admin/catalogue/pack-types/spare", standard).status());
         assertEquals(204, asAdmin("DELETE", "/admin/catalogue/pack-types/spare", null).status());
         assertEquals("catalogue.pack_type_not_found", asAdmin("DELETE", "/admin/catalogue/pack-types/spare", null).code());
+    }
+
+    @Test
+    void packTypeNamesComeFromTheSetFileAndAreEditedDirectly() throws Exception {
+        seedViaImport();
+        JsonNode standard = packType(asAdmin("GET", "/admin/catalogue/pack-types", null).body(), "standard");
+        assertEquals("Pacchetto Standard", standard.get("names").get("it").asString());
+        assertEquals("Standard Pack", standard.get("names").get("en").asString());
+
+        // the player's list: the language asked for, Italian when the type has no name in it
+        assertEquals("Standard Pack", packType(packs("en"), "standard").get("name").asString());
+        assertEquals("Pacchetto Standard", packType(packs("de"), "standard").get("name").asString());
+
+        // replaced at once, no draft
+        assertEquals(204, asAdmin("PUT", "/admin/catalogue/texts/PACK_TYPE/standard/it", "{\"name\": \"Pacchetto Base\"}").status());
+        assertEquals("Pacchetto Base", packType(packs("it"), "standard").get("name").asString());
+
+        // a type created without a name has none: the client shows its own
+        asAdmin("PUT", "/admin/catalogue/pack-types/spare", "{\"set\": \"BASE\", \"price\": 300, \"slots\": {\"TIER_1\": 2}, \"support_slots\": 1}");
+        assertTrue(packType(packs("it"), "spare").get("name").isNull());
+
+        assertEquals("catalogue.pack_type_not_found", asAdmin("PUT", "/admin/catalogue/texts/PACK_TYPE/nope/it", "{\"name\": \"X\"}").code());
+        assertEquals("catalogue.text_invalid", asAdmin("PUT", "/admin/catalogue/texts/PACK_TYPE/standard/it",
+                "{\"name\": \"X\", \"description\": \"no\"}").code());
+    }
+
+    private JsonNode packs(String language) throws Exception {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/packs"))
+                .header("Authorization", "Bearer " + player).header("Accept-Language", language).GET().build();
+        HttpResponse<String> r = http.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+        assertEquals(200, r.statusCode(), r.body());
+        return BaseSet.MAPPER.readTree(r.body());
+    }
+
+    private static JsonNode packType(JsonNode list, String code) {
+        for (JsonNode t : list) {
+            if (t.get("code").asString().equals(code)) {
+                return t;
+            }
+        }
+        throw new AssertionError("no pack type " + code + " in " + list);
     }
 }

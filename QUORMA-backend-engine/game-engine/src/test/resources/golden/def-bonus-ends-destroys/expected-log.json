@@ -1,0 +1,612 @@
+{
+  "schema_version": 1,
+  "header": {
+    "engine_version": "1.0.0-alpha.3",
+    "ruleset_version": "1.0-alpha",
+    "ruleset_hash": "09bfc3fb0617ff2a167b4fdea28c2450ea3452dd693047dd98342dc877a321e6",
+    "prng": "SplitMix64",
+    "shuffle": "FISHER_YATES",
+    "seed": 1,
+    "starting_life": 12000,
+    "players": {
+      "A": {
+        "faction": "RESISTENZA_UMANA",
+        "deck": [
+          {
+            "id": "RU-FRA-5",
+            "kind": "CREATURE",
+            "rank": 5,
+            "suit": "FRATTURA",
+            "subfaction": "ADATTATI",
+            "atk": 0,
+            "def": 1000,
+            "abilities": [
+              {
+                "expansions": [
+                  {
+                    "trigger_id": "T2",
+                    "trigger_params": {
+                      "phase": "Ciclo 1"
+                    },
+                    "effect_id": "E2",
+                    "effect_params": {
+                      "mode": "flat",
+                      "amount": 2000
+                    },
+                    "target_id": "S1",
+                    "duration": "D_FinoAllaFineDelCombattimento",
+                    "class": "T"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "draw_order": [
+          "RU-FRA-5"
+        ]
+      },
+      "B": {
+        "faction": "POTENZE_ARTIFICIALI",
+        "deck": [
+          {
+            "id": "PA-VES-5",
+            "kind": "CREATURE",
+            "rank": 5,
+            "suit": "VESTIGIO",
+            "subfaction": "SEKTAC",
+            "atk": 2500,
+            "def": 5000,
+            "abilities": []
+          }
+        ],
+        "draw_order": [
+          "PA-VES-5"
+        ]
+      }
+    }
+  },
+  "setup": {
+    "events": [
+      {
+        "type": "card_drawn",
+        "side": "A",
+        "lane": 1,
+        "card_id": "RU-FRA-5"
+      },
+      {
+        "type": "lane_left_empty",
+        "side": "A",
+        "lane": 2
+      },
+      {
+        "type": "lane_left_empty",
+        "side": "A",
+        "lane": 3
+      },
+      {
+        "type": "lane_left_empty",
+        "side": "A",
+        "lane": 4
+      },
+      {
+        "type": "lane_left_empty",
+        "side": "A",
+        "lane": 5
+      },
+      {
+        "type": "card_drawn",
+        "side": "B",
+        "lane": 1,
+        "card_id": "PA-VES-5"
+      },
+      {
+        "type": "lane_left_empty",
+        "side": "B",
+        "lane": 2
+      },
+      {
+        "type": "lane_left_empty",
+        "side": "B",
+        "lane": 3
+      },
+      {
+        "type": "lane_left_empty",
+        "side": "B",
+        "lane": 4
+      },
+      {
+        "type": "lane_left_empty",
+        "side": "B",
+        "lane": 5
+      }
+    ],
+    "board": {
+      "A": {
+        "life": 12000,
+        "deck_count": 0,
+        "discard_count": 0,
+        "lanes": [
+          {
+            "card_id": "RU-FRA-5",
+            "atk": 0,
+            "def": 1000,
+            "destroyed": false,
+            "stacks": {}
+          },
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "B": {
+        "life": 12000,
+        "deck_count": 0,
+        "discard_count": 0,
+        "lanes": [
+          {
+            "card_id": "PA-VES-5",
+            "atk": 2500,
+            "def": 5000,
+            "destroyed": false,
+            "stacks": {}
+          },
+          null,
+          null,
+          null,
+          null
+        ]
+      }
+    }
+  },
+  "turns": [
+    {
+      "turn": 1,
+      "evaluation": {
+        "A": {
+          "hand_type": "HIGH_CARD",
+          "attacker_lanes": [
+            1
+          ],
+          "tiebreak": [
+            5
+          ],
+          "multiplier_permille": 1000
+        },
+        "B": {
+          "hand_type": "HIGH_CARD",
+          "attacker_lanes": [
+            1
+          ],
+          "tiebreak": [
+            5
+          ],
+          "multiplier_permille": 1000
+        }
+      },
+      "declarations": [
+        {
+          "attacker": {
+            "side": "B",
+            "lane": 1,
+            "card_id": "PA-VES-5"
+          },
+          "target": {
+            "side": "A",
+            "lane": 1,
+            "card_id": "RU-FRA-5"
+          },
+          "cycle": 1
+        },
+        {
+          "attacker": {
+            "side": "A",
+            "lane": 1,
+            "card_id": "RU-FRA-5"
+          },
+          "target": {
+            "side": "B",
+            "lane": 1,
+            "card_id": "PA-VES-5"
+          },
+          "cycle": 1
+        }
+      ],
+      "cycle_1": [
+        {
+          "type": "effect_triggered",
+          "source": {
+            "side": "A",
+            "lane": 1,
+            "card_id": "RU-FRA-5"
+          },
+          "ability_id": "INLINE_1",
+          "trigger_id": "T2",
+          "effect_id": "E2",
+          "stack_size": 1
+        },
+        {
+          "type": "effect_resolved",
+          "source": {
+            "side": "A",
+            "lane": 1,
+            "card_id": "RU-FRA-5"
+          },
+          "ability_id": "INLINE_1",
+          "effect_id": "E2",
+          "target": {
+            "side": "A",
+            "lane": 1,
+            "card_id": "RU-FRA-5"
+          },
+          "changes": [
+            {
+              "stat": "def",
+              "before": 1000,
+              "after": 3000
+            }
+          ]
+        },
+        {
+          "type": "attack_resolved",
+          "cycle": 1,
+          "attacker": {
+            "side": "B",
+            "lane": 1,
+            "card_id": "PA-VES-5"
+          },
+          "target": {
+            "side": "A",
+            "lane": 1,
+            "card_id": "RU-FRA-5"
+          },
+          "atk": 2500,
+          "advantage_permille": 1000,
+          "effective_atk": 2500,
+          "mitigation_permille": 1000,
+          "damage": 2500,
+          "def_before": 3000,
+          "def_after": 500,
+          "killed": false,
+          "mutual_kill": false,
+          "hand_multiplier_permille": 1000,
+          "spill_multiplier_permille": 1000,
+          "spill": 0,
+          "modifiers": []
+        },
+        {
+          "type": "attack_resolved",
+          "cycle": 1,
+          "attacker": {
+            "side": "A",
+            "lane": 1,
+            "card_id": "RU-FRA-5"
+          },
+          "target": {
+            "side": "B",
+            "lane": 1,
+            "card_id": "PA-VES-5"
+          },
+          "atk": 0,
+          "advantage_permille": 1000,
+          "effective_atk": 0,
+          "mitigation_permille": 1000,
+          "damage": 0,
+          "def_before": 5000,
+          "def_after": 5000,
+          "killed": false,
+          "mutual_kill": false,
+          "hand_multiplier_permille": 1000,
+          "spill_multiplier_permille": 1000,
+          "spill": 0,
+          "modifiers": []
+        }
+      ],
+      "cycle_2": [
+        {
+          "type": "def_bonus_lost",
+          "creature": {
+            "side": "A",
+            "lane": 1,
+            "card_id": "RU-FRA-5"
+          },
+          "cause": "expired",
+          "changes": [
+            {
+              "stat": "def",
+              "before": 500,
+              "after": -1500
+            }
+          ]
+        },
+        {
+          "type": "creature_destroyed",
+          "creature": {
+            "side": "A",
+            "lane": 1,
+            "card_id": "RU-FRA-5"
+          }
+        }
+      ],
+      "refill": [
+        {
+          "type": "creature_discarded",
+          "creature": {
+            "side": "A",
+            "lane": 1,
+            "card_id": "RU-FRA-5"
+          }
+        },
+        {
+          "type": "lane_left_empty",
+          "side": "B",
+          "lane": 2
+        },
+        {
+          "type": "lane_left_empty",
+          "side": "B",
+          "lane": 3
+        },
+        {
+          "type": "lane_left_empty",
+          "side": "B",
+          "lane": 4
+        },
+        {
+          "type": "lane_left_empty",
+          "side": "B",
+          "lane": 5
+        },
+        {
+          "type": "lane_left_empty",
+          "side": "A",
+          "lane": 1
+        },
+        {
+          "type": "lane_left_empty",
+          "side": "A",
+          "lane": 2
+        },
+        {
+          "type": "lane_left_empty",
+          "side": "A",
+          "lane": 3
+        },
+        {
+          "type": "lane_left_empty",
+          "side": "A",
+          "lane": 4
+        },
+        {
+          "type": "lane_left_empty",
+          "side": "A",
+          "lane": 5
+        }
+      ],
+      "board": {
+        "A": {
+          "life": 12000,
+          "deck_count": 0,
+          "discard_count": 1,
+          "lanes": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        "B": {
+          "life": 12000,
+          "deck_count": 0,
+          "discard_count": 0,
+          "lanes": [
+            {
+              "card_id": "PA-VES-5",
+              "atk": 2500,
+              "def": 5000,
+              "destroyed": false,
+              "stacks": {}
+            },
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      }
+    }
+  ],
+  "result": {
+    "outcome": "B_WIN",
+    "reason": "NO_CREATURES",
+    "turns_played": 1,
+    "life": {
+      "A": 12000,
+      "B": 12000
+    }
+  },
+  "totals": {
+    "players": {
+      "A": {
+        "damage_dealt": 0,
+        "spill_damage": 0,
+        "kills": 0,
+        "creatures_lost": 1
+      },
+      "B": {
+        "damage_dealt": 2500,
+        "spill_damage": 0,
+        "kills": 0,
+        "creatures_lost": 0
+      }
+    },
+    "turns_total": 1,
+    "synergies": [
+      {
+        "side": "A",
+        "synergy_id": "FRATTURA_3",
+        "turns_active": 0,
+        "decisive_turns": 0
+      },
+      {
+        "side": "A",
+        "synergy_id": "FRATTURA_4",
+        "turns_active": 0,
+        "decisive_turns": 0
+      },
+      {
+        "side": "A",
+        "synergy_id": "FRATTURA_5",
+        "turns_active": 0,
+        "decisive_turns": 0
+      },
+      {
+        "side": "A",
+        "synergy_id": "SPIRA_3",
+        "turns_active": 0,
+        "decisive_turns": 0
+      },
+      {
+        "side": "A",
+        "synergy_id": "SPIRA_4",
+        "turns_active": 0,
+        "decisive_turns": 0
+      },
+      {
+        "side": "A",
+        "synergy_id": "SPIRA_5",
+        "turns_active": 0,
+        "decisive_turns": 0
+      },
+      {
+        "side": "A",
+        "synergy_id": "VESTIGIO_3",
+        "turns_active": 0,
+        "decisive_turns": 0
+      },
+      {
+        "side": "A",
+        "synergy_id": "VESTIGIO_4",
+        "turns_active": 0,
+        "decisive_turns": 0
+      },
+      {
+        "side": "A",
+        "synergy_id": "VESTIGIO_5",
+        "turns_active": 0,
+        "decisive_turns": 0
+      },
+      {
+        "side": "A",
+        "synergy_id": "VINCOLO_3",
+        "turns_active": 0,
+        "decisive_turns": 0
+      },
+      {
+        "side": "A",
+        "synergy_id": "VINCOLO_4",
+        "turns_active": 0,
+        "decisive_turns": 0
+      },
+      {
+        "side": "A",
+        "synergy_id": "VINCOLO_5",
+        "turns_active": 0,
+        "decisive_turns": 0
+      },
+      {
+        "side": "B",
+        "synergy_id": "FRATTURA_3",
+        "turns_active": 0,
+        "decisive_turns": 0
+      },
+      {
+        "side": "B",
+        "synergy_id": "FRATTURA_4",
+        "turns_active": 0,
+        "decisive_turns": 0
+      },
+      {
+        "side": "B",
+        "synergy_id": "FRATTURA_5",
+        "turns_active": 0,
+        "decisive_turns": 0
+      },
+      {
+        "side": "B",
+        "synergy_id": "SPIRA_3",
+        "turns_active": 0,
+        "decisive_turns": 0
+      },
+      {
+        "side": "B",
+        "synergy_id": "SPIRA_4",
+        "turns_active": 0,
+        "decisive_turns": 0
+      },
+      {
+        "side": "B",
+        "synergy_id": "SPIRA_5",
+        "turns_active": 0,
+        "decisive_turns": 0
+      },
+      {
+        "side": "B",
+        "synergy_id": "VESTIGIO_3",
+        "turns_active": 0,
+        "decisive_turns": 0
+      },
+      {
+        "side": "B",
+        "synergy_id": "VESTIGIO_4",
+        "turns_active": 0,
+        "decisive_turns": 0
+      },
+      {
+        "side": "B",
+        "synergy_id": "VESTIGIO_5",
+        "turns_active": 0,
+        "decisive_turns": 0
+      },
+      {
+        "side": "B",
+        "synergy_id": "VINCOLO_3",
+        "turns_active": 0,
+        "decisive_turns": 0
+      },
+      {
+        "side": "B",
+        "synergy_id": "VINCOLO_4",
+        "turns_active": 0,
+        "decisive_turns": 0
+      },
+      {
+        "side": "B",
+        "synergy_id": "VINCOLO_5",
+        "turns_active": 0,
+        "decisive_turns": 0
+      }
+    ],
+    "cards": [
+      {
+        "side": "A",
+        "card_id": "RU-FRA-5",
+        "times_drawn": 1,
+        "damage_dealt": 0,
+        "spill_damage": 0,
+        "kills": 0
+      },
+      {
+        "side": "B",
+        "card_id": "PA-VES-5",
+        "times_drawn": 1,
+        "damage_dealt": 2500,
+        "spill_damage": 0,
+        "kills": 0
+      }
+    ]
+  },
+  "result_hash": "1ab9a1b2d08fb2901d2ff33ff7ba95fb41f9415097d06b3e1b35a54faa5ffdde"
+}

@@ -46,6 +46,8 @@ import quorma.backend.catalogue.publish.DraftPlanner.NewSet;
 import quorma.backend.catalogue.publish.DraftPlanner.Plan;
 import quorma.backend.catalogue.publish.DraftPlanner.TextWrite;
 import quorma.backend.common.ErrorCodes;
+import quorma.backend.pack.PackTypeText;
+import quorma.backend.pack.PackTypeTextRepository;
 import quorma.backend.pack.StoredPackType;
 import quorma.backend.pack.StoredPackTypeRepository;
 import tools.jackson.databind.JsonNode;
@@ -98,13 +100,15 @@ public class CataloguePublisher {
     private final CardSetCardRepository links;
     private final SnapshotPublicationRepository publications;
     private final StoredPackTypeRepository packTypes;
+    private final PackTypeTextRepository packTypeTexts;
 
     public CataloguePublisher(CatalogueDraftRepository drafts, DraftBaseRepository bases, DraftPlanner planner,
                               ActiveSnapshotService activeService, ActiveSnapshotRepository activeSnapshots,
                               PoolSnapshotRepository snapshots, CardDefinitionRepository definitions,
                               CardRepository cards, CardTextRepository cardTexts, CardSetRepository sets,
                               CardSetTextRepository setTexts, CardSetCardRepository links,
-                              SnapshotPublicationRepository publications, StoredPackTypeRepository packTypes) {
+                              SnapshotPublicationRepository publications, StoredPackTypeRepository packTypes,
+                              PackTypeTextRepository packTypeTexts) {
         this.drafts = drafts;
         this.bases = bases;
         this.planner = planner;
@@ -119,6 +123,7 @@ public class CataloguePublisher {
         this.links = links;
         this.publications = publications;
         this.packTypes = packTypes;
+        this.packTypeTexts = packTypeTexts;
     }
 
     /**
@@ -164,7 +169,7 @@ public class CataloguePublisher {
         for (TextWrite t : plan.textWrites()) {
             if (t.kind().equals("CARD")) {
                 cardTexts.save(new CardText(cardByCode.get(t.code()).getId(), t.locale(), t.name(), t.extra()));
-            } else {
+            } else if (t.kind().equals("SET")) {
                 setTexts.save(new CardSetText(setByCode.get(t.code()).getId(), t.locale(), t.name(), t.extra()));
             }
         }
@@ -205,6 +210,13 @@ public class CataloguePublisher {
                     (short) (int) p.slots().get("TIER_1"), (short) (int) p.slots().get("TIER_2"),
                     (short) (int) p.slots().get("TIER_3"), (short) (int) p.slots().get("TIER_4"), (short) p.support(),
                     p.featured(), p.onSale() == null || p.onSale()));
+        }
+        packTypes.flush();
+        // pack type names last: a new pack type exists only from the loop above
+        for (TextWrite t : plan.textWrites()) {
+            if (t.kind().equals("PACK_TYPE")) {
+                packTypeTexts.save(new PackTypeText(t.code(), t.locale(), t.name()));
+            }
         }
 
         draft.setStatus(DraftStatus.PUBLISHED);

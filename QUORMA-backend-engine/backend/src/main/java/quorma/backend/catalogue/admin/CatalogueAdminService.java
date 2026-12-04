@@ -25,6 +25,8 @@ import quorma.backend.catalogue.CardTextRepository;
 import quorma.backend.catalogue.publish.CatalogueException;
 import quorma.backend.catalogue.publish.PackTypeSpec;
 import quorma.backend.common.ErrorCodes;
+import quorma.backend.pack.PackTypeText;
+import quorma.backend.pack.PackTypeTextRepository;
 import quorma.backend.pack.StoredPackType;
 import quorma.backend.pack.StoredPackTypeRepository;
 import tools.jackson.databind.JsonNode;
@@ -45,7 +47,7 @@ public class CatalogueAdminService {
     }
 
     public record PackTypeView(String code, String set, long price, Map<String, Integer> slots, int supportSlots,
-                               boolean featured, boolean onSale) {
+                               boolean featured, boolean onSale, Map<String, String> names) {
     }
 
     private final CardRepository cards;
@@ -54,26 +56,28 @@ public class CatalogueAdminService {
     private final CardTextRepository cardTexts;
     private final CardSetTextRepository setTexts;
     private final StoredPackTypeRepository packTypes;
+    private final PackTypeTextRepository packTypeTexts;
 
     public CatalogueAdminService(CardRepository cards, CardSetRepository sets, CardSetCardRepository links,
                                  CardTextRepository cardTexts, CardSetTextRepository setTexts,
-                                 StoredPackTypeRepository packTypes) {
+                                 StoredPackTypeRepository packTypes, PackTypeTextRepository packTypeTexts) {
         this.cards = cards;
         this.sets = sets;
         this.links = links;
         this.cardTexts = cardTexts;
         this.setTexts = setTexts;
         this.packTypes = packTypes;
+        this.packTypeTexts = packTypeTexts;
     }
 
     // ---- texts ----
 
     /**
      * Writes the text of a card or a set in one language, replacing the one that is there (unlike a publish, which only
-     * fills what is missing). Body: {@code {name, flavour}} for a card, {@code {name, description}} for a set. A flavour
-     * or description left out of the body is kept as it is; {@code null} clears it.
+     * fills what is missing). Body: {@code {name, flavour}} for a card, {@code {name, description}} for a set,
+     * {@code {name}} for a pack type. A flavour or description left out of the body is kept as it is; {@code null} clears it.
      *
-     * @param kind CARD or SET
+     * @param kind CARD, SET or PACK_TYPE
      */
     @Transactional
     public void putText(String kind, String code, String locale, JsonNode body) {
@@ -85,6 +89,22 @@ public class CatalogueAdminService {
             throw new CatalogueException(HttpStatus.BAD_REQUEST, ErrorCodes.CATALOGUE_TEXT_INVALID, "name is required, up to 100 characters");
         }
         name = name.strip();
+        if (kind.equals("PACK_TYPE")) {
+            if (body.has("flavour") || body.has("description")) {
+                throw new CatalogueException(HttpStatus.BAD_REQUEST, ErrorCodes.CATALOGUE_TEXT_INVALID, "a pack type has only a name");
+            }
+            if (!packTypes.existsById(code)) {
+                throw new CatalogueException(HttpStatus.NOT_FOUND, ErrorCodes.CATALOGUE_PACK_TYPE_NOT_FOUND);
+            }
+            PackTypeText row = packTypeTexts.findById(new PackTypeText.Key(code, locale)).orElse(null);
+            if (row == null) {
+                packTypeTexts.save(new PackTypeText(code, locale, name));
+            } else {
+                row.setName(name);
+                packTypeTexts.save(row);
+            }
+            return;
+        }
         String extraField = kind.equals("CARD") ? "flavour" : "description";
         boolean hasExtra = body.has(extraField);
         String extra = string(body, extraField);
@@ -123,7 +143,7 @@ public class CatalogueAdminService {
                 setTexts.save(row);
             }
         } else {
-            throw new CatalogueException(HttpStatus.BAD_REQUEST, ErrorCodes.CATALOGUE_TEXT_INVALID, "kind is CARD or SET");
+            throw new CatalogueException(HttpStatus.BAD_REQUEST, ErrorCodes.CATALOGUE_TEXT_INVALID, "kind is CARD, SET or PACK_TYPE");
         }
     }
 
@@ -261,13 +281,15 @@ public class CatalogueAdminService {
                 links.findBySetId(set.getId()).size(), names);
     }
 
-    private static PackTypeView view(StoredPackType t, String setCode) {
+    private PackTypeView view(StoredPackType t, String setCode) {
         Map<String, Integer> slots = new LinkedHashMap<>();
         slots.put("TIER_1", (int) t.getSlotsTier1());
         slots.put("TIER_2", (int) t.getSlotsTier2());
         slots.put("TIER_3", (int) t.getSlotsTier3());
         slots.put("TIER_4", (int) t.getSlotsTier4());
-        return new PackTypeView(t.getCode(), setCode, t.getPrice(), slots, t.getSupportSlots(), t.isFeatured(), t.isOnSale());
+        Map<String, String> names = new java.util.TreeMap<>();
+        packTypeTexts.findByPackTypeCodeIn(List.of(t.getCode())).forEach(n -> names.put(n.getLocale(), n.getName()));
+        return new PackTypeView(t.getCode(), setCode, t.getPrice(), slots, t.getSupportSlots(), t.isFeatured(), t.isOnSale(), names);
     }
 
     private static String string(JsonNode node, String field) {

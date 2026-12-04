@@ -36,7 +36,7 @@ public class User {
     /** Shown to other players, not unique. Changed only by {@link UserRepository#updateProfile}, never by saving the entity. */
     private String displayName;
 
-    /** A code from {@code profile.avatars}. */
+    /** A code from {@code data/profile/avatars.json} ({@code AvatarCatalogue}). */
     private String avatar;
 
     @Setter
@@ -58,6 +58,10 @@ public class User {
     /** Goes up by one at every password change, which ends the older tokens. Only {@link UserRepository#updatePasswordHash} writes it. */
     @Column(insertable = false, updatable = false)
     private int tokenVersion;
+
+    /** When an admin disabled the account; null while it is active. Only {@link UserRepository#disable} and {@link UserRepository#enable} write it. */
+    @Column(insertable = false, updatable = false)
+    private Instant disabledAt;
 
     public User(String username, String email, String passwordHash, Role role, long credits,
                 String displayName, String avatar) {

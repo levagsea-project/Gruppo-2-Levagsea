@@ -89,7 +89,7 @@ def check_expansion(where, x, origin, card_kind=None):
     """card_kind is "spell" or "equipment" for an ability of such a card, None for keywords, evolutions and synergies."""
     t, e, s, d = x.get("trigger_id"), x["effect_id"], x["target_id"], x["duration"]
     tp = x.get("trigger_params", {})
-    # a spell or equipment has no trigger (2026-11-17-class-i-no-trigger): only class I, only on those cards
+    # a spell or equipment has no trigger (2026-11-17-spells-equipment): only class I, only on those cards
     if t is None:
         if card_kind is None:
             err(where, "only a spell or equipment expansion may have no trigger")
@@ -159,7 +159,7 @@ def check_expansion(where, x, origin, card_kind=None):
         else:
             schema, given = k.get("params", {}), p.get("keyword_params", {})
             b_ = bal["keywords"].get(k.get("balance_ref"), {})
-            scaled = list(b_.get("tier_scaled", [])) + list(b_.get("params", {}))  # as the engine allows them
+            scaled = list(b_.get("tier_scaled", [])) + list(b_.get("per_card", []))  # as the engine allows them
             for n, spec in schema.items():
                 if spec.get("required") and n not in given:
                     err(where, f"E14 missing required keyword param {n}")
@@ -252,6 +252,11 @@ for table, name in ((bal["keywords"], "keyword"), (bal["evolutions"], "evolution
         for p in v.get("tier_scaled", []):
             if p not in v.get("params", {}):
                 err(f"{name} {k}", f"tier_scaled param '{p}' not in params")
+        for p in v.get("per_card", []):
+            if p not in v.get("params", {}):
+                err(f"{name} {k}", f"per_card param '{p}' not in params")
+            if p in v.get("tier_scaled", []):
+                err(f"{name} {k}", f"per_card param '{p}' is already tier_scaled")
         if cc != "open" and v.get("tier_scaled"):
             err(f"{name} {k}", "only open abilities are tier scaled")
 # an evolution that grants a capped keyword may not be wider than that keyword
@@ -592,8 +597,8 @@ for set_path in set_files:
             for n_, spec in schema.items():
                 if spec.get("required") and n_ not in given:
                     err(aw, f"{aid} missing required param {n_}")
-            for n_ in given:  # a card may also write a tier-scaled number or a number of the ability's balance.json entry
-                if n_ not in schema and n_ not in bal_entry.get("tier_scaled", []) and n_ not in bal_entry.get("params", {}):
+            for n_ in given:  # a card may also write a number its balance.json entry lists in tier_scaled or per_card
+                if n_ not in schema and n_ not in bal_entry.get("tier_scaled", []) and n_ not in bal_entry.get("per_card", []):
                     err(aw, f"{aid} unknown param {n_}")
             allowed = bal_entry.get("allowed_ranks")
             if allowed is not None and rank_name is not None and rank_name not in allowed:
@@ -609,6 +614,7 @@ for set_path in set_files:
     # Italian is the fallback language, so texts.it must be complete: a name and a flavour for every card of the file, and
     # a name and a description for its set. Any other language may be partial, but must not have unknown keys and must keep
     # the same {placeholders}. A name is unique in its language across all the files (a deck list must tell two cards apart).
+    # The name of a pack type of the file (pack_type.<code>.name) is optional in every language and need not be unique.
     placeholders = lambda t_: set(re.findall(r"\{(\w+)\}", t_))
     texts_doc = cards_doc.get("texts", {})
     if not isinstance(texts_doc, dict):
@@ -617,6 +623,7 @@ for set_path in set_files:
     own_ids = [c_.get("id") for c_ in cards_doc.get("cards", [])]
     allowed = {f"card.{i_}.{f_}" for i_ in own_ids for f_ in ("name", "flavour")}
     allowed |= {f"set.{set_path.stem}.{f_}" for f_ in ("name", "description")}
+    pack_name_keys = {f"pack_type.{pt_.get('code')}.name" for pt_ in cards_doc.get("pack_types", []) if isinstance(pt_, dict)}
     base_ct = texts_doc.get("it")
     if base_ct is None:
         err(file_label, "texts.it is missing: Italian is the fallback language and must exist")
@@ -629,8 +636,10 @@ for set_path in set_files:
             if not isinstance(v, str) or not v.strip():
                 err(where, f"'{k}' must be a non-empty string")
                 continue
+            if k in pack_name_keys:
+                continue
             if k not in allowed:
-                err(where, f"unknown key '{k}' (no such card in this file, or not its set)")
+                err(where, f"unknown key '{k}' (no such card or pack type in this file, or not its set)")
             if k.endswith(".name"):
                 prev = all_names.setdefault((loc, v.strip().casefold()), (file_label, k))
                 if prev[1] != k:
@@ -699,6 +708,24 @@ if labels_dir.is_dir():
             for n in names:
                 if f"game.{group}.{slug(n)}" not in base:
                     err(f"labels/{base_name}.json", f"no label 'game.{group}.{slug(n)}' for vocab value '{n}'")
+
+# Avatars (profile/avatars.json): a non-empty list of unique codes, each the id of a frontend portrait with a name
+# label avatar.<code> (the other locales are checked against Italian above). The backend refuses to start without it.
+avatars_path = root / "profile" / "avatars.json"
+if avatars_path.is_file():
+    avatar_codes = json.loads(avatars_path.read_text(encoding="utf-8")).get("avatars")
+    if not isinstance(avatar_codes, list) or not avatar_codes:
+        err("profile/avatars.json", "avatars must be a non-empty list of codes")
+    else:
+        if len(set(map(str, avatar_codes))) != len(avatar_codes):
+            err("profile/avatars.json", "avatars has a duplicate code")
+        for code in avatar_codes:
+            if not isinstance(code, str) or not re.fullmatch(r"[a-z0-9_-]{1,32}", code):
+                err("profile/avatars.json", f"'{code}' is not a valid code (a-z, 0-9, _ and -, up to 32)")
+            elif labels_dir.is_dir() and base_name and f"avatar.{code}" not in locales[base_name]:
+                err(f"labels/{base_name}.json", f"no label 'avatar.{code}' for avatar '{code}'")
+else:
+    err("profile/avatars.json", "missing: the backend reads the avatar codes from it")
 
 for w in warnings:
     print("WARN ", w)

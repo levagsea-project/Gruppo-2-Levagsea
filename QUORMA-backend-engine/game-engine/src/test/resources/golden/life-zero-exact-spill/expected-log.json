@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "header": {
-    "engine_version": "1.0.0-alpha.2",
+    "engine_version": "1.0.0-alpha.3",
     "ruleset_version": "1.0-alpha",
-    "ruleset_hash": "61f60f2c8d9f37d3554fba67fda54686f2464a9b5014d60d7bb940b1925f9e24",
+    "ruleset_hash": "09bfc3fb0617ff2a167b4fdea28c2450ea3452dd693047dd98342dc877a321e6",
     "prng": "SplitMix64",
     "shuffle": "FISHER_YATES",
     "seed": 11,
@@ -567,5 +567,5 @@
       }
     ]
   },
-  "result_hash": "9d12184b5c096beaa5a1225bd11a923615787237f8bedaeb90d28f779eb02c33"
+  "result_hash": "1490833494d6b1c1532fe7f6d874a6a1f5ade229c4356946fdad82c2477c2544"
 }

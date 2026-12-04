@@ -105,7 +105,7 @@ public sealed interface MatchEvent {
         }
     }
 
-    /** The top of the stack did nothing (decision {@code 2026-11-14-stack-resolves-when-quiet}). */
+    /** The top of the stack did nothing (ruleset 12.4). */
     record EffectFizzled(CreatureRef source, String abilityId, String effectId, FizzleReason reason)
             implements MatchEvent {}
 
@@ -159,8 +159,31 @@ public sealed interface MatchEvent {
     /** An effect put a creature back into a lane from the discard pile (E36 with source discard). */
     record CreatureReturned(Side side, int lane, String cardId) implements MatchEvent {}
 
-    /** A replacement effect (E47) left a lane empty in Refill. {@code cardId} is the card whose effect it is. */
+    /**
+     * A replacement effect (E47) kept a lane empty when a creature would have been placed there (Refill, an E35 draw,
+     * an E36 return). {@code cardId} is the card whose effect it is.
+     */
     record RefillPrevented(Side side, int lane, String cardId) implements MatchEvent {}
+
+    /**
+     * A creature lost DEF bonuses with no effect resolving: they ended ({@code cause} {@code expired}, at the moment
+     * their duration names) or a Confine reached it ({@code confine}, {@code abilityId} is the Confine ability; null
+     * for {@code expired}). DEF goes from {@code defBefore} to {@code defAfter}, with no floor: at 0 or less a
+     * {@code creature_destroyed} or {@code creature_saved} follows.
+     */
+    record DefBonusLost(Side side, int lane, String cardId, String cause, String abilityId, int defBefore, int defAfter)
+            implements MatchEvent {
+
+        public static final String EXPIRED = "expired";
+        public static final String CONFINE = "confine";
+
+        public DefBonusLost {
+            Objects.requireNonNull(cardId, "cardId");
+            if (!cause.equals(EXPIRED) && !cause.equals(CONFINE)) {
+                throw new IllegalArgumentException("cause must be expired or confine, got " + cause);
+            }
+        }
+    }
 
     /** End of turn: the match is over (ruleset 11). */
     record MatchEnded(int turn, MatchResult result) implements MatchEvent {}

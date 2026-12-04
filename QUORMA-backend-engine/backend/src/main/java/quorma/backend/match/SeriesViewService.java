@@ -50,7 +50,8 @@ public class SeriesViewService {
                 .anyMatch(n -> n.getSeenAt() == null);
         return new SeriesResponse(series.getId(), series.getKind(), code, refs.get(series.getPlayerAId()),
                 refs.get(series.getPlayerBId()), series.getPlayerAId().equals(viewerId) ? "A" : "B",
-                series.getStatus(), series.getOutcome(), series.getFinishedAt(), unread, views);
+                series.getStatus(), series.getOutcome(), series.getFinishedAt(), unread, views,
+                series.getPlayerAId().equals(viewerId) ? series.getRatingChangeA() : series.getRatingChangeB());
     }
 
     /** Nickname and id of the given users. */

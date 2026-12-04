@@ -100,7 +100,7 @@ Headless Edge on the built page (`python -m lorekeeper`, keyword-only), «Nessun
 - **The number check caught an invention**: «la regola con il numero 3.8» for Letale (run 3) was marked «Numeri da verificare: 3.8».
 - **A worked example in a rule teaches the model to compute** (2026-11-29). With §9.6's example (3000 ATK, 1800 DEF, ×2) in the rule, «no computing» passed 6/10 and one sum went unmarked; without it, 8/10, every sum marked. The pack now keeps «Esempio» blocks in `examples`, which only the reading view shows. The misses left invent a subfaction advantage the question never gave (3000 × 1,1 = 3300).
 - Still seen: a follow-up answer adding an irrelevant line from the results; answers 2-7 s, the first about 7 s while the model loads.
-- **Not measured**: a cloud model (Gemini to try by hand in the page, with the user's key), and «whole ruleset in the prompt» against retrieval for large models.
+- **Cloud models**: tested by hand by the user in the page. **Not measured**: «whole ruleset in the prompt» against retrieval for large models (the page has no such mode).
 
 ## Known
 

@@ -7,7 +7,7 @@
     <parent>
         <groupId>quorma</groupId>
         <artifactId>quorma-parent</artifactId>
-        <version>1.0.0-alpha.2</version>
+        <version>1.0.0-alpha.3</version>
     </parent>
 
     <artifactId>backend</artifactId>
@@ -115,6 +115,14 @@
                 <targetPath>labels</targetPath>
                 <includes>
                     <include>*.json</include>
+                </includes>
+            </resource>
+            <!-- The avatar codes (GET /avatars, the check of PUT /me/profile); the frontend reads the same file. -->
+            <resource>
+                <directory>../data/profile</directory>
+                <targetPath>profile</targetPath>
+                <includes>
+                    <include>avatars.json</include>
                 </includes>
             </resource>
             <!-- The rulebook (every version; the service serves the highest), served by GET /ruleset. -->

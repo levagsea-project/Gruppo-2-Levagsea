@@ -26,12 +26,11 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 import org.springframework.security.web.SecurityFilterChain;
 
 /** Stateless JWT security: only register, login and the API docs are public. */
-import quorma.backend.profile.ProfileProperties;
 import quorma.backend.user.UserRepository;
 
 @Configuration
 @EnableWebSecurity
-@EnableConfigurationProperties({JwtProperties.class, AuthProperties.class, ProfileProperties.class})
+@EnableConfigurationProperties({JwtProperties.class, AuthProperties.class})
 public class SecurityConfig {
 
     @Bean
@@ -42,14 +41,22 @@ public class SecurityConfig {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(a -> a
                         .requestMatchers(HttpMethod.POST, "/auth/register", "/auth/login").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/labels/**", "/glossary", "/ruleset", "/cards").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/labels/**", "/glossary", "/ruleset", "/cards", "/news", "/news/*").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/contact").permitAll()
                         .requestMatchers("/api-docs/**", "/swagger-ui.html", "/swagger-ui/**", "/error").permitAll()
                         .requestMatchers("/decks/**").hasRole("PLAYER")
                         .requestMatchers("/packs/**", "/collection/**", "/wallet/**", "/me/**", "/users/**", "/avatars/**").hasRole("PLAYER")
-                        .requestMatchers("/challenges/**", "/rooms/**", "/matchmaking/**", "/matches/**").hasRole("PLAYER")
+                        .requestMatchers("/friends/**", "/blocks/**", "/trades/**").hasRole("PLAYER")
+                        .requestMatchers("/challenges/**", "/rooms/**", "/matchmaking/**", "/ranked/**", "/matches/**").hasRole("PLAYER")
                         .requestMatchers("/v1/**", "/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
-                .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(jwtAuthenticationConverter())))
+                .oauth2ResourceServer(o -> o
+                        .jwt(j -> j.jwtAuthenticationConverter(jwtAuthenticationConverter()))
+                        .authenticationEntryPoint(SecurityErrorWriter.unauthorized())
+                        .accessDeniedHandler(SecurityErrorWriter.forbidden()))
+                .exceptionHandling(x -> x
+                        .authenticationEntryPoint(SecurityErrorWriter.unauthorized())
+                        .accessDeniedHandler(SecurityErrorWriter.forbidden()))
                 .httpBasic(c -> c.disable())
                 .formLogin(c -> c.disable());
         return http.build();

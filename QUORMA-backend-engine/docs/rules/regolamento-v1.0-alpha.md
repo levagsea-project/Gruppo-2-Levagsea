@@ -35,7 +35,7 @@
 4. **Attaccante**: una creatura scelta dalla mano di poker per attaccare in questo turno (7.3). Una creatura non attaccante è ogni altra creatura dello stesso giocatore.
 5. **ATK (Attacco)**: quanto colpisce una creatura. L'ATK base è quello stampato sulla carta; l'ATK attuale è l'ATK base con i modificatori in vigore (4.2); l'ATK effettivo è l'ATK attuale con il vantaggio di sottofazione (9.1).
 6. **DEF (Difesa)**: la salute di una creatura. La DEF base è la DEF stampata sulla carta, più gli effetti che aumentano la DEF base. La DEF attuale è quella che resta dopo i danni subiti.
-7. **Distrutta**: una creatura con DEF 0 o meno. Resta nella sua corsia, segnata come distrutta, fino al Rifornimento. Una creatura distrutta non attacca più, non può essere scelta come bersaglio e non dà né riceve effetti, a meno che un effetto non dica il contrario.
+7. **Distrutta**: una creatura con DEF 0 o meno. Resta nella sua corsia, segnata come distrutta, fino al Rifornimento. Una creatura distrutta non attacca più, non può essere scelta come bersaglio e non dà né riceve effetti, a meno che un effetto non dica il contrario. Fanno eccezione i suoi effetti legati al colpo o all'effetto che la distrugge: «quando è distrutta», «quando subisce danni» (anche dal danno che la distrugge), «quando infligge danni» e «quando uccide» (anche se muore nello stesso scambio) si innescano comunque.
 8. **Mano**: la mano di poker formata dalle creature in gioco di un giocatore durante la Valutazione (7).
 9. **Spill (traboccamento)**: il danno in eccesso di un colpo che uccide, che passa alla vita del giocatore avversario dopo essere stato moltiplicato per il moltiplicatore della mano (9.6).
 10. **Tier**: il livello di rarità di una creatura, che dipende dal suo rango (4.2).
@@ -105,7 +105,7 @@
 3. L'ATK base non cambia mai. L'ATK attuale è l'ATK base più i modificatori in vigore, applicati nell'ordine della Regola d'Oro 2.
 4. L'ATK attuale non scende mai sotto 0. Una creatura con ATK 0 attacca comunque, ma non infligge danni.
 5. Quando una creatura subisce danni, la sua DEF scende della stessa quantità. I danni restano da un turno all'altro: la DEF non torna al valore pieno da sola.
-6. Quando la DEF di una creatura arriva a 0 o meno, la creatura è distrutta. Resta nella sua corsia, segnata come distrutta, fino al Rifornimento, quando va negli scarti. Nel frattempo non può essere scelta come bersaglio, a meno che un effetto non lo permetta.
+6. Quando la DEF di una creatura arriva a 0 o meno, la creatura è distrutta. Resta nella sua corsia, segnata come distrutta, fino al Rifornimento, quando va negli scarti. Nel frattempo non può essere scelta come bersaglio, a meno che un effetto non lo permetta. Vale anche quando la DEF scende senza danni: un malus alla DEF, un bonus alla DEF che finisce o un bonus alla DEF che un effetto toglie (Confine, Conformità). Un bonus alla DEF tolto o finito non lascia mai la DEF «almeno a 1»: una creatura ferita tenuta in vita da un bonus temporaneo è distrutta quando il bonus finisce. Un effetto che salva da una distruzione (per esempio Custode) può impedirlo.
 7. Una cura aumenta la DEF di una creatura della quantità indicata, ma mai oltre la sua DEF base. Una creatura distrutta non viene curata. Un effetto che aumenta la DEF base alza il massimo a cui si può arrivare con le cure, ma da solo non cura. Un effetto che aumenta la DEF senza essere una cura può portarla oltre la DEF base.
 8. Una creatura può avere parole chiave. Una parola chiave è una regola con un nome stampata sulla carta.
 9. Un'Evoluzione è un effetto che una creatura di qualsiasi seme può avere. Dà alla creatura un effetto in più quando viene innescata. Un'Evoluzione viene innescata quando la sua condizione di innesco è soddisfatta, oppure quando un effetto dice che viene innescata comunque.
@@ -115,6 +115,7 @@
 1. Una magia ha questi attributi: Nome, Fazione (Resistenza Umana o Potenze Artificiali), Effetto.
 2. Quando viene pescata durante il Rifornimento, una magia ha effetto subito; poi viene scartata e il giocatore pesca un'altra carta per la stessa corsia (10.5). Gli effetti che innesca vanno nella pila e si risolvono prima che venga pescata la carta successiva.
 3. Una magia pescata durante la Preparazione non ha effetto (5.4).
+4. Un effetto di una magia che dura nel tempo e riguarda un gruppo di creature (le tue creature, quelle avversarie, tutte le creature) riguarda le creature del gruppo nel momento in cui la magia ha effetto: una creatura che entra in gioco dopo, anche nello stesso Rifornimento, non lo riceve, e una creatura che lascia il gioco non lo riceve più. Allo stesso modo, un effetto che sceglie una creatura (per esempio quella di rango più alto) la sceglie quando la magia ha effetto, e la scelta non cambia. Fa eccezione «le creature che formano la combinazione della mano», che segue la mano di ogni turno.
 
 ### 4.4 Equipaggiamenti
 
@@ -156,6 +157,7 @@
 3. Un giocatore con meno di 5 creature usa la miglior mano che quelle creature possono formare. Scala, Colore, Full, Scala colore, Scala reale e Five of a kind richiedono 5 creature. La Carta alta è una mano valida. Un giocatore senza creature non ha mano: è la mano peggiore, non ha attaccanti e il suo moltiplicatore dello spill è 0.
 4. Se le creature formano più mani, si usa la migliore in classifica (7.2).
 5. Un Five of a kind è formato da cinque creature dello stesso rango. Poiché un mazzo ha una sola creatura per rango e seme, è possibile solo quando un effetto fa contare una creatura come un altro rango. Senza questi effetti, la miglior mano con lo stesso rango è il Poker.
+6. Un effetto che fa contare una creatura come un altro rango (anche in più del suo) si usa solo se dà una mano migliore: altrimenti la creatura conta con il suo rango. Se l'effetto vale solo per certe mani, conta la mano che si ottiene usandolo.
 
 ### 7.2 Classifica e pareggi
 
@@ -218,7 +220,7 @@
 | Spira | 3 | Per ogni Evoluzione innescata su una tua creatura, ogni tua creatura Spira guadagna +[350] ATK. |
 | Spira | 4 | Ogni valore numerico degli effetti Evoluzione delle creature Spira viene moltiplicato per [1,3] prima di essere usato. |
 | Spira | 5 | L'Evoluzione di ogni creatura Spira viene innescata anche se la sua condizione di innesco non è soddisfatta. |
-| Vestigio | 3 | Quando una delle tue creature Vestigio viene distrutta, la creatura (di qualsiasi seme) che la sostituisce in quella corsia durante il Rifornimento guadagna +[1000] ATK finché non distrugge una creatura. |
+| Vestigio | 3 | Quando una delle tue creature Vestigio viene distrutta, la creatura (di qualsiasi seme) che la sostituisce in quella corsia durante il Rifornimento guadagna +[1000] ATK finché non uccide una creatura (9.9). |
 | Vestigio | 4 | All'inizio di ogni Rifornimento, ognuna delle tue creature Vestigio cura [1400] DEF, fino alla sua DEF base. Le creature distrutte non vengono curate. |
 | Vestigio | 5 | Quando una delle tue creature Vestigio sta per essere distrutta, non viene distrutta e torna alla DEF piena. Durante il Rifornimento, se la carta è ancora nella sua corsia, viene distrutta. L'effetto resta poi disattivato finché, dopo un Rifornimento, non hai di nuovo meno di 5 creature Vestigio in gioco. Sostituisce l'effetto del Tier 3. |
 
@@ -246,12 +248,13 @@
     - poi quelle in percentuale, che si moltiplicano tra loro e in tutto non tolgono mai più del [30]% del danno;
     - infine il risultato si arrotonda per difetto.
 3. All'inizio e alla fine del combattimento si risolvono gli effetti che si innescano in quei momenti.
-4. **Ciclo 1.** Ogni attaccante il cui bersaglio è nella corsia opposta colpisce, tutti nello stesso momento. Ogni colpo si calcola dalla situazione all'inizio del ciclo, quindi una creatura distrutta in questo ciclo infligge comunque il suo colpo. In questo ciclo una creatura può essere attaccata una sola volta.
+4. **Ciclo 1.** Ogni attaccante il cui bersaglio è nella corsia opposta colpisce, tutti nello stesso momento. Prima dei colpi si risolvono tutti gli effetti «quando attacca» e «quando è attaccata» degli attacchi del ciclo, quindi il bonus che un attaccante dà a un'altra creatura vale già per tutti i colpi del ciclo, e nessun colpo vede gli effetti di un altro colpo. Ogni colpo si calcola dalla situazione all'inizio del ciclo, quindi una creatura distrutta in questo ciclo infligge comunque il suo colpo. In questo ciclo una creatura può essere attaccata una sola volta.
 5. **Ciclo 2.** Poi attacca, uno alla volta, ogni attaccante che non ha ancora attaccato. Ogni attacco ha effetto subito: gli attacchi successivi trovano la DEF lasciata dai precedenti. L'ordine segue la corsia dell'attaccante, dalla più bassa alla più alta; nella stessa corsia attaccano prima le Potenze Artificiali, poi la Resistenza Umana, e con la stessa fazione prima il giocatore A. Un attaccante già distrutto, o il cui bersaglio è già distrutto, non attacca.
 6. **Spill.** Se un colpo uccide il bersaglio, l'attaccante infligge danno da spill al giocatore avversario. Il danno da spill si calcola così: danno inflitto dal colpo mortale meno la DEF del bersaglio prima del colpo (minimo 0), moltiplicato per il moltiplicatore della mano e arrotondato per difetto. Il danno inflitto è l'ATK effettivo dopo le riduzioni del bersaglio (9.2). Le sinergie dei semi possono cambiare, per un attacco, la DEF usata e il moltiplicatore (7.4); i modificatori del moltiplicatore si moltiplicano tra loro.
 > **Esempio.** Un attaccante con ATK effettivo 3000 colpisce un bersaglio senza riduzioni che ha 1800 di DEF. Il bersaglio è distrutto e avanzano 1200 danni. Con un moltiplicatore della mano ×2, lo spill toglie 2400 punti alla vita dell'avversario.
 7. Se nel Ciclo 1 due creature si colpiscono e si uccidono a vicenda, nessuna delle due infligge spill. Nel Ciclo 2 lo spill è sempre normale.
 8. Se un effetto reindirizza un attacco, l'attacco reindirizzato si risolve nello stesso ciclo dell'attacco originale. Nel Ciclo 1 si risolve dopo tutti i colpi simultanei, uno alla volta nell'ordine degli attacchi; nel Ciclo 2 si risolve quando si sarebbe risolto l'attacco originale.
+9. **Uccisioni.** Una creatura uccide solo quando un suo colpo in combattimento distrugge una creatura avversaria. Solo allora si innescano i suoi effetti «quando uccide» e finiscono quelli che durano «fino a quando uccide» (per esempio il bonus della sinergia Vestigio 3). Una creatura distrutta da un effetto, anche se l'effetto è di una creatura, o un'alleata distrutta da un colpo, non è un'uccisione di nessuno.
 
 ## 10. Fase di Rifornimento
 
@@ -282,8 +285,8 @@
 
 1. La pila è l'elenco degli effetti innescati in attesa di risolversi. Un effetto entra nella pila quando viene innescato.
 2. La pila si risolve in ordine LIFO (Last-In-First-Out): l'ultimo effetto entrato è il primo a risolversi.
-3. Se più effetti si innescano nello stesso momento, entrano nella pila in quest'ordine: prima quelli delle Potenze Artificiali, poi quelli della Resistenza Umana; per ogni giocatore in ordine di corsia, dalla 1 alla 5, e gli effetti del giocatore stesso (come le sinergie dei semi) dopo quelli delle sue creature. Se i due giocatori hanno la stessa fazione, viene prima il giocatore A, poi il giocatore B. Poiché la pila è LIFO, gli effetti della Resistenza Umana si risolvono per primi.
-4. La pila si risolve quando non entrano più effetti: dopo tutti i colpi del Ciclo 1, dopo ogni attacco del Ciclo 2 e dopo ogni carta pescata o piazzata. Il gioco prosegue solo quando la pila è vuota. Non ci sono priorità né risposte: i giocatori non prendono decisioni.
+3. Se più effetti si innescano nello stesso momento, entrano nella pila in quest'ordine: prima quelli delle Potenze Artificiali, poi quelli della Resistenza Umana; per ogni giocatore in ordine di corsia, dalla 1 alla 5, e gli effetti del giocatore stesso (come le sinergie dei semi) dopo quelli delle sue creature. Gli effetti di una stessa creatura entrano nell'ordine in cui le sue abilità sono scritte (prima quelle della carta, poi quelle del suo equipaggiamento, poi quelle che le hanno dato altri effetti, poi le sinergie del suo seme), qualunque sia l'evento che li innesca. Se i due giocatori hanno la stessa fazione, viene prima il giocatore A, poi il giocatore B. Poiché la pila è LIFO, gli effetti della Resistenza Umana si risolvono per primi.
+4. La pila si risolve quando non entrano più effetti: dopo tutti i colpi del Ciclo 1, dopo ogni attacco del Ciclo 2 e dopo ogni carta pescata o piazzata. Tutto quello che i colpi innescano (distruzioni, uccisioni, danni subiti e inflitti, spill, creature sopravvissute) entra in un'unica pila, nell'ordine del punto 3. Il gioco prosegue solo quando la pila è vuota. Non ci sono priorità né risposte: i giocatori non prendono decisioni.
 5. Un effetto innescato mentre un altro si risolve entra in cima alla pila e si risolve subito dopo.
 6. Se il bersaglio di un effetto è distrutto quando l'effetto si risolve, l'effetto non fa nulla.
 

@@ -194,7 +194,7 @@
         ],
         "duration_mode": "instant_only",
         "params": {},
-        "description": "Rimuove dal bersaglio i modificatori positivi di ATK e DEF attuali e le keyword concesse da effetti. Non tocca i valori stampati."
+        "description": "Rimuove dal bersaglio i modificatori positivi di ATK e DEF attuali e le keyword ed Evoluzioni concesse da effetti; la DEF data da un equipaggiamento resta. Non tocca i valori stampati. Se la DEF scende a 0 o meno la creatura è distrutta (regolamento 4.2.6)."
       },
       "E60": {
         "name": "Isola dalle adiacenze",
@@ -218,7 +218,7 @@
         ],
         "duration_mode": "sustained_only",
         "params": {},
-        "description": "I modificatori positivi di ATK e DEF attuali non si applicano al bersaglio (simmetrico di E52, che protegge dalle riduzioni)."
+        "description": "I modificatori positivi di ATK e DEF non si applicano al bersaglio (simmetrico di E52, che protegge dalle riduzioni). I bonus di DEF che il bersaglio ha quando l'effetto comincia a raggiungerlo, anche quello di un equipaggiamento, sono tolti per sempre e non tornano quando l'effetto finisce; a DEF 0 o meno la creatura è distrutta (regolamento 4.2.6)."
       },
       "E63": {
         "name": "Escludi dalla mano",
@@ -252,7 +252,7 @@
             "type": "duration_id"
           }
         },
-        "description": "Registra sulla corsia bersaglio un effetto in sospeso: la prossima creatura piazzata in quella corsia (Rifornimento o E36) riceve params.effect_id con params.effect_params e params.duration, come un equipaggiamento in sospeso (regolamento 3.4.3). L'effetto in sospeso resta anche se la sorgente lascia il gioco; si consuma alla prima creatura piazzata. Non cambia bersagli gia' dichiarati, quindi e' compatibile con IC011."
+        "description": "Registra sulla corsia bersaglio un effetto in sospeso: la prossima creatura piazzata in quella corsia (Rifornimento o E36) riceve params.effect_id con params.effect_params e params.duration, come un equipaggiamento in sospeso (regolamento 4.4.3). L'effetto in sospeso resta anche se la sorgente lascia il gioco; si consuma alla prima creatura piazzata. Non cambia bersagli gia' dichiarati, quindi e' compatibile con IC011."
       }
     },
     "triggers": {
@@ -450,7 +450,7 @@
       ],
       "suggested_cap_class": "open",
       "suggested_ranks": "tutti",
-      "note": "Costo da balance-tuning-1.md.",
+      "note": "Costo tarato in simulazione (novembre 2026).",
       "used_by_cards": 3,
       "needs_restore": [],
       "needs_new_vocab": [
@@ -489,7 +489,7 @@
       ],
       "suggested_cap_class": "open",
       "suggested_ranks": "tutti",
-      "note": "Costo da balance-tuning-1.md.",
+      "note": "Costo tarato in simulazione (novembre 2026).",
       "used_by_cards": 1,
       "needs_restore": [],
       "needs_new_vocab": []
@@ -525,7 +525,7 @@
       ],
       "suggested_cap_class": "open",
       "suggested_ranks": "tutti",
-      "note": "Costo da balance-tuning-1.md.",
+      "note": "Costo tarato in simulazione (novembre 2026).",
       "used_by_cards": 5,
       "needs_restore": [
         "T10"
@@ -563,7 +563,7 @@
       ],
       "suggested_cap_class": "open",
       "suggested_ranks": "tutti",
-      "note": "Costo da balance-tuning-1.md.",
+      "note": "Costo tarato in simulazione (novembre 2026).",
       "used_by_cards": 4,
       "needs_restore": [
         "T10"
@@ -604,7 +604,7 @@
       ],
       "suggested_cap_class": "open",
       "suggested_ranks": "tutti",
-      "note": "trigger_params T13: source = combattimento Costo da balance-tuning-1.md.",
+      "note": "trigger_params T13: source = combattimento Costo tarato in simulazione (novembre 2026).",
       "used_by_cards": 3,
       "needs_restore": [
         "S26",
@@ -679,7 +679,7 @@
       ],
       "suggested_cap_class": "open",
       "suggested_ranks": "tutti",
-      "note": "Assorbe Taglio dei legami e Ricaduta (balance-tuning-1.md). Parametro on: hit | kill (default hit); kill usa la condizione C27.",
+      "note": "Assorbe Taglio dei legami e Ricaduta (simulazioni di novembre 2026). Parametro on: hit | kill (default hit); kill usa la condizione C27.",
       "used_by_cards": 5,
       "needs_restore": [],
       "needs_new_vocab": [
@@ -720,7 +720,7 @@
       ],
       "suggested_cap_class": "open",
       "suggested_ranks": "tutti",
-      "note": "Costo da balance-tuning-1.md.",
+      "note": "Costo tarato in simulazione (novembre 2026).",
       "used_by_cards": 1,
       "needs_restore": [
         "S6",
@@ -733,7 +733,7 @@
     "K_CONFORMITA": {
       "name": "Conformita'",
       "kind": "keyword",
-      "description": "Quando questa creatura attacca: il bersaglio perde i modificatori positivi e le keyword concesse.",
+      "description": "Quando questa creatura attacca: il bersaglio perde i bonus di ATK e DEF e le keyword ed Evoluzioni date da effetti (restano quelli dei suoi equipaggiamenti).",
       "expands_to": [
         {
           "trigger_id": "T6",
@@ -754,7 +754,7 @@
       ],
       "suggested_cap_class": "open",
       "suggested_ranks": "tutti",
-      "note": "Costo da balance-tuning-1.md.",
+      "note": "Costo tarato in simulazione (novembre 2026).",
       "used_by_cards": 3,
       "needs_restore": [
         "S43",
@@ -788,7 +788,7 @@
       ],
       "suggested_cap_class": "open",
       "suggested_ranks": "tutti",
-      "note": "Costo da balance-tuning-1.md.",
+      "note": "Costo tarato in simulazione (novembre 2026).",
       "used_by_cards": 3,
       "needs_restore": [
         "S6"
@@ -833,7 +833,7 @@
     "K_APRI_STRADA": {
       "name": "Apri la strada",
       "kind": "keyword",
-      "description": "Quando questa creatura uccide una creatura: le creature alleate adiacenti guadagnano +{bonus_pct}% del loro ATK base fino alla fine del turno.",
+      "description": "Quando questa creatura uccide in combattimento una creatura avversaria: le creature alleate adiacenti guadagnano +{bonus_pct}% del loro ATK base fino alla fine del turno.",
       "expands_to": [
         {
           "trigger_id": "T19",
@@ -862,7 +862,7 @@
       ],
       "suggested_cap_class": "open",
       "suggested_ranks": "tutti",
-      "note": "Costo da balance-tuning-1.md.",
+      "note": "Costo tarato in simulazione (novembre 2026).",
       "used_by_cards": 1,
       "needs_restore": [
         "D_FinoAllaFineDelTurno"
@@ -917,7 +917,7 @@
       ],
       "suggested_cap_class": "open",
       "suggested_ranks": "tutti",
-      "note": "Costo da balance-tuning-1.md.",
+      "note": "Costo tarato in simulazione (novembre 2026).",
       "used_by_cards": 2,
       "needs_restore": [
         "D_FinoAllaFineDelTurno",
@@ -1039,7 +1039,7 @@
       ],
       "suggested_cap_class": "open",
       "suggested_ranks": "tutti",
-      "note": "param scope: allies | any | adjacent (default allies), una espansione per valore via K_PARAM; adjacent usa C28. Tutte condividono stack_key K_ASSIMILA. Costo da balance-tuning-1.md.",
+      "note": "param scope: allies | any | adjacent (default allies), una espansione per valore via K_PARAM; adjacent usa C28. Tutte condividono stack_key K_ASSIMILA. Costo tarato in simulazione (novembre 2026).",
       "used_by_cards": 8,
       "needs_restore": [
         "T36",
@@ -1083,7 +1083,7 @@
       ],
       "suggested_cap_class": "open",
       "suggested_ranks": "tutti",
-      "note": "Costo da balance-tuning-1.md.",
+      "note": "Costo tarato in simulazione (novembre 2026).",
       "used_by_cards": 4,
       "needs_restore": [
         "T36"
@@ -1121,7 +1121,7 @@
       ],
       "suggested_cap_class": "open",
       "suggested_ranks": "tutti",
-      "note": "Costo da balance-tuning-1.md.",
+      "note": "Costo tarato in simulazione (novembre 2026).",
       "used_by_cards": 3,
       "needs_restore": [
         "T36"
@@ -1158,7 +1158,7 @@
       ],
       "suggested_cap_class": "open",
       "suggested_ranks": "tutti",
-      "note": "Richiede il ripristino delle Evoluzioni (oggi nessuna e' viva). Costo da balance-tuning-1.md.",
+      "note": "Richiede il ripristino delle Evoluzioni (oggi nessuna e' viva). Costo tarato in simulazione (novembre 2026).",
       "used_by_cards": 1,
       "needs_restore": [
         "E16"
@@ -1197,7 +1197,7 @@
       ],
       "suggested_cap_class": "open",
       "suggested_ranks": "tutti",
-      "note": "Costo da balance-tuning-1.md.",
+      "note": "Costo tarato in simulazione (novembre 2026).",
       "used_by_cards": 1,
       "needs_restore": [],
       "needs_new_vocab": []
@@ -1228,7 +1228,7 @@
       ],
       "suggested_cap_class": "open",
       "suggested_ranks": "tutti",
-      "note": "Costo da balance-tuning-1.md.",
+      "note": "Costo tarato in simulazione (novembre 2026).",
       "used_by_cards": 1,
       "needs_restore": [],
       "needs_new_vocab": []
@@ -1278,7 +1278,7 @@
       ],
       "suggested_cap_class": "open",
       "suggested_ranks": "tutti",
-      "note": "param scope: adjacent | self_adjacent. Costo da balance-tuning-1.md.",
+      "note": "param scope: adjacent | self_adjacent. Costo tarato in simulazione (novembre 2026).",
       "used_by_cards": 6,
       "needs_restore": [],
       "needs_new_vocab": []
@@ -1321,7 +1321,7 @@
       ],
       "suggested_cap_class": "open",
       "suggested_ranks": "tutti",
-      "note": "Riscritta come carburante delle mani strette: carta alta ha 4 non attaccanti, coppia 3. Valore base da 80 a 60 per mille a costo invariato (6): al vecchio valore Tacet +8,8 e Tobia +7,6 (report-set-base-1). Il costo -0.3 di tools/balance-sim/py/tuning_final.json non vale: fa fede questo file. Da tarare nel simulatore Java.",
+      "note": "Riscritta come carburante delle mani strette: carta alta ha 4 non attaccanti, coppia 3. Valore base da 80 a 60 per mille a costo invariato (6): al vecchio valore Tacet +8,8 e Tobia +7,6 (simulazioni del set base). Fa fede il costo scritto qui, non quello delle tarature precedenti. Da tarare in simulazione.",
       "used_by_cards": 3,
       "needs_restore": [],
       "needs_new_vocab": []
@@ -1432,7 +1432,7 @@
       ],
       "suggested_cap_class": "open",
       "suggested_ranks": "tutti",
-      "note": "Costo da balance-tuning-1.md.",
+      "note": "Costo tarato in simulazione (novembre 2026).",
       "used_by_cards": 1,
       "needs_restore": [],
       "needs_new_vocab": [
@@ -1497,7 +1497,7 @@
       ],
       "suggested_cap_class": "open",
       "suggested_ranks": "tutti",
-      "note": "Costo da balance-tuning-1.md.",
+      "note": "Costo tarato in simulazione (novembre 2026).",
       "used_by_cards": 1,
       "needs_restore": [
         "D_FinoAllaFineDelTurno",
@@ -1509,7 +1509,7 @@
     "K_FURIA_CIECA": {
       "name": "Furia cieca",
       "kind": "keyword",
-      "description": "Quando questa creatura uccide una creatura: una creatura alleata adiacente subisce {amount} danni.",
+      "description": "Quando questa creatura uccide in combattimento una creatura avversaria: una creatura alleata adiacente subisce {amount} danni.",
       "expands_to": [
         {
           "trigger_id": "T19",
@@ -1573,7 +1573,7 @@
         "5",
         "6"
       ],
-      "note": "Riscritta: una volta per partita (88% -> 51% a costo 16). Costo da balance-tuning-1.md.",
+      "note": "Riscritta: una volta per partita (88% -> 51% a costo 16). Costo tarato in simulazione (novembre 2026).",
       "used_by_cards": 1,
       "needs_restore": [
         "E25",
@@ -1648,7 +1648,7 @@
       ],
       "suggested_cap_class": "open",
       "suggested_ranks": "tutti",
-      "note": "Costo da balance-tuning-1.md.",
+      "note": "Costo tarato in simulazione (novembre 2026).",
       "used_by_cards": 1,
       "needs_restore": [
         "S2",
@@ -1659,7 +1659,7 @@
     "K_MONITO": {
       "name": "Monito",
       "kind": "keyword",
-      "description": "Quando questa creatura uccide una creatura: tutte le creature avversarie perdono {pct}% del loro ATK base in modo permanente, fino a 3 volte.",
+      "description": "Quando questa creatura uccide in combattimento una creatura avversaria: tutte le creature avversarie perdono {pct}% del loro ATK base in modo permanente, fino a 3 volte.",
       "expands_to": [
         {
           "trigger_id": "T19",
@@ -1689,7 +1689,7 @@
       ],
       "suggested_cap_class": "open",
       "suggested_ranks": "tutti",
-      "note": "Costo da balance-tuning-1.md.",
+      "note": "Costo tarato in simulazione (novembre 2026).",
       "used_by_cards": 2,
       "needs_restore": [],
       "needs_new_vocab": []
@@ -1729,7 +1729,7 @@
       ],
       "suggested_cap_class": "open",
       "suggested_ranks": "tutti",
-      "note": "Costo da balance-tuning-1.md.",
+      "note": "Costo tarato in simulazione (novembre 2026).",
       "used_by_cards": 4,
       "needs_restore": [
         "T26"
@@ -1773,7 +1773,7 @@
       ],
       "suggested_cap_class": "open",
       "suggested_ranks": "tutti",
-      "note": "Il valore e' basso perche' si impila 4 volte; la riduzione resta soggetta al tetto di mitigazione. Costo da balance-tuning-1.md.",
+      "note": "Il valore e' basso perche' si impila 4 volte; la riduzione resta soggetta al tetto di mitigazione. Costo tarato in simulazione (novembre 2026).",
       "used_by_cards": 1,
       "needs_restore": [
         "T13"
@@ -1829,7 +1829,7 @@
       ],
       "suggested_cap_class": "open",
       "suggested_ranks": "tutti",
-      "note": "Costo da balance-tuning-1.md.",
+      "note": "Costo tarato in simulazione (novembre 2026).",
       "used_by_cards": 1,
       "needs_restore": [
         "T26"
@@ -1955,7 +1955,7 @@
         "Q",
         "K"
       ],
-      "note": "Costo da balance-tuning-1.md.",
+      "note": "Costo tarato in simulazione (novembre 2026).",
       "used_by_cards": 1,
       "needs_restore": [
         "S39",
@@ -2026,7 +2026,7 @@
       "suggested_ranks": [
         "A"
       ],
-      "note": "E23 senza condizioni, per tutto il combattimento (vocab_proposed.extensions.E23): il nemico non risponde mai al colpo. Non e' Primo Colpo (E23 + C6 + C21). Costo 25 confermato con la semantica giusta: Atona 50,0% complessivo (report-set-base-1).",
+      "note": "E23 senza condizioni, per tutto il combattimento (vocab_proposed.extensions.E23): il nemico non risponde mai al colpo. Non e' Primo Colpo (E23 + C6 + C21). Costo 25 confermato con la semantica giusta: Atona 50,0% complessivo (simulazioni del set base).",
       "used_by_cards": 1,
       "needs_restore": [
         "D_FinoAllaFineDelCombattimento",
@@ -2096,7 +2096,7 @@
       ],
       "suggested_cap_class": "open",
       "suggested_ranks": "tutti",
-      "note": "Lorna avvisa i vicini e ne paga il prezzo. Una volta per turno e solo per attacchi contro di lei o i vicini (T8 attacker opponent, target_scope self_or_adjacent): senza limite il bonus si sommava per ogni attacco nemico (83,7% con l'abilita' su ogni creatura, report-set-base-1). Numeri da tarare nel simulatore Java.",
+      "note": "Lorna avvisa i vicini e ne paga il prezzo. Una volta per turno e solo per attacchi contro di lei o i vicini (T8 attacker opponent, target_scope self_or_adjacent): senza limite il bonus si sommava per ogni attacco nemico (83,7% con l'abilita' su ogni creatura, simulazioni del set base). Numeri da tarare in simulazione.",
       "used_by_cards": 1,
       "needs_restore": [
         "D_FinoAllaFineDelTurno",
@@ -2243,7 +2243,7 @@
       ],
       "suggested_cap_class": "limited",
       "suggested_ranks": "tutti",
-      "note": "Unifica Sinodo, Quasi uguale e Nome preso: una sola regola, parametro rank, valida solo per i gruppi di rango (non per scale e colori). Costo dimezzato rispetto alle versioni per tutte le mani (27 e 20): provvisorio, da simulare. balance-tuning-1.md propone proprio questa restrizione. Regola di cumulo (report-set-base-1): al massimo una sostituzione per mano (vedi vocab_proposed.extensions.E30); senza limite l'abilita' su ogni creatura vinceva il 97,5%.",
+      "note": "Unifica Sinodo, Quasi uguale e Nome preso: una sola regola, parametro rank, valida solo per i gruppi di rango (non per scale e colori). Costo dimezzato rispetto alle versioni per tutte le mani (27 e 20): provvisorio, da simulare. Le simulazioni di novembre 2026 proponevano proprio questa restrizione. Regola di cumulo (simulazioni del set base): al massimo una sostituzione per mano (vedi vocab_proposed.extensions.E30); senza limite l'abilita' su ogni creatura vinceva il 97,5%.",
       "used_by_cards": 5,
       "needs_restore": [
         "C9",
@@ -2544,7 +2544,7 @@
       ],
       "suggested_cap_class": "capped",
       "suggested_ranks": "A",
-      "note": "Effetto esteso di Lacuna «Posto Aperto». IC011 resta senza eccezioni (E36 con T10 cambierebbe un bersaglio dopo la Dichiarazione, e rinviato al Rifornimento non farebbe nulla): il posto tenuto diventa un effetto in sospeso sulla corsia (E64), come un equipaggiamento. Valore e costo da tarare nel simulatore Java (la versione E36 valeva +0,5).",
+      "note": "Effetto esteso di Lacuna «Posto Aperto». IC011 resta senza eccezioni (E36 con T10 cambierebbe un bersaglio dopo la Dichiarazione, e rinviato al Rifornimento non farebbe nulla): il posto tenuto diventa un effetto in sospeso sulla corsia (E64), come un equipaggiamento. Valore e costo da tarare in simulazione (la versione E36 valeva +0,5).",
       "used_by_cards": 1,
       "needs_restore": [
         "E2",
@@ -2649,7 +2649,7 @@
       ],
       "needs_new_vocab": [],
       "fit": "alto",
-      "note": "Imprevedibilita' e prezzo: Letale riscritto (spill al 28% della DEF). Doppio Colpo tolto: Letale uccide nel Ciclo 1 e lascia Doppio Colpo senza un secondo bersaglio (con entrambi -9,1; senza Doppio Colpo 50,6%, report-set-base-1).",
+      "note": "Imprevedibilita' e prezzo: Letale riscritto (spill al 28% della DEF). Doppio Colpo tolto: Letale uccide nel Ciclo 1 e lascia Doppio Colpo senza un secondo bersaglio (con entrambi -9,1; senza Doppio Colpo 50,6%, simulazioni del set base).",
       "roles": [
         "attacco"
       ],
@@ -10978,10 +10978,9 @@
               },
               "target_id": "S30",
               "target_params": {},
-              "duration": "D_Permanente",
+              "duration": "D_FinoAllaFineDelTurno",
               "conditions": [],
-              "class": "R",
-              "max_triggers": 1
+              "class": "R"
             },
             {
               "role": "cost",
@@ -11009,7 +11008,7 @@
       ],
       "needs_new_vocab": [],
       "fit": "medio",
-      "note": "Il prossimo piazzamento dell'avversario non avviene (E47 con T25, una sola volta: nessuna durata copre 'il prossimo Rifornimento', per questo max_triggers 1). Costo: la prossima sostitutiva propria perde 20% ATK.",
+      "note": "Fino alla Fine del turno in cui si risolve, nessuna creatura viene piazzata nelle corsie vuote dell'avversario (E47 con T25: Rifornimento, corsie riempite di nuovo, pescate, ritorni). Costo: la prossima sostitutiva propria perde 20% ATK.",
       "archetype": [
         "controllo",
         "tempo"
@@ -12477,17 +12476,17 @@
     "EVO_EREDITA": {
       "from": "parked/evolutions.json",
       "change": "importo base da 600 a 300",
-      "why": "63% di vittorie a 600 (balance-playtest-1.md).",
+      "why": "63% di vittorie a 600 (simulazioni di novembre 2026).",
       "applied": "2026-11-17: data/parked/balance.json amount 300 (le carte stampano gia' 240/300/450)."
     },
     "K_MURO": {
       "from": "parked/keyword.json",
-      "change": "balance-tuning-1.md V4: Muro puo' attaccare, Scudo 30% e Provocazione integrati (non e' piu' un bersaglio da evitare), costo 12 (era -30). Rango 2, max 4 copie.",
+      "change": "Variante V4 delle simulazioni di novembre 2026: Muro puo' attaccare, Scudo 30% e Provocazione integrati (non e' piu' un bersaglio da evitare), costo 12 (era -30). Rango 2, max 4 copie.",
       "why": "Muro non attaccava: 32% di vittorie anche con costo -50; la versione V4 ha dato 52%."
     }
   },
   "creature_design": {
-    "obiettivo": "Ogni creatura ha le abilita' piu' vicine al suo 'Deve far sentire', ma il set deve reggere da solo e dare strumenti a tutte le costruzioni di mano. Le correzioni vengono da balance-playtest-1.md e balance-tuning-1.md.",
+    "obiettivo": "Ogni creatura ha le abilita' piu' vicine al suo 'Deve far sentire', ma il set deve reggere da solo e dare strumenti a tutte le costruzioni di mano. Le correzioni vengono dalle simulazioni di novembre 2026.",
     "evoluzioni": {
       "creature_con_evoluzione": 34,
       "spira_con_evoluzione": 25,
@@ -12695,7 +12694,7 @@
     ],
     "lacune": [
       "Potenze: scale coperte da due creature (Sportello dell'Assenso con Assenso, Replica con Flessibile); colore solo Etichetta (Camaleonte, rango 2) e Profilo in dotazione. Resistenza: scale solo Scassinatori della Rotta, colore solo Sentinella dell'Ultimo Cippo.",
-      "Mani strette (carta alta, coppia): 4 creature per fazione tra Sostegno, Capitano, Campi vuoti, Isolato (piu' 2 effetti per fazione). Da verificare in simulazione contro la tabella 2.2 di balance-playtest-1.md.",
+      "Mani strette (carta alta, coppia): 4 creature per fazione tra Sostegno, Capitano, Campi vuoti, Isolato (piu' 2 effetti per fazione). Da verificare in simulazione.",
       "Cinque creature sopra il tetto del 30% (tetto morbido): ARACNO 34 e Ibera 33 gia' decisi; Ilemo 33,3, Berenice 34,45 (Assi) ed Elio 31,08 (K) sono nuove. Da decidere se ritoccare Elio (non e' un Asso).",
       "Il testo della carta Posto tenuto (T10 + E36) e' vietato dalla regola IC011 del parcheggio; Il registro precede richiede E4 con valore 'base'. Vedi vocab_proposed.extensions e la nota di ciascuna abilita'.",
       "Nessuna difesa dallo spill (T40/E64), ne' bisogno da parte di una carta del set.",

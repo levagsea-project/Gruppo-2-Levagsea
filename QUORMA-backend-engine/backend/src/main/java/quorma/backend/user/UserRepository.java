@@ -1,15 +1,18 @@
 package quorma.backend.user;
 
-import jakarta.persistence.LockModeType;
+import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-import java.time.Instant;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
+
+import jakarta.persistence.LockModeType;
 
 public interface UserRepository extends JpaRepository<User, UUID> {
 
@@ -51,17 +54,74 @@ public interface UserRepository extends JpaRepository<User, UUID> {
             nativeQuery = true)
     void updatePasswordHash(@Param("id") UUID id, @Param("hash") String hash);
 
+    /**
+     * Disables the account and adds 1 to {@code token_version} in the same statement, so every open session ends. A plain
+     * UPDATE for the same reason as {@link #updateProfile}. Disabling twice keeps the first date.
+     */
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query(value = "update users set disabled_at = coalesce(disabled_at, now()), token_version = token_version + 1"
+            + " where id = :id", nativeQuery = true)
+    void disable(@Param("id") UUID id);
+
+    /** Lets the account log in again. A plain UPDATE for the same reason as {@link #updateProfile}. */
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query(value = "update users set disabled_at = null where id = :id", nativeQuery = true)
+    void enable(@Param("id") UUID id);
+
     /** The version a token must carry; empty for an unknown account. Read by {@code TokenVersionValidator}. */
     @Query(value = "select token_version from users where id = :id", nativeQuery = true)
     Optional<Integer> findTokenVersion(@Param("id") UUID id);
 
     /** Random players (not {@code me}) who logged in since {@code since}: the pool for matchmaking. */
-    @Query(value = "select id from users where role = 'PLAYER' and id <> :me and last_login_at >= :since"
+    @Query(value = "select id from users where role = 'PLAYER' and disabled_at is null and id <> :me and last_login_at >= :since"
             + " order by random() limit :max", nativeQuery = true)
     List<UUID> findRecentPlayers(@Param("me") UUID me, @Param("since") Instant since, @Param("max") int max);
+
+    /**
+     * The pool for ranked matchmaking: the same random players as {@link #findRecentPlayers}, the closest rating to
+     * mine first.
+     */
+    @Query(value = "select c.id from (select id, rating from users where role = 'PLAYER' and disabled_at is null"
+            + " and id <> :me and last_login_at >= :since order by random() limit :max) c"
+            + " order by abs(c.rating - (select rating from users where id = :me))", nativeQuery = true)
+    List<UUID> findRankedOpponents(@Param("me") UUID me, @Param("since") Instant since, @Param("max") int max);
+
+    /** The rating is not mapped on {@link User}: only these queries read and write it. */
+    @Query(value = "select rating from users where id = :id", nativeQuery = true)
+    int findRating(@Param("id") UUID id);
+
+    /**
+     * The rating, with the row locked until the transaction ends. {@code FOR NO KEY UPDATE}, not {@code FOR UPDATE}:
+     * the series rows just inserted hold a key share lock on both players, and two series sharing a player would
+     * deadlock on the stronger lock.
+     */
+    @Query(value = "select rating from users where id = :id for no key update", nativeQuery = true)
+    int lockRating(@Param("id") UUID id);
+
+    /**
+     * A plain UPDATE for the same reason as {@link #updateProfile}: it must not bump {@code users.version}. It does not
+     * clear the persistence context, which holds the series being rated.
+     */
+    @Modifying(flushAutomatically = true)
+    @Query(value = "update users set rating = rating + :change where id = :id", nativeQuery = true)
+    void addRating(@Param("id") UUID id, @Param("change") int change);
 
     /** SELECT ... FOR UPDATE: blocks other transactions on this row until the caller's transaction ends. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select u from User u where u.id = :id")
     Optional<User> findByIdForUpdate(@Param("id") UUID id);
+
+    /**
+    * Players whose username starts with the prefix (pattern already escaped, with '!' as the escape character).
+    * Excludes me and the players who blocked me: the block stays invisible.
+    */
+    @Query("""
+            select u from User u
+            where u.role = :role and u.id <> :me
+            and lower(u.username) like :pattern escape '!'
+            and u.id not in (select b.id.blockerId from UserBlock b where b.id.blockedId = :me)
+            order by u.username
+            """)
+    List<User> searchPlayers(@Param("me") UUID me, @Param("pattern") String pattern,
+                         @Param("role") Role role, Pageable pageable);
 }

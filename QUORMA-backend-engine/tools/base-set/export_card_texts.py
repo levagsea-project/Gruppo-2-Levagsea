@@ -25,6 +25,10 @@ SET_TEXTS = {
     "set.BASE.name": "Set base",
     "set.BASE.description": "Le 150 carte con cui comincia QUORMA: 104 creature, 26 magie e 20 equipaggiamenti, "
                             "divise tra Resistenza Umana e Potenze Artificiali.",
+    # the names of the set's pack types (optional; the English ones are in texts.en, which this script leaves alone)
+    "pack_type.standard.name": "Pacchetto Standard",
+    "pack_type.advanced.name": "Pacchetto Avanzato",
+    "pack_type.elite.name": "Pacchetto Élite",
 }
 
 

@@ -6,8 +6,18 @@ import quorma.gameengine.model.Side;
 /** Something that happened and may trigger abilities. {@link Game#fire} turns events into stack pushes. */
 public sealed interface GameEvent {
 
-    /** {@code victim} was destroyed (T10 on it, T36 on its allies, T37 on the other side, T19 on the killer). */
-    record Destroyed(Side side, Creature victim, Side killerSide, Creature killer) implements GameEvent {}
+    /**
+     * {@code victim} was destroyed (T10 on it, T36 on its allies, T37 on the other side). {@code killer} is the
+     * creature whose blow or effect destroyed it, null if none; {@code combat} is true for a blow. Only a kill in
+     * combat of an enemy counts as the killer's kill (T19, {@link #countsAsKill}).
+     */
+    record Destroyed(Side side, Creature victim, Side killerSide, Creature killer, boolean combat) implements GameEvent {
+
+        /** True for a combat kill of a creature of the other side: the only kill that triggers T19. */
+        public boolean countsAsKill() {
+            return combat && killer != null && killerSide != side;
+        }
+    }
 
     /** {@code victim} took {@code amount} (> 0) damage (T13). {@code damager} is null for damage with no source. */
     record Damaged(Side side, Creature victim, int amount, Side damagerSide, Creature damager, boolean combat)
