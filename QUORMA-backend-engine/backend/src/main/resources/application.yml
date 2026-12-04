@@ -69,6 +69,14 @@ telemetry:
     # Series handled in one run.
     batch-size: ${TELEMETRY_CATCH_UP_BATCH_SIZE:10}
 
+admin:
+  bootstrap:
+    # The first admin, created at startup when the database has no admin (the system account does not count). All three
+    # empty: no admin is created. Once an admin exists nothing happens, so they can be removed after the first start.
+    username: ${QUORMA_ADMIN_USERNAME:}
+    email: ${QUORMA_ADMIN_EMAIL:}
+    password: ${QUORMA_ADMIN_PASSWORD:}
+
 auth:
   # Credits a new player starts with: 200, the price of one standard pack
   registration-bonus: ${AUTH_REGISTRATION_BONUS:200}

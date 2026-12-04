@@ -2,11 +2,13 @@
 PYTHON ?= $(shell command -v python3 2>/dev/null || command -v python 2>/dev/null || echo python)
 
 # The engine version is the version of the root pom (EngineVersion reads it at build time): an engine image is tagged with it.
-ENGINE_VERSION := $(shell $(PYTHON) -c "import re;print(re.search(r'quorma-parent</artifactId>\s*<version>([^<]+)</version>', open('pom.xml', encoding='utf-8').read()).group(1))")
+# The first <version> of pom.xml is the project's own (it has no <parent>).
+ENGINE_VERSION := $(shell grep -m1 '<version>' pom.xml | sed 's:.*<version>\(.*\)</version>.*:\1:')
 export ENGINE_VERSION
 
-.PHONY: validate engine-test test engine-version engine-image up db-init db-admin db-dump db-restore
+.PHONY: validate engine-test test engine-version engine-image up db-dump db-restore
 
+# Validate the data in data/sets and data/metadata (no Docker needed)
 validate:
 	$(PYTHON) data/validate.py data
 
@@ -30,15 +32,7 @@ engine-image:
 up:
 	docker compose up --build
 
-# The database (tools/db/quorma_db.py; without make: python tools/db/quorma_db.py <command>, on Windows too)
-# A clean database ready for production: migrations, the catalogue from data/sets and the first admin
-db-init:
-	$(PYTHON) tools/db/quorma_db.py init
-
-# Create the first admin (or: python tools/db/quorma_db.py admin --reset-password)
-db-admin:
-	$(PYTHON) tools/db/quorma_db.py admin
-
+# The database, optional (tools/db/quorma_db.py; without make: python tools/db/quorma_db.py <command>, on Windows too).
 # Plain SQL dump into db-export/
 db-dump:
 	$(PYTHON) tools/db/quorma_db.py dump

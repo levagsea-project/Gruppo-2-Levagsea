@@ -54,6 +54,11 @@ services:
       JWT_EXPIRATION: 86400000
       SERVER_PORT: 8080
       CATALOGUE_BOOTSTRAP_PATH: /catalogue/sets
+      # The first admin, created at the backend's first start when all three are set (in .env next to this file, or
+      # deploy/.env in production). Empty: no admin, players can still register and play.
+      QUORMA_ADMIN_USERNAME: ${QUORMA_ADMIN_USERNAME:-}
+      QUORMA_ADMIN_EMAIL: ${QUORMA_ADMIN_EMAIL:-}
+      QUORMA_ADMIN_PASSWORD: ${QUORMA_ADMIN_PASSWORD:-}
     volumes:
       - ./data/sets:/catalogue/sets:ro
     depends_on:

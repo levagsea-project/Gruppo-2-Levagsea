@@ -13,14 +13,16 @@ Runs on the local demo stack (deploy/compose.local-demo.yaml: the backend's port
 a PC, copy deploy/demo/quorma-demo.sql to the server, and start it there with deploy/compose.demo.yaml. It replaces
 the demo volume, never the normal database. Python 3.9+, standard library only, Docker running.
 
-Settings (environment or the repo's `.env`, like quorma_db.py): QUORMA_ADMIN_USERNAME / QUORMA_ADMIN_EMAIL /
-QUORMA_ADMIN_PASSWORD (the admin created in the demo database) and QUORMA_DEMO_PASSWORD (the password of every demo
-player; printed at the end). The dump holds the password hashes and the made-up emails of these accounts only.
+Settings (environment or the repo's `.env`, read by quorma_db.setting): QUORMA_ADMIN_USERNAME / QUORMA_ADMIN_EMAIL /
+QUORMA_ADMIN_PASSWORD (the demo database's admin, which the backend creates at its first start on the new volume) and
+QUORMA_DEMO_PASSWORD (the password of every demo player; printed at the end). The dump holds the password hashes and
+the made-up emails of these accounts only.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 import time
@@ -31,12 +33,13 @@ from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import quorma_db  # noqa: E402  (same folder: the settings reader and the admin defaults)
+import quorma_db  # noqa: E402  (same folder: the settings reader, docker compose and the dump)
 
 REPO = quorma_db.REPO
 DEPLOY = REPO.parent / "deploy"                    # the shared deployment folder at the repository root
 COMPOSE = ["-f", str(DEPLOY / "compose.local-demo.yaml")]
 SEED = DEPLOY / "demo" / "quorma-demo.sql"
+DEMO_VOLUME = "quorma_quorma_demo_postgres_data"   # project "quorma", volume quorma_demo_postgres_data (backend.demo.yml)
 API = "http://localhost:8080"
 FACTIONS = ("RESISTENZA_UMANA", "POTENZE_ARTIFICIALI")
 
@@ -88,15 +91,19 @@ class Api:
             raise quorma_db.Failure(f"{method} {path} gave an empty answer")
         return result
 
-    def wait(self, seconds: int = 300) -> None:
+    def wait_for_catalogue(self, seconds: int = 300) -> None:
+        """Waits until the backend answers and has loaded the catalogue (it serves requests before it has)."""
         deadline = time.monotonic() + seconds
         while time.monotonic() < deadline:
             try:
-                urllib.request.urlopen(self.base + "/glossary", timeout=5).read()
-                return
+                with urllib.request.urlopen(self.base + "/cards", timeout=5) as res:
+                    if json.loads(res.read()).get("cards"):
+                        return
             except Exception:
-                time.sleep(3)
-        raise quorma_db.Failure(f"the backend did not answer at {self.base} within {seconds} s")
+                pass
+            time.sleep(3)
+        raise quorma_db.Failure(f"the backend at {self.base} had no catalogue within {seconds} s: "
+                                f"check `docker compose {' '.join(COMPOSE)} logs backend`")
 
 
 def setting(name: str, default: str | None = None) -> str:
@@ -106,10 +113,19 @@ def setting(name: str, default: str | None = None) -> str:
     return value
 
 
-def run_db(*args: str) -> None:
-    cmd = [sys.executable, str(REPO / "tools" / "db" / "quorma_db.py"), *COMPOSE, *args]
-    if subprocess.run(cmd, cwd=REPO).returncode != 0:
-        raise quorma_db.Failure("quorma_db.py " + " ".join(args) + " failed")
+def fresh_demo_stack(admin_user: str, admin_email: str, admin_password: str) -> None:
+    """Deletes the demo volume and starts the demo stack on a new one: the backend loads the catalogue and creates the
+    admin from the QUORMA_ADMIN_* values handed to compose here. The normal database is never touched."""
+    compose = ["docker", "compose", *COMPOSE]
+    print("Stopping the demo stack and deleting its database...")
+    quorma_db.run(compose + ["down"])
+    removed = subprocess.run(["docker", "volume", "rm", DEMO_VOLUME], stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    if removed.returncode != 0 and b"no such volume" not in removed.stderr.lower():
+        raise quorma_db.Failure(f"could not delete {DEMO_VOLUME}: {removed.stderr.decode('utf-8', 'replace').strip()}")
+    print("Starting the database, the engine and the backend...")
+    env = {**os.environ, "QUORMA_ADMIN_USERNAME": admin_user, "QUORMA_ADMIN_EMAIL": admin_email,
+           "QUORMA_ADMIN_PASSWORD": admin_password}
+    quorma_db.run(compose + ["up", "-d", "--build", "postgres", "engine", "backend"], env=env)
 
 
 def seed(api: Api, admin_user: str, admin_password: str, password: str) -> list[str]:
@@ -191,6 +207,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         quorma_db.require_docker()
         admin_user = setting("QUORMA_ADMIN_USERNAME", "admin")
+        admin_email = setting("QUORMA_ADMIN_EMAIL")
         admin_password = setting("QUORMA_ADMIN_PASSWORD")
         password = setting("QUORMA_DEMO_PASSWORD")
         api = Api(API, args.keep_going)
@@ -200,12 +217,12 @@ def main(argv: list[str] | None = None) -> int:
         if SEED.exists():
             SEED.replace(previous)
         try:
-            run_db("init", "--reset", "--yes")
-            api.wait()
+            fresh_demo_stack(admin_user, admin_email, admin_password)
+            api.wait_for_catalogue()
             names = seed(api, admin_user, admin_password, password)
             print("Waiting for the statistics (they are added in the background)...")
             time.sleep(10)
-            run_db("dump", "--out", str(SEED))
+            quorma_db.cmd_dump(quorma_db.Compose(COMPOSE[1::2]), argparse.Namespace(out=str(SEED)))
         except BaseException:
             if previous.exists() and not SEED.exists():
                 previous.replace(SEED)                          # put the old dump back: nothing half-built is left

@@ -1,7 +1,7 @@
 # Production with the demo database: players, trades and matches already there (backend.demo.yml), in its own volume.
 #   docker compose -f deploy/compose.demo.yaml up -d --build
-# Back to the untouched demo, deleting what was played since:
-#   python3 QUORMA-backend-engine/tools/db/quorma_db.py -f ../deploy/compose.demo.yaml init --reset
+# Back to the untouched demo, deleting what was played since: compose.demo.yaml down, then
+#   docker volume rm quorma_quorma_demo_postgres_data and up again (a new volume loads the dump)
 # Its matches replay only on the engine and rule pack that played them: rebuild the dump after an engine change.
 
 name: quorma

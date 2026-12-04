@@ -44,6 +44,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/labels/**", "/glossary", "/ruleset", "/cards", "/news", "/news/*").permitAll()
                         .requestMatchers(HttpMethod.POST, "/contact").permitAll()
                         .requestMatchers("/api-docs/**", "/swagger-ui.html", "/swagger-ui/**", "/error").permitAll()
+                        // an admin changes its own password too (a new admin gets one chosen by another admin)
+                        .requestMatchers(HttpMethod.PUT, "/me/password").hasAnyRole("PLAYER", "ADMIN")
                         .requestMatchers("/decks/**").hasRole("PLAYER")
                         .requestMatchers("/packs/**", "/collection/**", "/wallet/**", "/me/**", "/users/**", "/avatars/**").hasRole("PLAYER")
                         .requestMatchers("/friends/**", "/blocks/**", "/trades/**").hasRole("PLAYER")

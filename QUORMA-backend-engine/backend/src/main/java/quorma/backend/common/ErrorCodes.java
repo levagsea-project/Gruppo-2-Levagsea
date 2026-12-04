@@ -129,6 +129,8 @@ public final class ErrorCodes {
     public static final String ADMIN_AMOUNT_ZERO = "admin.amount_zero";
     public static final String ADMIN_BALANCE_NEGATIVE = "admin.balance_negative";
     public static final String ADMIN_RANGE_INVALID = "admin.range_invalid";
+    public static final String ADMIN_NOT_AN_ADMIN = "admin.not_an_admin";
+    public static final String ADMIN_OWN_PASSWORD = "admin.own_password";
 
     public static final String NEWS_NOT_FOUND = "news.not_found";
     public static final String NEWS_ITALIAN_REQUIRED = "news.italian_required";

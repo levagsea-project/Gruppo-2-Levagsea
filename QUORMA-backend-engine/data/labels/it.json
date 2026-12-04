@@ -131,6 +131,8 @@
   "auth.forbidden": "Questo account non ha i permessi per questa operazione",
   "admin.not_a_player": "L'operazione riguarda solo gli account dei giocatori",
   "admin.amount_zero": "L'importo non può essere zero",
+  "admin.not_an_admin": "L'operazione riguarda solo gli account degli admin",
+  "admin.own_password": "Per la tua password usa «Cambia password»",
   "admin.balance_negative": "Il saldo del giocatore non può diventare negativo",
   "admin.range_invalid": "Intervallo di date non valido: l'inizio deve precedere la fine, al massimo 366 giorni",
   "news.not_found": "News non trovata",

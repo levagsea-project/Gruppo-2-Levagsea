@@ -1,54 +1,149 @@
-# deploy/: QUORMA on one server
+# deploy/: QUORMA su un server
 
-Shared by the backend and web teams: the files that run the whole product on one machine, with Caddy in front.
-The services themselves are defined once, in `QUORMA-backend-engine/docker-compose.yml` (the local and development
-stack); the entry files here include it and change only what production needs.
+Condivisa dai team backend e web: i file che fanno girare tutto il prodotto su una macchina, con Caddy davanti. I
+servizi sono definiti una volta sola, in `QUORMA-backend-engine/docker-compose.yml` (lo stack locale e di sviluppo); i
+file qui lo includono e cambiano solo quello che serve in produzione.
 
-| File | What it is | Owned by |
+| File | Che cos'è | Di chi è |
 |---|---|---|
-| `compose.yaml` | Production: the backend's stack + `backend.prod.yml` + Caddy | both |
-| `compose.demo.yaml` | Production on the demo database (`backend.demo.yml`) | both |
-| `compose.local-demo.yaml` | The demo database on a PC, every port published, no Caddy | backend |
-| `backend.prod.yml` | No published ports, secrets required, Swagger off, memory limits, Ollama always on, the assistants behind Caddy | backend |
-| `backend.demo.yml` | The demo volume, loaded from `demo/*.sql` when it is new | backend |
-| `caddy.yaml`, `Caddyfile` | Caddy: HTTPS, the routes, caching and headers | both |
-| `caddy.Dockerfile` (+ `.dockerignore`) | The Caddy image with the frontend's production build inside (`VITE_API_URL=/api`) | web |
-| `env.example` | Template of `deploy/.env`, the server's secrets (never in git) | both |
-| `demo/` | The demo dump (`quorma-demo.sql`, git-ignored: password hashes) | backend |
+| `compose.yaml` | Produzione: lo stack del backend + `backend.prod.yml` + Caddy | entrambi |
+| `compose.demo.yaml` | Produzione sul database demo (`backend.demo.yml`) | entrambi |
+| `compose.local-demo.yaml` | Il database demo su un PC, tutte le porte pubblicate, niente Caddy | backend |
+| `backend.prod.yml` | Nessuna porta pubblicata, segreti obbligatori, Swagger spento, limiti di memoria, Ollama sempre acceso, gli assistenti dietro Caddy | backend |
+| `backend.demo.yml` | Il volume demo, caricato da `demo/*.sql` quando è nuovo | backend |
+| `caddy.yaml`, `Caddyfile` | Caddy: HTTPS, le rotte, cache e header | entrambi |
+| `caddy.Dockerfile` (+ `.dockerignore`) | L'immagine di Caddy con dentro la build di produzione del frontend (`VITE_API_URL=/api`) | web |
+| `env.example` | Modello di `deploy/.env`, i segreti del server (mai in git) | entrambi |
+| `demo/` | Il dump demo (`quorma-demo.sql`, ignorato da git: hash delle password) | backend |
 
-Paths in `backend.*.yml` start from `QUORMA-backend-engine/` (the included project's folder); paths in `caddy.yaml`
-start from here. Commands run from the repository root.
+I percorsi in `backend.*.yml` partono da `QUORMA-backend-engine/` (la cartella del progetto incluso); quelli in
+`caddy.yaml` partono da qui. I comandi si lanciano dalla radice del repository.
 
-## Routes
+## Rotte
 
-| The browser calls | Goes to |
+| Il browser chiama | Va a |
 |---|---|
-| `/api/*` | backend, prefix stripped (`/api/decks` → `/decks`) |
-| `/assistant/*` | assistants' service, prefix stripped (`/assistant/api/tools` → `/api/tools`); `/assistant/reindex` is refused |
-| anything else | the frontend's build: prerendered `/`, `/accedi`, `/registrati`, `__spa-fallback.html` for the app, static files |
+| `/api/*` | backend, prefisso tolto (`/api/decks` → `/decks`) |
+| `/assistant/*` | il servizio degli assistenti, prefisso tolto (`/assistant/api/tools` → `/api/tools`); `/assistant/reindex` è rifiutato |
+| tutto il resto | la build del frontend: `/`, `/accedi`, `/registrati` prerenderizzate, `__spa-fallback.html` per l'app, file statici |
 
-## Production
+## Produzione
 
-1. Copy `env.example` to `deploy/.env` and fill it in (`DOMAIN`, `POSTGRES_PASSWORD`, `JWT_SECRET`, the first admin,
-   `DISCLOSURE`). Compose refuses to start without the file or with a value missing.
+1. Copia `env.example` in `deploy/.env` e compilalo (`DOMAIN`, `POSTGRES_PASSWORD`, `JWT_SECRET`, il primo admin,
+   `DISCLOSURE`). Compose non parte se il file manca o se uno dei primi tre valori è vuoto.
 2. `docker compose -f deploy/compose.yaml up -d --build`
-3. First time only: `python3 QUORMA-backend-engine/tools/db/quorma_db.py -f deploy/compose.yaml init` (waits for the
-   catalogue, creates the first admin). Dump: the same with `dump`; restore: `restore <file> --yes`.
 
-A local test of the whole thing: `DOMAIN=localhost` in `deploy/.env` (Caddy signs its own certificate; the browser
-warns once).
+Basta Docker: al primo avvio il backend carica il catalogo da `data/sets/` e crea il primo admin da
+`QUORMA_ADMIN_USERNAME`, `QUORMA_ADMIN_EMAIL` e `QUORMA_ADMIN_PASSWORD` (le regole della registrazione). Quando esiste
+un admin non fa più niente, quindi dopo il primo avvio la password si può togliere da `deploy/.env`. Gli altri admin
+li crea un admin dal backoffice (`POST /admin/admins`); ognuno cambia la propria password con `PUT /me/password`, e
+a chi la dimentica la reimposta un altro admin (`PUT /admin/admins/{id}/password`).
 
-## Demo database
+Per provare tutto in locale: `DOMAIN=localhost` in `deploy/.env` (Caddy firma da sé il certificato; il browser avvisa
+una volta).
 
-Players with packs and profiles, friends, an accepted and a pending trade, about twenty series, news and a contact
-message, all made through the real API.
+## Un server nuovo
 
-- Build it on a PC: `python QUORMA-backend-engine/tools/db/demo_seed.py` (needs `QUORMA_ADMIN_USERNAME`,
-  `QUORMA_ADMIN_EMAIL`, `QUORMA_ADMIN_PASSWORD` and `QUORMA_DEMO_PASSWORD` in the environment or a `.env`). It resets
-  the demo volume, seeds it and writes `demo/quorma-demo.sql`.
-- On the server: copy that file into `deploy/demo/`, then `docker compose -f deploy/compose.demo.yaml up -d --build`.
-- Back to the untouched demo: `python3 QUORMA-backend-engine/tools/db/quorma_db.py -f deploy/compose.demo.yaml init --reset`.
-- Rebuild the dump after an engine or rule change: its matches replay only on the engine that played them.
+Basta una macchina Linux con 8 GB di memoria (le due JVM, PostgreSQL e Ollama con bge-m3, circa 2,5 GB). Usiamo una
+AWS EC2 `t4g.large` (ARM) con Ubuntu Server LTS e un disco da 30 GB; le immagini si costruiscono sulla macchina.
 
-All the stacks (local, production, demo) use the same container names: stop one before starting another. Their
-database volumes stay apart.
+1. **Rete:** apri 80 e 443 (TCP, e UDP per HTTP/3) a tutti, SSH solo dal tuo indirizzo, nient'altro. Dai alla
+   macchina un indirizzo pubblico fisso e punta il dominio su di esso (senza un dominio funziona
+   `<ip-con-trattini>.sslip.io`, per esempio `51-21-228-182.sslip.io`).
+2. **Sistema, swap e Docker** (lo swap serve per la prima build, che compila insieme le immagini Java, npm e Python):
+
+   ```bash
+   sudo apt update && sudo apt -y upgrade
+   sudo fallocate -l 4G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile
+   echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+   sudo install -m 0755 -d /etc/apt/keyrings
+   sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+   sudo chmod a+r /etc/apt/keyrings/docker.asc
+   echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo $VERSION_CODENAME) stable" | sudo tee /etc/apt/sources.list.d/docker.list
+   sudo apt update && sudo apt -y install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin git
+   sudo usermod -aG docker ubuntu
+   sudo reboot
+   ```
+
+   Facoltativo, consigliato: la rotazione dei log dei container in `/etc/docker/daemon.json`
+   (`{"log-driver": "json-file", "log-opts": {"max-size": "10m", "max-file": "3"}}`), poi
+   `sudo systemctl restart docker`.
+3. **Clone e `deploy/.env`** (i segreti si generano sul server):
+
+   ```bash
+   git clone https://github.com/levagsea-project/Gruppo-2-Levagsea.git quorma && cd quorma
+   cp deploy/env.example deploy/.env && chmod 600 deploy/.env
+   sed -i "s|^DOMAIN=.*|DOMAIN=<il tuo dominio>|" deploy/.env
+   sed -i "s|^POSTGRES_PASSWORD=.*|POSTGRES_PASSWORD=$(openssl rand -hex 24)|" deploy/.env
+   JWT=$(openssl rand -base64 48 | tr -d '\n'); sed -i "s|^JWT_SECRET=.*|JWT_SECRET=${JWT}|" deploy/.env; unset JWT
+   sed -i '/^QUORMA_DEMO_PASSWORD=/d' deploy/.env
+   nano deploy/.env                 # QUORMA_ADMIN_USERNAME, QUORMA_ADMIN_EMAIL, QUORMA_ADMIN_PASSWORD, DISCLOSURE
+   grep -c change-me deploy/.env    # deve stampare 0
+   ```
+
+4. **Avvio**, in una sola sessione di shell (`ENGINE_VERSION` vive solo lì; senza, Compose costruisce una seconda
+   immagine del motore con tag `dev` e sostituisce il motore in esecuzione):
+
+   ```bash
+   export ENGINE_VERSION=$(grep -m1 '<version>' QUORMA-backend-engine/pom.xml | sed 's:.*<version>\(.*\)</version>.*:\1:')
+   docker compose -f deploy/compose.yaml up -d --build
+   ```
+
+   Il log del backend dice `first admin: <nome> created` (`docker compose -f deploy/compose.yaml logs backend`).
+   Poi togli la password dell'admin da `deploy/.env` e ricrea il backend senza:
+   `sed -i '/^QUORMA_ADMIN_PASSWORD=/d' deploy/.env && docker compose -f deploy/compose.yaml up -d backend`. Accedi
+   e cambia subito la password dal sito.
+
+   La prima volta il sito resta giù finché Ollama non ha scaricato il modello (qualche minuto: `lorekeeper` lo
+   aspetta e `caddy` aspetta `lorekeeper`). Si segue con `docker logs -f quorma-ollama-pull-1`. Un `up` interrotto si
+   può rilanciare senza problemi.
+5. **Controllo:** `docker compose -f deploy/compose.yaml ps -a` (`ollama-pull-1` *Exited (0)*, gli altri *Up*), nel
+   log di Caddy c'è `certificate obtained successfully`; dal browser registrati, accedi, apri un pacchetto, gioca una
+   partita, fai una domanda agli assistenti; da fuori le porte 5432, 8080, 8081, 8090 e 11434 sono chiuse.
+
+## Gestione
+
+- **Aggiornare** dopo codice nuovo: `git pull`, la riga `export ENGINE_VERSION`,
+  `docker compose -f deploy/compose.yaml up -d --build`, poi `docker builder prune -f && docker image prune -f` (ogni
+  build lascia vecchi layer; controlla con `df -h`).
+- **Mettere in pausa:** `docker compose -f deploy/compose.yaml down` (tiene volumi e immagini), poi ferma la macchina.
+  **Mai `down -v`**: cancella il database, il certificato HTTPS (Let's Encrypt limita i certificati nuovi) e il
+  modello di Ollama.
+- **Backup:** `docker compose -f deploy/compose.yaml exec -T postgres pg_dump -U quorma --clean --if-exists --no-owner quorma > quorma-$(date +%F).sql`,
+  oppure `python3 QUORMA-backend-engine/tools/db/quorma_db.py -f deploy/compose.yaml dump` (scrive in
+  `QUORMA-backend-engine/db-export/`); copia il file fuori dalla macchina. Per ripristinarlo c'è
+  `quorma_db.py ... restore <file> --yes`, che ferma il backend e carica il dump in una transazione.
+- **Password dell'admin dimenticata:** un altro admin gliene dà una nuova dal backoffice
+  (`PUT /admin/admins/{id}/password`), e lui la cambia al primo accesso. Per questo, **subito dopo il primo avvio crea
+  un secondo admin**: se l'unico admin dimentica la password, resta solo la via a mano sul database (una password
+  provvisoria scritta con `crypt()` di pgcrypto nella riga di `users`, più `token_version + 1`).
+- **Stato:** `docker stats --no-stream` per la memoria, `docker compose -f deploy/compose.yaml logs -f <servizio>`.
+
+Da sapere:
+
+- **Tutto fermo quando esiste il database vero:** una modifica allo schema è una nuova migrazione `V<n>__*.sql`, mai
+  la modifica di una già applicata (Flyway non parte su nessun database esistente), e una nuova versione del motore o
+  delle regole in `data/` fa fallire il replay delle partite salvate.
+- `POSTGRES_PASSWORD` si usa solo quando il volume del database viene creato: cambiarla dopo non cambia niente.
+- Compose si ferma se manca `deploy/.env` o se `DOMAIN`, `POSTGRES_PASSWORD` o `JWT_SECRET` sono vuoti. Un
+  `deploy/.env` rimasto su un PC passa `JWT_SECRET` anche allo stack demo locale (almeno 32 byte).
+- Gli assistenti rispondono con il livello di lore di `DISCLOSURE` (`full`, `progressive` o `surface`): con `full` e
+  `progressive` la lore nascosta è leggibile da chiunque usi il sito.
+- Il Caddyfile non manda ancora una Content-Security-Policy.
+
+## Database demo
+
+Giocatori con pacchetti e profili, amici, uno scambio accettato e uno in attesa, una ventina di serie, notizie e un
+messaggio di contatto, tutto creato attraverso la vera API.
+
+- Si costruisce su un PC, con Python: `python QUORMA-backend-engine/tools/db/demo_seed.py` (servono `QUORMA_ADMIN_USERNAME`,
+  `QUORMA_ADMIN_EMAIL`, `QUORMA_ADMIN_PASSWORD` e `QUORMA_DEMO_PASSWORD` nell'ambiente o in un `.env`). Azzera il
+  volume demo, lo riempie e scrive `demo/quorma-demo.sql`.
+- Sul server: copia quel file in `deploy/demo/`, poi `docker compose -f deploy/compose.demo.yaml up -d --build`.
+- Per tornare alla demo intatta: `docker compose -f deploy/compose.demo.yaml down`,
+  `docker volume rm quorma_quorma_demo_postgres_data`, poi di nuovo `up -d` (il volume nuovo ricarica il dump).
+- Il dump va ricostruito dopo una modifica al motore o alle regole: le sue partite si rigiocano solo sul motore che le
+  ha giocate.
+
+Tutti gli stack (locale, produzione, demo) usano gli stessi nomi di container: fermane uno prima di avviarne un altro.
+I loro volumi del database restano separati.

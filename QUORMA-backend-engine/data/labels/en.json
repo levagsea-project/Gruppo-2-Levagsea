@@ -131,6 +131,8 @@
   "auth.forbidden": "This account is not allowed to do this",
   "admin.not_a_player": "This only applies to player accounts",
   "admin.amount_zero": "The amount cannot be zero",
+  "admin.not_an_admin": "This only applies to admin accounts",
+  "admin.own_password": "To change your own password use «Change password»",
   "admin.balance_negative": "The player's balance cannot go below zero",
   "admin.range_invalid": "Invalid date range: the start must be before the end, at most 366 days",
   "news.not_found": "News post not found",

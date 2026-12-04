@@ -6,13 +6,15 @@ import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 
-/** The append-only trail of what admins did to accounts (the {@code admin_actions} table). */
+/** The append-only trail of what admins did to accounts (the {@code admin_actions} table), the admins they created included. */
 @Service
 public class AdminAuditService {
 
     static final String CREDIT_ADJUSTMENT = "CREDIT_ADJUSTMENT";
     static final String ACCOUNT_DISABLED = "ACCOUNT_DISABLED";
     static final String ACCOUNT_ENABLED = "ACCOUNT_ENABLED";
+    static final String ADMIN_CREATED = "ADMIN_CREATED";
+    static final String ADMIN_PASSWORD_RESET = "ADMIN_PASSWORD_RESET";
 
     private final JdbcClient jdbc;
 
