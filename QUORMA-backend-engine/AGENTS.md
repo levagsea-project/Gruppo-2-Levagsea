@@ -51,7 +51,23 @@ make engine-image # builds the engine image tagged with the engine version (the 
 make up           # docker compose up --build, with the engine image tagged with the engine version
 docker compose up --build   # postgres + engine-service + backend + lorekeeper (chat page on 127.0.0.1:8090)
 docker compose --profile embeddings up --build   # the same, with an Ollama sidecar for the lorekeeper's embeddings (pulls bge-m3, about 1.2 GB, once)
+python tools/db/quorma_db.py init [--reset]      # a clean database ready for production: migrations, catalogue, first admin (make db-init)
+python tools/db/quorma_db.py admin               # create the first admin; --reset-password for a new password (make db-admin)
+python tools/db/quorma_db.py dump                # plain SQL dump into db-export/ (git-ignored); restore FILE --yes loads one (make db-dump, db-restore)
 ```
+
+The database commands run on Windows and Linux (Python 3.9+, `python3` on Linux), need only Python and Docker with the compose plugin, and reach PostgreSQL through `docker compose exec` (no published port, no local psql). Add `-f <override>` for another compose file; `init --no-build` uses images pulled from a registry instead of building them. The database user and name are `--db-user`/`--db-name`, else `POSTGRES_USER`/`POSTGRES_DB` from the environment or the repo's `.env`, else `quorma`. **External PostgreSQL** (RDS, another machine): set `QUORMA_DATABASE_URL` (`postgresql://user@host:5432/db?sslmode=require`; the password in the URL, or in `PGPASSWORD`) and the same commands run psql and pg_dump in a throwaway `postgres:16` container (`QUORMA_PG_IMAGE`: major version at least the server's), start only the engine and the backend (`--no-deps`), and `init --reset` empties the schema `public` instead of deleting a volume. The backend's `SPRING_DATASOURCE_URL` must point at the same server. A server on the host itself is `host.docker.internal` from that container. Admin credentials: `--username`/`--email` or `QUORMA_ADMIN_USERNAME`, `QUORMA_ADMIN_EMAIL`, `QUORMA_ADMIN_PASSWORD`; without the password variable it is asked at the terminal, never taken as an argument.
+
+Three ways to start the stack. The local one is this folder's `docker-compose.yml`; production and the demo live in `deploy/` at the repository root (shared with the web team, guide in `deploy/README.md`), whose entry files include this one:
+
+| What | Command (from the repository root) | Database volume |
+|---|---|---|
+| Local and development | `docker compose up --build` in this folder | `quorma-backend-engine_quorma_postgres_data` |
+| Production (one server, Caddy in front) | `docker compose -f deploy/compose.yaml up -d --build`, then once `python3 QUORMA-backend-engine/tools/db/quorma_db.py -f deploy/compose.yaml init` | `quorma_quorma_postgres_data` |
+| Production on the demo database | `docker compose -f deploy/compose.demo.yaml up -d --build` | `quorma_quorma_demo_postgres_data`, loaded from `deploy/demo/*.sql` when new |
+| Demo database on a PC | `docker compose -f deploy/compose.local-demo.yaml up -d --build` | the same demo volume |
+
+`python tools/db/demo_seed.py` builds `deploy/demo/quorma-demo.sql` (git-ignored: password hashes) on the local demo stack, through the real API, with the passwords from `QUORMA_ADMIN_PASSWORD` and `QUORMA_DEMO_PASSWORD`. `quorma_db.py` takes `-f` paths relative to where it runs and reads the `.env` next to the first one (`deploy/.env` in production), then this folder's. All the stacks use the same container names, so only one runs at a time.
 
 Maven is multi-module from the root `pom.xml` (`game-engine`, `engine-service`, `backend`).
 

@@ -1,3 +1,9 @@
+# Local and development stack: every port on the PC, development defaults, no secrets needed.
+#   docker compose up --build          (make up tags the engine image with its version)
+# Production and the demo database live in deploy/ at the repository root (deploy/README.md): their entry files
+# include this file, so it stays the one definition of the services.
+# The containers have fixed names, so only one stack runs at a time; their database volumes stay apart.
+
 services:
   postgres:
     image: postgres:16
