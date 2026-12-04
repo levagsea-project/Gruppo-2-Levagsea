@@ -16,7 +16,7 @@ class RankedServiceTest {
 
     private final UserRepository users = mock(UserRepository.class);
     private final MatchmakingService matchmaking = mock(MatchmakingService.class);
-    private final RankedService service = new RankedService(users, matchmaking, new MatchProperties(null, null, null));
+    private final RankedService service = new RankedService(users, matchmaking, mock(quorma.backend.reward.RewardService.class), new MatchProperties(null, null, null));
 
     // the defender's id sorts first, so the rows are locked in the opposite order of the seats
     private final UUID attacker = new UUID(2, 0);

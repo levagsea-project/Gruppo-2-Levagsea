@@ -106,6 +106,29 @@ public interface UserRepository extends JpaRepository<User, UUID> {
     @Query(value = "update users set rating = rating + :change where id = :id", nativeQuery = true)
     void addRating(@Param("id") UUID id, @Param("change") int change);
 
+    /**
+     * The balance and whether the account is younger than {@code days} days, with the row locked until the transaction
+     * ends. {@code FOR NO KEY UPDATE} for the reason of {@link #lockRating}; it still waits for a pack purchase, which
+     * holds {@code FOR UPDATE}.
+     */
+    @Query(value = "select credits as credits, (created_at > now() - make_interval(days => :days)) as fresh"
+            + " from users where id = :id for no key update", nativeQuery = true)
+    CreditAccount lockCreditAccount(@Param("id") UUID id, @Param("days") int days);
+
+    /** The same as {@link #lockCreditAccount}, without the lock: for a read. */
+    @Query(value = "select credits as credits, (created_at > now() - make_interval(days => :days)) as fresh"
+            + " from users where id = :id", nativeQuery = true)
+    CreditAccount findCreditAccount(@Param("id") UUID id, @Param("days") int days);
+
+    /**
+     * Adds credits with a plain UPDATE that also bumps {@code version}, as saving the entity would, so an optimistic
+     * writer of the balance still sees the change. Call it under {@link #lockCreditAccount}. It does not clear the
+     * persistence context, which holds the series being paid.
+     */
+    @Modifying(flushAutomatically = true)
+    @Query(value = "update users set credits = credits + :amount, version = version + 1 where id = :id", nativeQuery = true)
+    void addCredits(@Param("id") UUID id, @Param("amount") long amount);
+
     /** SELECT ... FOR UPDATE: blocks other transactions on this row until the caller's transaction ends. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select u from User u where u.id = :id")

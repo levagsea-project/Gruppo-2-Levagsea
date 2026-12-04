@@ -73,6 +73,19 @@ auth:
   # Credits a new player starts with: 200, the price of one standard pack
   registration-bonus: ${AUTH_REGISTRATION_BONUS:200}
 
+rewards:
+  # Credits for starting ranked series. Only the player who starts a series is paid, never the defender.
+  enabled: ${REWARDS_ENABLED:true}
+  # The day the counters below reset in.
+  zone: ${REWARDS_ZONE:Europe/Rome}
+  # The reward of the 1st, 2nd, ... ranked series of the day, win, lose or draw; a longer list pays more series.
+  series: ${REWARDS_SERIES:15,10}
+  # Added once a day, to the first ranked series won (0 turns it off).
+  first-win-bonus: ${REWARDS_FIRST_WIN_BONUS:5}
+  # For this many days (24-hour periods) after sign-up every reward is multiplied (1 turns it off).
+  new-player-days: ${REWARDS_NEW_PLAYER_DAYS:7}
+  new-player-multiplier: ${REWARDS_NEW_PLAYER_MULTIPLIER:2}
+
 contact:
   # The public contact form is limited: messages one address may send an hour, and the whole site.
   max-per-email-per-hour: ${CONTACT_MAX_PER_EMAIL_PER_HOUR:3}
