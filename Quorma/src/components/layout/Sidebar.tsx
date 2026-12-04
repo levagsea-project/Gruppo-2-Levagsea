@@ -5,10 +5,10 @@ import PlayerCard from './PlayerCard'
 import SidebarFooter from './SidebarFooter'
 import '../../styles/landing/quorma-ds.css' // colori e materiali del design system
 
-type Props = { current: Page; onNavigate: (page: Page) => void; challengeAlert?: string; packAlert?: string }
+type Props = { current: Page; onNavigate: (page: Page) => void; challengeAlert?: string; packAlert?: string; tradeAlert?: string }
 
 // La barra laterale ("navata") = logo + menu + giocatore + footer.
-export default function Sidebar({ current, onNavigate, challengeAlert, packAlert }: Props) {
+export default function Sidebar({ current, onNavigate, challengeAlert, packAlert, tradeAlert }: Props) {
   return (
     <aside className="q-navata">
       <Logo onHome={() => onNavigate('home')} />
@@ -28,7 +28,7 @@ export default function Sidebar({ current, onNavigate, challengeAlert, packAlert
           <path d="M40 4h112" stroke="#F1F6F7" strokeOpacity=".5" strokeWidth=".4" />
         </svg>
       </span>
-      <NavMenu current={current} onNavigate={onNavigate} challengeAlert={challengeAlert} packAlert={packAlert} />
+      <NavMenu current={current} onNavigate={onNavigate} challengeAlert={challengeAlert} packAlert={packAlert} tradeAlert={tradeAlert} />
       <PlayerCard current={current} onNavigate={onNavigate} />
       <SidebarFooter onNavigate={onNavigate} />
     </aside>

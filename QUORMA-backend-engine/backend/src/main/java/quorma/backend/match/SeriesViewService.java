@@ -51,10 +51,11 @@ public class SeriesViewService {
                 : challenges.findById(series.getChallengeId()).map(Challenge::getCode).orElse(null);
         Map<UUID, String> factions = new HashMap<>();
         List<GameResponse> views = new ArrayList<>();
+        boolean viewerIsA = series.getPlayerAId().equals(viewerId);
         for (Match m : games) {
             views.add(new GameResponse(m.getGameNumber(), m.getId(), faction(factions, m.getPoolSnapshotAId()),
                     faction(factions, m.getPoolSnapshotBId()), m.getOutcome(), m.getResultHash(), m.getPlayedAt(),
-                    logs == null ? null : logs.get(m.getId())));
+                    viewerIsA ? m.getDeckNameA() : m.getDeckNameB(), logs == null ? null : logs.get(m.getId())));
         }
         boolean unread = !games.isEmpty() && notifications
                 .findOfPlayer(viewerId, games.stream().map(Match::getId).toList()).stream()

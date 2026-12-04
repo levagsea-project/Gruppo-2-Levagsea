@@ -567,6 +567,10 @@ class ChallengeFlowDockerTest {
         assertEquals(RoomStatus.MATCHED, afterJoin.status());
         assertNotNull(afterJoin.seriesId(), "the creator finds the series that was played while waiting");
         assertEquals(1, matchService.list(creator, true, 0, 20).size());
+        SeriesResponse series = matchService.list(creator, true, 0, 20).get(0);
+        GameResponse game = series.games().get(0);
+        assertEquals("mazzo-" + ("A".equals(series.mySeat()) ? game.factionA() : game.factionB()), game.myDeckName(),
+                "a room keeps the names of the creator's decks");
     }
 
     @Test
@@ -716,6 +720,9 @@ class ChallengeFlowDockerTest {
         assertEquals(2, body.path("games").size());
         assertEquals("d".repeat(64), body.path("games").get(0).path("resultHash").asString());
         assertTrue(body.path("games").get(0).has("log"));
+        JsonNode firstGame = body.path("games").get(0);
+        assertEquals("mazzo-" + firstGame.path("factionB").asString(), firstGame.path("myDeckName").asString(),
+                "the name of my own deck, not the opponent's");
 
         assertEquals(409, http("POST", "/challenges/" + id + "/accept", token(mattia),
                 MAPPER.writeValueAsString(new DecksRequest(choices(mattiaDecks)))).statusCode(), "a second accept");
@@ -723,6 +730,8 @@ class ChallengeFlowDockerTest {
         HttpResponse<String> unread = http("GET", "/matches?unread=true", token(luca), null);
         assertEquals(1, MAPPER.readTree(unread.body()).size());
         assertFalse(MAPPER.readTree(unread.body()).get(0).path("games").get(0).has("log"), "the log is not stored");
+        JsonNode lucaGame = MAPPER.readTree(unread.body()).get(0).path("games").get(0);
+        assertEquals("mazzo-" + lucaGame.path("factionA").asString(), lucaGame.path("myDeckName").asString());
         assertEquals(404, http("GET", "/matches/" + body.path("id").asString(), token(stranger), null).statusCode());
 
         HttpResponse<String> invalid = http("POST", "/challenges", token(luca), "{\"opponentUsername\":\"\"}");

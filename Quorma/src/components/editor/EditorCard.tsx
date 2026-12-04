@@ -3,20 +3,20 @@ import type { OwnedCard } from '../../types/deck'
 import { SUIT_NAMES, rankLabel } from '../../lib/cards'
 import CardStats from '../cards/CardStats'
 import CreatureCard from '../cards/CreatureCard'
+import SupportCard from '../cards/SupportCard'
 import { tx, txAll } from '../../lib/i18n'
 
 export type CardState = 'dentro' | 'libera' | 'bloccata'
 
 type Props = { card: OwnedCard; state: CardState; reason: string; onToggle: () => void; onZoom: () => void }
 
-const KIND_LETTER = { SPELL: 'M', EQUIPMENT: 'E' } as const
 const KIND_NAME = txAll({ SPELL: 'Magia', EQUIPMENT: 'Equipaggiamento' } as const)
 
 const LONG_PRESS_MS = 450
 const MOVE_TOLERANCE = 10 // px: oltre, è uno scorrimento della lista e non una pressione lunga
 
-// Una carta della collezione nell'editor. Le creature hanno la cornice del loro Tier (CreatureCard);
-// magie ed equipaggiamenti, che non hanno ancora una cornice, usano la carta "mini" del design system con M / E.
+// Una carta della collezione nell'editor. Le creature hanno la cornice del loro Tier (CreatureCard),
+// magie ed equipaggiamenti quella del loro tipo (SupportCard).
 // Tocco = aggiungi/togli. Pressione lunga (telefono) o lente = carta ingrandita (CardZoom).
 export default function EditorCard({ card, state, reason, onToggle, onZoom }: Props) {
   const creature = card.kind === 'CREATURE'
@@ -78,16 +78,7 @@ export default function EditorCard({ card, state, reason, onToggle, onZoom }: Pr
         {creature ? (
           <CreatureCard card={card} className="e-faccia" sizes="(max-width: 767px) 33vw, 170px" />
         ) : (
-          // Magie ed equipaggiamenti non hanno ancora una cornice: carta "mini" del design system
-          <span className={`q-cg q-cg--mini e-faccia ${inDeck ? 'q-acceso' : ''}`}>
-            <span className="q-cg__campo q-cg__arte e-arte">
-              <span className="e-arte__rango">{KIND_LETTER[card.kind as 'SPELL']}</span>
-            </span>
-            <span className="q-cg__campo q-cg__targa">
-              <span className="q-cg__nome" lang={card.textLocale}>{card.name}</span>
-              <span className="q-cg__sotto">{KIND_NAME[card.kind as 'SPELL']}</span>
-            </span>
-          </span>
+          <SupportCard card={card} className="e-faccia" sizes="(max-width: 767px) 33vw, 170px" />
         )}
         {usable && (
           <span className="e-segno" aria-hidden="true">
@@ -97,11 +88,9 @@ export default function EditorCard({ card, state, reason, onToggle, onZoom }: Pr
           </span>
         )}
         {/* carta piccola: il nome non sta nella cornice e si legge qui (editor.css, @container e-carta) */}
-        {creature && (
-          <span className="e-nome" aria-hidden="true" lang={card.textLocale}>
-            {card.name}
-          </span>
-        )}
+        <span className="e-nome" aria-hidden="true" lang={card.textLocale}>
+          {card.name}
+        </span>
         <CardStats card={card} />
         <span className="e-stato" aria-hidden="true">{inDeck ? tx('Nel mazzo') : usable ? tx('Aggiungi') : reason}</span>
       </button>

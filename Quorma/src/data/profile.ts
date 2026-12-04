@@ -68,16 +68,19 @@ export type Series = {
   games: Game[]
 }
 
-// Statistiche calcolate dallo storico (lib/stats.ts).
+// Statistiche del giocatore: da GET /me/stats, oppure calcolate dallo storico se il backend non risponde (lib/stats.ts).
 export type Overview = {
   total: number // serie giocate
   wins: number // serie vinte
   losses: number
   draws: number
-  detailed: number // partite di cui conosciamo il log: le statistiche sulle mani si basano su queste
+  detailed: number | null // calcolate dallo storico: partite di cui conosciamo il log (le mani contano solo quelle); null = dal backend, tutte
+  turns: number // turni su cui si contano le mani
   hands: { name: string; percent: number }[] // le 5 mani più frequenti
   bestHand: { name: string; times: number } | null
   faction: { id: FactionId; percent: number; games: number } | null // fazione con cui vinco di più (% partite vinte)
+  // Partite singole e combattimento: solo dal backend (lo storico del browser non ha i danni). null = dallo storico.
+  combat: { games: number; gamesWon: number; damage: number; spill: number; kills: number } | null
 }
 
 // Impostazioni
@@ -86,6 +89,7 @@ export type Settings = {
   effects: number
   muteAll: boolean
   speed: 'Lenta' | 'Normale' | 'Veloce'
+  battleSpeed: number // ×1, ×2 o ×4 della battaglia (il backend accetta da 1 a 4)
   showHands: boolean
   confirmPlay: boolean
   reduceMotion: boolean
@@ -93,7 +97,7 @@ export type Settings = {
 }
 
 export const defaultSettings: Settings = {
-  music: 70, effects: 80, muteAll: false, speed: 'Normale',
+  music: 70, effects: 80, muteAll: false, speed: 'Normale', battleSpeed: 1,
   showHands: true, confirmPlay: false, reduceMotion: false, highContrast: false,
 }
 export const speeds: Settings['speed'][] = ['Lenta', 'Normale', 'Veloce']

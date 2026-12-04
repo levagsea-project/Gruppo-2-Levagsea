@@ -1,84 +1,163 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
-import { createDemoTrades } from '../../data/demoTrades'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ApiError, GENERIC } from '../../lib/api'
-import { isDemoSession } from '../../lib/auth'
+import { getSession, isDemoSession } from '../../lib/auth'
 import { getCollection } from '../../lib/cards'
 import { getDeck, listDecks } from '../../lib/decks'
-import { onRadioKeyDown } from '../../lib/radioKeys'
+import { tx } from '../../lib/i18n'
 import {
-  backendTrades, cardsIGet, cardsIGive, cardsLabel, initials, isMissingApi, otherPlayer, tabOf, tradeError, when,
-  type Friend, type FriendRequests, type Player, type Trade, type TradeTab, type TradesApi,
+  backendTrades, cardsIGet, cardsIGive, otherPlayer, tabOf, tradeError, when,
+  type Friend, type FriendRequests, type Player, type Trade,
 } from '../../lib/trades'
 import type { OwnedCard } from '../../types/deck'
-import CardFace from '../cards/CardFace'
+import CurrencyBar from '../layout/CurrencyBar'
 import PageTitle from '../layout/PageTitle'
-import TradeProposal, { type Draft } from './TradeProposal'
+import FriendsPanel, { type FriendPacts } from './FriendsPanel'
+import PactComposer, { type Draft } from './PactComposer'
+import PactTable, { type Ceremony } from './PactTable'
+import PactThread from './PactThread'
+import { markOf, stateOf } from './pactMarks'
 import '../../styles/collection.css'
 import '../../styles/challenges.css' // campo di testo e riquadro dell'esito, come in Sfide
 import '../../styles/trades.css'
-import { tx, txAll, locale } from '../../lib/i18n'
+import '../../styles/patto.css'
 
-// Scambi (design: Pagina-Scambi). Tre colonne: amici (aggiungi, richieste, elenco) | proposte per scheda | dettaglio
-// della proposta scelta con le azioni. "Scambia" e "Nuova proposta" aprono la composizione (TradeProposal).
-// Gli endpoint non esistono ancora nel backend: vedi lib/trades.ts per cosa succede finché mancano.
+// Scambi come Patti di Vincolo (lore: il seme Vincolo è alleanza e solidarietà). Tutto parte dall'amico:
+// a sinistra la lista amici, ognuno con lo stato dei patti aperti; scelto un amico, a destra il filo dei patti con lui
+// (aperti, poi conclusi, e «Nuovo patto») e sotto il tavolo con il patto scelto o quello da comporre.
+// Accettando un patto parte la cerimonia del sigillo (PactTable).
 
-type Source = 'caricamento' | 'backend' | 'prova' | 'mancante' | 'errore'
-const TABS: [TradeTab, string][] = txAll([['arrivo', 'In arrivo'], ['inviate', 'Inviate'], ['concluse', 'Concluse']])
-const OUTCOME: Record<Trade['status'], string> = txAll({ PENDING: '', ACCEPTED: 'Accettato', REJECTED: 'Rifiutato', CANCELLED: 'Annullato' })
+type Source = 'caricamento' | 'backend' | 'errore'
+const PAGE = 100 // patti per richiesta al backend (il massimo che accetta)
 
-export default function TradesPage() {
+// Patti che ho offerto e che l'amico ha sigillato mentre non c'ero: la cerimonia si vede una volta, al rientro.
+// Il primo ingresso segna come visti quelli che ci sono già (sono storia, non novità).
+const seenKey = () => `quorma.patti.visti.${getSession()?.username ?? ''}`
+function loadSeen(): Set<string> | null {
+  try {
+    const raw = localStorage.getItem(seenKey())
+    return raw ? new Set(JSON.parse(raw) as string[]) : null
+  } catch {
+    return null
+  }
+}
+function saveSeen(ids: Iterable<string>) {
+  try {
+    localStorage.setItem(seenKey(), JSON.stringify([...ids].slice(-200)))
+  } catch {
+    /* senza memoria del browser la cerimonia al rientro semplicemente non c'è */
+  }
+}
+
+// Ordine dei patti con un amico: prima quelli che aspettano te, poi quelli che aspettano lui, poi i conclusi dal più recente.
+const RANK = { arrivo: 0, inviate: 1, concluse: 2 } as const
+const byRelevance = (a: Trade, b: Trade) =>
+  RANK[tabOf(a)] - RANK[tabOf(b)] || (b.resolvedAt ?? b.createdAt).localeCompare(a.resolvedAt ?? a.createdAt)
+
+// onChange: dopo ogni azione e lettura, così le braci sulla voce Scambi seguono i patti in attesa.
+export default function TradesPage({ onChange }: { onChange?: () => void } = {}) {
   const demoSession = isDemoSession()
   const [source, setSource] = useState<Source>('caricamento')
-  const [api, setApi] = useState<TradesApi>(backendTrades)
+  const api = backendTrades
   const [loadError, setLoadError] = useState('')
   const [mine, setMine] = useState<OwnedCard[]>([])
   const [defense, setDefense] = useState<Set<string>>(new Set()) // carte dei mazzi di difesa: non si scambiano
   const [friends, setFriends] = useState<Friend[]>([])
   const [requests, setRequests] = useState<FriendRequests>({ received: [], sent: [] })
+  const [blocked, setBlocked] = useState<Player[]>([])
   const [trades, setTrades] = useState<Trade[]>([])
-  const [tab, setTab] = useState<TradeTab>('arrivo')
-  const [selectedId, setSelectedId] = useState<string | null>(null)
-  const [draft, setDraft] = useState<Draft | null>(null) // proposta in composizione: si apre la seconda schermata
+  const [older, setOlder] = useState<Trade[]>([]) // patti delle pagine dopo la prima (solo se si chiedono i più vecchi)
+  const [nextPage, setNextPage] = useState(1)
+  const [loadingOlder, setLoadingOlder] = useState(false)
+  const [friend, setFriend] = useState<string | null>(null) // l'amico scelto nella lista
+  const [focus, setFocus] = useState<string | null>(null) // il patto sul tavolo
+  const [draft, setDraft] = useState<Draft | null>(null) // patto in composizione: occupa il tavolo
+  const [ceremony, setCeremony] = useState<Ceremony | null>(null)
+  const [freshCards, setFreshCards] = useState<Set<string>>(new Set()) // cardId ricevuti col patto e prima assenti
+  const [offered, setOffered] = useState<string | null>(null) // patto appena offerto: il simbolo si traccia una volta
   const [busy, setBusy] = useState('')
-  const [notice, setNotice] = useState<{ text: string; error?: boolean } | null>(null)
+  const [notice, setNotice] = useState<{ text: string; error?: boolean; open?: string } | null>(null) // open: patto da aprire dall'avviso
+  const tableRef = useRef<HTMLDivElement>(null)
 
-  // Amici, richieste e scambi: si rileggono dopo ogni azione.
-  const refresh = useCallback(async (from: TradesApi) => {
-    const [f, r, t] = await Promise.all([from.listFriends(), from.listFriendRequests(), from.listTrades()])
+  // Amici, richieste, bloccati e patti: si rileggono dopo ogni azione.
+  const refresh = useCallback(async () => {
+    const [f, r, b, t] = await Promise.all([api.listFriends(), api.listFriendRequests(), api.listBlocks(), api.listTrades()])
     setFriends(f)
     setRequests(r)
+    setBlocked(b)
     setTrades(t)
+    onChange?.()
+    return t
+  }, [api, onChange])
+
+  // La collezione (e quali carte sono in difesa): all'apertura e dopo un patto sigillato.
+  const loadCollection = useCallback(async () => {
+    const [col, decks] = await Promise.all([getCollection(), listDecks()])
+    setMine(col.cards)
+    const details = await Promise.all(decks.filter((d) => d.defense).map((d) => getDeck(d.id)))
+    setDefense(new Set(details.flatMap((d) => d.cardList.map((c) => c.instanceId))))
+    return col.cards
   }, [])
 
-  // All'apertura: collezione e mazzi di difesa (servono alle proposte), poi amici e scambi dal backend.
-  // Se il backend non ha ancora gli endpoint: in sviluppo i dati di prova, altrimenti l'avviso.
   const load = useCallback(async () => {
     try {
-      const [col, decks] = await Promise.all([getCollection(), listDecks()])
-      setMine(col.cards)
-      const details = await Promise.all(decks.filter((d) => d.defense).map((d) => getDeck(d.id)))
-      setDefense(new Set(details.flatMap((d) => d.cardList.map((c) => c.instanceId))))
-      try {
-        await refresh(backendTrades)
-        setApi(backendTrades)
-        setSource('backend')
-      } catch (err) {
-        if (!isMissingApi(err)) throw err
-        if (!import.meta.env.DEV) return setSource('mancante')
-        const demo = createDemoTrades(col.cards)
-        await refresh(demo)
-        setApi(demo)
-        setSource('prova')
+      const [, list] = await Promise.all([loadCollection(), refresh()])
+      setSource('backend')
+
+      // Al rientro: un patto offerto da me e sigillato dall'amico che non ho ancora visto si apre con la cerimonia.
+      const sealed = list.filter((t) => t.status === 'ACCEPTED' && t.myRole === 'PROPOSER')
+      const seen = loadSeen()
+      const unseen = seen ? sealed.filter((t) => !seen.has(t.id)) : []
+      saveSeen(new Set([...(seen ?? []), ...sealed.map((t) => t.id)]))
+      const latest = unseen.sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0]
+      if (latest) {
+        const other = otherPlayer(latest)
+        setFriend(other.username)
+        setFocus(latest.id)
+        setCeremony({ key: latest.id, given: cardsIGive(latest), got: cardsIGet(latest), before: [tx('Tu dai'), tx('{0} dà', other.displayName)] })
+        setNotice({ text: unseen.length === 1 ? tx('{0} ha sigillato il tuo patto mentre eri via.', other.displayName) : tx('Mentre eri via sono stati sigillati {0} tuoi patti.', unseen.length) })
+        return
+      }
+      // Altrimenti si apre l'amico che aspetta una tua risposta, se c'è.
+      const waiting = list.find((t) => tabOf(t) === 'arrivo')
+      if (waiting) {
+        setFriend(otherPlayer(waiting).username)
+        setFocus(waiting.id)
       }
     } catch (err) {
       setLoadError(err instanceof ApiError ? tradeError(err) : GENERIC)
       setSource('errore')
     }
-  }, [refresh])
+  }, [loadCollection, refresh])
 
   useEffect(() => {
     if (!demoSession) void load()
   }, [demoSession, load])
+
+  // Mentre la pagina è aperta i patti si rileggono ogni 20 secondi: un patto nuovo, o uno dei tuoi appena sigillato,
+  // arriva con un avviso e il pulsante «Apri» (senza togliere dal tavolo quello che stai guardando o componendo).
+  const tradesNow = useRef(trades)
+  tradesNow.current = trades
+  const busyNow = useRef(busy)
+  busyNow.current = busy
+  useEffect(() => {
+    if (demoSession || source !== 'backend') return
+    const timer = window.setInterval(async () => {
+      if (document.visibilityState !== 'visible' || busyNow.current) return
+      const before = new Map(tradesNow.current.map((t) => [t.id, t.status]))
+      const list = await refresh().catch(() => null)
+      if (!list) return
+      const incoming = list.filter((t) => tabOf(t) === 'arrivo' && !before.has(t.id))
+      const sealed = list.filter((t) => t.myRole === 'PROPOSER' && t.status === 'ACCEPTED' && before.get(t.id) === 'PENDING')
+      if (incoming.length) {
+        const text = incoming.length === 1 ? tx('{0} ti ha offerto un nuovo patto.', otherPlayer(incoming[0]).displayName) : tx('Sono arrivati {0} nuovi patti.', incoming.length)
+        setNotice({ text, open: incoming[0].id })
+      } else if (sealed.length) {
+        saveSeen(new Set([...(loadSeen() ?? []), ...sealed.map((t) => t.id)])) // visto qui: al rientro non serve la cerimonia
+        setNotice({ text: tx('{0} ha sigillato il tuo patto.', otherPlayer(sealed[0]).displayName), open: sealed[0].id })
+      }
+    }, 20_000)
+    return () => window.clearInterval(timer)
+  }, [demoSession, source, refresh])
   const retry = () => {
     setSource('caricamento')
     setLoadError('')
@@ -98,51 +177,99 @@ export default function TradesPage() {
       return false
     } finally {
       setBusy('')
-      await refresh(api).catch(() => undefined)
+      await refresh().catch(() => undefined)
     }
   }
 
-  const byTab = useMemo(() => {
-    const out: Record<TradeTab, Trade[]> = { arrivo: [], inviate: [], concluse: [] }
-    for (const t of trades) out[tabOf(t)].push(t)
+  // Tutti i patti letti (prima pagina e, se chiesti, i più vecchi), senza doppioni.
+  const all = useMemo(() => [...trades, ...older.filter((o) => !trades.some((t) => t.id === o.id))], [trades, older])
+  // Per ogni amico: quanti patti aperti da sigillare e in attesa (la riga nella lista lo dice).
+  const openByFriend = useMemo(() => {
+    const out: Record<string, FriendPacts> = {}
+    for (const t of trades) {
+      if (t.status !== 'PENDING') continue
+      const u = otherPlayer(t).username
+      const e = (out[u] ??= { incoming: 0, waiting: 0 })
+      if (t.myRole === 'RECIPIENT') e.incoming++
+      else e.waiting++
+    }
     return out
   }, [trades])
-  const list = byTab[tab]
-  const selected = list.find((t) => t.id === selectedId) ?? list[0] ?? null
+  // Chi non è più amico ma ha ancora un patto aperto: resta raggiungibile per rifiutarlo o ritirarlo.
+  const others = useMemo(() => {
+    const seen = new Map<string, Player>()
+    for (const t of trades) {
+      const p = otherPlayer(t)
+      if (t.status === 'PENDING' && !friends.some((f) => f.username === p.username)) seen.set(p.username, p)
+    }
+    return [...seen.values()]
+  }, [trades, friends])
 
-  if (draft) {
-    return (
-      <TradeProposal
-        api={api}
-        friends={friends}
-        mine={mine}
-        defense={defense}
-        draft={draft}
-        onBack={() => setDraft(null)}
-        onSent={async (sent) => {
-          // una controproposta sostituisce quella ricevuta: dopo l'invio, quella si rifiuta
-          if (draft.replaces) await api.declineTrade(draft.replaces).catch(() => undefined)
-          await refresh(api).catch(() => undefined)
-          setTab('inviate')
-          setSelectedId(sent.id)
-        }}
-      />
-    )
+  // Su telefono il tavolo sta sotto la lista: scegliendo un amico o un patto ci si porta lì.
+  const showTable = () => requestAnimationFrame(() => {
+    if (window.matchMedia('(max-width: 1023px)').matches) tableRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' })
+  })
+  const isFriend = (username: string) => friends.some((f) => f.username === username)
+  const openTrade = (t: Trade) => {
+    setFriend(otherPlayer(t).username)
+    setDraft(null)
+    setCeremony(null)
+    setOffered(null)
+    setFocus(t.id)
+    showTable()
+  }
+  const compose = (next: Draft) => {
+    if (!isFriend(next.friend)) return
+    setFriend(next.friend)
+    setCeremony(null)
+    setOffered(null)
+    setDraft(next)
+    showTable()
+  }
+  // Scegliere un amico: si apre il patto che aspetta te, o quello che aspetta lui; se non ce ne sono, si compone un patto nuovo.
+  const choose = (username: string) => {
+    const open = all.filter((t) => otherPlayer(t).username === username && t.status === 'PENDING').sort(byRelevance)[0]
+    if (open) return openTrade(open)
+    if (isFriend(username)) return compose({ friend: username, give: [], get: [] })
+    setFriend(username)
+    setDraft(null)
+    setFocus(null)
   }
 
-  const head = <PageTitle title={tx('SCAMBI')} subtitle={tx('SOLO TRA AMICI')} /> // senza la barra delle valute: qui non serve
+  // Patti più vecchi della prima pagina (oltre i 100): dal backend, una pagina alla volta.
+  const loadOlder = async () => {
+    if (loadingOlder || nextPage < 0) return
+    setLoadingOlder(true)
+    try {
+      const page = await api.listTradesPage(nextPage, PAGE)
+      setOlder((o) => [...o, ...page])
+      setNextPage(page.length < PAGE ? -1 : nextPage + 1)
+    } catch (err) {
+      setNotice({ text: tradeError(err), error: true })
+    } finally {
+      setLoadingOlder(false)
+    }
+  }
 
-  if (demoSession || (source !== 'backend' && source !== 'prova')) {
+  // Valute in alto a destra come in Sfide (stessa pagina a scorrimento verticale); su telefono stanno nella barra in alto.
+  const head = (
+    <>
+      <CurrencyBar />
+      <PageTitle title={tx('SCAMBI')} subtitle={tx('PATTI DI VINCOLO TRA AMICI')} />
+    </>
+  )
+
+  const composing = !!draft && friends.some((f) => f.username === draft.friend)
+
+  if (demoSession || source !== 'backend') {
     return (
-      <main className="page scambi-page">
+      <main className="page scambi-page patti-page">
         {head}
         <div className="coll-vuoto" role={source === 'errore' ? 'alert' : 'status'}>
           {demoSession ? (
             <p>{tx('In modalità demo gli scambi non sono disponibili: serve il backend.')}</p>
           ) : source === 'caricamento' ? (
             <p>{tx('Caricamento degli scambi…')}</p>
-          ) : source === 'mancante' ? (
-            <p>{tx('Gli scambi tra amici arrivano presto: il server non li gestisce ancora.')}</p>
           ) : (
             <>
               <p>{loadError}</p>
@@ -154,264 +281,234 @@ export default function TradesPage() {
     )
   }
 
-  // Scambi solo tra amici (documento API, "Scambi tra amici"): ogni strada verso una proposta passa da qui.
-  const isFriend = (username: string) => friends.some((f) => f.username === username)
-  const propose = (friend: string) => isFriend(friend) && setDraft({ friend, give: [], get: [] })
-  // accettata, rifiutata o annullata: la proposta passa tra le concluse e resta quella scelta
+  const selected = focus ? all.find((t) => t.id === focus) ?? null : null
+  const draftFriend = draft ? friends.find((f) => f.username === draft.friend) : undefined
+  const chosen = friend ? friends.find((f) => f.username === friend) ?? others.find((p) => p.username === friend) ?? null : null
+  const thread = friend ? all.filter((t) => otherPlayer(t).username === friend).sort(byRelevance) : []
+
+  // Accettare, rifiutare o ritirare: il patto resta sul tavolo, ora concluso, e scende tra i conclusi del filo.
   const settle = async (t: Trade, action: () => Promise<unknown>, done: string) => {
     if (!(await run(`scambio-${t.id}`, action, done))) return
-    setTab('concluse')
-    setSelectedId(t.id)
+    setFocus(t.id)
+  }
+  const accept = async (t: Trade) => {
+    const before: Ceremony = { key: t.id, given: cardsIGive(t), got: cardsIGet(t), before: [tx('Tu dai'), tx('{0} dà', otherPlayer(t).displayName)] }
+    const fresh = new Set(cardsIGet(t).filter((c) => !mine.some((m) => m.cardId === c.cardId)).map((c) => c.cardId))
+    setBusy(`scambio-${t.id}`)
+    setNotice(null)
+    try {
+      await api.acceptTrade(t.id)
+      setFreshCards(fresh)
+      setCeremony(before)
+      setFocus(t.id)
+      void loadCollection().catch(() => undefined) // le carte ricevute ora sono mie
+    } catch (err) {
+      setNotice({ text: tradeError(err), error: true })
+    } finally {
+      setBusy('')
+      await refresh().catch(() => undefined)
+    }
+  }
+
+  let table
+  if (draft && draftFriend) {
+    table = (
+      <PactComposer
+        key={`${draft.friend}-${draft.replaces ?? ''}`}
+        api={api}
+        friend={draftFriend}
+        mine={mine}
+        defense={defense}
+        draft={draft}
+        onCancel={() => {
+          // si torna al patto aperto con lui, se c'è; altrimenti il tavolo resta libero
+          setDraft(null)
+          const open = thread.find((t) => t.status === 'PENDING')
+          setFocus(open?.id ?? null)
+        }}
+        onSent={async (sent) => {
+          // una controproposta sostituisce il patto ricevuto: dopo l'invio, quello si rifiuta
+          if (draft.replaces) await api.declineTrade(draft.replaces).catch(() => undefined)
+          await refresh().catch(() => undefined)
+          setDraft(null)
+          setFocus(sent.id)
+          setOffered(sent.id)
+          setNotice({ text: tx('Patto offerto a {0}: si sigilla quando lo accetta.', draftFriend.displayName) })
+        }}
+      />
+    )
+  } else if (selected) {
+    table = (
+      <PactView
+        trade={selected}
+        friendNow={isFriend(otherPlayer(selected).username)}
+        busy={busy}
+        ceremony={ceremony?.key === selected.id ? ceremony : null}
+        fresh={ceremony?.key === selected.id ? freshCards : undefined}
+        offered={offered === selected.id}
+        onAccept={(t) => void accept(t)}
+        onDecline={(t) => settle(t, () => api.declineTrade(t.id), tx('Patto rifiutato.'))}
+        onCancel={(t) => settle(t, () => api.cancelTrade(t.id), tx('Patto ritirato.'))}
+        onCounter={(t) => compose({ friend: otherPlayer(t).username, give: cardsIGive(t).map((c) => c.instanceId), get: cardsIGet(t).map((c) => c.instanceId), replaces: t.id })}
+        onAgain={(t) => compose({ friend: otherPlayer(t).username, give: [], get: [] })}
+      />
+    )
+  } else {
+    table = (
+      <PactTable
+        aria-label={tx('Tavolo del patto')}
+        state="vuoto"
+        title={chosen ? tx('Nessun patto aperto con {0}', chosen.displayName) : friends.length ? tx('Scegli un amico') : tx('Il tavolo è libero')}
+        status={
+          chosen
+            ? tx('Scegli un patto concluso qui sopra per rivederlo.')
+            : friends.length
+              ? tx('Tocca un amico nella lista: qui compaiono i patti con lui, e puoi offrirgliene uno nuovo.')
+              : tx('I patti si stringono solo tra amici: cerca un giocatore nella colonna Amici.')
+        }
+        mine={{ label: tx('Tu offri'), cards: [], empty: '—' }}
+        theirs={{ label: tx('Chiedi'), cards: [], empty: '—' }}
+      />
+    )
   }
 
   return (
-    <main className="page scambi-page">
+    <main className={`page scambi-page patti-page ${composing ? 'patti-page--componi' : ''}`}>
       {head}
-      {source === 'prova' && (
-        <p className="scambi-prova" role="note">
-          <b>{tx('Anteprima con dati di prova.')}</b>{' '}{tx('Il server non ha ancora gli scambi: amici e proposte sono inventati, le carte sono le tue. Niente viene salvato.')}
+      {notice && (
+        <p className={`sfide-esito patti-avviso ${notice.error ? 'sfide-esito--errore' : ''}`} role={notice.error ? 'alert' : 'status'}>
+          <span>{notice.text}</span>
+          {notice.open && (() => {
+            const t = trades.find((x) => x.id === notice.open)
+            return t && (
+              <button type="button" className="m-chip" onClick={() => { openTrade(t); setNotice(null) }}>{tx('Apri')}</button>
+            )
+          })()}
         </p>
       )}
-      {notice && <p className={`sfide-esito ${notice.error ? 'sfide-esito--errore' : ''}`} role={notice.error ? 'alert' : 'status'}>{notice.text}</p>}
 
-      <div className="scambi-corpo">
+      <div className="patti">
         <FriendsPanel
           friends={friends}
           requests={requests}
           busy={busy}
+          selected={friend ?? undefined}
+          onSelect={choose}
+          pacts={openByFriend}
+          others={others}
           onAdd={(name) => run('aggiungi', () => api.sendFriendRequest(name), tx('Richiesta di amicizia inviata a {0}.', name))}
           onAccept={(r) => run(`rich-${r.id}`, () => api.acceptFriendRequest(r.id), tx('{0} è ora tra i tuoi amici.', r.displayName))}
           onDecline={(r) => run(`rich-${r.id}`, () => api.declineFriendRequest(r.id))}
-          onTrade={propose}
+          onCancel={(r) => run(`rich-${r.id}`, () => api.cancelFriendRequest(r.id))}
+          onRemove={(f) => run(`amico-${f.username}`, () => api.removeFriend(f.username), tx('{0} non è più tra i tuoi amici.', f.displayName))}
+          onBlock={(p) => run(`amico-${p.username}`, () => api.blockUser(p.username), tx('Hai bloccato {0}.', p.displayName))}
+          onUnblock={(p) => run(`blocco-${p.username}`, () => api.unblockUser(p.username), tx('Hai sbloccato {0}.', p.displayName))}
+          blocked={blocked}
+          search={api.searchUsers}
         />
 
-        <section className="scambi-proposte" aria-labelledby="scambi-proposte-titolo">
-          <div className="q-marker">
-            <span id="scambi-proposte-titolo" className="q-marker__title">{tx('Proposte')}</span>
-            <span className="q-marker__line" />
-            {friends.length > 0 && (
-              <button type="button" className="scambi-nuova" onClick={() => propose(friends[0].username)}>{tx('+ Nuova proposta')}</button>
-            )}
-          </div>
-          <div className="coll-chips" role="radiogroup" aria-label={tx('Tipo di proposta')} onKeyDown={onRadioKeyDown}>
-            {TABS.map(([id, label]) => (
-              <button key={id} type="button" role="radio" className="m-chip" aria-checked={tab === id} tabIndex={tab === id ? 0 : -1} onClick={() => { setTab(id); setSelectedId(null) }}>
-                {label} <span className="m-chip__n">{byTab[id].length}</span>
-              </button>
-            ))}
-          </div>
-          <div className="scambi-righe">
-            {list.map((t) => {
-              const other = otherPlayer(t)
-              const verb = tab === 'arrivo' ? tx('Da') : tab === 'inviate' ? 'A' : tx('Con')
-              return (
-                <button key={t.id} type="button" className="scambi-riga" aria-current={selected?.id === t.id} onClick={() => setSelectedId(t.id)}>
-                  <Initials player={other} />
-                  <span className="scambi-riga__testo">
-                    <b>{verb} {other.displayName}</b>
-                    <small>{tx('Ricevi {0} · Dai {1}', cardsLabel(cardsIGet(t).length), cardsLabel(cardsIGive(t).length))}</small>
-                  </span>
-                  <span className="scambi-riga__stato">
-                    {tab === 'arrivo' ? <span className="scambi-nuova-tag">{tx('Nuova')}</span> : <span className="scambi-esito">{tab === 'inviate' ? tx('In attesa') : OUTCOME[t.status]}</span>}
-                    <small>{when(t.createdAt)}</small>
-                  </span>
-                </button>
-              )
-            })}
-            {list.length === 0 && <p className="scambi-vuoto">{tx('Nessuna proposta qui.')}</p>}
-          </div>
-          <p className="scambi-nota">{tx('Puoi scambiare carte solo con i giocatori nella tua lista amici.')}</p>
-        </section>
-
-        <TradeDetail
-          trade={selected}
-          friendNow={!!selected && isFriend(otherPlayer(selected).username)}
-          busy={busy}
-          onAccept={(t) => settle(t, () => api.acceptTrade(t.id), tx('Scambio accettato: le carte sono nella tua collezione.'))}
-          onDecline={(t) => settle(t, () => api.declineTrade(t.id), tx('Proposta rifiutata.'))}
-          onCancel={(t) => settle(t, () => api.cancelTrade(t.id), tx('Proposta annullata.'))}
-          onCounter={(t) =>
-            isFriend(otherPlayer(t).username) &&
-            setDraft({ friend: otherPlayer(t).username, give: cardsIGive(t).map((c) => c.instanceId), get: cardsIGet(t).map((c) => c.instanceId), replaces: t.id })
-          }
-        />
+        <div className="patti__centro" ref={tableRef}>
+          {chosen && (
+            <PactThread
+              name={chosen.displayName}
+              pacts={thread}
+              current={draft ? undefined : selected?.id}
+              composing={!!draft}
+              canCompose={isFriend(chosen.username)}
+              morePages={trades.length >= PAGE && nextPage >= 0}
+              loadingOlder={loadingOlder}
+              onNew={() => compose({ friend: chosen.username, give: [], get: [] })}
+              onOpen={openTrade}
+              onOlder={() => void loadOlder()}
+            />
+          )}
+          <div className="patti__tavolo">{table}</div>
+        </div>
       </div>
     </main>
   )
 }
 
-// ---------- Iniziali nell'ogiva d'argento ----------
-function Initials({ player }: { player: Player }) {
-  return (
-    <span className="scambi-ini" aria-hidden="true">
-      <span className="q-ogiva"><span className="q-ogiva__in">{initials(player)}</span></span>
-    </span>
-  )
-}
-
-// ---------- Colonna degli amici ----------
-type FriendsProps = {
-  friends: Friend[]
-  requests: FriendRequests
+// ---------- Il patto scelto, sul tavolo ----------
+type ViewProps = {
+  trade: Trade
+  friendNow: boolean // l'altro è ancora tra gli amici: senza amicizia il patto non si può sigillare
   busy: string
-  onAdd: (username: string) => Promise<boolean>
-  onAccept: (r: FriendRequests['received'][number]) => void
-  onDecline: (r: FriendRequests['received'][number]) => void
-  onTrade: (username: string) => void
-}
-
-function FriendsPanel({ friends, requests, busy, onAdd, onAccept, onDecline, onTrade }: FriendsProps) {
-  const [name, setName] = useState('')
-  const valid = name.trim().length >= 3
-  const submit = (e: FormEvent) => {
-    e.preventDefault()
-    if (!valid || busy) return
-    void onAdd(name.trim()).then((ok) => ok && setName(''))
-  }
-  const since = (iso: string) => tx('Amici dal {0}', new Date(iso).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' }))
-
-  return (
-    <section className="q-tela scambi-amici" aria-labelledby="scambi-amici-titolo">
-      <div className="q-tela__in">
-        <span id="scambi-amici-titolo" className="q-elenco__titolo">{tx('Amici · {0}', friends.length)}</span>
-        <form className="scambi-cerca" onSubmit={submit}>
-          <label className="sr-only" htmlFor="scambi-nuovo-amico">{tx('Nome del giocatore da aggiungere')}</label>
-          <input id="scambi-nuovo-amico" className="sfide-campo scambi-campo" type="text" placeholder={tx('Nome del giocatore')} maxLength={32} autoComplete="off" value={name} onChange={(e) => setName(e.target.value)} />
-          <button type="submit" className="m-chip" disabled={!valid || busy === 'aggiungi'}>{tx('Aggiungi')}</button>
-        </form>
-
-        {requests.received.length > 0 && (
-          <div className="scambi-gruppo">
-            <span className="scambi-freccia">{tx('Richieste')}</span>
-            {requests.received.map((r) => (
-              <div key={r.id} className="scambi-amico">
-                <Initials player={r} />
-                <span className="scambi-amico__nome"><b>{r.displayName}</b><small>{r.username}</small></span>
-                <button type="button" className="m-chip" disabled={busy === `rich-${r.id}`} aria-label={tx('Accetta la richiesta di {0}', r.displayName)} onClick={() => onAccept(r)}>{tx('Accetta')}</button>
-                <button type="button" className="m-chip scambi-x" disabled={busy === `rich-${r.id}`} aria-label={tx('Rifiuta la richiesta di {0}', r.displayName)} onClick={() => onDecline(r)}>✕</button>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {requests.sent.length > 0 && (
-          <div className="scambi-gruppo">
-            <span className="scambi-freccia">{tx('In attesa di risposta')}</span>
-            {requests.sent.map((r) => (
-              <div key={r.id} className="scambi-amico">
-                <Initials player={r} />
-                <span className="scambi-amico__nome"><b>{r.displayName}</b><small>{tx('Richiesta inviata {0}', when(r.createdAt).toLowerCase())}</small></span>
-              </div>
-            ))}
-          </div>
-        )}
-
-        <span className="scambi-freccia">{tx('I tuoi amici')}</span>
-        {friends.length === 0 ? (
-          <p className="scambi-vuoto">{tx('Non hai ancora amici. Aggiungi un giocatore con il suo nome per poter scambiare carte.')}</p>
-        ) : (
-          <ul className="scambi-elenco">
-            {friends.map((f) => (
-              <li key={f.username} className="scambi-amico">
-                <Initials player={f} />
-                <span className="scambi-amico__nome"><b>{f.displayName}</b><small>{since(f.since)}</small></span>
-                <button type="button" className="m-chip" aria-label={tx('Proponi uno scambio a {0}', f.displayName)} onClick={() => onTrade(f.username)}>{tx('Scambia')}</button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-    </section>
-  )
-}
-
-// ---------- Dettaglio della proposta scelta ----------
-type DetailProps = {
-  trade: Trade | null
-  friendNow: boolean // l'altro è ancora tra gli amici: senza amicizia lo scambio non si può concludere
-  busy: string
+  ceremony: Ceremony | null
+  fresh?: Set<string>
+  offered: boolean
   onAccept: (t: Trade) => void
   onDecline: (t: Trade) => void
   onCancel: (t: Trade) => void
   onCounter: (t: Trade) => void
+  onAgain: (t: Trade) => void
 }
 
-function TradeDetail({ trade: t, friendNow, busy, onAccept, onDecline, onCancel, onCounter }: DetailProps) {
-  if (!t) {
-    return (
-      <section className="q-tela scambi-dettaglio" aria-label={tx('Dettaglio della proposta')}>
-        <div className="q-tela__in"><p className="scambi-vuoto">{tx('Scegli una proposta per vederne le carte.')}</p></div>
-      </section>
-    )
-  }
+function PactView({ trade: t, friendNow, busy, ceremony, fresh, offered, onAccept, onDecline, onCancel, onCounter, onAgain }: ViewProps) {
   const other = otherPlayer(t)
+  const name = other.displayName
   const tab = tabOf(t)
   const working = busy === `scambio-${t.id}`
-  const kicker = tab === 'arrivo' ? tx('Proposta ricevuta') : tab === 'inviate' ? tx('Proposta inviata') : tx('Scambio concluso')
-  // Una proposta in attesa con chi non è più amico (amicizia tolta o giocatore bloccato) non si può concludere:
-  // il backend la annulla, intanto qui si può solo rifiutarla o ritirarla.
+  // Un patto in attesa con chi non è più amico (amicizia tolta o giocatore bloccato) non si può sigillare:
+  // il backend lo annulla, intanto qui si può solo rifiutarlo o ritirarlo.
   const noLongerFriends = t.status === 'PENDING' && !friendNow
-  const outcome = noLongerFriends
-    ? tx('Tu e {0} non siete più amici: questo scambio non si può più concludere.', other.displayName)
+  const status = noLongerFriends
+    ? tx('Tu e {0} non siete più amici: questo patto non si può più sigillare.', name)
     : tab === 'arrivo'
-      ? tx('{0} ti propone questo scambio.', other.displayName)
+      ? tx('{0} ti offre questo patto.', name)
       : tab === 'inviate'
-        ? tx('In attesa che {0} risponda.', other.displayName)
+        ? tx('In attesa che {0} lo sigilli. Puoi ritirarlo finché aspetta.', name)
         : t.status === 'ACCEPTED'
-          ? tx('Scambio accettato: le carte sono nella collezione di chi le ha ricevute.')
+          ? tx('Le carte sono nella collezione di chi le ha ricevute.')
           : t.status === 'CANCELLED'
-            ? t.myRole === 'PROPOSER' ? tx('Hai annullato la proposta.') : tx('{0} ha annullato la proposta.', other.displayName)
-            : t.myRole === 'RECIPIENT' ? tx('Hai rifiutato la proposta.') : tx('{0} ha rifiutato la proposta.', other.displayName)
+            ? t.myRole === 'PROPOSER' ? tx('Hai ritirato il patto.') : tx('{0} ha ritirato il patto.', name)
+            : t.myRole === 'RECIPIENT' ? tx('Hai rifiutato il patto.') : tx('{0} ha rifiutato il patto.', name)
+
+  // Sigillato: le carte sono già passate di mano (a sinistra quelle ora tue). Altrimenti: a sinistra ciò che dai.
+  const sealed = t.status === 'ACCEPTED'
+  const mineSide = sealed
+    ? { label: tx('Ora tue'), cards: cardsIGet(t), fresh }
+    : { label: tab === 'inviate' ? tx('Tu offri') : tx('Tu dai'), cards: cardsIGive(t) }
+  const theirSide = sealed
+    ? { label: tx('Ora di {0}', name), cards: cardsIGive(t) }
+    : { label: tab === 'inviate' ? tx('Chiedi a {0}', name) : tab === 'arrivo' ? tx('{0} dà', name) : tx('Avresti ricevuto'), cards: cardsIGet(t) }
+
+  let actions = null
+  if (tab === 'arrivo') {
+    actions = noLongerFriends ? (
+      <button type="button" className="q-btn q-btn--acciaio" disabled={working} onClick={() => onDecline(t)}><span className="q-btn__in">{tx('Rifiuta')}</span></button>
+    ) : (
+      <>
+        <button type="button" className="q-btn q-btn--argento patto__sigilla" disabled={working} onClick={() => onAccept(t)}>
+          <span className="q-btn__in">{working ? tx('Sigillo…') : tx('Sigilla il patto')}</span>
+        </button>
+        <button type="button" className="q-btn q-btn--acciaio" disabled={working} onClick={() => onCounter(t)}><span className="q-btn__in">{tx('Controproposta')}</span></button>
+        <button type="button" className="q-btn q-btn--acciaio" disabled={working} onClick={() => onDecline(t)}><span className="q-btn__in">{tx('Rifiuta')}</span></button>
+      </>
+    )
+  } else if (tab === 'inviate') {
+    actions = <button type="button" className="q-btn q-btn--acciaio" disabled={working} onClick={() => onCancel(t)}><span className="q-btn__in">{tx('Ritira il patto')}</span></button>
+  } else if (friendNow) {
+    actions = <button type="button" className="q-btn q-btn--acciaio" onClick={() => onAgain(t)}><span className="q-btn__in">{tx('Nuovo patto con {0}', name)}</span></button>
+  }
 
   return (
-    <section className="q-tela scambi-dettaglio" aria-label={tx('Dettaglio della proposta')}>
-      <div className="q-tela__in" aria-live="polite">
-        <span className="q-elenco__titolo">{kicker}</span>
-        <span className="scambi-con">
-          <b>{other.displayName}</b>
-          <small>{when(t.createdAt)}</small>
-        </span>
-        <span className="scambi-freccia">{tx('Ricevi')}</span>
-        <Cards cards={cardsIGet(t)} />
-        <span className="scambi-freccia">{tx('Dai')}</span>
-        <Cards cards={cardsIGive(t)} />
-        <p className={`m-regola ${t.status === 'ACCEPTED' ? 'm-ok' : ''} ${noLongerFriends ? 'm-regola--off' : ''}`}>{outcome}</p>
-
-        {tab === 'arrivo' && noLongerFriends && (
-          <div className="scambi-azioni">
-            <button type="button" className="q-btn q-btn--acciaio" disabled={working} onClick={() => onDecline(t)}><span className="q-btn__in">{tx('Rifiuta')}</span></button>
-          </div>
-        )}
-        {tab === 'arrivo' && !noLongerFriends && (
-          <div className="scambi-azioni">
-            <button type="button" className="q-btn q-btn--argento" disabled={working} onClick={() => onAccept(t)}><span className="q-btn__in">{tx('Accetta lo scambio')}</span></button>
-            <div className="scambi-azioni__due">
-              <button type="button" className="q-btn q-btn--acciaio" disabled={working} onClick={() => onCounter(t)}><span className="q-btn__in">{tx('Controproposta')}</span></button>
-              <button type="button" className="q-btn q-btn--acciaio" disabled={working} onClick={() => onDecline(t)}><span className="q-btn__in">{tx('Rifiuta')}</span></button>
-            </div>
-          </div>
-        )}
-        {tab === 'inviate' && (
-          <div className="scambi-azioni">
-            <button type="button" className="q-btn q-btn--acciaio" disabled={working} onClick={() => onCancel(t)}><span className="q-btn__in">{tx('Annulla la proposta')}</span></button>
-          </div>
-        )}
-      </div>
-    </section>
-  )
-}
-
-/** Carte piccole in griglia da tre, con il nome sotto. */
-export function Cards({ cards }: { cards: OwnedCard[] }) {
-  if (!cards.length) return <p className="scambi-vuoto">{tx('Nessuna carta.')}</p>
-  return (
-    <ul className="scambi-carte">
-      {cards.map((c) => (
-        <li key={c.instanceId} className="scambi-carta">
-          <CardFace card={c} sizes="120px" />
-          <small lang={c.textLocale}>{c.name}</small>
-        </li>
-      ))}
-    </ul>
+    <PactTable
+      aria-label={tx('Patto con {0}', name)}
+      state={noLongerFriends ? 'sciolto' : stateOf(t)}
+      mark={noLongerFriends ? { text: tx('Non più valido'), tone: 'chiuso' } : markOf(t)}
+      title={tab === 'arrivo' ? tx('{0} ti offre un patto', name) : tab === 'inviate' ? tx('Hai offerto un patto a {0}', name) : t.myRole === 'PROPOSER' ? tx('Tuo patto con {0}', name) : tx('Patto di {0}', name)}
+      status={
+        <>
+          <span>{status}</span>
+          <small>{t.resolvedAt ? tx('Concluso: {0}', when(t.resolvedAt)) : tx('Offerto: {0}', when(t.createdAt))}</small>
+        </>
+      }
+      mine={mineSide}
+      theirs={theirSide}
+      ceremony={ceremony}
+      offered={offered}
+      actions={actions}
+    />
   )
 }

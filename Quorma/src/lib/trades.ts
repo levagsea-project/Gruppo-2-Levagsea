@@ -1,20 +1,20 @@
 // Amici e scambi (design: Pagina-Scambi e Pagina-Scambi-Proposta).
 //
-// Gli endpoint sono quelli del documento "Quorma — API mancanti per il backend" (24 nov 2026): il backend non li ha
-// ancora. Finché mancano, il server risponde 404 senza `code` (rotta inesistente): lo riconosce `isMissingApi`.
-// In sviluppo (npm run dev) la pagina passa allora ai dati di prova di data/demoTrades.ts, così si può provare
-// tutto il giro; nella build di produzione mostra che gli scambi non sono ancora attivi.
+// Endpoint del backend: /friends, /friends/requests, /users/search, /blocks, /trades. Si scambia solo tra amici e
+// mai le carte dei mazzi di difesa: un account nuovo, che ha solo i due mazzi iniziali, non ha ancora niente da scambiare.
 import { ApiError, GENERIC } from './api'
 import { authedRequest } from './auth'
 import { toOwnedCard, type CardResponse } from './cards'
 import type { OwnedCard } from '../types/deck'
-import { tx, txAll, locale } from './i18n'
+import { tx, locale } from './i18n'
 
 // ---------- Forma dei dati ----------
 export type Player = { username: string; displayName: string; avatar: string | null }
 export type Friend = Player & { since: string }
 export type FriendRequest = Player & { id: string; createdAt: string }
 export type FriendRequests = { received: FriendRequest[]; sent: FriendRequest[] }
+export type Relation = 'NONE' | 'FRIEND' | 'REQUEST_SENT' | 'REQUEST_RECEIVED'
+export type SearchResult = Player & { relation: Relation } // GET /users/search
 
 export type TradeStatus = 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'CANCELLED'
 export type Trade = {
@@ -42,38 +42,15 @@ export type TradeTab = 'arrivo' | 'inviate' | 'concluse'
 export const tabOf = (t: Trade): TradeTab => (t.status !== 'PENDING' ? 'concluse' : t.myRole === 'RECIPIENT' ? 'arrivo' : 'inviate')
 
 // ---------- Errori ----------
-// Il backend non ha ancora le frasi di questi codici in data/labels/it.json: finché mancano le teniamo qui.
-// Se un giorno le aggiunge, vince la sua frase (ApiError.message).
-const MESSAGES: Record<string, string> = txAll({
-  'user.not_found': 'Nessun giocatore con questo nome.',
-  'friend.not_found': 'Questo giocatore non è tra i tuoi amici.',
-  'friend.self': 'Non puoi aggiungere te stesso.',
-  'friend.already_friends': 'Siete già amici.',
-  'friend.request_pending': 'C’è già una richiesta in attesa con questo giocatore.',
-  'friend.blocked': 'Non puoi inviare una richiesta a questo giocatore.',
-  'friend.limit': 'Hai raggiunto il limite di amici o di richieste in attesa.',
-  'friend.request_not_found': 'Questa richiesta non esiste più.',
-  'friend.request_not_pending': 'Questa richiesta è già stata gestita.',
-  'trade.not_friends': 'Puoi scambiare carte solo con i tuoi amici.',
-  'trade.empty': 'Scegli almeno una carta.',
-  'trade.too_many_cards': `Al massimo ${TRADE_MAX_PER_SIDE} carte per parte.`,
-  'trade.card_not_owned': 'Una delle carte scelte non appartiene più a chi la offre.',
-  'trade.card_in_defense_deck': 'Le carte del mazzo di difesa non si possono scambiare.',
-  'trade.limit': 'Hai già troppe proposte in attesa: aspetta una risposta o annullane una.',
-  'trade.not_found': 'Questo scambio non esiste più.',
-  'trade.not_pending': 'Questo scambio è già concluso.',
-  'trade.card_unavailable': 'Una carta non è più disponibile: lo scambio è stato annullato.',
-})
+// Le frasi dei codici friend.*, trade.* e user.not_found sono nelle etichette del backend (data/labels): ApiError le
+// ha già nel messaggio, nella lingua del sito.
 
 /** Frase per il giocatore da un errore di amici o scambi. */
 export function tradeError(err: unknown): string {
   if (!(err instanceof ApiError)) return GENERIC
-  if (err.code && MESSAGES[err.code] && err.message === GENERIC) return MESSAGES[err.code]
   return err.message
 }
 
-/** Il server non ha ancora questo endpoint: 404 (o 405) senza un codice nostro. */
-export const isMissingApi = (err: unknown) => err instanceof ApiError && (err.status === 404 || err.status === 405) && !err.code
 
 // ---------- Risposte del backend ----------
 type TradeCardResponse = CardResponse & { instanceId?: string }
@@ -96,6 +73,14 @@ export const sendFriendRequest = (username: string) =>
 export const acceptFriendRequest = (id: string) => authedRequest<Friend>('POST', `/friends/requests/${id}/accept`)
 export const declineFriendRequest = (id: string) => authedRequest<null>('POST', `/friends/requests/${id}/decline`)
 export const cancelFriendRequest = (id: string) => authedRequest<null>('POST', `/friends/requests/${id}/cancel`)
+/** Toglie l'amicizia: le proposte in attesa tra i due vengono annullate. */
+export const removeFriend = (username: string) => authedRequest<null>('DELETE', `/friends/${user(username)}`)
+/** Giocatori per nome (almeno 3 caratteri, al massimo 20 risultati), con il rapporto che hai con ciascuno. */
+export const searchUsers = (q: string) => authedRequest<SearchResult[]>('GET', `/users/search?q=${encodeURIComponent(q.trim())}`)
+export const listBlocks = () => authedRequest<Player[]>('GET', '/blocks')
+/** Blocca un giocatore: toglie l'amicizia e chiude le richieste e le proposte in attesa tra i due. */
+export const blockUser = (username: string) => authedRequest<null>('PUT', `/blocks/${user(username)}`)
+export const unblockUser = (username: string) => authedRequest<null>('DELETE', `/blocks/${user(username)}`)
 
 /** Le carte scambiabili di un amico (stessa forma di GET /collection). */
 export async function getFriendCollection(username: string): Promise<OwnedCard[]> {
@@ -106,6 +91,12 @@ export async function getFriendCollection(username: string): Promise<OwnedCard[]
 // ---------- Scambi ----------
 /** I miei scambi, più recenti prima (il backend li pagina: chiediamo una pagina larga). */
 export const listTrades = async () => items(await authedRequest<Paged<TradeResponse>>('GET', '/trades?page=0&size=100')).map(toTrade)
+/** Una pagina di patti, dal più recente (per i patti più vecchi dei primi 100). */
+export const listTradesPage = async (page: number, size = 100) =>
+  items(await authedRequest<Paged<TradeResponse>>('GET', `/trades?page=${page}&size=${size}`)).map(toTrade)
+/** Proposte ricevute in attesa di risposta (braci sulla voce Scambi). */
+export const listPendingReceived = async () =>
+  items(await authedRequest<Paged<TradeResponse>>('GET', '/trades?status=PENDING&role=RECEIVED&page=0&size=100')).length
 
 export const createTrade = async (recipientUsername: string, offer: string[], request: string[]) =>
   toTrade(await authedRequest<TradeResponse>('POST', '/trades', { recipientUsername, offer, request }))
@@ -115,25 +106,13 @@ export const declineTrade = async (id: string) => toTrade(await authedRequest<Tr
 export const cancelTrade = async (id: string) => toTrade(await authedRequest<TradeResponse>('POST', `/trades/${id}/cancel`))
 
 // ---------- Sorgente dei dati ----------
-// La pagina parla con questo insieme di funzioni: il backend vero, oppure i dati di prova (data/demoTrades.ts).
-export type TradesApi = {
-  listFriends: () => Promise<Friend[]>
-  listFriendRequests: () => Promise<FriendRequests>
-  sendFriendRequest: (username: string) => Promise<FriendRequest | { friend: Friend }>
-  acceptFriendRequest: (id: string) => Promise<Friend>
-  declineFriendRequest: (id: string) => Promise<null>
-  getFriendCollection: (username: string) => Promise<OwnedCard[]>
-  listTrades: () => Promise<Trade[]>
-  createTrade: (recipientUsername: string, offer: string[], request: string[]) => Promise<Trade>
-  acceptTrade: (id: string) => Promise<Trade>
-  declineTrade: (id: string) => Promise<Trade>
-  cancelTrade: (id: string) => Promise<Trade>
+// La pagina parla con questo insieme di funzioni (prima c'erano anche i dati di prova, quando il backend non aveva gli scambi).
+export const backendTrades = {
+  listFriends, listFriendRequests, sendFriendRequest, acceptFriendRequest, declineFriendRequest, cancelFriendRequest, removeFriend,
+  searchUsers, listBlocks, blockUser, unblockUser,
+  getFriendCollection, listTrades, listTradesPage, createTrade, acceptTrade, declineTrade, cancelTrade,
 }
-
-export const backendTrades: TradesApi = {
-  listFriends, listFriendRequests, sendFriendRequest, acceptFriendRequest, declineFriendRequest,
-  getFriendCollection, listTrades, createTrade, acceptTrade, declineTrade, cancelTrade,
-}
+export type TradesApi = typeof backendTrades
 
 // ---------- Testi ----------
 /** Iniziali per l'ogiva: due lettere dal nome visualizzato. */

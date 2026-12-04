@@ -12,7 +12,8 @@ import labelsIt from '../../../QUORMA-backend-engine/data/labels/it.json'
 import { acceptLanguage, getLang, subscribeLang, tx } from './i18n'
 
 const LABELS: Record<'it' | 'en', Record<string, string>> = { it: labelsIt, en: labelsEn }
-const label = (code: string): string | undefined => LABELS[getLang()][code] ?? LABELS.it[code]
+/** La frase di un'etichetta del backend nella lingua del sito (italiano se manca); undefined se non esiste. */
+export const label = (code: string): string | undefined => LABELS[getLang()][code] ?? LABELS.it[code]
 
 // Indirizzo del backend senza "/" finale. Vuoto = stesso sito: in sviluppo ci pensa il proxy di Vite.
 // Se è impostato, il browser chiama il backend direttamente (CORS: l'origine deve essere in

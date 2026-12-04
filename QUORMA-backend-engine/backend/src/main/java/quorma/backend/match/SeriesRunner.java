@@ -98,7 +98,7 @@ public class SeriesRunner {
             Match match = matches.saveAndFlush(new Match(current.getId(), number, playerA, playerB,
                     deckA.deck(), deckB.deck(), deckA.poolSnapshotId(), deckB.poolSnapshotId(), seed,
                     played.rulesetVersion(), played.rulesetHash(), played.engineVersion(), played.prngName(),
-                    played.shuffleAlgorithm(), played.resultHash(), played.outcome()));
+                    played.shuffleAlgorithm(), played.resultHash(), played.outcome(), deckA.name(), deckB.name()));
             outcomes.add(played.outcome());
             games.add(new PlayedMatch(match, played.log()));
         }

@@ -7,7 +7,7 @@ import { abilityTexts } from './abilities'
 import { ApiError, GENERIC } from './api'
 import { adminRequest } from './adminAuth'
 import { toFaction } from './cards'
-import { getLang, tx } from './i18n'
+import { getLang } from './i18n'
 import type { CardKind, GameCard, SuitId } from '../types/deck'
 
 // ---------- Tipi del backend ----------
@@ -33,10 +33,12 @@ export type EngineCard = {
   sets?: string[]
 }
 export type SetBody = { status: SetStatus; release_date: string | null; close_date: string | null }
-export type PackBody = { set: string; price: number; slots: Record<TierCode, number>; support_slots: number; featured: boolean }
+// on_sale: false toglie dalla vendita solo questo tipo (il set e gli altri tipi restano); se manca, un tipo nuovo è in vendita
+// e uno esistente tiene il suo valore
+export type PackBody = { set: string; price: number; slots: Record<TierCode, number>; support_slots: number; featured: boolean; on_sale?: boolean }
 export type CatalogueExport = { cards: EngineCard[]; texts: Record<string, Record<string, string>> }
 export type SetView = { code: string; status: SetStatus; releaseDate: string | null; closeDate: string | null; cards: number; names: Record<string, string> }
-export type PackView = { code: string; set: string; price: number; slots: Record<TierCode, number>; supportSlots: number; featured: boolean }
+export type PackView = { code: string; set: string; price: number; slots: Record<TierCode, number>; supportSlots: number; featured: boolean; onSale: boolean }
 export type Draft = { id: string; status: string; source: string; note: string | null; createdAt: string }
 export type DraftItem = { type: ItemType; key: string; payload: Record<string, unknown> }
 export type DraftDetail = { draft: Draft; items: DraftItem[] }
@@ -123,8 +125,7 @@ export function toAdminError(err: unknown): AdminError {
   if (!(err instanceof ApiError)) return { message: GENERIC, reason: err instanceof Error ? err.message : null, code: null, report: null }
   const { reason, report } = err.details
   return {
-    // Il rifiuto dei permessi arriva senza corpo: il messaggio comune direbbe "server non raggiungibile".
-    message: err.status === 403 ? tx('Questo account non ha i permessi di amministratore.') : err.message,
+    message: err.message, // anche 401 e 403 hanno il loro codice (auth.unauthorized, auth.forbidden)
     reason: typeof reason === 'string' ? reason : null,
     code: err.code,
     report: report && typeof report === 'object' ? (report as DraftReport) : null,
@@ -225,7 +226,7 @@ export type PackRow = { code: string; live: boolean; body: PackBody }
 export function packRows(cat: Catalogue): PackRow[] {
   const known = new Set(cat.packs.map((p) => p.code))
   return [
-    ...cat.packs.map((p) => ({ code: p.code, live: true, body: { set: p.set, price: p.price, slots: p.slots, support_slots: p.supportSlots, featured: p.featured } })),
+    ...cat.packs.map((p) => ({ code: p.code, live: true, body: { set: p.set, price: p.price, slots: p.slots, support_slots: p.supportSlots, featured: p.featured, on_sale: p.onSale ?? true } })),
     ...draftItems(cat, 'PACK_TYPE')
       .filter((i) => !known.has(i.key))
       .map(({ key, payload }) => {
@@ -239,6 +240,7 @@ export function packRows(cat: Catalogue): PackRow[] {
             slots: { TIER_1: 0, TIER_2: 0, TIER_3: 0, TIER_4: 0, ...p.slots },
             support_slots: p.support_slots ?? 0,
             featured: p.featured ?? false,
+            on_sale: p.on_sale ?? true,
           },
         }
       }),

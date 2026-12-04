@@ -33,7 +33,7 @@ const Star = () => (
 const FACTION_IDS: FactionId[] = ['artificiali', 'umani']
 
 // Errori dopo i quali la lista dei mazzi o "posso giocare?" non sono più aggiornati.
-const STALE_DECKS = new Set(['deck.outdated', 'deck.defense_required', 'deck.not_found'])
+const STALE_DECKS = new Set(['deck.outdated', 'deck.incomplete', 'deck.defense_required', 'deck.not_found'])
 
 const POLL_MS = 10_000 // il backend non manda notifiche: le stanze si rileggono a intervalli
 
@@ -163,8 +163,9 @@ export default function PlayPage({ decks, decksState, playStatus, playStatusFail
   const blocked = playBlockReason(playStatus)
   const mode = playModes.find((m) => m.id === modeId) ?? playModes[0]
 
-  // Il backend salva solo mazzi completi: un mazzo non si può usare solo se è diventato obsoleto.
-  const usable = (d: Deck) => !d.outdated
+  // Un mazzo non si può usare se è diventato obsoleto o se ha perso carte in uno scambio (incompleto).
+  const incomplete = (d: Deck) => d.cards < d.maxCards
+  const usable = (d: Deck) => !d.outdated && !incomplete(d)
   // Mazzo scelto per ogni fazione: quello cliccato, altrimenti il mazzo di difesa, altrimenti il primo usabile.
   const deckFor = (f: FactionId) => {
     const own = decks.filter((d) => d.faction === f && usable(d))
@@ -470,8 +471,8 @@ export default function PlayPage({ decks, decksState, playStatus, playStatusFail
                                 <span className="sr-only">{d.name}</span>
                               </span>
                               <DeckSignature deckId={d.id} />
-                              <span className={d.outdated ? 'play-conta play-conta--off' : 'play-conta'}>
-                                {d.outdated ? tx('Obsoleto') : d.defense ? tx('Difesa') : ''}
+                              <span className={d.outdated || incomplete(d) ? 'play-conta play-conta--off' : 'play-conta'}>
+                                {d.outdated ? tx('Obsoleto') : incomplete(d) ? tx('{0} / {1} carte', d.cards, d.maxCards) : d.defense ? tx('Difesa') : ''}
                               </span>
                             </span>
                           </button>

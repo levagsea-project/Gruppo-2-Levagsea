@@ -19,7 +19,7 @@ public record SettingsResponse(
         boolean highContrast,
         @Schema(allowableValues = {"it", "en"}) String language) {
 
-    /** What a player who never saved has. English is the language of a first visit. */
+    /** What a player who never saved has. Italian, like the site on a first visit. */
     public static final SettingsResponse DEFAULTS =
-            new SettingsResponse(70, 80, false, "NORMAL", 1, true, false, false, false, "en");
+            new SettingsResponse(70, 80, false, "NORMAL", 1, true, false, false, false, "it");
 }

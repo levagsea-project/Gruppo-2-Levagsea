@@ -2,7 +2,9 @@ import { useState } from 'react'
 import { findAvatar } from '../../data/avatars'
 import type { Page } from '../../data/navItems'
 import { currentPlayer } from '../../data/player'
-import { NAME_MAX, nameHint, saveProfile, validateName } from '../../lib/profileStore'
+import { ApiError, translate } from '../../lib/api'
+import { isDemoSession } from '../../lib/auth'
+import { NAME_MAX, nameHint, updateProfile, validateName } from '../../lib/profile'
 import CurrencyBar from '../layout/CurrencyBar'
 import PageTitle from '../layout/PageTitle'
 import AvatarPicker from './AvatarPicker'
@@ -12,18 +14,26 @@ import '../../styles/profile.css'
 import { tx } from '../../lib/i18n'
 
 // Pagina "Modifica profilo": scegli nome e immagine, con l'anteprima a destra.
-// ANNULLA torna al profilo senza salvare, SALVA controlla il nome e poi torna al profilo.
+// ANNULLA torna al profilo senza salvare, SALVA controlla il nome, lo manda al backend (PUT /me/profile) e torna al profilo.
 export default function EditProfilePage({ onNavigate }: { onNavigate: (page: Page) => void }) {
   const player = currentPlayer()
   const [name, setName] = useState(player.name)
   const [avatarId, setAvatarId] = useState(player.avatar.id)
   const [error, setError] = useState('')
+  const [saving, setSaving] = useState(false)
 
-  const save = () => {
+  const save = async () => {
     const problem = validateName(name)
     if (problem) return setError(problem)
-    if (!saveProfile({ name: name.trim(), avatar: avatarId })) return setError(tx('Non è stato possibile salvare.'))
-    onNavigate('profilo')
+    setSaving(true)
+    try {
+      await updateProfile(name, avatarId)
+      onNavigate('profilo')
+    } catch (err) {
+      const field = err instanceof ApiError ? err.fieldErrors.displayName : undefined // il nome rifiutato dal backend
+      setError(field ? translate(field.code, field.params) : err instanceof Error && err.message ? err.message : tx('Non è stato possibile salvare.'))
+      setSaving(false)
+    }
   }
 
   return (
@@ -51,7 +61,7 @@ export default function EditProfilePage({ onNavigate }: { onNavigate: (page: Pag
 
           <span className="pf-label">{tx('Immagine del profilo')}</span>
           <AvatarPicker value={avatarId} onChange={setAvatarId} />
-          <p className="pe-hint">{tx('Nome e immagine si vedono solo su questo browser.')}</p>
+          {isDemoSession() && <p className="pe-hint">{tx('Nome e immagine si vedono solo su questo browser.')}</p>}
         </div>
 
         <div className="pe-preview">
@@ -64,7 +74,7 @@ export default function EditProfilePage({ onNavigate }: { onNavigate: (page: Pag
         <button type="button" className="q-btn q-btn--acciaio" onClick={() => onNavigate('profilo')}>
           <span className="q-btn__in">{tx('Annulla')}</span>
         </button>
-        <button type="button" className="q-btn q-btn--argento" onClick={save}>
+        <button type="button" className="q-btn q-btn--argento" onClick={() => void save()} disabled={saving} aria-busy={saving}>
           <span className="q-btn__in">{tx('Salva')}</span>
         </button>
       </div>

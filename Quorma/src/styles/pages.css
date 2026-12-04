@@ -40,5 +40,6 @@
 .shop-page { --sfondo: url('/images/sfondi/sfondo-negozio.webp'); }
 .coll-page { --sfondo: url('/images/sfondi/sfondo-collezione.webp'); }
 .sfide-page { --sfondo: url('/images/sfondi/sfondo-sfide.webp'); }
+.scambi-page { --sfondo: url('/images/sfondi/sfondo-scambi.jpg'); }
 .hex-btn:disabled { opacity: .45; cursor: not-allowed; }
 .hex-btn:disabled:hover { background: var(--cyan-dim); }

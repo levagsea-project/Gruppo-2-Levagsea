@@ -1,5 +1,7 @@
-// Testo delle abilità delle creature. Il backend manda solo id e parametri: nomi e descrizioni sono quelli ufficiali
-// di QUORMA-backend-engine/data (keyword.json, evolutions.json), i valori di base stanno in balance.json.
+// Testo delle abilità per il BACKOFFICE, dove le carte sono nel formato del motore (id e parametri grezzi).
+// Il gioco non usa questo file: le carte del backend hanno già le abilità descritte (lib/cardAbilities.ts).
+// Nomi e descrizioni sono quelli ufficiali di QUORMA-backend-engine/data (keyword.json, evolutions.json),
+// i valori di base stanno in balance.json.
 // I parametri scritti sulla carta vincono su quelli di base, perché alcuni cambiano con il Tier.
 // Gli effetti senza id (magie, equipaggiamenti e alcune creature) arrivano come dati del motore: la frase si compone
 // in lib/abilityEffects.ts. Le descrizioni sono solo in italiano: il backend non ne ha ancora in altre lingue.
@@ -8,11 +10,8 @@ import evolutionData from '../../../QUORMA-backend-engine/data/evolutions.json'
 import balanceData from '../../../QUORMA-backend-engine/data/balance.json'
 import type { CardKind } from '../types/deck'
 import { composeEffect, type Expansion } from './abilityEffects'
+import type { AbilityText } from './cardAbilities'
 import { tx } from './i18n'
-
-// free = frase composta dai dati, senza un nome ufficiale; short = versione breve per il fronte della carta;
-// related = le parole chiave che questa abilità concede o toglie, spiegate nel pop-up
-export type AbilityText = { id: string; name: string; text: string; free?: boolean; short?: string; related?: AbilityText[] }
 
 type Params = Record<string, unknown>
 type Definition = { name: string; description?: string; expands_to?: Expansion[] }
@@ -190,31 +189,18 @@ function grantedName(id: string, params?: Record<string, unknown>) {
   return name
 }
 
+const FRONT_MAX = 100 // oltre, nella casella della carta non sta: la frase intera è accanto alla carta
+
 /** Le abilità di una carta con nome e descrizione; quelle che non si sanno descrivere vengono saltate. */
 export function abilityTexts(abilities: unknown, kind: CardKind): AbilityText[] {
   if (!Array.isArray(abilities)) return []
   return (abilities as RawAbility[]).flatMap((a, i) => {
     if (Array.isArray(a?.expansions)) {
       const text = composeEffect(a.expansions, kind, grantedName)
-      return text ? [{ id: `effetto-${i}`, name: tx('Effetto'), text, free: true, related: relatedFrom(a.expansions) }] : []
+      return text ? [{ id: `effetto-${i}`, name: tx('Effetto'), text, free: true, short: text.length <= FRONT_MAX ? text : undefined, related: relatedFrom(a.expansions) }] : []
     }
     if (typeof a?.id !== 'string') return []
     const described = describe({ id: a.id, params: a.params })
     return described ? [described] : []
   })
 }
-
-const FRONT_MAX = 100 // oltre, nella casella della carta non sta: la frase intera è accanto alla carta
-
-export type FrontPart = { ability: AbilityText; label: string; detail: string }
-
-/** Le voci del fronte della carta: `label` è la parola premibile (vuota se la frase è già intera), `detail` il testo breve. */
-export const frontParts = (abilities: AbilityText[]): FrontPart[] =>
-  abilities.map((ability) => {
-    if (ability.free) return ability.text.length <= FRONT_MAX ? { ability, label: '', detail: ability.text } : { ability, label: tx('Effetto speciale'), detail: '' }
-    return { ability, label: ability.name, detail: ability.short ?? '' }
-  })
-
-/** Il testo breve per il fronte della carta, quando la carta non è premibile. */
-export const abilityFront = (abilities: AbilityText[]) =>
-  frontParts(abilities).map((p) => [p.label, p.detail].filter(Boolean).join(': ')).join(' · ')

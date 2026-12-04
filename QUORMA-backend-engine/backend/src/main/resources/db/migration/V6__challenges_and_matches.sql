@@ -46,6 +46,7 @@ CREATE TABLE challenge_decks
     faction          varchar(24) NOT NULL,
     pool_snapshot_id uuid        NOT NULL,
     deck             jsonb       NOT NULL,
+    deck_name        varchar(64),
     PRIMARY KEY (challenge_id, side, faction),
     FOREIGN KEY (pool_snapshot_id, faction) REFERENCES pool_snapshots (id, faction)
 );
@@ -104,6 +105,8 @@ CREATE TABLE matches
     player_b_id        uuid        NOT NULL,
     deck_a             jsonb       NOT NULL,
     deck_b             jsonb       NOT NULL,
+    deck_name_a        varchar(64),
+    deck_name_b        varchar(64),
     pool_snapshot_a_id uuid        NOT NULL REFERENCES pool_snapshots (id),
     pool_snapshot_b_id uuid        NOT NULL REFERENCES pool_snapshots (id),
     seed               bigint      NOT NULL,

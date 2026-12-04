@@ -164,7 +164,7 @@ public class ChallengeService {
 
     private void saveDecks(UUID challengeId, ChallengeSide side, Map<Faction, LockedDeck> decks) {
         decks.forEach((faction, d) -> challengeDecks.save(new ChallengeDeck(
-                new ChallengeDeckId(challengeId, side.name(), faction.name()), d.poolSnapshotId(), d.deck())));
+                new ChallengeDeckId(challengeId, side.name(), faction.name()), d.poolSnapshotId(), d.deck(), d.name())));
         challengeDecks.flush();
     }
 
@@ -173,7 +173,7 @@ public class ChallengeService {
         for (ChallengeDeck d : challengeDecks.findByChallengeId(challengeId)) {
             if (d.getId().side().equals(side.name())) {
                 Faction faction = Faction.valueOf(d.getId().faction());
-                map.put(faction, new LockedDeck(faction, d.getPoolSnapshotId(), d.getDeck()));
+                map.put(faction, new LockedDeck(faction, d.getPoolSnapshotId(), d.getDeck(), d.getDeckName()));
             }
         }
         return map;

@@ -171,11 +171,11 @@ public class RoomService {
 
     private void saveDecks(UUID challengeId, ChallengeSide side, Map<Faction, LockedDeck> decks) {
         decks.forEach((faction, d) -> challengeDecks.save(new ChallengeDeck(
-                new ChallengeDeckId(challengeId, side.name(), faction.name()), d.poolSnapshotId(), d.deck())));
+                new ChallengeDeckId(challengeId, side.name(), faction.name()), d.poolSnapshotId(), d.deck(), d.name())));
         challengeDecks.flush();
     }
 
-    /** The room's {@code decks} column: an array of {@code {faction, pool_snapshot_id, deck}}. */
+    /** The room's {@code decks} column: an array of {@code {faction, pool_snapshot_id, deck, name}}. */
     private static String decksJson(Map<Faction, LockedDeck> decks) {
         ArrayNode array = MAPPER.createArrayNode();
         decks.forEach((faction, d) -> {
@@ -183,6 +183,9 @@ public class RoomService {
             node.put("faction", faction.name());
             node.put("pool_snapshot_id", d.poolSnapshotId().toString());
             node.set("deck", MAPPER.readTree(d.deck()));
+            if (d.name() != null) {
+                node.put("name", d.name());
+            }
         });
         return MAPPER.writeValueAsString(array);
     }
@@ -192,7 +195,7 @@ public class RoomService {
         for (JsonNode node : MAPPER.readTree(room.getDecks())) {
             Faction faction = Faction.valueOf(node.path("faction").asString());
             map.put(faction, new LockedDeck(faction, UUID.fromString(node.path("pool_snapshot_id").asString()),
-                    MAPPER.writeValueAsString(node.path("deck"))));
+                    MAPPER.writeValueAsString(node.path("deck")), node.path("name").asString(null)));
         }
         return map;
     }

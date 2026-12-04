@@ -47,6 +47,12 @@ public class Match {
     @Column(name = "deck_b")
     private String deckB;
 
+    @Column(name = "deck_name_a")
+    private String deckNameA;
+
+    @Column(name = "deck_name_b")
+    private String deckNameB;
+
     @Column(name = "pool_snapshot_a_id")
     private UUID poolSnapshotAId;
 
@@ -74,7 +80,7 @@ public class Match {
     @Column(insertable = false, updatable = false)
     private Instant playedAt;
 
-    public Match(UUID seriesId, int gameNumber, UUID playerAId, UUID playerBId, String deckA, String deckB, UUID poolSnapshotAId, UUID poolSnapshotBId, long seed, String rulesetVersion, String rulesetHash, String engineVersion, String prngName, String shuffleAlgorithm, String resultHash, MatchOutcome outcome) {
+    public Match(UUID seriesId, int gameNumber, UUID playerAId, UUID playerBId, String deckA, String deckB, UUID poolSnapshotAId, UUID poolSnapshotBId, long seed, String rulesetVersion, String rulesetHash, String engineVersion, String prngName, String shuffleAlgorithm, String resultHash, MatchOutcome outcome, String deckNameA, String deckNameB) {
         this.seriesId = seriesId;
         this.gameNumber = gameNumber;
         this.playerAId = playerAId;
@@ -91,5 +97,7 @@ public class Match {
         this.shuffleAlgorithm = shuffleAlgorithm;
         this.resultHash = resultHash;
         this.outcome = outcome;
+        this.deckNameA = deckNameA;
+        this.deckNameB = deckNameB;
     }
 }
