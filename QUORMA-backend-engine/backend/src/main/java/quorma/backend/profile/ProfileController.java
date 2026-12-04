@@ -40,7 +40,7 @@ public class ProfileController {
             description = "Replaces both fields and answers with the stored profile. `displayName`: 3 to 32 characters, letters, digits, `_`, `.`, `-` (the username rules); it is not unique. `avatar`: a code from `GET /avatars`.")
     @ApiResponse(responseCode = "200", description = "The stored profile.",
             content = @Content(schema = @Schema(implementation = ProfileResponse.class)))
-    @ApiResponse(responseCode = "400", description = "Body `code` = validation.failed, `fieldErrors` = field -> {code, params}: validation.required, validation.display_name.pattern, validation.avatar.unknown.")
+    @ApiResponse(responseCode = "400", description = "Body `code` = validation.failed, `fieldErrors` = field -> {code, params}: validation.required, validation.display_name.pattern, validation.name.not_allowed, validation.avatar.unknown.")
     public ProfileResponse update(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody UpdateProfileRequest request) {
         return profiles.update(UUID.fromString(jwt.getSubject()), request);
     }

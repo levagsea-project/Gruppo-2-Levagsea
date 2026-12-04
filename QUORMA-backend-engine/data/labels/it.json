@@ -8,6 +8,7 @@
   "validation.max_utf8_bytes": "Al massimo {value} byte in UTF-8",
   "validation.display_name.pattern": "Da 3 a 32 caratteri: lettere, cifre, _ . -",
   "validation.avatar.unknown": "Avatar sconosciuto",
+  "validation.name.not_allowed": "Questo nome non è consentito",
   "validation.faction.unknown": "Fazione sconosciuta",
   "validation.deck_name.max_length": "Al massimo {max} caratteri",
 

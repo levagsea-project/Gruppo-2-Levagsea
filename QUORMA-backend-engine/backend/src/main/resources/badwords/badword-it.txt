@@ -1,0 +1,105 @@
+# Parole vietate nei nomi dei giocatori (username e display name). Formato in quorma.backend.common.BadWords:
+#   parola    vietata ovunque nel nome (dopo la normalizzazione: minuscole, 0=o 1=i/l 3=e 4=a 5=s 7=t 8=b)
+#   =parola   vietata solo come nome intero o come parte intera tra _ . - e cifre (parole corte che stanno dentro
+#             parole innocue: =fica non blocca "magnifica")
+#   !parola   consentita: tolta dal nome prima della ricerca
+# Solo lettere minuscole a-z. Molte voci sono radici (cazz copre cazzo, cazzata, cazzone, testa di cazzo).
+# Prima di aggiungere una voce "ovunque", controlla che non stia dentro una parola italiana o inglese comune.
+#
+# Fonte: "List of Dirty, Naughty, Obscene, and Otherwise Bad Words", file "it"
+# (https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words), licenza CC BY 4.0
+# (https://creativecommons.org/licenses/by/4.0/). Modifiche: voci ridotte a radici e rese nel formato qui sopra;
+# lasciate fuori le parole con un senso comune innocuo (regina, pesce, pisello, finocchio, tirare, porco, scopare,
+# palle, sega, cesso...) e quelle troppo lievi per un nome (imbecille, pirla, mannaggia, rompipalle...); aggiunte le
+# voci della seconda sezione.
+
+# Da LDNOOBW
+allupat
+=ammucchiata
+=anale
+arrapat
+=arrusa
+=arruso
+bagascia
+bagassa
+baldracca
+battona
+=belino
+bocchinar
+=bocchino
+=bofilo
+bucaiolo
+=budiulo
+busone
+cagat
+=cagare
+cazz
+chiavat
+=chiavare
+coglion
+=cornuto
+=culattina
+culattone
+=culo
+=fica
+=figa
+=figone
+fotter
+fregna
+froci
+frosci
+leccacul
+merd
+mignott
+minchi
+nerchia
+=padulo
+patonza
+=pecorina
+pompin
+=potta
+puppami
+puttan
+recchion
+sborr
+socmel
+=sorca
+sticchio
+stronz
+succhiami
+sverginar
+terron
+=tette
+=troia
+vaffancul
+=zinne
+=zoccola
+
+# Aggiunte (non in LDNOOBW)
+kazz
+zoccolon
+troiona
+fancul
+fottut
+fottiti
+inculat
+=inculo
+segaiol
+bastard
+mortacci
+ricchion
+=negra
+=negri
+mongoloid
+porcodio
+dioporc
+diocan
+diobestia
+porcamadonn
+stupr
+pedofil
+nazist
+=nazi
+hitler
+mussolini
+=duce

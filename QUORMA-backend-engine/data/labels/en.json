@@ -8,6 +8,7 @@
   "validation.max_utf8_bytes": "At most {value} bytes in UTF-8",
   "validation.display_name.pattern": "3-32 characters: letters, digits, _ . -",
   "validation.avatar.unknown": "Unknown avatar",
+  "validation.name.not_allowed": "This name is not allowed",
   "validation.faction.unknown": "Unknown faction",
   "validation.deck_name.max_length": "At most {max} characters",
 
