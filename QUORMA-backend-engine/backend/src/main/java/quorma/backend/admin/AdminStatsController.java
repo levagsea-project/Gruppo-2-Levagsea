@@ -25,7 +25,7 @@ public class AdminStatsController {
 
     @GetMapping("/platform")
     @Operation(operationId = "getPlatformStats", summary = "The platform in numbers",
-            description = "Players (admins are not counted), how many are disabled, new and active in the last 7 and 30 days (active = logged in), finished series, games, trades, packs opened and cards owned.")
+            description = "Players (admins are not counted), how many are disabled, new and active in the last 7 and 30 days (active = logged in), finished series, games, trades, packs bought (opened or not) and cards owned.")
     @ApiResponse(responseCode = "200", description = "The figures, as of now")
     public PlatformStatsResponse platform() {
         return stats.platform();

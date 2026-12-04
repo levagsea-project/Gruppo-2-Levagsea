@@ -45,7 +45,7 @@ public class AdminUserController {
 
     @GetMapping("/{id}")
     @Operation(operationId = "getAdminUser", summary = "One account",
-            description = "The account with its balance and how much it owns and did: cards, decks, packs opened, series and trades.")
+            description = "The account with its balance and how much it owns and did: cards, decks, packs bought (opened or not), series and trades.")
     @ApiResponse(responseCode = "200", description = "The account")
     @ApiResponse(responseCode = "404", description = "No such account. Body `code`: user.not_found", content = @Content)
     public AdminUserDetail get(@PathVariable("id") UUID id) {

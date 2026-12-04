@@ -286,8 +286,8 @@ class AdminCatalogueApiTest extends IntegrationTest {
         // a type that was sold keeps its set and cannot be deleted
         asAdmin("PUT", "/admin/catalogue/sets/BASE", "{}");
         jdbc.update("insert into users (username, email, password_hash, credits, display_name, avatar) values ('buyer', 'b@quorma.local', 'x', 1000, 'buyer', 'atona')");
-        jdbc.update("insert into pack_openings (user_id, idempotency_key, pack_type, set_id, faction, snapshot_id, price, credits_after) "
-                + "select u.id, gen_random_uuid(), 'standard', t.set_id, 'RESISTENZA_UMANA', (select snapshot_id from active_snapshots where faction = 'RESISTENZA_UMANA'), 250, 750 "
+        jdbc.update("insert into pack_purchases (user_id, idempotency_key, pack_type, set_id, faction, slots_tier_1, slots_tier_2, slots_tier_3, slots_tier_4, support_slots, price, credits_after) "
+                + "select u.id, gen_random_uuid(), 'standard', t.set_id, 'RESISTENZA_UMANA', 2, 2, 0, 0, 2, 250, 750 "
                 + "from users u, pack_types t where u.username = 'buyer' and t.code = 'standard'");
         Reply delete = asAdmin("DELETE", "/admin/catalogue/pack-types/standard", null);
         assertEquals(409, delete.status());

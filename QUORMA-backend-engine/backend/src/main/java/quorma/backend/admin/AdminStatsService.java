@@ -52,7 +52,7 @@ public class AdminStatsService {
                         + " (select count(*) from matches) as games,"
                         + " (select count(*) from trades where status = 'ACCEPTED') as trades_accepted,"
                         + " (select count(*) from trades where status = 'PENDING') as trades_pending,"
-                        + " (select count(*) from pack_openings) as packs,"
+                        + " (select count(*) from pack_purchases) as packs,"
                         + " (select count(*) from card_instances) as cards")
                 .query((rs, n) -> new PlatformStatsResponse(rs.getLong("players"), rs.getLong("disabled"),
                         rs.getLong("new7"), rs.getLong("new30"), rs.getLong("active7"), rs.getLong("active30"),
@@ -100,7 +100,7 @@ public class AdminStatsService {
                         rs.getLong("spent"), rs.getLong("movements")))
                 .list();
         List<EconomyResponse.PackSales> packs = jdbc.sql("select pack_type, count(*) as packs,"
-                        + " coalesce(sum(price), 0) as spent from pack_openings where" + range
+                        + " coalesce(sum(price), 0) as spent from pack_purchases where" + range
                         + " group by pack_type order by packs desc, pack_type")
                 .param("from", start).param("to", end)
                 .query((rs, n) -> new EconomyResponse.PackSales(rs.getString("pack_type"), rs.getLong("packs"),
@@ -118,7 +118,7 @@ public class AdminStatsService {
                     return n;
                 }).list();
         Map<LocalDate, Long> packDays = perDay("select cast(created_at at time zone 'UTC' as date) as day,"
-                + " count(*) as n from pack_openings where" + range + " group by 1", start, end);
+                + " count(*) as n from pack_purchases where" + range + " group by 1", start, end);
         List<EconomyResponse.Day> days = new ArrayList<>();
         for (LocalDate d = start; !d.isAfter(end); d = d.plusDays(1)) {
             long[] money = ledgerDays.getOrDefault(d, new long[]{0, 0});
