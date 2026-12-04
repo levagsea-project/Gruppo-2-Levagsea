@@ -3,13 +3,13 @@ import { SUIT_NAMES, creatureTier, rankLabel } from '../../lib/cards'
 import type { OwnedCard } from '../../types/deck'
 import AbilityList from '../cards/AbilityList'
 import CreatureCard from '../cards/CreatureCard'
+import SupportCard from '../cards/SupportCard'
 import ZoomDialog from '../cards/ZoomDialog'
 import type { CardState } from './EditorCard'
 import { tx, txAll } from '../../lib/i18n'
 
 type Props = { card: OwnedCard; state: CardState; reason: string; onToggle: () => void; onClose: () => void }
 
-const KIND_LETTER = { SPELL: 'M', EQUIPMENT: 'E' } as const
 const KIND_NAME = txAll({ SPELL: 'Magia', EQUIPMENT: 'Equipaggiamento' } as const)
 
 // La carta ingrandita: si apre con la pressione lunga sulla carta (telefono) o con la lente (EditorCard).
@@ -28,15 +28,7 @@ export default function CardZoom({ card, state, reason, onToggle, onClose }: Pro
         {creature ? (
           <CreatureCard card={card} sizes="(max-width: 767px) 80vw, 380px" interactive />
         ) : (
-          <span className="q-cg e-zoom__mini">
-            <span className="q-cg__campo q-cg__arte e-arte">
-              <span className="e-arte__rango">{KIND_LETTER[card.kind as 'SPELL']}</span>
-            </span>
-            <span className="q-cg__campo q-cg__targa">
-              <span className="q-cg__nome">{card.name}</span>
-              <span className="q-cg__sotto">{KIND_NAME[card.kind as 'SPELL']}</span>
-            </span>
-          </span>
+          <SupportCard card={card} sizes="(max-width: 767px) 80vw, 380px" interactive />
         )}
       </div>
 

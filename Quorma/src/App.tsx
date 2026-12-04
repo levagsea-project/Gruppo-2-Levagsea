@@ -1,10 +1,12 @@
-import { useLayoutEffect, useState, useSyncExternalStore } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { Page } from './data/navItems'
 import { useDecks } from './hooks/useDecks'
+import { useTradeAlert } from './hooks/useTradeAlert'
 import { rememberDeckStats } from './hooks/useDeckStats'
 import { usePlayStatus } from './hooks/usePlayStatus'
 import { useMatchNews } from './hooks/useMatchNews'
 import { useWalletSync } from './lib/balance'
+import { useProfileSync } from './lib/profile'
 import AwayResults from './components/layout/AwayResults'
 import type { Tab as ProfileTab } from './components/profile/ProfileTabs'
 import Sidebar from './components/layout/Sidebar'
@@ -17,8 +19,8 @@ import NewDeckPage from './components/newdeck/NewDeckPage'
 import DeckEditorPage from './components/editor/DeckEditorPage'
 import DeckSavedPage from './components/editor/DeckSavedPage'
 import { duplicateDeck, setDefenseDeck } from './lib/decks'
-import { applySettings, clearAppliedSettings, loadSettings } from './lib/settings'
-import { pendingCount, subscribePending } from './lib/shop'
+import { applySettings, clearAppliedSettings, loadSettings, syncSettings } from './lib/settings'
+import { pendingCount, subscribePending, syncPendingPacks } from './lib/shop'
 import type { DeckDetail, FactionId } from './types/deck'
 import RulesPage from './components/rules/RulesPage'
 import PlayPage from './components/play/PlayPage'
@@ -51,12 +53,17 @@ import './styles/cifre.css'
 import './styles/preferences.css' // per ultimo: movimento ridotto e contrasto elevato vincono su tutto
 import { tx, useLang } from './lib/i18n'
 
+// Un indirizzo che porta a una regola: /app#r-7.3.1 (i link «§») oppure /app/regole.
+const isRuleAnchor = () => window.location.hash.startsWith('#r-') || window.location.pathname.replace(/\/+$/, '').endsWith('/regole')
+
 // Tutta l'app: sidebar a sinistra + la pagina scelta a destra.
 // Su telefono la sidebar sparisce e al suo posto ci sono la barra in alto e le schede in basso.
 export default function App() {
   useLang() // tutto il gioco si ridisegna quando cambia la lingua, senza perdere la pagina aperta
-  const [page, setPage] = useState<Page>('home') // pagina aperta ora
+  // Pagina aperta ora. Un indirizzo con l'ancora di una regola (/app/regole#r-7.3.1, /app#r-7.3.1: i link «§») apre le Regole.
+  const [page, setPage] = useState<Page>(() => (isRuleAnchor() ? 'regole' : 'home'))
   useWalletSync(page)
+  useProfileSync() // nome e immagine dal backend (GET /me/profile)
   // Stanno qui così non si perdono cambiando pagina. Entrambi letti dal backend.
   const { decks, state: decksState, error: decksError, reload: reloadDecks, selected, setSelectedId, deleteDeck, markDefense } = useDecks()
   const { playStatus, playStatusFailed, reloadPlayStatus } = usePlayStatus()
@@ -69,6 +76,8 @@ export default function App() {
   const [editing, setEditing] = useState<{ faction: FactionId; deckId: string | null; name: string }>({ faction: 'artificiali', deckId: null, name: '' })
   const [saved, setSaved] = useState<{ id: string; deck: DeckDetail | null } | null>(null)
   const { pendingChallenges, reloadChallenges } = useChallengeAlert() // sfide ricevute in attesa (braci sul menu)
+  const { pendingTrades, reloadTrades } = useTradeAlert() // proposte di scambio ricevute in attesa (braci su Scambi)
+  const tradeAlert = pendingTrades > 0 ? tx('{0} {1} in attesa', pendingTrades, pendingTrades === 1 ? tx('proposta') : tx('proposte')) : undefined
   const challengeAlert = pendingChallenges > 0 ? tx('{0} {1} in attesa', pendingChallenges, pendingChallenges === 1 ? tx('sfida') : tx('sfide')) : undefined
   const packsToOpen = useSyncExternalStore(subscribePending, pendingCount) // buste comprate e non ancora rivelate
   const packAlert = packsToOpen > 0 ? tx('{0} {1} da aprire', packsToOpen, packsToOpen === 1 ? tx('pacchetto') : tx('pacchetti')) : undefined
@@ -80,6 +89,10 @@ export default function App() {
     applySettings(loadSettings())
     return clearAppliedSettings
   }, [])
+  useEffect(() => {
+    void syncSettings() // poi quelle dell'account (GET /me/settings), che seguono il giocatore su ogni dispositivo
+    void syncPendingPacks() // buste da aprire rimaste nel browser ma non più dell'account (database azzerato)
+  }, [])
 
   const open = (next: Page) => {
     setPage(next)
@@ -88,11 +101,23 @@ export default function App() {
     if (next === 'home' || next === 'gioca' || next === 'sfide') reloadPlayStatus()
     if (next === 'home') reloadNews() // dopo una partita l'ultima serie della home cambia
     if (next === 'home' || next === 'sfide') reloadChallenges()
+    if (next === 'home' || next === 'scambi') reloadTrades()
     if (next === 'profilo') setProfileTab('panoramica')
   }
 
   // Per i comandi sempre visibili (menu, barra in alto, schede): dall'editor chiedono conferma se ci sono modifiche.
   const go = (next: Page) => leave(() => open(next))
+
+  // Un link a una regola seguito dentro l'app (#r-…): si passa alle Regole, che poi scorrono fino all'ancora.
+  const current = useRef({ go, page })
+  current.current = { go, page }
+  useEffect(() => {
+    const onHash = () => {
+      if (window.location.hash.startsWith('#r-') && current.current.page !== 'regole') current.current.go('regole')
+    }
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
 
   const openPacks = (ids: string[]) => {
     setPackQueue(ids)
@@ -160,7 +185,7 @@ export default function App() {
 
   return (
     <div className="app">
-      <Sidebar current={page} onNavigate={go} challengeAlert={challengeAlert} packAlert={packAlert} />
+      <Sidebar current={page} onNavigate={go} challengeAlert={challengeAlert} packAlert={packAlert} tradeAlert={tradeAlert} />
       <MobileTopBar onHome={() => go('home')} onProfile={() => go('profilo')} balanceMode={page === 'negozio' ? 'always' : page === 'home' ? 'never' : 'known'} />
 
       {page === 'home' && (
@@ -271,7 +296,7 @@ export default function App() {
         />
       )}
       {page === 'negozio' && <ShopPage onOpenPacks={openPacks} />}
-      {page === 'scambi' && <TradesPage />}
+      {page === 'scambi' && <TradesPage onChange={reloadTrades} />}
 
       {page === 'regole' && <RulesPage />}
 
@@ -295,10 +320,11 @@ export default function App() {
           }}
           challengeAlert={challengeAlert}
           packAlert={packAlert}
+          tradeAlert={tradeAlert}
         />
       )}
 
-      <MobileTabBar current={page} onNavigate={go} challengeAlert={challengeAlert} packAlert={packAlert} />
+      <MobileTabBar current={page} onNavigate={go} challengeAlert={challengeAlert} packAlert={packAlert} tradeAlert={tradeAlert} />
 
       {awayOpen && unread.length > 0 && (
         <AwayResults

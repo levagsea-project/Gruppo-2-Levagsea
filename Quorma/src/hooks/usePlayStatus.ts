@@ -64,6 +64,10 @@ export function playBlockReason(s: PlayStatus | null): string {
     return tx('Ti manca il mazzo di difesa {0} e quello {1} è obsoleto.', ofFaction(missing[0]), ofFaction(outdated[0]))
   if (missing.length) return tx('Ti manca il mazzo di difesa {0}.', ofFaction(missing[0]))
   if (outdated.length) return tx('Il mazzo di difesa {0} è obsoleto.', ofFaction(outdated[0]))
+  // mazzo di difesa che ha perso carte in uno scambio
+  const incomplete = s.incompleteDefense
+  if (incomplete.length === 2) return tx('Ai tuoi mazzi di difesa mancano delle carte, per entrambe le fazioni.')
+  if (incomplete.length) return tx('Al mazzo di difesa {0} mancano delle carte.', ofFaction(incomplete[0]))
   return translate('deck.defense_required') // caso imprevisto: la frase generica del backend
 }
 

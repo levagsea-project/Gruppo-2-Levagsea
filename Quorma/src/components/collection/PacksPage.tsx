@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { factions } from '../../data/factions'
 import type { FactionId } from '../../types/deck'
-import { packName, pendingPacks } from '../../lib/shop'
+import { packName, pendingPacks, subscribePending, syncPendingPacks } from '../../lib/shop'
 import CurrencyBar from '../layout/CurrencyBar'
 import SealedPack from '../shop/SealedPack'
 import '../../styles/collection.css'
@@ -15,7 +15,14 @@ type Group = { key: string; packType: string; faction: FactionId; size: number; 
 // l'azione e la descrizione; a destra la busta grande, con la successiva inclinata dietro.
 // Le buste comprate e non ancora rivelate sono raggruppate per tipo e fazione. Poi si passa alla pagina Apertura.
 export default function PacksPage({ onOpen, onShop, onCollection }: Props) {
-  const packs = pendingPacks()
+  // Si ridisegna quando cambiano le buste da aprire; all'ingresso si tolgono quelle che l'account non ha più.
+  const [version, setVersion] = useState(0)
+  useEffect(() => {
+    const stop = subscribePending(() => setVersion((v) => v + 1))
+    void syncPendingPacks()
+    return stop
+  }, [])
+  const packs = useMemo(() => pendingPacks(), [version])
   const groups = useMemo(() => {
     const map = new Map<string, Group>()
     for (const p of packs) {
@@ -29,12 +36,17 @@ export default function PacksPage({ onOpen, onShop, onCollection }: Props) {
   const [index, setIndex] = useState(0)
   const [qty, setQty] = useState(1) // quante buste del tipo scelto aprire insieme
   const n = groups.length
-  const i = n ? index % n : 0
+  // niente giro: ci si ferma alla prima e all'ultima busta
+  const i = n ? Math.min(index, n - 1) : 0
   const sel = groups[i]
   const owned = sel?.ids.length ?? 0
   const q = Math.min(Math.max(qty, 1), Math.max(owned, 1))
+  const first = i === 0
+  const last = i >= n - 1
   const go = (step: number) => {
-    setIndex((v) => (((v + step) % n) + n) % n)
+    const to = Math.min(Math.max(i + step, 0), n - 1)
+    if (to === i) return
+    setIndex(to)
     setQty(1)
   }
   const more = (d: number) => setQty(Math.min(Math.max(q + d, 1), owned))
@@ -92,7 +104,7 @@ export default function PacksPage({ onOpen, onShop, onCollection }: Props) {
 
           <div className="buste-giro">
             {n > 1 && (
-              <button type="button" className="buste-freccia" aria-label={tx('Pacchetto precedente')} onClick={() => go(-1)}>
+              <button type="button" className="buste-freccia" aria-label={tx('Pacchetto precedente')} disabled={first} onClick={() => go(-1)}>
                 <svg viewBox="0 0 16 32" aria-hidden="true"><path d="M12 3 4 16l8 13" /></svg>
               </button>
             )}
@@ -101,7 +113,7 @@ export default function PacksPage({ onOpen, onShop, onCollection }: Props) {
               <span className="buste-fazione">{f.name}</span>
             </div>
             {n > 1 && (
-              <button type="button" className="buste-freccia" aria-label={tx('Pacchetto successivo')} onClick={() => go(1)}>
+              <button type="button" className="buste-freccia" aria-label={tx('Pacchetto successivo')} disabled={last} onClick={() => go(1)}>
                 <svg viewBox="0 0 16 32" aria-hidden="true"><path d="M4 3l8 13-8 13" /></svg>
               </button>
             )}
@@ -143,23 +155,20 @@ export default function PacksPage({ onOpen, onShop, onCollection }: Props) {
           </div>
         </section>
 
-        {/* Carosello: la busta scelta al centro, le altre ai lati nell'ordine delle frecce (le ultime girano a sinistra).
+        {/* Carosello: la busta scelta al centro, le precedenti a sinistra e le successive a destra, senza giro
+            (alla prima non c'è niente a sinistra, all'ultima niente a destra).
             Ogni busta ha la sua posizione (data-d = distanza dalla scelta) e scivola alla nuova quando si cambia. */}
         <div className="buste-scena" role="group" aria-roledescription={tx('carosello')} aria-label={tx('Pacchetti da aprire')}>
           {groups.map((g, gi) => {
-            let d = (gi - i + n) % n
-            if (d > n / 2) d -= n
+            const d = gi - i
             const far = Math.abs(d) > 2
             const pos = far ? (d < 0 ? '-lontano' : 'lontano') : String(d)
             return (
-              // la busta resta sempre montata (niente scatti quando cambia posto); le laterali hanno sopra un pulsante trasparente
-              <div key={g.key} className="buste-slot" data-d={pos} aria-hidden={far || undefined}>
+              // la busta resta sempre montata (niente scatti quando cambia posto); non si preme: si cambia con le frecce
+              <div key={g.key} className="buste-slot" data-d={pos} aria-hidden={d !== 0 || undefined}>
                 <div className="buste-slot__busta">
                   <SealedPack code={g.packType} faction={g.faction} size={g.size} setName={g.setName} count={g.ids.length} />
                 </div>
-                {d !== 0 && (
-                  <button type="button" className="buste-slot__vai" tabIndex={far ? -1 : undefined} aria-label={tx('Passa a {0}, {1}', packName(g.packType), factions[g.faction].name)} onClick={() => go(d)} />
-                )}
               </div>
             )
           })}

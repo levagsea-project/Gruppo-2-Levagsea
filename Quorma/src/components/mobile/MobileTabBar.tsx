@@ -13,7 +13,7 @@ const TABS: Tab[] = txAll([
   { label: 'Gioca', icon: 'gioca', page: 'gioca', section: ['gioca'] },
   { label: 'Collezione', icon: 'collezione', page: 'collezione', section: ['collezione'] },
   { label: 'Mazzi', icon: 'mazzi', page: 'mazzi', section: ['mazzi', 'nuovo-mazzo', 'editor-mazzo', 'mazzo-salvato'] },
-  { label: 'Altro', icon: 'altro', page: 'altro', section: ['altro', 'regole', 'sfide', 'negozio', 'buste', 'apertura'] },
+  { label: 'Altro', icon: 'altro', page: 'altro', section: ['altro', 'regole', 'sfide', 'scambi', 'negozio', 'buste', 'apertura'] },
 ])
 
 // Icona "Altro": tre righe.
@@ -29,11 +29,11 @@ function MenuIcon() {
 
 // Barra delle schede su telefono.
 // Le sfide stanno sotto "Altro": le braci delle sfide in attesa si accendono lì.
-export default function MobileTabBar({ current, onNavigate, challengeAlert, packAlert }: { current: Page; onNavigate: (page: Page) => void; challengeAlert?: string; packAlert?: string }) {
+export default function MobileTabBar({ current, onNavigate, challengeAlert, packAlert, tradeAlert }: { current: Page; onNavigate: (page: Page) => void; challengeAlert?: string; packAlert?: string; tradeAlert?: string }) {
   return (
     <nav className="mb-tab" aria-label={tx('Navigazione principale')}>
       {TABS.map((tab) => {
-        const alert = tab.page === 'altro' ? challengeAlert ?? packAlert : undefined // sfide e buste stanno sotto Altro
+        const alert = tab.page === 'altro' ? challengeAlert ?? tradeAlert ?? packAlert : undefined // sfide, scambi e buste stanno sotto Altro
         const t = alert ? { ...tab, alert } : tab
         const active = t.section.includes(current)
         const icon = (

@@ -59,6 +59,22 @@ export function validateRegister(d: RegisterData, termsAccepted: boolean): Field
   return errors
 }
 
+/** Una password nuova (cambio password): le regole della registrazione. Vuoto se va bene. */
+export function validateNewPassword(password: string): string {
+  if (blank(password)) return translate('validation.required')
+  if (password.length < PASSWORD_MIN || password.length > PASSWORD_MAX) return PASSWORD_HINT
+  if (new TextEncoder().encode(password).length > PASSWORD_MAX) return translate('validation.max_utf8_bytes', { value: PASSWORD_MAX })
+  return ''
+}
+
+/** Un indirizzo email (cambio email): le regole della registrazione. Vuoto se va bene. */
+export function validateEmail(email: string): string {
+  if (blank(email)) return translate('validation.required')
+  if (!EMAIL_RE.test(email)) return translate('validation.email.invalid')
+  if (email.length > EMAIL_MAX) return translate('validation.email.max_length', { max: EMAIL_MAX })
+  return ''
+}
+
 export function validateLogin(d: LoginData): FieldErrors {
   const errors: FieldErrors = {}
   if (blank(d.username)) errors.username = translate('validation.required')
@@ -156,6 +172,17 @@ export function saveSession(r: AuthResponse, remember: boolean) {
   } catch {
     // archiviazione bloccata: l'accesso vale solo finché la pagina resta aperta
   }
+}
+
+/** Un token nuovo per la stessa sessione (dopo il cambio password): resta dove stava, con o senza "Ricordami". */
+export function replaceSession(r: AuthResponse) {
+  let remember = false
+  try {
+    remember = localStorage.getItem(KEY) !== null
+  } catch {
+    /* archiviazione bloccata: come senza Ricordami */
+  }
+  saveSession(r, remember)
 }
 
 export function getSession(): Session | null {

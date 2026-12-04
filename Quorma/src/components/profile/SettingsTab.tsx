@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { Settings } from '../../data/profile'
 import { defaultSettings, speeds } from '../../data/profile'
 import { applySettings, loadSettings, saveSettings } from '../../lib/settings'
+import AccountRows from './AccountRows'
 import SettingsCard from './SettingsCard'
 import SettingRow from './SettingRow'
 import Toggle from './Toggle'
@@ -10,7 +11,7 @@ import Slider from './Slider'
 import { LANGS, setLang, tx, useLang } from '../../lib/i18n'
 
 // Scheda "Impostazioni": quattro riquadri + RIPRISTINA / SALVA.
-// SALVA tiene le impostazioni nel browser (il backend non le ha ancora).
+// SALVA le manda all'account (PUT /me/settings) e ne tiene una copia nel browser.
 // Funzionano davvero velocità, movimento e contrasto: si vedono subito e, senza Salva, uscendo tornano come prima.
 // Le opzioni senza una funzione dietro (audio, mani, conferma) restano visibili ma non premibili.
 export default function SettingsTab() {
@@ -27,8 +28,9 @@ export default function SettingsTab() {
     setMessage('')
   }
 
-  const save = () => {
-    setMessage(saveSettings(s) ? tx('Impostazioni salvate.') : tx('Non è stato possibile salvare.'))
+  const save = async () => {
+    const result = await saveSettings(s)
+    setMessage(result === 'account' ? tx('Impostazioni salvate.') : result === 'browser' ? tx('Impostazioni salvate solo su questo browser.') : tx('Non è stato possibile salvare.'))
     setTimeout(() => setMessage(''), 2500)
   }
 
@@ -37,20 +39,18 @@ export default function SettingsTab() {
       <div className="pf-cards">
         <div className="pf-col">
           <SettingsCard title="Account">
-            {/* Email e password non si possono ancora leggere né cambiare dal backend: righe visibili, pulsanti disattivati */}
-            <SettingRow label="Email">
-              <button type="button" className="pf-text-btn" disabled>{tx('Cambia')}</button>
-            </SettingRow>
-            <SettingRow label="Password">
-              <button type="button" className="pf-text-btn" disabled>{tx('Cambia')}</button>
-            </SettingRow>
+            {/* Email e password: PUT /me/email e PUT /me/password, con un modulo sotto la riga */}
+            <AccountRows />
             {/* Si applica e si ricorda subito: non aspetta Salva */}
             <SettingRow label={tx('Lingua')} hint={tx('Alcuni testi delle carte sono ancora solo in italiano')}>
               <Segmented
                 options={LANGS.map((l) => l.label)}
                 value={LANGS.find((l) => l.id === lang)!.label}
                 label={tx('Lingua')}
-                onChange={(v) => setLang(LANGS.find((l) => l.label === v)!.id)}
+                onChange={(v) => {
+                  setLang(LANGS.find((l) => l.label === v)!.id)
+                  void saveSettings(loadSettings()) // la lingua arriva subito anche all'account
+                }}
               />
             </SettingRow>
           </SettingsCard>
@@ -97,7 +97,7 @@ export default function SettingsTab() {
         <button type="button" className="q-btn q-btn--acciaio" onClick={() => { setS(defaultSettings); setMessage('') }}>
           <span className="q-btn__in">{tx('Ripristina')}</span>
         </button>
-        <button type="button" className="q-btn q-btn--argento" onClick={save}>
+        <button type="button" className="q-btn q-btn--argento" onClick={() => void save()}>
           <span className="q-btn__in">{tx('Salva')}</span>
         </button>
       </div>

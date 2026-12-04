@@ -1,0 +1,335 @@
+/* Scambi come Patti di Vincolo (components/trades: TradesPage, PactTable, PactComposer, VincoloSigil).
+   Amici a sinistra (si sceglie l'amico); a destra il filo dei patti con lui e il tavolo con le due metà unite dal simbolo.
+   La cerimonia del sigillo vive qui: data-fase="chiusura" | "rivelazione" | "fatto" su .patto. */
+
+/* ---------- Pagina ---------- */
+.patti { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 28px; align-items: start; }
+.patti__centro { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.patti__tavolo { min-width: 0; scroll-margin-top: 16px; }
+.scambi-amico[aria-current="true"] { background: rgba(74,166,173,.1); box-shadow: inset 2px 0 0 var(--petrol-500); }
+
+/* ---------- Simbolo del Vincolo ---------- */
+.sigillo { display: block; overflow: visible; }
+.sigillo__tratto { fill: none; stroke: var(--steel-500); stroke-width: 4; stroke-linecap: square; stroke-linejoin: miter; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.sigillo__croce { stroke-width: 3; }
+.sigillo__cuore { fill: var(--steel-500); }
+[data-stato="aperto"] .sigillo__tratto { stroke: var(--silver-100); }
+[data-stato="attesa"] .sigillo__tratto { stroke: var(--petrol-500); }
+[data-stato="attesa"] .sigillo__cuore { fill: var(--petrol-500); }
+[data-stato="sigillato"] .sigillo__tratto { stroke: var(--petrol-300); }
+[data-stato="sigillato"] .sigillo__cuore { fill: var(--petrol-300); }
+[data-stato="sigillato"] .sigillo { filter: drop-shadow(0 0 6px rgba(74,166,173,.75)); }
+[data-stato="sciolto"] .sigillo { opacity: .55; }
+/* sciolto: la croce si spezza al centro */
+[data-stato="sciolto"] .sigillo__croce { stroke-dasharray: .42 .16; }
+
+/* ---------- Tavolo ---------- */
+.patto { min-width: 0; }
+.patto__in { display: flex; flex-direction: column; gap: 18px; padding: 20px 22px 22px; }
+.patto__testa { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; }
+.patto__titolo { margin: 0; font-family: var(--font-display); font-size: 22px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #EEF4F5; overflow-wrap: anywhere; }
+.patto__stato { display: flex; flex: 1 1 260px; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; min-width: 0; font-size: 13px; line-height: 19px; color: var(--silver-100); }
+.patto__stato small { font-size: 12px; color: var(--steel-300); }
+.patto__errore { color: #E8B49A; }
+.patto__sigillato { font-family: var(--font-display); font-size: 13px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--petrol-300); }
+.patto__salta { margin-left: auto; min-height: 32px; padding: 0 4px; cursor: pointer; font-size: 12px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--steel-300); }
+.patto__salta:hover { color: var(--silver-50); }
+.patto__salta:focus-visible { outline: 2px solid var(--petrol-300); outline-offset: 2px; }
+
+.patto__tavolo { display: grid; grid-template-columns: minmax(0, 1fr) 112px minmax(0, 1fr); align-items: stretch; min-height: 228px; }
+.patto__meta { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 14px; background: rgba(5,11,15,.45); box-shadow: inset 0 0 0 1px rgba(213,225,229,.08); }
+.patto__lato { margin: 0; font-size: 11px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--petrol-300); }
+.patto__meta--lui .patto__lato { text-align: right; }
+.patto__carte { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 112px)); justify-content: center; gap: 12px 10px; margin: 0; padding: 0; list-style: none; }
+.patto__vuoto { display: flex; flex: 1; align-items: center; justify-content: center; min-height: 140px; padding: 0 12px; text-align: center; font-size: 13px; line-height: 19px; color: var(--steel-300);
+  box-shadow: inset 0 0 0 1px rgba(213,225,229,.12); }
+
+/* il filo: due tratti che si incontrano nel simbolo */
+.patto__filo { position: relative; display: flex; align-items: center; justify-content: center; }
+.patto__corda { position: absolute; top: 50%; height: 2px; background: rgba(213,225,229,.22); }
+.patto__corda--sx { left: 0; right: calc(50% + 34px); }
+.patto__corda--dx { right: 0; left: calc(50% + 34px); }
+.patto__nodo { position: relative; display: flex; align-items: center; justify-content: center; width: 64px; height: 64px; }
+.patto__nodo .sigillo { position: relative; width: 64px; height: 64px; }
+.patto__lampo { position: absolute; inset: -40px; border-radius: 50%; opacity: 0; pointer-events: none; background: radial-gradient(circle, rgba(143,214,219,.85) 0%, rgba(74,166,173,.35) 32%, rgba(74,166,173,0) 68%); }
+.patto[data-stato="attesa"] .patto__corda, .patto[data-stato="sigillato"] .patto__corda { background: var(--petrol-500); }
+.patto[data-stato="sigillato"] .patto__corda { box-shadow: 0 0 8px rgba(74,166,173,.7); }
+.patto[data-stato="sciolto"] .patto__corda { background: repeating-linear-gradient(90deg, rgba(213,225,229,.25) 0 6px, transparent 6px 12px); }
+.patto[data-stato="sciolto"] .patto__corda--sx { right: calc(50% + 46px); }
+.patto[data-stato="sciolto"] .patto__corda--dx { left: calc(50% + 46px); }
+
+/* ---------- Carta sul tavolo (faccia e dorso) ---------- */
+.patto-carta { position: relative; display: flex; flex-direction: column; gap: 6px; min-width: 0; perspective: 900px; }
+.patto-carta__giro { position: relative; display: block; aspect-ratio: 5 / 7; transform-style: preserve-3d; }
+.patto-carta__faccia, .patto-carta__dorso { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.patto-carta__faccia { overflow: hidden; container: g-cella / inline-size; } /* come nelle griglie: sotto i 140px la cornice usa la versione piccola */
+.patto-carta__faccia > * { width: 100%; height: 100%; }
+.patto-carta__dorso { display: flex; align-items: center; justify-content: center; transform: rotateY(180deg);
+  background: linear-gradient(160deg, #15242C, #0A1217); box-shadow: inset 0 0 0 2px rgba(213,225,229,.4), inset 0 0 0 6px #0A1217, inset 0 0 0 7px rgba(74,166,173,.35); }
+.patto-carta__dorso img { width: 52%; opacity: .8; }
+.patto-carta small { font-size: 10.5px; letter-spacing: .04em; text-align: center; color: var(--steel-300); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.patto-carta__nastro { position: absolute; left: -4px; right: -4px; top: 58%; z-index: 3; padding: 3px 4px; text-align: center; font-size: 9px; font-weight: 700; letter-spacing: .1em; line-height: 1.2; text-transform: uppercase;
+  color: var(--ground-950); background: var(--petrol-300); box-shadow: 0 2px 10px rgba(0,0,0,.6), 0 0 12px rgba(74,166,173,.6); }
+
+/* ---------- Composizione: le due collezioni sotto il tavolo ---------- */
+.patto__scelta { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
+.patto__raccolta { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.patto__raccolta-testa { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; min-height: 32px; }
+.patto__raccolta .scambi-griglia { max-height: 560px; padding: 4px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(213,225,229,.3) transparent; }
+.patto__azioni { display: flex; flex-wrap: wrap; gap: 10px 12px; }
+.patto__azioni .q-btn[aria-disabled="true"] { opacity: .5; cursor: not-allowed; }
+
+/* ---------- Cerimonia del sigillo ---------- */
+/* il patto appena offerto: il simbolo si traccia una volta */
+.patto[data-offerto] .patto__nodo .sigillo__tratto { animation: sigillo-traccia .7s cubic-bezier(.22, 1, .36, 1) both; }
+.patto[data-offerto] .patto__nodo .sigillo__croce { animation-delay: .25s; }
+
+/* 1. chiusura: le carte si girano sul dorso e scivolano verso il centro, il simbolo si disegna */
+.patto[data-fase] { cursor: pointer; }
+.patto__meta--tu { --verso-x: 46%; --verso-y: 0; }
+.patto__meta--lui { --verso-x: -46%; --verso-y: 0; }
+.patto[data-fase="chiusura"] .patto-carta { animation: carta-verso-centro .74s cubic-bezier(.55, 0, .75, .2) both; animation-delay: calc(var(--i) * 30ms); }
+.patto[data-fase="chiusura"] .patto-carta__giro { animation: carta-coperta .38s cubic-bezier(.4, 0, .2, 1) both; animation-delay: calc(var(--i) * 30ms); }
+.patto[data-fase="chiusura"] .patto-carta small { opacity: 0; transition: opacity .2s ease; }
+.patto[data-fase="chiusura"] .patto__nodo .sigillo__tratto { animation: sigillo-traccia .66s cubic-bezier(.65, 0, .35, 1) both; }
+.patto[data-fase="chiusura"] .patto__nodo .sigillo__croce { animation-delay: .18s; }
+.patto[data-fase="chiusura"] .patto__nodo .sigillo__cuore { animation: sigillo-cuore .74s ease-in both; }
+
+/* 2. rivelazione: lampo, le carte arrivano coperte dall'altra parte e si girano; il nastro delle nuove */
+.patto[data-fase="rivelazione"] .patto__lampo { animation: lampo .6s ease-out both; }
+.patto[data-fase="rivelazione"] .patto__nodo .sigillo { animation: sigillo-colpo .5s cubic-bezier(.22, 1, .36, 1) both; }
+.patto[data-fase="rivelazione"] .patto__corda { animation: corda-carica .5s ease-out both; }
+.patto[data-fase="rivelazione"] .patto__meta--tu { --verso-x: 46%; }
+.patto[data-fase="rivelazione"] .patto__meta--lui { --verso-x: -46%; }
+.patto[data-fase="rivelazione"] .patto-carta { animation: carta-dal-centro .46s cubic-bezier(.22, 1, .36, 1) both; animation-delay: calc(80ms + var(--i) * 40ms); }
+.patto[data-fase="rivelazione"] .patto-carta__giro { animation: carta-scoperta .5s cubic-bezier(.22, 1, .36, 1) both; animation-delay: calc(360ms + var(--i) * 50ms); }
+.patto[data-fase="rivelazione"] .patto-carta__nastro { animation: nastro .34s cubic-bezier(.22, 1, .36, 1) both; animation-delay: calc(700ms + var(--i) * 50ms); }
+.patto[data-fase="rivelazione"] .patto-carta small { animation: appare .3s ease-out both; animation-delay: calc(640ms + var(--i) * 50ms); }
+
+@keyframes sigillo-traccia { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes sigillo-cuore { 0%, 70% { transform: scale(0); } 100% { transform: scale(1); } }
+@keyframes sigillo-colpo { 0% { transform: scale(1.35); } 100% { transform: scale(1); } }
+@keyframes lampo { 0% { opacity: 0; transform: scale(.4); } 25% { opacity: 1; } 100% { opacity: 0; transform: scale(1.4); } }
+@keyframes corda-carica { from { filter: brightness(2.2); } to { filter: none; } }
+@keyframes carta-coperta { from { transform: rotateY(0); } to { transform: rotateY(180deg); } }
+@keyframes carta-verso-centro { 0% { transform: none; opacity: 1; } 80% { opacity: 1; } 100% { transform: translate(var(--verso-x), var(--verso-y)) scale(.7); opacity: 0; } }
+@keyframes carta-dal-centro { from { transform: translate(var(--verso-x), var(--verso-y)) scale(.7); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes carta-scoperta { from { transform: rotateY(180deg); } to { transform: rotateY(0); } }
+@keyframes nastro { from { transform: scaleX(0); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes appare { from { opacity: 0; } to { opacity: 1; } }
+.sigillo__cuore { transform-box: fill-box; transform-origin: center; }
+/* durante la rivelazione le carte partono già coperte: la faccia si vede solo dopo il giro */
+.patto[data-fase="rivelazione"] .patto-carta__giro { transform: rotateY(180deg); }
+
+/* ---------- Desktop alto: il tavolo scorre dentro la colonna ---------- */
+@media (min-width: 1280px) and (min-height: 820px) {
+  .patti { flex: 1 1 auto; min-height: 0; grid-template-rows: minmax(0, 1fr); align-items: stretch; }
+  .patti > .scambi-amici { min-height: 0; }
+  .patti > .scambi-amici > .q-tela__in { height: 100%; box-sizing: border-box; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(213,225,229,.3) transparent; }
+  .patti__centro { min-height: 0; overflow-y: auto; padding-right: 4px; scrollbar-width: thin; scrollbar-color: rgba(213,225,229,.3) transparent; }
+}
+@media (min-width: 1600px) {
+  .patti { grid-template-columns: 320px minmax(0, 1fr); }
+  .patto__tavolo { grid-template-columns: minmax(0, 1fr) 140px minmax(0, 1fr); }
+}
+
+/* ---------- Tablet: amici sopra, stretti ---------- */
+@media (min-width: 768px) and (max-width: 1279px) {
+  .patti { grid-template-columns: 260px minmax(0, 1fr); gap: 20px; }
+  .patto__scelta { grid-template-columns: minmax(0, 1fr); }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .patti { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------- Telefono: tutto in colonna; le due metà una sopra l'altra, il filo in verticale ---------- */
+@media (max-width: 767px) {
+  .patti { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .patto__in { padding: 16px 14px 18px; gap: 14px; }
+  .patto__titolo { font-size: 18px; }
+  .patto__tavolo { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 72px auto; min-height: 0; }
+  .patto__meta { padding: 12px 10px; }
+  .patto__meta--lui .patto__lato { text-align: left; }
+  .patto__carte { grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 10px 8px; }
+  .patto__vuoto { min-height: 72px; }
+  .patto__nodo, .patto__nodo .sigillo { width: 52px; height: 52px; }
+  .patto__corda { top: 0; bottom: 0; left: 50%; right: auto; width: 2px; height: auto; transform: translateX(-50%); }
+  .patto__corda--sx { bottom: calc(50% + 28px); }
+  .patto__corda--dx { top: calc(50% + 28px); }
+  .patto[data-stato="sciolto"] .patto__corda { background: repeating-linear-gradient(180deg, rgba(213,225,229,.25) 0 6px, transparent 6px 12px); }
+  .patto[data-stato="sciolto"] .patto__corda--sx { right: auto; bottom: calc(50% + 34px); }
+  .patto[data-stato="sciolto"] .patto__corda--dx { left: 50%; top: calc(50% + 34px); }
+  .patto__meta--tu, .patto[data-fase="rivelazione"] .patto__meta--tu { --verso-x: 0; --verso-y: 46%; }
+  .patto__meta--lui, .patto[data-fase="rivelazione"] .patto__meta--lui { --verso-x: 0; --verso-y: -46%; }
+  .patto__scelta { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .patto__raccolta .scambi-griglia { max-height: none; overflow: visible; }
+  .patto__azioni .q-btn { flex: 1 1 100%; display: flex; }
+}
+
+/* ---------- Movimento ridotto: nessun movimento, il tavolo mostra subito il risultato ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .patto *, .patto *::before, .patto *::after { animation: none !important; transition: none !important; }
+  .patto[data-fase="rivelazione"] .patto-carta__giro { transform: none; }
+}
+:root[data-motion="reduced"] .patto[data-fase="rivelazione"] .patto-carta__giro { transform: none; }
+
+/* ---------- Composizione in una schermata ----------
+   Mentre si compone un patto la pagina non scorre: il filo dei patti resta una riga, il tavolo diventa una striscia compatta,
+   le collezioni scorrono dentro il loro riquadro e i pulsanti «Offri il patto» / «Lascia perdere» restano in fondo. */
+.patto__lati { display: none; }
+.patto--componi .patto__testa, .patto--componi .patto__tavolo, .patto--componi .patto__lati { flex: none; }
+.patto--componi .patto__tavolo { min-height: 0; grid-template-columns: minmax(0, 1fr) 88px minmax(0, 1fr); }
+.patto--componi .patto__meta { gap: 8px; padding: 10px 12px; }
+/* le carte del tavolo si disegnano larghe come nelle griglie (112px) e si rimpiccioliscono tutte insieme: la cornice resta in proporzione */
+.patto--componi .patto__carte { zoom: .9; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 112px; justify-content: start; gap: 8px; padding-bottom: 4px;
+  overflow-x: auto; scrollbar-width: thin; scrollbar-color: rgba(213,225,229,.3) transparent; }
+.patto--componi .patto__meta--lui .patto__carte { justify-content: end; }
+.patto--componi .patto__vuoto { min-height: 170px; }
+/* schermi di media altezza: carte del tavolo un po' più piccole */
+@media (min-width: 768px) and (max-height: 859px) {
+  .patto--componi .patto__carte { zoom: .72; }
+  .patto--componi .patto__vuoto { min-height: 140px; }
+}
+.patto--componi .patto__nodo, .patto--componi .patto__nodo .sigillo { width: 48px; height: 48px; }
+.patto--componi .patto__corda--sx { right: calc(50% + 26px); }
+.patto--componi .patto__corda--dx { left: calc(50% + 26px); }
+.patto--componi .scambi-griglia { grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 10px; }
+.patto--componi .patto__azioni { flex: none; padding-top: 2px; }
+.patto--componi .patto__scelta { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 20px; }
+
+@media (min-width: 768px) {
+  .page.patti-page--componi { overflow: hidden; }
+  .patti-page--componi .patti { flex: 1 1 auto; min-height: 0; grid-template-rows: minmax(0, 1fr); align-items: stretch; }
+  .patti-page--componi .patti > .scambi-amici { min-height: 0; }
+  .patti-page--componi .patti > .scambi-amici > .q-tela__in { height: 100%; box-sizing: border-box; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(213,225,229,.3) transparent; }
+  .patti-page--componi .patti__centro { min-height: 0; overflow: visible; padding-right: 0; }
+  .patti-page--componi .patti__tavolo { display: flex; flex: 1 1 auto; min-height: 0; }
+  .patto--componi { flex: 1 1 auto; min-height: 0; }
+  .patto--componi > .patto__in { min-height: 0; gap: 12px; padding: 16px 20px 18px; }
+  .patto--componi .patto__titolo { font-size: 19px; }
+  .patto--componi .patto__scelta { flex: 1 1 auto; min-height: 0; }
+  .patto--componi .patto__raccolta { min-height: 0; gap: 8px; }
+  .patto--componi .patto__raccolta .scambi-griglia { flex: 1 1 auto; min-height: 0; max-height: none; }
+}
+/* tablet stretto: per far posto alle carte, mentre si compone la colonna degli amici si nasconde (l'amico è nel titolo) */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .patti-page--componi .patti > .scambi-amici { display: none; }
+}
+/* schermi bassi: anche il titolo della pagina si fa da parte */
+@media (min-width: 768px) and (max-height: 760px) {
+  .patti-page--componi .page-title, .patti-page--componi .currency-bar, .patti-page--componi .filo { display: none; }
+  .patto--componi .patto__carte { zoom: .58; }
+  .patto--componi .patto-carta small { display: none; } /* il nome è nella collezione sotto */
+  .patto--componi .patto__vuoto { min-height: 92px; }
+}
+
+/* telefono: il patto occupa lo spazio tra la barra in alto (56px) e le schede in basso; una collezione alla volta */
+@media (max-width: 767px) {
+  .page.patti-page--componi { height: calc(100dvh - 56px - 76px - env(safe-area-inset-bottom)); min-height: 0; padding: 10px 12px; gap: 10px; overflow: hidden; }
+  .patti-page--componi .page-title, .patti-page--componi .currency-bar, .patti-page--componi .filo, .patti-page--componi .patti > .scambi-amici { display: none; }
+  .patti-page--componi .patti { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; }
+  .patti-page--componi .patti__centro, .patti-page--componi .patti__tavolo { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; }
+  .patto--componi { flex: 1 1 auto; min-height: 0; }
+  .patto--componi > .patto__in { min-height: 0; gap: 10px; padding: 12px 12px 14px; }
+  .patto--componi .patto__testa { gap: 2px 10px; }
+  .patto--componi .patto__titolo { font-size: 16px; }
+  .patto--componi .patto__stato { flex-basis: 100%; font-size: 12px; line-height: 16px; }
+  /* le due metà affiancate anche qui, strette */
+  .patto--componi .patto__tavolo { grid-template-columns: minmax(0, 1fr) 30px minmax(0, 1fr); grid-template-rows: none; }
+  .patto--componi .patto__meta { padding: 8px; gap: 6px; }
+  .patto--componi .patto__lato { font-size: 10px; letter-spacing: .14em; }
+  .patto--componi .patto__meta--lui .patto__lato { text-align: right; }
+  .patto--componi .patto__carte { zoom: .62; }
+  .patto--componi .patto-carta small { display: none; } /* il nome è nella collezione sotto */
+  .patto--componi .patto__vuoto { min-height: 100px; padding: 0 6px; font-size: 11.5px; line-height: 15px; }
+  .patto--componi .patto__nodo, .patto--componi .patto__nodo .sigillo { width: 26px; height: 26px; }
+  .patto--componi .patto__corda { top: 50%; bottom: auto; left: 0; right: 0; width: auto; height: 2px; transform: none; }
+  .patto--componi .patto__corda--sx { right: calc(50% + 14px); }
+  .patto--componi .patto__corda--dx { left: calc(50% + 14px); top: 50%; }
+  .patto__lati { display: flex; flex-wrap: nowrap; }
+  .patto__lati .m-chip { flex: 1 1 0; min-width: 0; justify-content: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .patto--componi .patto__scelta { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; }
+  .patto__scelta[data-lato="mie"] .patto__raccolta--sue, .patto__scelta[data-lato="sue"] .patto__raccolta--mie { display: none; }
+  .patto--componi .patto__raccolta { flex: 1 1 auto; min-height: 0; gap: 8px; }
+  .patto--componi .patto__raccolta-testa h3 { display: none; } /* il nome è già sulla scheda */
+  .patto--componi .patto__raccolta-testa { min-height: 0; }
+  .patto--componi .patto__raccolta .scambi-griglia { flex: 1 1 auto; min-height: 0; max-height: none; overflow-y: auto; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .patto--componi .patto__azioni { flex-wrap: nowrap; gap: 8px; }
+  .patto--componi .patto__azioni .q-btn { flex: 1 1 0; min-width: 0; }
+  .patto--componi .patto__azioni .q-btn__in { padding: 0 14px; }
+}
+
+/* ---------- Anteprima grande (CardPeek): la carta accanto al puntatore ---------- */
+.carta-anteprima { position: fixed; z-index: 60; display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+  filter: drop-shadow(0 18px 40px rgba(0,0,0,.7)); container: g-cella / inline-size; }
+.carta-anteprima > b { padding: 6px 10px; text-align: center; font-family: var(--font-display); font-size: 14px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #EEF4F5;
+  background: rgba(8,16,20,.92); box-shadow: inset 0 0 0 1px rgba(213,225,229,.25); }
+@media (prefers-reduced-motion: no-preference) {
+  .carta-anteprima { animation: anteprima .16s cubic-bezier(.16, 1, .3, 1) both; }
+}
+@keyframes anteprima { from { opacity: 0; transform: translateY(6px) scale(.97); } }
+.patto-carta[tabindex]:focus-visible { outline: 2px solid var(--petrol-300); outline-offset: 2px; }
+.patto-carta[tabindex] { cursor: zoom-in; }
+.patto[data-fase] .patto-carta { cursor: inherit; }
+
+/* ---------- Marchio di stato: che patto è sul tavolo, a colpo d'occhio ---------- */
+.patto__marchio { flex: none; align-self: center; padding: 5px 10px; font-size: 11px; font-weight: 700; letter-spacing: .18em; line-height: 1; text-transform: uppercase; white-space: nowrap;
+  color: var(--steel-300); box-shadow: inset 0 0 0 1px rgba(143,164,173,.45); }
+/* da sigillare: testo color brace su fondo scuro appena scaldato, bordo pieno; niente alone che sfoca le lettere */
+.patto__marchio[data-tono="azione"] { color: var(--ember-200); background: rgba(224,135,74,.14); box-shadow: inset 0 0 0 2px rgba(224,135,74,.85); }
+.patto__marchio[data-tono="attesa"] { color: var(--petrol-300); box-shadow: inset 0 0 0 1px rgba(74,166,173,.7); }
+.patto__marchio[data-tono="sigillato"] { color: var(--ground-950); background: var(--petrol-300); }
+.patto__marchio[data-tono="nuovo"] { color: var(--silver-50); box-shadow: inset 0 0 0 1px rgba(213,225,229,.6); }
+/* un patto da sigillare ha il bordo del tavolo caldo: tocca a te */
+.patto[data-tono="azione"] > .patto__in { box-shadow: inset 0 1px 0 rgba(213,225,229,.12), inset 0 0 0 2px rgba(224,135,74,.55), inset 0 -30px 40px rgba(0,0,0,.3); }
+/* un patto concluso da tempo è archivio: il tavolo si attenua (quello appena sigillato resta acceso) */
+.patto[data-tono="chiuso"]:not([data-fase]) .patto__tavolo, .patto[data-tono="sigillato"]:not([data-fase]) .patto__tavolo { opacity: .72; filter: saturate(.6); }
+
+/* avviso con «Apri» */
+.patti-avviso { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.patti-avviso .m-chip { min-height: 32px; }
+
+/* ---------- Lista amici: si sceglie l'amico ---------- */
+.amico { padding: 0; }
+.amico__scegli { display: flex; flex: 1; align-items: center; gap: 12px; min-width: 0; min-height: 54px; padding: 6px 8px; box-sizing: border-box; cursor: pointer; text-align: left; color: inherit;
+  transition: background .15s ease; }
+.amico__scegli:hover { background: rgba(213,225,229,.06); }
+.amico__scegli:focus-visible { outline: 2px solid var(--petrol-300); outline-offset: -2px; }
+.amico[aria-current="true"] { background: rgba(18,58,63,.5); box-shadow: inset 2px 0 0 var(--petrol-300); }
+.amico[aria-current="true"] .amico__scegli b { color: var(--petrol-300); }
+.amico .scambi-amico__riga { gap: 6px; padding-right: 4px; }
+.amico__stato { font-weight: 600; }
+.scambi-amico__nome .amico__stato--azione { color: var(--ember-200); }
+.scambi-amico__nome .amico__stato--attesa { color: var(--petrol-300); }
+.amici__aggiungi { gap: 8px; margin-top: 6px; }
+
+/* ---------- Filo dei patti con l'amico scelto ---------- */
+.filo { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.filo__titolo { margin: 0; font-family: var(--font-display); font-size: 18px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #EEF4F5; overflow-wrap: anywhere; }
+.filo__voci { display: flex; align-items: stretch; gap: 8px; margin: 0; padding: 2px 2px 6px; overflow-x: auto; list-style: none; scrollbar-width: thin; scrollbar-color: rgba(213,225,229,.3) transparent; }
+.filo__voci > li { flex: none; display: flex; }
+.filo__voce { display: flex; flex-direction: column; justify-content: center; gap: 3px; min-width: 132px; min-height: 64px; padding: 8px 12px; box-sizing: border-box; cursor: pointer; text-align: left;
+  color: var(--silver-100); background: rgba(10,18,23,.78); box-shadow: inset 0 0 0 1px rgba(213,225,229,.14); transition: background .15s ease, box-shadow .15s ease; }
+.filo__voce:hover { background: rgba(19,34,42,.92); box-shadow: inset 0 0 0 1px rgba(213,225,229,.3); }
+.filo__voce:focus-visible { outline: 2px solid var(--petrol-300); outline-offset: 2px; }
+.filo__voce[aria-current="true"] { background: rgba(18,58,63,.6); box-shadow: inset 0 0 0 2px var(--petrol-300); }
+.filo__voce small { font-size: 11.5px; line-height: 1.3; color: var(--steel-300); white-space: nowrap; }
+.filo__marchio { font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--steel-300); white-space: nowrap; }
+.filo__voce[data-tono="azione"] { box-shadow: inset 0 0 0 1px rgba(224,135,74,.75); background: rgba(224,135,74,.08); }
+.filo__voce[data-tono="azione"] .filo__marchio { color: var(--ember-200); }
+.filo__voce[data-tono="attesa"] .filo__marchio { color: var(--petrol-300); }
+.filo__voce[data-tono="sigillato"] .filo__marchio { color: var(--silver-100); }
+.filo__voce[data-tono="azione"][aria-current="true"] { box-shadow: inset 0 0 0 2px var(--ember-200); }
+/* «Nuovo patto»: la voce per offrire, con il segno + disegnato */
+.filo__voce--nuovo { flex-direction: row; align-items: center; gap: 10px; min-width: 0; font-family: var(--font-display); }
+.filo__voce--nuovo b { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: #EEF4F5; white-space: nowrap; }
+.filo__piu { position: relative; flex: none; width: 14px; height: 14px; }
+.filo__piu::before, .filo__piu::after { content: ""; position: absolute; left: 50%; top: 50%; background: var(--petrol-300); transform: translate(-50%, -50%); }
+.filo__piu::before { width: 14px; height: 2px; }
+.filo__piu::after { width: 2px; height: 14px; }
+.filo__voce--altri { min-width: 0; align-items: center; text-align: center; }
+.filo__voce--altri b { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
+.filo__voce[disabled] { opacity: .55; cursor: wait; }
+/* tra aperti e conclusi: un trattino di separazione */
+.filo__stacco { flex: none; align-self: center; width: 1px; height: 36px; margin: 0 4px; background: rgba(213,225,229,.22); }
+.filo__vuoto { margin: 0; font-size: 13px; color: var(--steel-300); }
