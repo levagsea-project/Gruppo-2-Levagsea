@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import quorma.backend.reward.RewardService;
 import quorma.backend.user.UserRepository;
 
 /**
@@ -15,21 +16,28 @@ public class RankedService {
 
     private final UserRepository users;
     private final MatchmakingService matchmaking;
+    private final RewardService rewards;
     private final MatchProperties props;
 
-    public RankedService(UserRepository users, MatchmakingService matchmaking, MatchProperties props) {
+    public RankedService(UserRepository users, MatchmakingService matchmaking, RewardService rewards,
+                         MatchProperties props) {
         this.users = users;
         this.matchmaking = matchmaking;
+        this.rewards = rewards;
         this.props = props;
     }
 
-    /** Plays a ranked series and updates the two ratings in the same transaction. */
+    /**
+     * Plays a ranked series, updates the two ratings and pays the player who started it, all in the same transaction.
+     * The rewards come after the ratings, whose lock already holds both account rows in id order.
+     */
     @Transactional
     public SeriesResponse play(UUID attackerId, MatchmakingRequest req) {
         SeriesRunner.SeriesResult result = matchmaking.runAgainstFirstPlayable(SeriesKind.RANKED, attackerId, req,
                 () -> users.findRankedOpponents(attackerId, Instant.now().minus(props.matchmakingMaxOffline()),
                         MatchmakingService.CANDIDATES));
         rate(result);
+        rewards.payForSeries(attackerId, result.series());
         return matchmaking.view(attackerId, result);
     }
 

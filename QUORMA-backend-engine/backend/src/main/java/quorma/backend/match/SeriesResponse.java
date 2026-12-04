@@ -21,5 +21,7 @@ public record SeriesResponse(
         Instant finishedAt,
         @Schema(description = "True while I have not read the result: it is delivered at the next login") boolean unread,
         List<GameResponse> games,
-        @Schema(description = "Rating points I gained or lost (negative). Only in ranked series") Integer ratingChange) {
+        @Schema(description = "Rating points I gained or lost (negative). Only in ranked series") Integer ratingChange,
+        @Schema(description = "Credits I earned with this series (daily reward and first-win bonus); 0 when none. Only the player who started a ranked series earns any")
+        long creditsEarned) {
 }
