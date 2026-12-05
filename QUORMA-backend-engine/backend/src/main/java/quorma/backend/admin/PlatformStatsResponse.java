@@ -7,5 +7,5 @@ package quorma.backend.admin;
 public record PlatformStatsResponse(long players, long disabledPlayers, long newPlayers7d, long newPlayers30d,
                                     long activePlayers7d, long activePlayers30d, long seriesFinished,
                                     long seriesFinished7d, long gamesPlayed, long tradesAccepted, long tradesPending,
-                                    long packsOpened, long cardsOwned) {
+                                    long packsBought, long cardsOwned) {
 }

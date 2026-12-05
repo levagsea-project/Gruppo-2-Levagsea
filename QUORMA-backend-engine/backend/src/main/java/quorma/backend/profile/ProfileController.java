@@ -21,11 +21,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class ProfileController {
 
     private final ProfileService profiles;
-    private final ProfileProperties props;
+    private final AvatarCatalogue avatars;
 
-    public ProfileController(ProfileService profiles, ProfileProperties props) {
+    public ProfileController(ProfileService profiles, AvatarCatalogue avatars) {
         this.profiles = profiles;
-        this.props = props;
+        this.avatars = avatars;
     }
 
     @GetMapping("/me/profile")
@@ -40,7 +40,7 @@ public class ProfileController {
             description = "Replaces both fields and answers with the stored profile. `displayName`: 3 to 32 characters, letters, digits, `_`, `.`, `-` (the username rules); it is not unique. `avatar`: a code from `GET /avatars`.")
     @ApiResponse(responseCode = "200", description = "The stored profile.",
             content = @Content(schema = @Schema(implementation = ProfileResponse.class)))
-    @ApiResponse(responseCode = "400", description = "Body `code` = validation.failed, `fieldErrors` = field -> {code, params}: validation.required, validation.display_name.pattern, validation.avatar.unknown.")
+    @ApiResponse(responseCode = "400", description = "Body `code` = validation.failed, `fieldErrors` = field -> {code, params}: validation.required, validation.display_name.pattern, validation.name.not_allowed, validation.avatar.unknown.")
     public ProfileResponse update(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody UpdateProfileRequest request) {
         return profiles.update(UUID.fromString(jwt.getSubject()), request);
     }
@@ -59,6 +59,6 @@ public class ProfileController {
     @Operation(operationId = "listAvatars", summary = "The avatars a player can pick",
             description = "The codes of the predefined avatars, in display order. The images are the frontend's; the first code is the one new players get.")
     public List<String> avatars() {
-        return props.avatars();
+        return avatars.avatars();
     }
 }

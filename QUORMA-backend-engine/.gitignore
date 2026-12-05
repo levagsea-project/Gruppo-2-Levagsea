@@ -21,3 +21,5 @@ backend/logs/
 *.log
 # pdf in docs
 docs/**/*.pdf
+# Database dumps (password hashes and emails): never committed
+db-export/

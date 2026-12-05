@@ -69,21 +69,30 @@ telemetry:
     # Series handled in one run.
     batch-size: ${TELEMETRY_CATCH_UP_BATCH_SIZE:10}
 
+admin:
+  bootstrap:
+    # The first admin, created at startup when the database has no admin (the system account does not count). All three
+    # empty: no admin is created. Once an admin exists nothing happens, so they can be removed after the first start.
+    username: ${QUORMA_ADMIN_USERNAME:}
+    email: ${QUORMA_ADMIN_EMAIL:}
+    password: ${QUORMA_ADMIN_PASSWORD:}
+
 auth:
   # Credits a new player starts with: 200, the price of one standard pack
   registration-bonus: ${AUTH_REGISTRATION_BONUS:200}
 
-profile:
-  # Codes of the predefined avatars (the images live in the frontend). The first one is every new player's avatar.
-  avatars:
-    - avatar-01
-    - avatar-02
-    - avatar-03
-    - avatar-04
-    - avatar-05
-    - avatar-06
-    - avatar-07
-    - avatar-08
+rewards:
+  # Credits for starting ranked series. Only the player who starts a series is paid, never the defender.
+  enabled: ${REWARDS_ENABLED:true}
+  # The day the counters below reset in.
+  zone: ${REWARDS_ZONE:Europe/Rome}
+  # The reward of the 1st, 2nd, ... ranked series of the day, win, lose or draw; a longer list pays more series.
+  series: ${REWARDS_SERIES:15,10}
+  # Added once a day, to the first ranked series won (0 turns it off).
+  first-win-bonus: ${REWARDS_FIRST_WIN_BONUS:5}
+  # For this many days (24-hour periods) after sign-up every reward is multiplied (1 turns it off).
+  new-player-days: ${REWARDS_NEW_PLAYER_DAYS:7}
+  new-player-multiplier: ${REWARDS_NEW_PLAYER_MULTIPLIER:2}
 
 contact:
   # The public contact form is limited: messages one address may send an hour, and the whole site.

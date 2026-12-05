@@ -19,6 +19,6 @@ public record EconomyResponse(LocalDate from, LocalDate to, long creditsInCircul
     }
 
     /** One day, every day of the range present. */
-    public record Day(LocalDate day, long packsOpened, long creditsIssued, long creditsSpent) {
+    public record Day(LocalDate day, long packsBought, long creditsIssued, long creditsSpent) {
     }
 }

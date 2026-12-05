@@ -72,6 +72,22 @@ class HttpGameEngineTest {
     }
 
     @Test
+    void aLongMatchLogOverSpringsDefaultBufferIsRead() {
+        // a match of many turns writes a log far above the 256 KB WebClient reads by default
+        StringBuilder events = new StringBuilder();
+        for (int i = 0; i < 20_000; i++) {
+            events.append(i == 0 ? "" : ",").append("{\"type\":\"card_drawn\",\"n\":").append(i).append('}');
+        }
+        String log = "{\"engine_version\":\"1.0\",\"events\":[" + events + "]}";
+        assertTrue(log.length() > 512 * 1024);
+        reply(200, log, 0);
+
+        MatchLog result = engine(Duration.ofSeconds(5)).simulate(json("{\"seed\":1}"));
+
+        assertEquals(20_000, result.document().get("events").size());
+    }
+
+    @Test
     void engine400BecomesRejectedWithTheEngineDetail() {
         reply(400, "{\"status\":400,\"detail\":\"input.seed: required\"}", 0);
 

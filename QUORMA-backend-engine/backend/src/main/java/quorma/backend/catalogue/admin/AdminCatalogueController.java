@@ -2,11 +2,16 @@ package quorma.backend.catalogue.admin;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.ArraySchema;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -16,6 +21,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -23,6 +29,7 @@ import org.springframework.web.bind.annotation.RestController;
 import quorma.backend.catalogue.CatalogueDraft;
 import quorma.backend.catalogue.DraftItem;
 import quorma.backend.catalogue.DraftItemType;
+import quorma.backend.catalogue.PreferredLocales;
 import quorma.backend.catalogue.publish.CatalogueDrift;
 import quorma.backend.catalogue.publish.CatalogueDrift.DriftReport;
 import quorma.backend.catalogue.publish.CatalogueException;
@@ -62,10 +69,11 @@ public class AdminCatalogueController {
     private final CatalogueDrift drift;
     private final CatalogueAdminService admin;
     private final CatalogueProperties props;
+    private final AbilityDescriber describer;
 
     public AdminCatalogueController(DraftService drafts, CataloguePublisher publisher, ChangesetImporter importer,
                                     CatalogueExporter exporter, CatalogueDrift drift, CatalogueAdminService admin,
-                                    CatalogueProperties props) {
+                                    CatalogueProperties props, AbilityDescriber describer) {
         this.drafts = drafts;
         this.publisher = publisher;
         this.importer = importer;
@@ -73,6 +81,7 @@ public class AdminCatalogueController {
         this.drift = drift;
         this.admin = admin;
         this.props = props;
+        this.describer = describer;
     }
 
     public record DraftView(UUID id, String status, String source, String note, UUID createdBy, Instant createdAt,
@@ -149,9 +158,9 @@ public class AdminCatalogueController {
 
     @PutMapping("/drafts/{id}/texts/{kind}/{code}/{locale}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @Operation(summary = "Put a text in the draft", description = "`kind` is CARD or SET. Body `{name, flavour}` or `{name, description}`. "
+    @Operation(summary = "Put a text in the draft", description = "`kind` is CARD, SET or PACK_TYPE. Body `{name, flavour}` (card), `{name, description}` (set) or `{name}` (pack type). "
             + "A publish writes it only if that text is missing; to replace a text use PUT /texts/{kind}/{code}/{locale}. "
-            + "A new card and a new set need their Italian text.")
+            + "A new card and a new set need their Italian text; a pack type's name is optional.")
     public void putText(@PathVariable UUID id, @PathVariable String kind, @PathVariable String code,
                         @PathVariable String locale, @RequestBody JsonNode body) {
         ObjectNode text = body != null && body.isObject() ? ((ObjectNode) body).deepCopy() : MAPPER.createObjectNode();
@@ -164,7 +173,7 @@ public class AdminCatalogueController {
     @DeleteMapping("/drafts/{id}/items/{type}/{key}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Remove an item from the draft", description = "`type` is CARD, SET, TEXT or PACK_TYPE; the key is the card id, the set code or "
-            + "`kind:code:locale`. 404 `catalogue.item_invalid` if the draft has no such item.")
+            + "`kind:code:locale` (kind CARD, SET or PACK_TYPE). 404 `catalogue.item_invalid` if the draft has no such item.")
     public void removeItem(@PathVariable UUID id, @PathVariable DraftItemType type, @PathVariable String key) {
         if (!drafts.removeItem(id, type, key)) {
             throw new CatalogueException(HttpStatus.NOT_FOUND, ErrorCodes.CATALOGUE_ITEM_INVALID);
@@ -233,11 +242,28 @@ public class AdminCatalogueController {
         return drift.compare(parseBatch(body));
     }
 
+    @PostMapping("/abilities/describe")
+    @Operation(operationId = "describeAbilities", summary = "Describe abilities as players read them",
+            description = "The body is a list of cards in the engine format, as a draft item or the export writes them (`id`, `kind`, `abilities`; "
+            + "other fields are ignored), at most 2000. Each comes back with its `abilities` as `CardAbility`, the shape of `GET /collection`, in the "
+            + "first language of `Accept-Language` (Italian as the fallback): the text the game will show, without composing it in the client. "
+            + "An id that is not a live keyword or Evolution is left out; a written effect it cannot describe has `text` null. Changes and checks "
+            + "nothing else: the draft's preview does that.")
+    @ApiResponse(responseCode = "200", description = "One entry per card, in order",
+            content = @Content(array = @ArraySchema(schema = @Schema(implementation = AbilityDescriber.DescribedCard.class))))
+    @ApiResponse(responseCode = "400", description = "Not a list of cards, a `kind` that is not CREATURE, SPELL or EQUIPMENT, or `abilities` "
+            + "that is not a list of objects. Body `code`: catalogue.abilities_invalid", content = @Content)
+    public List<AbilityDescriber.DescribedCard> describeAbilities(
+            @RequestHeader(value = HttpHeaders.ACCEPT_LANGUAGE, required = false) String acceptLanguage,
+            @RequestBody JsonNode body) {
+        return describer.describe(body, PreferredLocales.parse(acceptLanguage));
+    }
+
     // ---- texts, sets, pack types: not part of a snapshot, edited directly ----
 
     @PutMapping("/texts/{kind}/{code}/{locale}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @Operation(summary = "Replace a text", description = "`kind` is CARD or SET. Body `{name, flavour}` or `{name, description}`. Takes effect "
+    @Operation(summary = "Replace a text", description = "`kind` is CARD, SET or PACK_TYPE. Body `{name, flavour}` (card), `{name, description}` (set) or `{name}` (pack type). Takes effect "
             + "at once and changes no snapshot. 409 `catalogue.text_name_taken` if another card has that name in that language.")
     public void putTextNow(@PathVariable String kind, @PathVariable String code, @PathVariable String locale,
                            @RequestBody JsonNode body) {
@@ -272,7 +298,7 @@ public class AdminCatalogueController {
     }
 
     @GetMapping("/pack-types")
-    @Operation(summary = "The pack types", description = "Each has exactly one set.")
+    @Operation(summary = "The pack types", description = "Each has exactly one set. `names` is the name of the type by language (set with PUT /texts/PACK_TYPE/{code}/{locale}).")
     public List<CatalogueAdminService.PackTypeView> packTypes() {
         return admin.listPackTypes();
     }

@@ -10,7 +10,7 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
-/** The value must be one of the codes of {@code profile.avatars}. A null is left to {@code @NotBlank}. */
+/** The value must be one of the codes of {@code data/profile/avatars.json} ({@link AvatarCatalogue}). A null is left to {@code @NotBlank}. */
 @Documented
 @Constraint(validatedBy = KnownAvatar.Validator.class)
 @Target({ElementType.FIELD, ElementType.RECORD_COMPONENT, ElementType.PARAMETER})
@@ -25,15 +25,15 @@ public @interface KnownAvatar {
 
     class Validator implements ConstraintValidator<KnownAvatar, String> {
 
-        private final ProfileProperties props;
+        private final AvatarCatalogue avatars;
 
-        public Validator(ProfileProperties props) {
-            this.props = props;
+        public Validator(AvatarCatalogue avatars) {
+            this.avatars = avatars;
         }
 
         @Override
         public boolean isValid(String value, ConstraintValidatorContext context) {
-            return value == null || props.isKnown(value);
+            return value == null || avatars.isKnown(value);
         }
     }
 }

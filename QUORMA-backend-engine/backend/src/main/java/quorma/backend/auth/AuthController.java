@@ -29,7 +29,7 @@ public class AuthController {
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Register a new player and return a JWT")
     @ApiResponse(responseCode = "201", description = "Account created")
-    @ApiResponse(responseCode = "400", description = "Invalid username, email or password. Body: `code` = validation.failed, `fieldErrors` = field -> {code, params}.", content = @Content)
+    @ApiResponse(responseCode = "400", description = "Invalid username, email or password. Body: `code` = validation.failed, `fieldErrors` = field -> {code, params}; a username with a bad word is validation.name.not_allowed.", content = @Content)
     @ApiResponse(responseCode = "409", description = "Username or email already in use. Body: `code` = auth.username_taken, auth.email_taken or auth.credentials_taken")
     public AuthResponse register(@Valid @RequestBody RegisterRequest request) {
         return auth.register(request);

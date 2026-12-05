@@ -1,6 +1,7 @@
 package quorma.backend.admin;
 
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
@@ -12,6 +13,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import quorma.backend.common.ErrorCodes;
+import quorma.backend.reward.RewardProperties;
 
 /** Numbers for the backoffice: the platform, its growth and the credit economy. Read only, over the tables the game writes. */
 @Service
@@ -25,10 +27,16 @@ public class AdminStatsService {
     private static final String START = "(cast(cast(:from as date) as timestamp) at time zone 'UTC')";
     private static final String END = "((cast(cast(:to as date) as timestamp) + interval '1 day') at time zone 'UTC')";
 
-    private final JdbcClient jdbc;
+    /** The same in the time zone {@code :zone}. */
+    private static final String ZONE_START = "(cast(cast(:from as date) as timestamp) at time zone :zone)";
+    private static final String ZONE_END = "((cast(cast(:to as date) as timestamp) + interval '1 day') at time zone :zone)";
 
-    public AdminStatsService(JdbcClient jdbc) {
+    private final JdbcClient jdbc;
+    private final RewardProperties rewards;
+
+    public AdminStatsService(JdbcClient jdbc, RewardProperties rewards) {
         this.jdbc = jdbc;
+        this.rewards = rewards;
     }
 
     public PlatformStatsResponse platform() {
@@ -44,7 +52,7 @@ public class AdminStatsService {
                         + " (select count(*) from matches) as games,"
                         + " (select count(*) from trades where status = 'ACCEPTED') as trades_accepted,"
                         + " (select count(*) from trades where status = 'PENDING') as trades_pending,"
-                        + " (select count(*) from pack_openings) as packs,"
+                        + " (select count(*) from pack_purchases) as packs,"
                         + " (select count(*) from card_instances) as cards")
                 .query((rs, n) -> new PlatformStatsResponse(rs.getLong("players"), rs.getLong("disabled"),
                         rs.getLong("new7"), rs.getLong("new30"), rs.getLong("active7"), rs.getLong("active30"),
@@ -92,7 +100,7 @@ public class AdminStatsService {
                         rs.getLong("spent"), rs.getLong("movements")))
                 .list();
         List<EconomyResponse.PackSales> packs = jdbc.sql("select pack_type, count(*) as packs,"
-                        + " coalesce(sum(price), 0) as spent from pack_openings where" + range
+                        + " coalesce(sum(price), 0) as spent from pack_purchases where" + range
                         + " group by pack_type order by packs desc, pack_type")
                 .param("from", start).param("to", end)
                 .query((rs, n) -> new EconomyResponse.PackSales(rs.getString("pack_type"), rs.getLong("packs"),
@@ -110,7 +118,7 @@ public class AdminStatsService {
                     return n;
                 }).list();
         Map<LocalDate, Long> packDays = perDay("select cast(created_at at time zone 'UTC' as date) as day,"
-                + " count(*) as n from pack_openings where" + range + " group by 1", start, end);
+                + " count(*) as n from pack_purchases where" + range + " group by 1", start, end);
         List<EconomyResponse.Day> days = new ArrayList<>();
         for (LocalDate d = start; !d.isAfter(end); d = d.plusDays(1)) {
             long[] money = ledgerDays.getOrDefault(d, new long[]{0, 0});
@@ -119,6 +127,81 @@ public class AdminStatsService {
         long issued = flows.stream().mapToLong(EconomyResponse.Flow::issued).sum();
         long spent = flows.stream().mapToLong(EconomyResponse.Flow::spent).sum();
         return new EconomyResponse(start, end, circulation, issued, spent, flows, packs, days);
+    }
+
+    /**
+     * The daily rewards in the beta: credits in and out per day, how many players reached their 1st and 2nd paying
+     * series and how long apart (the server never sees how long a player watches a series), and the share of each
+     * day's sign-ups that started a ranked series in their second week. Days in the rewards' zone.
+     */
+    public RewardStatsResponse rewards(LocalDate from, LocalDate to) {
+        String zone = rewards.zone();
+        LocalDate end = to == null ? LocalDate.now(ZoneId.of(zone)) : to;
+        LocalDate start = from == null ? end.minusDays(29) : from;
+        requireRange(start, end);
+        String range = " created_at >= " + ZONE_START + " and created_at < " + ZONE_END;
+
+        Map<LocalDate, Map<String, Long>> credits = new TreeMap<>();
+        jdbc.sql("select cast(created_at at time zone :zone as date) as day, type, sum(amount) as total"
+                        + " from credit_transactions where" + range + " and type in ('MATCH_REWARD', 'MATCH_WIN_BONUS',"
+                        + " 'REGISTRATION_BONUS', 'PACK_PURCHASE') group by 1, 2")
+                .param("from", start).param("to", end).param("zone", zone)
+                .query((rs, n) -> {
+                    credits.computeIfAbsent(rs.getObject("day", LocalDate.class), d -> new TreeMap<>())
+                            .put(rs.getString("type"), rs.getLong("total"));
+                    return n;
+                }).list();
+
+        Map<LocalDate, long[]> reach = new TreeMap<>();
+        Map<LocalDate, Long> medians = new TreeMap<>();
+        jdbc.sql("with paid as (select user_id, cast(created_at at time zone :zone as date) as day, created_at"
+                        + " from credit_transactions where type = 'MATCH_REWARD' and" + range + "),"
+                        + " numbered as (select day, row_number() over w as n,"
+                        + " extract(epoch from created_at - lag(created_at) over w) as gap"
+                        + " from paid window w as (partition by user_id, day order by created_at))"
+                        + " select day, count(*) filter (where n = 1) as reached_first, count(*) filter (where n = 2) as reached_second,"
+                        + " percentile_cont(0.5) within group (order by gap) filter (where n = 2) as median_gap"
+                        + " from numbered group by day")
+                .param("from", start).param("to", end).param("zone", zone)
+                .query((rs, n) -> {
+                    LocalDate day = rs.getObject("day", LocalDate.class);
+                    reach.put(day, new long[]{rs.getLong("reached_first"), rs.getLong("reached_second")});
+                    double median = rs.getDouble("median_gap");
+                    if (!rs.wasNull()) {
+                        medians.put(day, Math.round(median));
+                    }
+                    return n;
+                }).list();
+
+        List<RewardStatsResponse.Day> days = new ArrayList<>();
+        for (LocalDate d = start; !d.isAfter(end); d = d.plusDays(1)) {
+            Map<String, Long> c = credits.getOrDefault(d, Map.of());
+            long[] r = reach.getOrDefault(d, new long[]{0, 0});
+            days.add(new RewardStatsResponse.Day(d, c.getOrDefault("MATCH_REWARD", 0L),
+                    c.getOrDefault("MATCH_WIN_BONUS", 0L), c.getOrDefault("REGISTRATION_BONUS", 0L),
+                    -c.getOrDefault("PACK_PURCHASE", 0L), r[0], r[1], medians.get(d)));
+        }
+
+        Map<LocalDate, RewardStatsResponse.Cohort> found = new TreeMap<>();
+        jdbc.sql("select cast(u.created_at at time zone :zone as date) as day, count(*) as signups,"
+                        + " count(*) filter (where exists (select 1 from match_series s where s.player_a_id = u.id"
+                        + " and s.kind = 'RANKED' and s.created_at >= u.created_at + interval '7 days'"
+                        + " and s.created_at < u.created_at + interval '14 days')) as returned,"
+                        + " count(*) filter (where u.created_at + interval '14 days' <= now()) as closed"
+                        + " from users u where u.role = 'PLAYER' and u.created_at >= " + ZONE_START
+                        + " and u.created_at < " + ZONE_END + " group by 1")
+                .param("from", start).param("to", end).param("zone", zone)
+                .query((rs, n) -> {
+                    LocalDate day = rs.getObject("day", LocalDate.class);
+                    found.put(day, new RewardStatsResponse.Cohort(day, rs.getLong("signups"), rs.getLong("returned"),
+                            rs.getLong("closed")));
+                    return n;
+                }).list();
+        List<RewardStatsResponse.Cohort> cohorts = new ArrayList<>();
+        for (LocalDate d = start; !d.isAfter(end); d = d.plusDays(1)) {
+            cohorts.add(found.getOrDefault(d, new RewardStatsResponse.Cohort(d, 0, 0, 0)));
+        }
+        return new RewardStatsResponse(start, end, zone, days, cohorts);
     }
 
     private Map<LocalDate, Long> perDay(String sql, LocalDate from, LocalDate to) {

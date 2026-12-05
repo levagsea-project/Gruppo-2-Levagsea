@@ -614,6 +614,7 @@ for set_path in set_files:
     # Italian is the fallback language, so texts.it must be complete: a name and a flavour for every card of the file, and
     # a name and a description for its set. Any other language may be partial, but must not have unknown keys and must keep
     # the same {placeholders}. A name is unique in its language across all the files (a deck list must tell two cards apart).
+    # The name of a pack type of the file (pack_type.<code>.name) is optional in every language and need not be unique.
     placeholders = lambda t_: set(re.findall(r"\{(\w+)\}", t_))
     texts_doc = cards_doc.get("texts", {})
     if not isinstance(texts_doc, dict):
@@ -622,6 +623,7 @@ for set_path in set_files:
     own_ids = [c_.get("id") for c_ in cards_doc.get("cards", [])]
     allowed = {f"card.{i_}.{f_}" for i_ in own_ids for f_ in ("name", "flavour")}
     allowed |= {f"set.{set_path.stem}.{f_}" for f_ in ("name", "description")}
+    pack_name_keys = {f"pack_type.{pt_.get('code')}.name" for pt_ in cards_doc.get("pack_types", []) if isinstance(pt_, dict)}
     base_ct = texts_doc.get("it")
     if base_ct is None:
         err(file_label, "texts.it is missing: Italian is the fallback language and must exist")
@@ -634,8 +636,10 @@ for set_path in set_files:
             if not isinstance(v, str) or not v.strip():
                 err(where, f"'{k}' must be a non-empty string")
                 continue
+            if k in pack_name_keys:
+                continue
             if k not in allowed:
-                err(where, f"unknown key '{k}' (no such card in this file, or not its set)")
+                err(where, f"unknown key '{k}' (no such card or pack type in this file, or not its set)")
             if k.endswith(".name"):
                 prev = all_names.setdefault((loc, v.strip().casefold()), (file_label, k))
                 if prev[1] != k:
@@ -704,6 +708,24 @@ if labels_dir.is_dir():
             for n in names:
                 if f"game.{group}.{slug(n)}" not in base:
                     err(f"labels/{base_name}.json", f"no label 'game.{group}.{slug(n)}' for vocab value '{n}'")
+
+# Avatars (profile/avatars.json): a non-empty list of unique codes, each the id of a frontend portrait with a name
+# label avatar.<code> (the other locales are checked against Italian above). The backend refuses to start without it.
+avatars_path = root / "profile" / "avatars.json"
+if avatars_path.is_file():
+    avatar_codes = json.loads(avatars_path.read_text(encoding="utf-8")).get("avatars")
+    if not isinstance(avatar_codes, list) or not avatar_codes:
+        err("profile/avatars.json", "avatars must be a non-empty list of codes")
+    else:
+        if len(set(map(str, avatar_codes))) != len(avatar_codes):
+            err("profile/avatars.json", "avatars has a duplicate code")
+        for code in avatar_codes:
+            if not isinstance(code, str) or not re.fullmatch(r"[a-z0-9_-]{1,32}", code):
+                err("profile/avatars.json", f"'{code}' is not a valid code (a-z, 0-9, _ and -, up to 32)")
+            elif labels_dir.is_dir() and base_name and f"avatar.{code}" not in locales[base_name]:
+                err(f"labels/{base_name}.json", f"no label 'avatar.{code}' for avatar '{code}'")
+else:
+    err("profile/avatars.json", "missing: the backend reads the avatar codes from it")
 
 for w in warnings:
     print("WARN ", w)

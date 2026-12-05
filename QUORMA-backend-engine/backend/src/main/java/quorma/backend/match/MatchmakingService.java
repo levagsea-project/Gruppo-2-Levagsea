@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -50,11 +51,20 @@ public class MatchmakingService {
     /** Picks an opponent and plays the whole series. 404 {@code matchmaking.no_opponent} when nobody can be picked. */
     @Transactional
     public SeriesResponse play(UUID attackerId, MatchmakingRequest req) {
+        return view(attackerId, runAgainstFirstPlayable(SeriesKind.MATCHMAKING, attackerId, req,
+                () -> users.findRecentPlayers(attackerId, Instant.now().minus(props.matchmakingMaxOffline()), CANDIDATES)));
+    }
+
+    /**
+     * Plays a series against the first candidate who can play, inside the caller's transaction. Shared with ranked
+     * matchmaking, which differs in the order of the candidates and in what happens after the series.
+     */
+    public SeriesRunner.SeriesResult runAgainstFirstPlayable(SeriesKind kind, UUID attackerId, MatchmakingRequest req,
+                                                      Supplier<List<UUID>> candidates) {
         eligibility.requireCanPlay(attackerId);
         Map<Faction, LockedDeck> mine = snapshots.lockChoices(attackerId, req.decks());
 
-        Instant since = Instant.now().minus(props.matchmakingMaxOffline());
-        for (UUID candidate : users.findRecentPlayers(attackerId, since, CANDIDATES)) {
+        for (UUID candidate : candidates.get()) {
             if (!eligibility.status(candidate).canPlay()) {
                 continue;
             }
@@ -65,13 +75,17 @@ public class MatchmakingService {
                 LOG.info("Matchmaking skipped a player whose defense decks cannot be used: {}", e.code());
                 continue;
             }
-            SeriesRunner.SeriesResult result = runner.run(SeriesKind.MATCHMAKING, null, attackerId, candidate,
-                    Faction.valueOf(req.startingFaction()), mine, theirs, attackerId);
-            Map<UUID, JsonNode> logs = result.games().stream()
-                    .collect(Collectors.toMap(g -> g.match().getId(), SeriesRunner.PlayedMatch::log));
-            List<Match> games = result.games().stream().map(SeriesRunner.PlayedMatch::match).toList();
-            return views.view(attackerId, result.series(), games, logs);
+            return runner.run(kind, null, attackerId, candidate, Faction.valueOf(req.startingFaction()), mine, theirs,
+                    attackerId);
         }
         throw new ChallengeException(HttpStatus.NOT_FOUND, ErrorCodes.MATCHMAKING_NO_OPPONENT);
+    }
+
+    /** The series just played, with the logs, as the player who started it sees it. */
+    public SeriesResponse view(UUID attackerId, SeriesRunner.SeriesResult result) {
+        Map<UUID, JsonNode> logs = result.games().stream()
+                .collect(Collectors.toMap(g -> g.match().getId(), SeriesRunner.PlayedMatch::log));
+        List<Match> games = result.games().stream().map(SeriesRunner.PlayedMatch::match).toList();
+        return views.view(attackerId, result.series(), games, logs);
     }
 }

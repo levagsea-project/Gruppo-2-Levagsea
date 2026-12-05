@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/me")
-@Tag(name = "Account", description = "A player changes their own email or password. Both ask for the current password. Players only.")
+@Tag(name = "Account", description = "A player changes their own email or password; an admin only its own password. Both ask for the current password.")
 public class AccountController {
 
     private final AccountService account;
@@ -27,7 +27,7 @@ public class AccountController {
 
     @PutMapping("/password")
     @Operation(operationId = "changeMyPassword", summary = "Change my password",
-            description = "`currentPassword` and `newPassword` (8 to 72 characters, at most 72 bytes in UTF-8, as at registration). Every token issued before the change is refused from now on (401 on the next call), the one sent with this request too. The answer is a **new token** for this session, with the same body as login: the client must store it in place of the old one, or the player is logged out at the next call. Other devices must log in again.")
+            description = "Players and admins. `currentPassword` and `newPassword` (8 to 72 characters, at most 72 bytes in UTF-8, as at registration). Every token issued before the change is refused from now on (401 on the next call), the one sent with this request too. The answer is a **new token** for this session, with the same body as login: the client must store it in place of the old one, or the player is logged out at the next call. Other devices must log in again.")
     @ApiResponse(responseCode = "200", description = "A new token (same body as login). Replace the stored token with it.",
             content = @Content(schema = @Schema(implementation = AuthResponse.class)))
     @ApiResponse(responseCode = "400", description = "Body `code` = validation.failed, `fieldErrors` = field -> {code, params}: validation.required, validation.password.size, validation.max_utf8_bytes.")
@@ -38,7 +38,7 @@ public class AccountController {
 
     @PutMapping("/email")
     @Operation(operationId = "changeMyEmail", summary = "Change my email",
-            description = "`email` (the registration rules) and `currentPassword`. Answers `{email}` as stored. The new address is not verified: the backend sends no email. Writing the current address again is accepted.")
+            description = "Players only. `email` (the registration rules) and `currentPassword`. Answers `{email}` as stored. The new address is not verified: the backend sends no email. Writing the current address again is accepted.")
     @ApiResponse(responseCode = "200", description = "The email as stored.",
             content = @Content(schema = @Schema(implementation = EmailResponse.class)))
     @ApiResponse(responseCode = "400", description = "Body `code` = validation.failed, `fieldErrors` = field -> {code, params}: validation.required, validation.email.invalid, validation.email.max_length.")

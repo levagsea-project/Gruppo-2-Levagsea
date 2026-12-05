@@ -1,7 +1,8 @@
 package quorma.backend.match;
 
-/** How a series started: a player challenge or automatic matchmaking. */
+/** How a series started: a player challenge, matchmaking, or ranked matchmaking (the only one that moves ratings). */
 public enum SeriesKind {
     CHALLENGE,
-    MATCHMAKING
+    MATCHMAKING,
+    RANKED
 }

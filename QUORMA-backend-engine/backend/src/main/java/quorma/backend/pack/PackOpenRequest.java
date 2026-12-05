@@ -7,7 +7,8 @@ import quorma.backend.catalogue.Faction;
 import quorma.backend.common.ErrorCodes;
 
 /**
- * {@code POST /packs/open}. Pools are per faction, so a pack belongs to one faction.
+ * {@code POST /packs/buy} and {@code POST /packs/open}. Pools are per faction, so a pack belongs to one faction, chosen
+ * when it is bought.
 */
 public record PackOpenRequest(
         @Schema(description = "Code of the pack type, from GET /packs")

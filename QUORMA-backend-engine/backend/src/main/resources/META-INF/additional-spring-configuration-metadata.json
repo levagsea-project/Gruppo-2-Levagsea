@@ -47,6 +47,42 @@
       "type": "java.lang.Integer",
       "description": "Series handled in one run.",
       "defaultValue": 10
+    },
+    {
+      "name": "contact.max-per-email-per-hour",
+      "type": "java.lang.Integer",
+      "description": "Contact messages one email address may send in an hour (429 contact.rate_limited beyond).",
+      "defaultValue": 3
+    },
+    {
+      "name": "contact.max-per-hour",
+      "type": "java.lang.Integer",
+      "description": "Contact messages the whole site accepts in an hour.",
+      "defaultValue": 100
+    },
+    {
+      "name": "contact.retention.handled-days",
+      "type": "java.lang.Integer",
+      "description": "Days a handled contact message is kept after it was handled; 0 keeps it forever.",
+      "defaultValue": 90
+    },
+    {
+      "name": "contact.retention.new-days",
+      "type": "java.lang.Integer",
+      "description": "Days a contact message nobody handled is kept after it arrived; 0 keeps it forever.",
+      "defaultValue": 365
+    },
+    {
+      "name": "contact.retention.interval",
+      "type": "java.time.Duration",
+      "description": "How often the retention job deletes the expired contact messages.",
+      "defaultValue": "PT6H"
+    },
+    {
+      "name": "contact.retention.initial-delay",
+      "type": "java.time.Duration",
+      "description": "Delay before the first run of the retention job after startup.",
+      "defaultValue": "PT2M"
     }
   ]
 }

@@ -25,9 +25,12 @@ public class ChallengeDeck {
     @JdbcTypeCode(SqlTypes.JSON)
     private String deck;
 
-    public ChallengeDeck(ChallengeDeckId id, UUID poolSnapshotId, String deck) {
+    private String deckName;
+
+    public ChallengeDeck(ChallengeDeckId id, UUID poolSnapshotId, String deck, String deckName) {
         this.id = id;
         this.poolSnapshotId = poolSnapshotId;
         this.deck = deck;
+        this.deckName = deckName;
     }
 }

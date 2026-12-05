@@ -2,11 +2,13 @@
 PYTHON ?= $(shell command -v python3 2>/dev/null || command -v python 2>/dev/null || echo python)
 
 # The engine version is the version of the root pom (EngineVersion reads it at build time): an engine image is tagged with it.
-ENGINE_VERSION := $(shell $(PYTHON) -c "import re;print(re.search(r'quorma-parent</artifactId>\s*<version>([^<]+)</version>', open('pom.xml', encoding='utf-8').read()).group(1))")
+# The first <version> of pom.xml is the project's own (it has no <parent>).
+ENGINE_VERSION := $(shell grep -m1 '<version>' pom.xml | sed 's:.*<version>\(.*\)</version>.*:\1:')
 export ENGINE_VERSION
 
-.PHONY: validate engine-test test engine-version engine-image up
+.PHONY: validate engine-test test engine-version engine-image up db-dump db-restore
 
+# Validate the data in data/sets and data/metadata (no Docker needed)
 validate:
 	$(PYTHON) data/validate.py data
 
@@ -29,3 +31,12 @@ engine-image:
 # The whole stack with the engine image tagged with the engine version
 up:
 	docker compose up --build
+
+# The database, optional (tools/db/quorma_db.py; without make: python tools/db/quorma_db.py <command>, on Windows too).
+# Plain SQL dump into db-export/
+db-dump:
+	$(PYTHON) tools/db/quorma_db.py dump
+
+# Replace the database with a dump: make db-restore FILE=db-export/quorma-....sql
+db-restore:
+	$(PYTHON) tools/db/quorma_db.py restore $(FILE) --yes

@@ -1,0 +1,43 @@
+# QUORMA behind one domain (docker-compose.prod.yml). DOMAIN comes from .env: a real name, or <ip>.sslip.io;
+# "localhost" works for a local test (Caddy then signs the certificate itself).
+#   /api/*        -> backend:8080, prefix stripped (/api/decks -> /decks)
+#   /assistant/*  -> lorekeeper:8090, prefix stripped (/assistant/api/tools -> /api/tools)
+#   anything else -> the frontend's build in /srv (prerendered pages, the app's fallback for /app/*, static files)
+
+# No ACME email: Let's Encrypt does not need one (it only mails expiry warnings, and Caddy renews by itself).
+
+{$DOMAIN} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		X-Frame-Options "DENY"
+		-Server
+	}
+
+	# The assistants' reindex has no authentication: never from outside.
+	handle /assistant/reindex* {
+		respond 404
+	}
+
+	handle_path /api/* {
+		reverse_proxy backend:8080
+	}
+
+	handle_path /assistant/* {
+		reverse_proxy lorekeeper:8090
+	}
+
+	handle {
+		root * /srv
+		# hashed build files never change: cache them for a year; pages are revalidated
+		@hashed path /assets/*
+		header @hashed Cache-Control "public, max-age=31536000, immutable"
+		@pages path / /accedi /registrati /app /app/* /backoffice /backoffice/*
+		header @pages Cache-Control "no-cache"
+		try_files {path} {path}/index.html /__spa-fallback.html
+		file_server
+	}
+}

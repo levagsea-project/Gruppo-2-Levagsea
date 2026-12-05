@@ -86,6 +86,7 @@ class ChallengeFlowDockerTest {
     @Autowired ChallengeService challenges;
     @Autowired RoomService rooms;
     @Autowired MatchmakingService matchmaking;
+    @Autowired RankedService ranked;
     @Autowired MatchService matchService;
     @Autowired JdbcTemplate jdbc;
     @Autowired TransactionTemplate tx;
@@ -135,7 +136,7 @@ class ChallengeFlowDockerTest {
     private UUID newUser(String prefix) {
         String name = prefix + UUID.randomUUID().toString().substring(0, 8);
         return jdbc.queryForObject("insert into users (username, email, password_hash, role, display_name, avatar)"
-                + " values (?, ?, ?, 'PLAYER', ?, 'avatar-01') returning id", UUID.class, name, name + "@test.it", "x".repeat(60), name);
+                + " values (?, ?, ?, 'PLAYER', ?, 'atona') returning id", UUID.class, name, name + "@test.it", "x".repeat(60), name);
     }
 
     /** A player with one legal deck per faction, both of them defense decks. */
@@ -566,6 +567,10 @@ class ChallengeFlowDockerTest {
         assertEquals(RoomStatus.MATCHED, afterJoin.status());
         assertNotNull(afterJoin.seriesId(), "the creator finds the series that was played while waiting");
         assertEquals(1, matchService.list(creator, true, 0, 20).size());
+        SeriesResponse series = matchService.list(creator, true, 0, 20).get(0);
+        GameResponse game = series.games().get(0);
+        assertEquals("mazzo-" + ("A".equals(series.mySeat()) ? game.factionA() : game.factionB()), game.myDeckName(),
+                "a room keeps the names of the creator's decks");
     }
 
     @Test
@@ -601,6 +606,7 @@ class ChallengeFlowDockerTest {
         SeriesResponse series = matchmaking.play(attacker, new MatchmakingRequest("RESISTENZA_UMANA", choices(attackerDecks)));
 
         assertEquals(SeriesKind.MATCHMAKING, series.kind());
+        assertEquals(0, series.creditsEarned()); // only ranked series pay
         assertEquals(defender, series.playerB().id());
         assertEquals(2, series.games().size());
         assertEquals(0, count("select count(*) from match_series where kind = 'MATCHMAKING' and challenge_id is not null"));
@@ -625,6 +631,33 @@ class ChallengeFlowDockerTest {
 
         assertEquals(ErrorCodes.MATCHMAKING_NO_OPPONENT, e.code());
         assertEquals(0, count("select count(*) from match_series where player_a_id = ?", attacker));
+    }
+
+    // -- ranked -----------------------------------------------------------------------------------------------
+
+    @Test
+    void aRankedSeriesMovesBothRatingsAndTheDefenderGetsHalf() {
+        UUID attacker = newUser("attacker");
+        UUID defender = newUser("defender");
+        Map<Faction, UUID> attackerDecks = withDecks(attacker);
+        withDecks(defender);
+        jdbc.update("update users set last_login_at = null where id <> ?", defender);
+        jdbc.update("update users set last_login_at = now() where id = ?", defender);
+        engineAlways("A_WIN", "LIFE_ZERO", 9);
+
+        SeriesResponse series = ranked.play(attacker, new MatchmakingRequest("RESISTENZA_UMANA", choices(attackerDecks)));
+
+        assertEquals(SeriesKind.RANKED, series.kind());
+        assertEquals(19, series.ratingChange()); // 2-0 between equal ratings
+        assertEquals(1019, ranked.rating(attacker));
+        assertEquals(990, ranked.rating(defender));
+        assertEquals(-10, matchService.list(defender, true, 0, 20).get(0).ratingChange());
+        // a new account: the first series of the day and the first win, both doubled; the defender earns nothing
+        assertEquals(40, series.creditsEarned());
+        assertEquals(40, matchService.get(attacker, series.id()).creditsEarned());
+        assertEquals(0, matchService.list(defender, true, 0, 20).get(0).creditsEarned());
+        assertEquals(40, count("select credits from users where id = ?", attacker));
+        assertEquals(0, count("select credits from users where id = ?", defender));
     }
 
     // -- authorization over HTTP ------------------------------------------------------------------------------
@@ -659,6 +692,8 @@ class ChallengeFlowDockerTest {
             assertEquals(200, http("GET", path, token(luca), null).statusCode(), path + " as a player");
         }
         assertEquals(403, http("POST", "/matchmaking", token(admin), "{}").statusCode());
+        assertEquals(403, http("POST", "/ranked", token(admin), "{}").statusCode());
+        assertEquals(200, http("GET", "/ranked/me", token(luca), null).statusCode());
 
         String create = MAPPER.writeValueAsString(new CreateChallengeRequest(username(mattia), "RESISTENZA_UMANA", choices(lucaDecks)));
         HttpResponse<String> created = http("POST", "/challenges", token(luca), create);
@@ -685,6 +720,9 @@ class ChallengeFlowDockerTest {
         assertEquals(2, body.path("games").size());
         assertEquals("d".repeat(64), body.path("games").get(0).path("resultHash").asString());
         assertTrue(body.path("games").get(0).has("log"));
+        JsonNode firstGame = body.path("games").get(0);
+        assertEquals("mazzo-" + firstGame.path("factionB").asString(), firstGame.path("myDeckName").asString(),
+                "the name of my own deck, not the opponent's");
 
         assertEquals(409, http("POST", "/challenges/" + id + "/accept", token(mattia),
                 MAPPER.writeValueAsString(new DecksRequest(choices(mattiaDecks)))).statusCode(), "a second accept");
@@ -692,6 +730,8 @@ class ChallengeFlowDockerTest {
         HttpResponse<String> unread = http("GET", "/matches?unread=true", token(luca), null);
         assertEquals(1, MAPPER.readTree(unread.body()).size());
         assertFalse(MAPPER.readTree(unread.body()).get(0).path("games").get(0).has("log"), "the log is not stored");
+        JsonNode lucaGame = MAPPER.readTree(unread.body()).get(0).path("games").get(0);
+        assertEquals("mazzo-" + lucaGame.path("factionA").asString(), lucaGame.path("myDeckName").asString());
         assertEquals(404, http("GET", "/matches/" + body.path("id").asString(), token(stranger), null).statusCode());
 
         HttpResponse<String> invalid = http("POST", "/challenges", token(luca), "{\"opponentUsername\":\"\"}");

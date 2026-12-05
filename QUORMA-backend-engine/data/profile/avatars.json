@@ -1,0 +1,11 @@
+{
+  "_note": "The predefined avatars, in display order; the first is every new player's avatar. Each code is the id of a portrait the frontend draws (Quorma/public/avatars/<code>.webp) and has a name label avatar.<code> in labels/<locale>.json. Read by the backend at startup (GET /avatars, the check of PUT /me/profile) and by the frontend at build time.",
+  "avatars": [
+    "atona",
+    "sereno",
+    "ordito",
+    "brigida",
+    "elio",
+    "berenice"
+  ]
+}
