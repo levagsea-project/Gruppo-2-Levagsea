@@ -38,7 +38,9 @@ un admin con `POST /admin/admins`; ogni admin cambia la propria password con `PU
 la reimposta un altro admin (`PUT /admin/admins/{id}/password`): conviene avere sempre almeno due admin.
 
 - API su `http://localhost:8080`, Swagger UI su `http://localhost:8080/swagger-ui.html`, documento OpenAPI su
-  `/api-docs`.
+  `/api-docs`. La stessa documentazione è pubblicata su GitHub Pages a ogni push su `SWD`:
+  [Swagger UI](https://levagsea-project.github.io/Gruppo-2-Levagsea/) e
+  [Redoc](https://levagsea-project.github.io/Gruppo-2-Levagsea/redoc.html).
 - Il set base (`data/sets/`) viene caricato nel database vuoto al primo avvio del backend.
 - La pagina di chat degli assistenti è su `http://127.0.0.1:8090`. Per la ricerca semantica si aggiunge Ollama:
   `docker compose --profile embeddings up --build` (scarica bge-m3, circa 1,2 GB, una volta sola).
