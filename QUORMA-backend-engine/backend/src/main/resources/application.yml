@@ -35,6 +35,13 @@ springdoc:
     path: /api-docs
   swagger-ui:
     path: /swagger-ui.html
+    # Local use only (production turns Swagger off): keep the token of "Authorize" across reloads, sections and
+    # endpoints in alphabetical order, every endpoint ready to send, and how long each call took.
+    persist-authorization: true
+    tags-sorter: alpha
+    operations-sorter: alpha
+    try-it-out-enabled: true
+    display-request-duration: true
     
 catalogue:
   bootstrap:

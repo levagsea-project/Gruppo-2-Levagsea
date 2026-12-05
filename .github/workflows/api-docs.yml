@@ -98,12 +98,15 @@ jobs:
             <div id="swagger-ui"></div>
             <script src="swagger-ui-bundle.js"></script>
             <script>
-              // BaseLayout: no top bar (the box that loads another OpenAPI file) and no "Try it out" (no submit methods)
+              // BaseLayout: no top bar (the box that loads another OpenAPI file); sections and endpoints in alphabetical
+              // order, as in the local Swagger; no "Try it out" (no submit methods)
               window.ui = SwaggerUIBundle({
                 url: "openapi.json",
                 dom_id: "#swagger-ui",
                 presets: [SwaggerUIBundle.presets.apis],
                 layout: "BaseLayout",
+                tagsSorter: "alpha",
+                operationsSorter: "alpha",
                 supportedSubmitMethods: []
               });
             </script>
