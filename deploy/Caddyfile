@@ -32,6 +32,9 @@
 
 	handle {
 		root * /srv
+		# The frontend's pages only: the assistants' page under /assistant sends its own policy, and a second one
+		# would add to it (a request must pass both). Written at the image's build by csp.mjs.
+		import csp.caddy
 		# hashed build files never change: cache them for a year; pages are revalidated
 		@hashed path /assets/*
 		header @hashed Cache-Control "public, max-age=31536000, immutable"

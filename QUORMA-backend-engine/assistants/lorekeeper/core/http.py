@@ -123,7 +123,8 @@ def add_json_api(mcp: FastMCP, prefix: str, runners: Runners, listing: Callable[
 # ---------------------------------------------------------------------------------------------- the web page
 # The browser calls the player's provider directly (their key never reaches us), so connect-src lists the provider
 # hosts of the page's presets, the local Ollama and LM Studio, and CSP_CONNECT_EXTRA (space-separated: a custom
-# provider, or later the QUORMA backend for the login). Keep in sync with web/src/providers.ts.
+# provider, or later the QUORMA backend for the login). Keep in sync with web/src/providers.ts. deploy/csp.mjs (the
+# repository root) reads this tuple as text for the site's CSP behind Caddy: keep it one tuple of double-quoted strings.
 PROVIDER_HOSTS = (
     "https://generativelanguage.googleapis.com", "https://api.anthropic.com", "https://api.openai.com",
     "https://openrouter.ai", "https://api.deepseek.com", "https://api.groq.com", "https://api.mistral.ai",
