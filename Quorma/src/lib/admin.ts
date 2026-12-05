@@ -3,7 +3,7 @@
 // Due modi di cambiare il catalogo, come nel backend:
 //   subito     testi, stato e date dei set, carte dentro un set, tipi di pacchetto che esistono già
 //   con bozza  carte nuove o modificate, set nuovi, tipi di pacchetto nuovi: si controllano e si pubblicano insieme
-import { abilityTexts } from './abilities'
+import { cardAbilityTexts, type AbilityText, type CardAbility } from './cardAbilities'
 import { ApiError, GENERIC } from './api'
 import { adminRequest } from './adminAuth'
 import { toFaction } from './cards'
@@ -14,7 +14,7 @@ import type { CardKind, GameCard, SuitId } from '../types/deck'
 export type BackendFaction = 'RESISTENZA_UMANA' | 'POTENZE_ARTIFICIALI'
 export type SetStatus = 'BOZZA' | 'IN_VENDITA' | 'CHIUSA'
 export type ItemType = 'CARD' | 'SET' | 'TEXT' | 'PACK_TYPE'
-export type TextKind = 'CARD' | 'SET'
+export type TextKind = 'CARD' | 'SET' | 'PACK_TYPE'
 export type ImportMode = 'add-only' | 'upsert'
 export const TIERS = ['TIER_1', 'TIER_2', 'TIER_3', 'TIER_4'] as const
 export type TierCode = (typeof TIERS)[number]
@@ -38,7 +38,7 @@ export type SetBody = { status: SetStatus; release_date: string | null; close_da
 export type PackBody = { set: string; price: number; slots: Record<TierCode, number>; support_slots: number; featured: boolean; on_sale?: boolean }
 export type CatalogueExport = { cards: EngineCard[]; texts: Record<string, Record<string, string>> }
 export type SetView = { code: string; status: SetStatus; releaseDate: string | null; closeDate: string | null; cards: number; names: Record<string, string> }
-export type PackView = { code: string; set: string; price: number; slots: Record<TierCode, number>; supportSlots: number; featured: boolean; onSale: boolean }
+export type PackView = { code: string; set: string; price: number; slots: Record<TierCode, number>; supportSlots: number; featured: boolean; onSale: boolean; names?: Record<string, string> }
 export type Draft = { id: string; status: string; source: string; note: string | null; createdAt: string }
 export type DraftItem = { type: ItemType; key: string; payload: Record<string, unknown> }
 export type DraftDetail = { draft: Draft; items: DraftItem[] }
@@ -145,7 +145,7 @@ export async function loadCatalogue(): Promise<Catalogue> {
   return { exported, sets, packs, draft }
 }
 
-export type TextEntry = { name: string; extra: string } // extra: testo di colore della carta o descrizione del set
+export type TextEntry = { name: string; extra: string } // extra: testo di colore della carta o descrizione del set (vuoto per i pacchetti)
 export type CardRow = {
   code: string
   card: EngineCard // quella in bozza, se c'è, altrimenti quella pubblicata
@@ -170,16 +170,17 @@ export const draftItem = (cat: Catalogue, type: ItemType, key: string) => draftI
 
 const str = (v: unknown) => (typeof v === 'string' ? v : '')
 
-/** I testi di una carta o di un set in ogni lingua. Quelli pubblicati vincono: la bozza scrive solo ciò che manca. */
+/** I testi di una carta, di un set o di un tipo di pacchetto in ogni lingua (pack_type.<code>.name nell'export).
+ *  Quelli pubblicati vincono: la bozza scrive solo ciò che manca. */
 export function textsOf(cat: Catalogue, kind: TextKind, code: string): Record<string, TextEntry> {
-  const extra = kind === 'CARD' ? 'flavour' : 'description'
+  const extra = kind === 'CARD' ? 'flavour' : kind === 'SET' ? 'description' : ''
   const out: Record<string, TextEntry> = {}
   for (const { payload: p } of draftItems(cat, 'TEXT')) {
-    if (p.kind === kind && p.code === code) out[str(p.locale)] = { name: str(p.name), extra: str(p[extra]) }
+    if (p.kind === kind && p.code === code) out[str(p.locale)] = { name: str(p.name), extra: extra ? str(p[extra]) : '' }
   }
   for (const [locale, table] of Object.entries(cat.exported.texts)) {
     const prefix = `${kind.toLowerCase()}.${code}.`
-    if (table[`${prefix}name`]) out[locale] = { name: table[`${prefix}name`], extra: table[prefix + extra] ?? '' }
+    if (table[`${prefix}name`]) out[locale] = { name: table[`${prefix}name`], extra: extra ? (table[prefix + extra] ?? '') : '' }
   }
   return out
 }
@@ -221,12 +222,18 @@ export function setRows(cat: Catalogue): SetRow[] {
   return [...live, ...drafted]
 }
 
-export type PackRow = { code: string; live: boolean; body: PackBody }
+export type PackRow = { code: string; live: boolean; body: PackBody; texts: Record<string, TextEntry> } // texts: il nome per lingua, facoltativo
 
 export function packRows(cat: Catalogue): PackRow[] {
   const known = new Set(cat.packs.map((p) => p.code))
   return [
-    ...cat.packs.map((p) => ({ code: p.code, live: true, body: { set: p.set, price: p.price, slots: p.slots, support_slots: p.supportSlots, featured: p.featured, on_sale: p.onSale ?? true } })),
+    ...cat.packs.map((p) => ({
+      code: p.code,
+      live: true,
+      body: { set: p.set, price: p.price, slots: p.slots, support_slots: p.supportSlots, featured: p.featured, on_sale: p.onSale ?? true },
+      // names di GET /pack-types (lingua → nome), più quelli ancora in bozza
+      texts: { ...textsOf(cat, 'PACK_TYPE', p.code), ...Object.fromEntries(Object.entries(p.names ?? {}).map(([l, name]) => [l, { name, extra: '' }])) },
+    })),
     ...draftItems(cat, 'PACK_TYPE')
       .filter((i) => !known.has(i.key))
       .map(({ key, payload }) => {
@@ -234,6 +241,7 @@ export function packRows(cat: Catalogue): PackRow[] {
         return {
           code: key,
           live: false,
+          texts: textsOf(cat, 'PACK_TYPE', key),
           body: {
             set: p.set ?? '',
             price: p.price ?? 0,
@@ -247,11 +255,21 @@ export function packRows(cat: Catalogue): PackRow[] {
   ]
 }
 
+/** Il testo delle abilità come lo vede il giocatore, per carte nel formato del motore (anche in bozza): fino a 2000 alla
+ *  volta, nello stesso ordine, nella lingua del sito. Non salva e non controlla niente. */
+export async function describeAbilities(cards: { id: string; kind: string; abilities: unknown[] }[]): Promise<{ id: string; abilities: AbilityText[]; untexted: number }[]> {
+  const r = await call<{ id: string; abilities: CardAbility[] }[]>('POST', '/abilities/describe', cards.map(({ id, kind, abilities }) => ({ id, kind, abilities })))
+  return r.map((c) => {
+    const abilities = cardAbilityTexts(c.abilities)
+    return { id: c.id, abilities, untexted: (c.abilities?.length ?? 0) - abilities.length }
+  })
+}
+
 /** Il nome nella lingua del sito, poi in italiano (che ogni testo ha), altrimenti il codice. */
 export const nameOf = (texts: Record<string, TextEntry>, code: string) => (texts[getLang()] ?? texts.it)?.name || code
 
-/** Per disegnare la carta come la vede il giocatore. */
-export function toGameCard(row: CardRow, card: EngineCard): GameCard {
+/** Per disegnare la carta come la vede il giocatore; abilities = il testo dato da describeAbilities. */
+export function toGameCard(row: CardRow, card: EngineCard, abilities: AbilityText[] = []): GameCard {
   const own = row.texts[getLang()]
   const text = own ?? row.texts.it
   return {
@@ -269,7 +287,7 @@ export function toGameCard(row: CardRow, card: EngineCard): GameCard {
     flavour: text?.extra || null,
     textLocale: own ? getLang() : 'it',
     sets: [],
-    abilities: abilityTexts(card.abilities, card.kind),
+    abilities,
   }
 }
 
@@ -295,3 +313,25 @@ export function downloadJson(name: string, value: unknown) {
   a.click()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
+
+// ---------- Amministratori ----------
+export type AdminUser = { id: string; username: string; email: string; createdAt: string; lastLoginAt: string | null; disabledAt: string | null }
+
+// "sistema" è l'account interno del backend che firma le pubblicazioni del catalogo: è ADMIN ma non accede e non si gestisce.
+const SYSTEM_USER = 'sistema'
+
+/** Gli account amministratore veri (le pagine dell'elenco utenti sono da 100; gli admin sono pochi). */
+export async function listAdmins(): Promise<AdminUser[]> {
+  const all: AdminUser[] = []
+  for (let page = 0; ; page++) {
+    const r = await adminRequest<{ items: AdminUser[]; total: number }>('GET', `/admin/users?role=ADMIN&size=100&page=${page}`)
+    all.push(...r.items.filter((u) => u.username !== SYSTEM_USER))
+    if (!r.items.length || (page + 1) * 100 >= r.total) return all.sort((a, b) => a.username.localeCompare(b.username))
+  }
+}
+
+export const createAdmin = (body: { username: string; email: string; password: string; reason: string }) => adminRequest<AdminUser>('POST', '/admin/admins', body)
+
+/** Nuova password per un altro amministratore (la propria si cambia con changeAdminPassword). */
+export const resetAdminPassword = (id: string, password: string, reason: string) =>
+  adminRequest<AdminUser>('PUT', `/admin/admins/${encodeURIComponent(id)}/password`, { password, reason })

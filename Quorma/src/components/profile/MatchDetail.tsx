@@ -4,7 +4,7 @@ import { factions } from '../../data/factions'
 import { resultLabel } from '../../data/profile'
 import type { Game, Series } from '../../data/profile'
 import { ApiError, GENERIC } from '../../lib/api'
-import { formatWhen } from '../../lib/matches'
+import { formatWhen, modeLabel } from '../../lib/matches'
 import { getSeries, type SeriesResponse } from '../../lib/series'
 import BattleScreen from '../battle/BattleScreen'
 import ResultLabel from './ResultLabel'
@@ -71,7 +71,7 @@ export default function MatchDetail({ series, onLoadDetail }: Props) {
   return (
     <section className="q-tela pf-detail" aria-label={tx('Dettaglio serie')}>
       <div className="q-tela__in">
-        <span className="pf-label">{tx('Serie · {0}', series.mode)}</span>
+        <span className="pf-label">{tx('Serie · {0}', modeLabel(series))}</span>
         <div className="pf-detail-head">
           <span className="pf-detail-esito">
             <ResultLabel result={series.result} className="pf-detail-result" />

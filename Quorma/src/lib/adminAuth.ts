@@ -61,3 +61,15 @@ export async function adminRequest<T>(method: string, path: string, body?: unkno
     throw err
   }
 }
+
+/** Cambia la propria password (PUT /me/password). Il backend invalida i token di prima e ne manda uno nuovo, che si
+ *  salva al posto del vecchio: la sessione continua. */
+export async function changeAdminPassword(currentPassword: string, newPassword: string) {
+  const r = await adminRequest<AuthResponse>('PUT', '/me/password', { currentPassword, newPassword })
+  memory = { token: r.token, username: r.username, expiresAt: Date.now() + r.expiresInSeconds * 1000 }
+  try {
+    sessionStorage.setItem(KEY, JSON.stringify(memory))
+  } catch {
+    // resta in memoria
+  }
+}

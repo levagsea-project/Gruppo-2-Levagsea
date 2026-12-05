@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import balanceData from '../../../../QUORMA-backend-engine/data/balance.json'
 import evolutionData from '../../../../QUORMA-backend-engine/data/evolutions.json'
@@ -6,12 +6,13 @@ import keywordData from '../../../../QUORMA-backend-engine/data/keyword.json'
 import { KINDS, KIND_NAMES, factionName, subfactionName } from '../../data/backoffice'
 import { useAction, useReportDirty, useUnsaved, type PageProps } from '../../hooks/useBackoffice'
 import {
-  FACTIONS, SUBFACTIONS, addToSet, draftCard, draftText, ensureDraft, factionOf, nameOf, removeDraftItem, removeFromSet, setRows, toGameCard,
+  FACTIONS, SUBFACTIONS, addToSet, describeAbilities, draftCard, draftText, ensureDraft, factionOf, nameOf, removeDraftItem, removeFromSet, setRows, toGameCard,
   cardRows, type BackendFaction, type CardRow, type EngineCard,
 } from '../../lib/admin'
-import { abilityTexts } from '../../lib/abilities'
 import { SUITS, SUIT_NAMES, rankLabel } from '../../lib/cards'
-import { tx } from '../../lib/i18n'
+import { ApiError, GENERIC } from '../../lib/api'
+import type { AbilityText } from '../../lib/cardAbilities'
+import { tx, useLang } from '../../lib/i18n'
 import type { SuitId } from '../../types/deck'
 import CardFace from '../cards/CardFace'
 import TextForms from './TextForms'
@@ -162,7 +163,7 @@ function Definition({ cat, reload, notify, row, report, forget }: Props & { repo
     faction: creature ? (SUBFACTIONS.POTENZE_ARTIFICIALI.includes(f.subfaction) ? 'POTENZE_ARTIFICIALI' : 'RESISTENZA_UMANA') : f.faction,
     card: toCard(f, abilities ?? []),
   }
-  const described = abilities ? abilityTexts(abilities, f.kind) : []
+  const described = useDescribed(code || '–', f.kind, abilities)
 
   return (
     <Panel title={tx('Definizione')} when="draft">
@@ -174,7 +175,7 @@ function Definition({ cat, reload, notify, row, report, forget }: Props & { repo
         }}
       >
         <div className="bo-carta__anteprima">
-          <CardFace card={toGameCard(preview, preview.card)} sizes="220px" />
+          <CardFace card={toGameCard(preview, preview.card, described?.abilities)} sizes="220px" />
         </div>
         <div className="bo-modulo">
           {locked && row ? (
@@ -246,10 +247,18 @@ function Definition({ cat, reload, notify, row, report, forget }: Props & { repo
           {abilities && abilities.length > 0 && (
             <div className="bo-abilita">
               <h3>{tx('Come le legge il giocatore')}</h3>
-              {described.map((a, i) => (
-                <p key={i} lang="it"><b>{a.name}</b> {a.text}</p>
-              ))}
-              {described.length < abilities.length && <p className="bo-campo__hint">{tx('Abilità senza un testo per il giocatore: {0}', abilities.length - described.length)}</p>}
+              {!described ? (
+                <p className="bo-campo__hint" role="status">{tx('Lettura del testo…')}</p>
+              ) : described.error ? (
+                <p className="bo-campo__errore" role="alert">{described.error}</p>
+              ) : (
+                <>
+                  {described.abilities.map((a, i) => (
+                    <p key={i}><b>{a.name}</b> {a.text}</p>
+                  ))}
+                  {described.untexted > 0 && <p className="bo-campo__hint">{tx('Abilità senza un testo per il giocatore: {0}', described.untexted)}</p>}
+                </>
+              )}
             </div>
           )}
 
@@ -359,4 +368,30 @@ function Membership({ cat, reload, notify, row }: PageProps & { row: CardRow }) 
       )}
     </Panel>
   )
+}
+
+type Described = { abilities: AbilityText[]; untexted: number; error?: string }
+
+/** Il testo delle abilità come lo vede il giocatore (POST /admin/catalogue/abilities/describe), per la carta che si sta
+ *  scrivendo: una chiamata poco dopo l'ultima modifica, nella lingua del sito. null = in lettura. */
+function useDescribed(id: string, kind: EngineCard['kind'], abilities: unknown[] | null): Described | null {
+  const [result, setResult] = useState<{ key: string; value: Described } | null>(null)
+  const lang = useLang()
+  const key = abilities ? `${lang}|${kind}|${JSON.stringify(abilities)}` : ''
+  useEffect(() => {
+    if (!abilities || !abilities.length) return
+    let current = true
+    const timer = window.setTimeout(() => {
+      describeAbilities([{ id, kind, abilities }])
+        .then(([c]) => current && setResult({ key, value: { abilities: c?.abilities ?? [], untexted: c?.untexted ?? 0 } }))
+        .catch((err) => current && setResult({ key, value: { abilities: [], untexted: 0, error: err instanceof ApiError ? err.message : GENERIC } }))
+    }, 400)
+    return () => {
+      current = false
+      window.clearTimeout(timer)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key])
+  if (!abilities || !abilities.length) return { abilities: [], untexted: 0 }
+  return result?.key === key ? result.value : null
 }

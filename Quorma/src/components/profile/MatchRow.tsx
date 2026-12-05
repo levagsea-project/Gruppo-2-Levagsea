@@ -1,5 +1,5 @@
 import type { Series } from '../../data/profile'
-import { formatWhen } from '../../lib/matches'
+import { formatWhen, modeLabel } from '../../lib/matches'
 import ResultLabel from './ResultLabel'
 import { tx } from '../../lib/i18n'
 
@@ -15,7 +15,7 @@ export default function MatchRow({ series, selected, onSelect }: Props) {
           {tx('Contro {0}', series.opponent)}
           {series.unread && <em className="pf-nuova">{tx('Nuova')}</em>}
         </b>
-        <small>{series.mode} · {series.won}–{series.lost}</small>
+        <small>{modeLabel(series)} · {series.won}–{series.lost}</small>
       </span>
       <time className="pf-match-when">{formatWhen(series.finishedAt)}</time>
     </button>

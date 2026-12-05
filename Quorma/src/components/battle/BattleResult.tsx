@@ -1,7 +1,8 @@
 import { factions } from '../../data/factions'
 import { resultLabel } from '../../data/profile'
 import { fmt, type BattleGame, type SideStats } from '../../lib/battle'
-import { seriesScore, type SeriesResponse } from '../../lib/series'
+import { formatCredits } from '../../lib/balance'
+import { seriesScore, signed, type SeriesResponse } from '../../lib/series'
 import CreatureCard from '../cards/CreatureCard'
 import { tx, txAll } from '../../lib/i18n'
 
@@ -21,12 +22,15 @@ const ROWS: [keyof SideStats, string][] = txAll([
 
 const sum = (games: BattleGame[], who: 'me' | 'them', key: keyof SideStats) => games.reduce((n, g) => n + g.stats[who][key], 0)
 
-// Il risultato della serie: verdetto, partita per partita, confronto dei totali e la carta che ha inflitto più danni.
+// Il risultato della serie: verdetto (con punti e crediti se è una Classificata), partita per partita, confronto dei totali e la carta che ha inflitto più danni.
 export default function BattleResult({ series, games, onClose, onOpenMatches }: Props) {
   const score = seriesScore(series)
   const mvp = games.flatMap((g) => (g.stats.mvp ? [g.stats.mvp] : [])).reduce<BattleGame['stats']['mvp']>((best, m) => (!best || m.damage > best.damage ? m : best), null)
   const turns = games.reduce((n, g) => n + g.stats.turns, 0)
   const missing = games.length < series.games.length
+  const ranked = series.kind === 'RANKED'
+  const points = series.ratingChange ?? null
+  const credits = series.creditsEarned ?? 0
 
   return (
     <div className="bt-esito">
@@ -34,6 +38,14 @@ export default function BattleResult({ series, games, onClose, onOpenMatches }: 
         <span className="bt-rombo" aria-hidden="true" />
         <h2>{resultLabel[score.result]}</h2>
         <p><b>{score.won}–{score.lost}</b>{' '}{tx('contro {0}', score.opponent)}{turns > 0 && tx(' · {0} turni', turns)}</p>
+        {ranked && (points != null || credits > 0) && (
+          <ul className="bt-premi" aria-label={tx('Classificata')}>
+            {points != null && (
+              <li className={points < 0 ? 'bt-premi--giu' : undefined}><b>{signed(points)}</b> {tx('punti')}</li>
+            )}
+            {credits > 0 && <li><b>+{formatCredits(credits)}</b> {tx('crediti')}</li>}
+          </ul>
+        )}
       </header>
 
       {missing && <p className="bt-nota" role="status">{tx('Il dettaglio di alcune partite non è disponibile adesso. Lo trovi nel profilo.')}</p>}

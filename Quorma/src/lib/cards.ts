@@ -78,6 +78,7 @@ export function toOwnedCard(c: CardResponse, faction?: FactionId): OwnedCard {
     sets: c.sets ?? [],
     abilities,
     untextedAbilities: Array.isArray(c.abilities) ? Math.max(0, c.abilities.length - abilities.length) : 0,
+    ...(c.originType === 'STARTER' && { starter: true }),
   }
 }
 

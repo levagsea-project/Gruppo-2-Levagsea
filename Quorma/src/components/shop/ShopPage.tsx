@@ -3,8 +3,7 @@ import { factions } from '../../data/factions'
 import { ApiError, GENERIC, translate } from '../../lib/api'
 import { isDemoSession } from '../../lib/auth'
 import { formatCredits, refreshBalance, setBalance, useBalance } from '../../lib/balance'
-import { getCollection } from '../../lib/cards'
-import { buyPack, isUncertain, listPacks, newPurchaseKey, packName, type OpenedPack, type PackType } from '../../lib/shop'
+import { buyPack, isUncertain, listPacks, newPurchaseKey, packName, type PackType, type UnopenedPack } from '../../lib/shop'
 import type { FactionId } from '../../types/deck'
 import CurrencyBar from '../layout/CurrencyBar'
 import PageTitle from '../layout/PageTitle'
@@ -27,7 +26,7 @@ const PriceIcon = () => (
 type Props = { onOpenPacks: (ids: string[]) => void }
 
 // Negozio (design: Pagina-Negozio). Il backend ha una sola valuta di acquisto e nessuna offerta:
-// si sceglie busta, fazione e quantità. L'acquisto apre le buste, che restano da rivelare in Collezione.
+// si sceglie busta, fazione e quantità. Le buste comprate restano chiuse sul server finché non si aprono (Pacchetti).
 export default function ShopPage({ onOpenPacks }: Props) {
   const demo = isDemoSession()
   const [packs, setPacks] = useState<PackType[] | null>(null)
@@ -37,7 +36,7 @@ export default function ShopPage({ onOpenPacks }: Props) {
   const [qty, setQty] = useState(1)
   const [buying, setBuying] = useState(false)
   const [error, setError] = useState('')
-  const [bought, setBought] = useState<OpenedPack[]>([])
+  const [bought, setBought] = useState<UnopenedPack[]>([])
   const credits = useBalance() // null = lettura non riuscita: in quel caso a dire se basta è il backend, all'acquisto
   const [uncertain, setUncertain] = useState(false) // l'ultimo acquisto può essere ripreso senza pagare due volte
   const [retryWhat, setRetryWhat] = useState<string | null>(null) // quale acquisto si può riprendere
@@ -76,18 +75,16 @@ export default function ShopPage({ onOpenPacks }: Props) {
     setUncertain(false)
     setError('')
     setBought([])
-    // Serve solo per dire "nuova" o "doppione": se non arriva, l'acquisto va avanti lo stesso.
-    const owned = await getCollection().then((c) => new Set(c.cards.map((x) => x.cardId))).catch(() => null)
     const what = `${pack.code}:${faction}:${qty}`
     // Dopo un esito incerto si riprende da dove ci si era fermati, con la stessa chiave: niente buste in più.
     const resumed = retry.current?.what === what ? retry.current : null
     const count = resumed?.left ?? qty
-    const done: OpenedPack[] = []
+    const done: UnopenedPack[] = []
     try {
       for (let i = 0; i < count; i++) {
         const key = i === 0 && resumed ? resumed.key : newPurchaseKey()
         retry.current = { what, key, left: count - i }
-        const r = await buyPack(pack.code, faction, key, owned)
+        const r = await buyPack(pack.code, faction, key)
         retry.current = null
         done.push(r.pack)
         setBalance(r.creditsAfter)
@@ -153,7 +150,7 @@ export default function ShopPage({ onOpenPacks }: Props) {
                             type="button"
                             role="radio"
                             aria-checked={on}
-                            aria-label={tx('{0}, {1}: {2} carte, {3} Valuta 2{4}', packName(p.code), factions[f].name, p.size, fmt(p.price), p.featured ? tx(', in evidenza') : '')}
+                            aria-label={tx('{0}, {1}: {2} carte, {3} Valuta 2{4}', packName(p.code, p.name), factions[f].name, p.size, fmt(p.price), p.featured ? tx(', in evidenza') : '')}
                             className="pick shop-busta"
                             onClick={() =>
                               pick(() => {
@@ -163,7 +160,7 @@ export default function ShopPage({ onOpenPacks }: Props) {
                             }
                           >
                             <SealedPack code={p.code} faction={f} size={p.size} setName={p.set.name} featured={p.featured} />
-                            <span className="shop-busta__nome">{packName(p.code).replace(/^Pacchetto\s+/i, '')}</span>
+                            <span className="shop-busta__nome">{packName(p.code, p.name).replace(/^Pacchetto\s+/i, '')}</span>
                             <span className="n-prezzo"><PriceIcon />{fmt(p.price)}</span>
                           </button>
                         )
@@ -182,7 +179,7 @@ export default function ShopPage({ onOpenPacks }: Props) {
             {pack ? (
               <>
                 <span className="shop-nome">
-                  <b>{packName(pack.code)}</b>
+                  <b>{packName(pack.code, pack.name)}</b>
                   <small>{factions[faction].name}</small>
                 </span>
                 <span className="q-divisorio" />
@@ -254,7 +251,7 @@ export default function ShopPage({ onOpenPacks }: Props) {
       {confirming && pack && (
         <BuyConfirm
           qty={qty}
-          packLabel={packName(pack.code)}
+          packLabel={packName(pack.code, pack.name)}
           factionName={factions[faction].name}
           total={total}
           credits={credits}

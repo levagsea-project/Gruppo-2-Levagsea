@@ -1,9 +1,9 @@
 // Nome e immagine del giocatore: GET /me/profile e PUT /me/profile {displayName, avatar}. Gli altri giocatori
 // (amici, scambi) vedono questi. Restano in memoria e si leggono all'ingresso nell'app (useProfileSync in App.tsx).
 //
-// Immagine: il backend accetterà gli stessi codici del frontend (atona … berenice, data/avatars.ts), ma per ora
-// conosce solo avatar-01 … avatar-08. Finché rifiuta un codice (validation.avatar.unknown) l'immagine scelta resta
-// in questo browser e al backend va solo il nome; appena li accetta, il prossimo ingresso la manda da sola.
+// Immagine: frontend e backend leggono la stessa lista (data/avatars.ts). Se il backend rifiuta un codice
+// (validation.avatar.unknown, per esempio un'immagine scelta nel browser prima che la lista fosse condivisa) l'immagine
+// resta in questo browser e al backend va solo il nome; il prossimo ingresso riprova a mandarla.
 // In modalità demo non c'è backend: nome e immagine stanno solo nel browser.
 import { useEffect, useSyncExternalStore } from 'react'
 import { ApiError, translate } from './api'

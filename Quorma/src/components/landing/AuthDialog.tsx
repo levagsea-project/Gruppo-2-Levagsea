@@ -13,6 +13,7 @@ import {
   type FieldErrors,
 } from '../../lib/auth'
 import { tx } from '../../lib/i18n'
+import { loadSettings, saveSettings } from '../../lib/settings'
 
 export type AuthMode = 'login' | 'signup'
 
@@ -62,6 +63,9 @@ export default function AuthDialog({ mode }: { mode: AuthMode }) {
         return
       }
       saveSession(res, remember)
+      // Un account nuovo parte dalle impostazioni di base del backend (lingua italiana): gli si salva subito la lingua
+      // in cui ha usato il sito, altrimenti all'ingresso nell'area di gioco cambierebbe.
+      if (signup) await saveSettings(loadSettings())
       navigate('/app')
     } catch (err) {
       // Il backend dice quale campo è sbagliato: l'errore va sotto quel campo, il resto nel riquadro.

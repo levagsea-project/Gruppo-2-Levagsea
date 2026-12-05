@@ -1,6 +1,6 @@
 import { useEffect, useRef, type MouseEvent, type PointerEvent } from 'react'
 import type { Series } from '../../data/profile'
-import { formatWhen } from '../../lib/matches'
+import { formatWhen, modeLabel } from '../../lib/matches'
 import ResultLabel from '../profile/ResultLabel'
 import '../../styles/profile.css' // colori degli esiti (pf-result)
 import '../../styles/away.css'
@@ -50,7 +50,7 @@ export default function AwayResults({ series, onClose, onOpenProfile }: Props) {
                 <ResultLabel result={s.result} />
                 <span>
                   <b>{tx('contro {0}', s.opponent)}</b>
-                  <small>{s.mode} · {s.won}–{s.lost} · {formatWhen(s.finishedAt)}</small>
+                  <small>{modeLabel(s)} · {s.won}–{s.lost} · {formatWhen(s.finishedAt)}</small>
                 </span>
               </li>
             ))}

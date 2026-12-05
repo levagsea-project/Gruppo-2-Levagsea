@@ -38,6 +38,7 @@ export type GameCard = {
   textLocale: string // lingua di name e flavour (es. "it"): quella chiesta se la carta ce l'ha, altrimenti l'italiano
   sets: { code: string; name: string }[] // set della carta (es. BASE, "Set base")
   abilities?: AbilityText[] // abilità con il loro testo (lib/cardAbilities.ts)
+  starter?: boolean // copia di un mazzo iniziale (originType STARTER in GET /collection): non si scambia mai
   untextedAbilities?: number // effetti della carta che non si sanno descrivere
 }
 

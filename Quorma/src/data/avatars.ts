@@ -1,15 +1,19 @@
-// Le immagini del profilo (cartella public/avatars): ritratti di personaggi del set base, tre per fazione.
-// Per aggiungerne una: metti il file lì e una riga qui.
+// Le immagini del profilo: la lista è un file condiviso col backend, QUORMA-backend-engine/data/profile/avatars.json,
+// letto qui al build e dal backend all'avvio (GET /avatars, controllo di PUT /me/profile). Il primo è quello di base.
+// Per aggiungerne una: l'immagine in public/avatars/<codice>.webp, il codice nel file e le etichette avatar.<codice>
+// in data/labels/it.json ed en.json. Nessuna delle due parti cambia codice.
+import shared from '../../../QUORMA-backend-engine/data/profile/avatars.json'
+import { translate } from '../lib/api'
+
 export type AvatarOption = { id: string; name: string; image: string }
 
-export const avatars: AvatarOption[] = [
-  { id: 'atona', name: 'Atona', image: '/avatars/atona.webp' },
-  { id: 'sereno', name: 'Sereno', image: '/avatars/sereno.webp' },
-  { id: 'ordito', name: 'Ordito', image: '/avatars/ordito.webp' },
-  { id: 'brigida', name: 'Brigida', image: '/avatars/brigida.webp' },
-  { id: 'elio', name: 'Elio', image: '/avatars/elio.webp' },
-  { id: 'berenice', name: 'Berenice', image: '/avatars/berenice.webp' },
-]
+export const avatars: AvatarOption[] = shared.avatars.map((id) => ({
+  id,
+  get name() {
+    return translate(`avatar.${id}`) // segue la lingua del sito
+  },
+  image: `/avatars/${id}.webp`,
+}))
 
 // Le immagini di prima: chi ne aveva scelta una nel browser riceve il ritratto che la sostituisce.
 const REPLACED: Record<string, string> = {

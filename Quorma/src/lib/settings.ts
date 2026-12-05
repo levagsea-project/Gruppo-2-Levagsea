@@ -2,13 +2,12 @@
 // Nel browser (localStorage) ne resta una copia: serve ad applicare movimento, contrasto e velocità prima che il
 // backend risponda, e in modalità demo, dove il backend non c'è.
 //
-// Lingua: il backend ha "language", ma per un account che non ha mai salvato risponde "en" (il suo valore di base),
-// mentre il sito parte in italiano. Per non cambiare lingua a chi non l'ha mai scelta, quella del backend non si
-// applica all'ingresso: la lingua resta quella scelta in questo browser e al backend si manda a ogni salvataggio.
+// Lingua: "language" segue l'account come il resto e si applica all'ingresso. Il backend parte da "it" per chi non ha
+// mai salvato; chi si registra salva subito la lingua in cui ha usato il sito (AuthDialog), così non la vede cambiare.
 import { defaultSettings } from '../data/profile'
 import type { Settings } from '../data/profile'
 import { authedRequest, getSession, isDemoSession } from './auth'
-import { getLang } from './i18n'
+import { getLang, setLang } from './i18n'
 
 const KEY = 'quorma.settings'
 const OLD_BATTLE_SPEED_KEY = 'quorma.battaglia.velocita' // dove stava ×1/×2/×4 prima di /me/settings
@@ -80,9 +79,11 @@ export const saveBattleSpeed = (battleSpeed: number) => saveSettings({ ...loadSe
 export async function syncSettings() {
   if (!online()) return
   try {
-    const s = fromApi(await authedRequest<ApiSettings>('GET', '/me/settings'))
+    const api = await authedRequest<ApiSettings>('GET', '/me/settings')
+    const s = fromApi(api)
     storeLocal(s)
     applySettings(s)
+    if ((api.language === 'it' || api.language === 'en') && api.language !== getLang()) setLang(api.language)
   } catch {
     /* restano quelle di questo browser */
   }

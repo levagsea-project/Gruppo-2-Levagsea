@@ -6,7 +6,7 @@ import type { LoadState } from '../../hooks/useDecks'
 import type { PlayNotice } from '../../hooks/usePlayStatus'
 import type { Deck } from '../../types/deck'
 import { resultLabel, type Series } from '../../data/profile'
-import { formatWhen } from '../../lib/matches'
+import { formatWhen, modeLabel } from '../../lib/matches'
 import { tx, txAll } from '../../lib/i18n'
 
 const Star = () => (
@@ -119,7 +119,7 @@ export default function MobileHome({ lastDeck, decksState, onRetry, notice, onNo
               <span className={`mbh-esito is-${latestSeries.result}`}>{resultLabel[latestSeries.result]}</span>
               <span className="mbh-avversario">
                 <span>{tx('contro {0}', latestSeries.opponent)}</span>
-                <small>{latestSeries.mode} · {latestSeries.won}–{latestSeries.lost} · {formatWhen(latestSeries.finishedAt)}</small>
+                <small>{modeLabel(latestSeries)} · {latestSeries.won}–{latestSeries.lost} · {formatWhen(latestSeries.finishedAt)}</small>
               </span>
               <svg className="mbh-freccia" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="m9 6 6 6-6 6" />

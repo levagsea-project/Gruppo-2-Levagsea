@@ -57,7 +57,8 @@ export type Game = {
 export type Series = {
   id: string
   seat: 'A' | 'B' // il mio posto nella serie (A = l'ho avviata io): serve per leggere il log del replay
-  mode: string // "Partita libera", "Sfida" o "Stanza"
+  mode: string // "Partita libera", "Classificata", "Sfida" o "Stanza"
+  ratingChange: number | null // solo nelle classificate: punti guadagnati o persi (chi difende ne vede la metà)
   code: string | null // ch-XXXX-XXXX (sfida) o rnd-XXXX-XXXX (stanza); assente nel matchmaking
   opponent: string
   result: Result
