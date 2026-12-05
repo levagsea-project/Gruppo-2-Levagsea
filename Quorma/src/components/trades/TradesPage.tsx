@@ -54,7 +54,8 @@ const byRelevance = (a: Trade, b: Trade) =>
   RANK[tabOf(a)] - RANK[tabOf(b)] || (b.resolvedAt ?? b.createdAt).localeCompare(a.resolvedAt ?? a.createdAt)
 
 // onChange: dopo ogni azione e lettura, così le braci sulla voce Scambi seguono i patti in attesa.
-export default function TradesPage({ onChange }: { onChange?: () => void } = {}) {
+// startWith: arrivando dal pannello Amici («Proponi uno scambio») si apre subito un patto nuovo con quell'amico.
+export default function TradesPage({ onChange, startWith }: { onChange?: () => void; startWith?: string } = {}) {
   const demoSession = isDemoSession()
   const [source, setSource] = useState<Source>('caricamento')
   const api = backendTrades
@@ -102,6 +103,7 @@ export default function TradesPage({ onChange }: { onChange?: () => void } = {})
     try {
       const [, list] = await Promise.all([loadCollection(), refresh()])
       setSource('backend')
+      if (startWith) return // il patto nuovo lo apre l'effetto qui sotto, quando gli amici sono letti
 
       // Al rientro: un patto offerto da me e sigillato dall'amico che non ho ancora visto si apre con la cerimonia.
       const sealed = list.filter((t) => t.status === 'ACCEPTED' && t.myRole === 'PROPOSER')
@@ -127,7 +129,7 @@ export default function TradesPage({ onChange }: { onChange?: () => void } = {})
       setLoadError(err instanceof ApiError ? tradeError(err) : GENERIC)
       setSource('errore')
     }
-  }, [loadCollection, refresh])
+  }, [loadCollection, refresh, startWith])
 
   useEffect(() => {
     if (!demoSession) void load()
@@ -226,6 +228,14 @@ export default function TradesPage({ onChange }: { onChange?: () => void } = {})
     setDraft(next)
     showTable()
   }
+  // Dal pannello Amici: un patto nuovo con quell'amico, una volta sola, appena la lista degli amici è letta.
+  const started = useRef(false)
+  useEffect(() => {
+    if (!startWith || started.current || source !== 'backend' || !friends.some((f) => f.username === startWith)) return
+    started.current = true
+    compose({ friend: startWith, give: [], get: [] })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [startWith, source, friends])
   // Scegliere un amico: si apre il patto che aspetta te, o quello che aspetta lui; se non ce ne sono, si compone un patto nuovo.
   const choose = (username: string) => {
     const open = all.filter((t) => otherPlayer(t).username === username && t.status === 'PENDING').sort(byRelevance)[0]

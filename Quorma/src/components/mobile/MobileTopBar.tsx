@@ -1,6 +1,7 @@
 import { currencies, useCurrentPlayer } from '../../data/player'
 import { useBalance } from '../../lib/balance'
 import { tx } from '../../lib/i18n'
+import { FriendsIcon } from '../layout/FriendsDrawer'
 
 // Saldo di una valuta: un trattino finché non è noto.
 const show = (value: string | null) => value ?? '—'
@@ -9,10 +10,10 @@ const speak = (label: string, value: string | null) => `${label}: ${value ?? tx(
 // always = Negozio, known = solo se il saldo è noto, never = Home
 export type BalanceMode = 'always' | 'known' | 'never'
 
-type Props = { onHome: () => void; onProfile: () => void; balanceMode: BalanceMode }
+type Props = { onHome: () => void; onProfile: () => void; onFriends: () => void; friendRequests: number; balanceMode: BalanceMode }
 
 // Barra in alto su telefono: logo, valute (come CurrencyBar), avatar del giocatore.
-export default function MobileTopBar({ onHome, onProfile, balanceMode }: Props) {
+export default function MobileTopBar({ onHome, onProfile, onFriends, friendRequests, balanceMode }: Props) {
   const credits = useBalance()
   const [v1, v2] = currencies(credits)
   const player = useCurrentPlayer()
@@ -48,6 +49,10 @@ export default function MobileTopBar({ onHome, onProfile, balanceMode }: Props) 
           </span>
         </div>
       )}
+      <button type="button" className="mb-amici" aria-label={friendRequests > 0 ? (friendRequests === 1 ? tx('Amici: 1 richiesta in attesa') : tx('Amici: {0} richieste in attesa', friendRequests)) : tx('Amici')} onClick={onFriends}>
+        <FriendsIcon />
+        {friendRequests > 0 && <b aria-hidden="true">{friendRequests}</b>}
+      </button>
       <button type="button" className="mb-avatar" aria-label={tx('Profilo di {0}', player.name)} onClick={onProfile}>
         <span className="q-ogiva">
           <span className="q-ogiva__in">

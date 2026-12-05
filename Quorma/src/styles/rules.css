@@ -2,7 +2,7 @@
 .rules-page { gap: 22px; }
 
 .rules-header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px; }
-.rules-alpha { max-width: 300px; font-size: 12px; line-height: 18px; color: var(--steel-300); text-align: right; }
+.rules-alpha { max-width: 420px; margin: 58px 0 0; /* sotto il pulsante Amici in alto a destra */ font-size: 12px; line-height: 18px; color: var(--steel-300); text-align: right; }
 
 /* tre colonne: indice, testo, riferimento rapido */
 .rules-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 236px minmax(0, 1fr) 262px; gap: 28px; }
@@ -81,7 +81,7 @@
   .app:has(.rules-page) { height: auto; min-height: 100dvh; overflow: visible; }
   .page.rules-page { overflow: visible; padding: 24px 24px 32px; }
   .rules-body { display: flex; flex-direction: column; gap: 20px; }
-  .rules-alpha { max-width: none; text-align: left; }
+  .rules-alpha { max-width: none; margin-top: 0; text-align: left; }
 
   .r-indice { position: sticky; top: 0; z-index: 3; flex-direction: row; gap: 6px; margin: 0 -24px; padding: 10px 24px; overflow-x: auto; overflow-y: hidden;
     background: rgba(8, 16, 20, .92); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-bottom: 1px solid rgba(213,225,229,.12); scrollbar-width: none; }

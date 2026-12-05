@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { Page } from './data/navItems'
 import { useDecks } from './hooks/useDecks'
 import { useTradeAlert } from './hooks/useTradeAlert'
@@ -39,6 +39,9 @@ import ShopPage from './components/shop/ShopPage'
 import TradesPage from './components/trades/TradesPage'
 import LeaveDialog from './components/editor/LeaveDialog'
 import { useChallengeAlert } from './hooks/useChallengeAlert'
+import { useFriendAlert } from './hooks/useFriendAlert'
+import FriendsDrawer from './components/layout/FriendsDrawer'
+import { setFriendsButton } from './lib/friendsButton'
 import { useLeaveGuard } from './hooks/useLeaveGuard'
 import './styles/layout.css'
 import './styles/sidebar.css'
@@ -83,6 +86,18 @@ export default function App() {
   const packAlert = packsToOpen > 0 ? tx('{0} {1} da aprire', packsToOpen, packsToOpen === 1 ? tx('pacchetto') : tx('pacchetti')) : undefined
   const [packQueue, setPackQueue] = useState<string[]>([]) // buste da aprire nella pagina Apertura
   const { reportEditor, leave, stay, confirmLeave, finishSave, askingToLeave } = useLeaveGuard() // modifiche non salvate dell'editor
+  // Pannello Amici, raggiungibile da ogni pagina. intent: l'amico con cui aprire Scambi o Sfide (seq rimonta la pagina).
+  const { friendRequests, reloadFriendRequests } = useFriendAlert()
+  const [friendsOpen, setFriendsOpen] = useState(() => window.location.hash === '#amici') // /app#amici lo apre subito
+  const openFriends = useCallback(() => setFriendsOpen(true), [])
+  useEffect(() => setFriendsButton({ requests: friendRequests, open: friendsOpen, onOpen: openFriends }), [friendRequests, friendsOpen, openFriends])
+  // Il pannello aperto resta nell'indirizzo (#amici): ricaricando la pagina si riapre.
+  useEffect(() => {
+    const { pathname, search, hash } = window.location
+    if (friendsOpen && hash !== '#amici') history.replaceState(history.state, '', pathname + search + '#amici')
+    else if (!friendsOpen && hash === '#amici') history.replaceState(history.state, '', pathname + search)
+  }, [friendsOpen])
+  const [intent, setIntent] = useState<{ page: 'scambi' | 'sfide'; friend: string; seq: number } | null>(null)
 
   // Movimento, contrasto e velocità salvati: prima del primo disegno, e solo finché si è nell'area di gioco.
   useLayoutEffect(() => {
@@ -108,6 +123,12 @@ export default function App() {
 
   // Per i comandi sempre visibili (menu, barra in alto, schede): dall'editor chiedono conferma se ci sono modifiche.
   const go = (next: Page) => leave(() => open(next))
+  const withFriend = (next: 'scambi' | 'sfide', friend: string) =>
+    leave(() => {
+      setIntent((i) => ({ page: next, friend, seq: (i?.seq ?? 0) + 1 }))
+      open(next)
+    })
+  const friendFor = (p: 'scambi' | 'sfide') => (intent?.page === p ? intent : null)
 
   // Un link a una regola seguito dentro l'app (#r-…): si passa alle Regole, che poi scorrono fino all'ancora.
   const current = useRef({ go, page })
@@ -115,6 +136,7 @@ export default function App() {
   useEffect(() => {
     const onHash = () => {
       if (window.location.hash.startsWith('#r-') && current.current.page !== 'regole') current.current.go('regole')
+      if (window.location.hash === '#amici') setFriendsOpen(true)
     }
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
@@ -187,7 +209,7 @@ export default function App() {
   return (
     <div className="app">
       <Sidebar current={page} onNavigate={go} challengeAlert={challengeAlert} packAlert={packAlert} tradeAlert={tradeAlert} />
-      <MobileTopBar onHome={() => go('home')} onProfile={() => go('profilo')} balanceMode={page === 'negozio' ? 'always' : page === 'home' ? 'never' : 'known'} />
+      <MobileTopBar onHome={() => go('home')} onProfile={() => go('profilo')} onFriends={() => setFriendsOpen(true)} friendRequests={friendRequests} balanceMode={page === 'negozio' ? 'always' : page === 'home' ? 'never' : 'known'} />
 
       {page === 'home' && (
         <HomePage
@@ -273,6 +295,8 @@ export default function App() {
 
       {page === 'sfide' && (
         <ChallengesPage
+          key={friendFor('sfide')?.seq ?? 0}
+          opponent={friendFor('sfide')?.friend}
           decks={decks}
           playStatus={playStatus}
           onNavigate={open}
@@ -297,7 +321,7 @@ export default function App() {
         />
       )}
       {page === 'negozio' && <ShopPage onOpenPacks={openPacks} />}
-      {page === 'scambi' && <TradesPage onChange={reloadTrades} />}
+      {page === 'scambi' && <TradesPage key={friendFor('scambi')?.seq ?? 0} startWith={friendFor('scambi')?.friend} onChange={reloadTrades} />}
 
       {page === 'regole' && <RulesPage />}
 
@@ -337,6 +361,14 @@ export default function App() {
           }}
         />
       )}
+
+      <FriendsDrawer
+        open={friendsOpen}
+        onClose={() => setFriendsOpen(false)}
+        onTrade={(u) => withFriend('scambi', u)}
+        onChallenge={(u) => withFriend('sfide', u)}
+        onChanged={reloadFriendRequests}
+      />
 
       {askingToLeave && <LeaveDialog onStay={stay} onLeave={confirmLeave} />}
     </div>

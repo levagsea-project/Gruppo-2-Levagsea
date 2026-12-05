@@ -7,6 +7,7 @@ import { CREATURE_LIMITS, DECK_SIZE, SUITS, SUIT_NAMES, getCollection, rankArtic
 import { DECK_NAME_MAX, deckErrorMessages, fitDeckName, getDeck, saveDeck } from '../../lib/decks'
 import { EDITOR_CLEAN, type EditorStatus } from '../../hooks/useLeaveGuard'
 import CardToolbar, { type FilterGroup } from '../cards/CardToolbar'
+import CurrencyBar from '../layout/CurrencyBar'
 import PageTitle from '../layout/PageTitle'
 import EditorCard, { type CardState } from './EditorCard'
 import CardZoom from './CardZoom'
@@ -268,6 +269,7 @@ export default function DeckEditorPage({ faction, deckId, defaultName, onCancel,
 
   return (
     <main className="page editor-page">
+      <CurrencyBar money={false} />
       <header className="editor-testa">
         <PageTitle title={deckId ? tx('MODIFICA MAZZO') : tx('NUOVO MAZZO')} subtitle={factions[faction].name.toUpperCase()} />
         {/* su telefono la barra di stato lascia il posto alla barra fissa: Annulla sta qui */}
