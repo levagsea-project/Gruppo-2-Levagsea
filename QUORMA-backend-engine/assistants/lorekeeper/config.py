@@ -53,6 +53,7 @@ def engine():
     EMBED_MODEL      embedding model (default bge-m3: multilingual, measured on the vault)
     EMBED_CACHE      SQLite file for the vectors (default assistants/.cache/vectors.sqlite; "off" = no cache)
     EMBED_MIN_SCORE  cosine similarity under which a note does not count as found (default 0.43, tuned for bge-m3)
+    EMBED_TIMEOUT    seconds to wait for one batch of notes (default 300: Ollama on one CPU core is slow)
     """
     from .core import embed
     from .lore.index import Engine
@@ -60,7 +61,8 @@ def engine():
     url = os.environ.get("EMBED_URL", "http://localhost:11434").strip()
     if url.lower() in ("", "off", "none", "0"):
         return e
-    e.embedder = embed.Embedder(url, os.environ.get("EMBED_MODEL", "bge-m3").strip())
+    e.embedder = embed.Embedder(url, os.environ.get("EMBED_MODEL", "bge-m3").strip(),
+                                float(os.environ.get("EMBED_TIMEOUT", "300")))
     cache = os.environ.get("EMBED_CACHE", str(Path(__file__).resolve().parents[1] / ".cache" / "vectors.sqlite")).strip()
     e.cache = embed.VectorCache(None if cache.lower() in ("", "off", "none") else Path(cache))
     e.min_vector_score = float(os.environ.get("EMBED_MIN_SCORE", "0.43"))

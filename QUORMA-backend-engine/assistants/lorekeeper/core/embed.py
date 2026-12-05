@@ -21,7 +21,9 @@ from array import array
 from pathlib import Path
 
 log = logging.getLogger("lorekeeper")
-BATCH = 16
+# Notes per request. Small, because the deployed Ollama has one CPU core: 16 long notes in one request took over the
+# timeout (2026-12-05, t4g.large), and each batch is saved to the cache as soon as it is back.
+BATCH = 4
 
 
 class EmbedError(Exception):
@@ -29,7 +31,7 @@ class EmbedError(Exception):
 
 
 class Embedder:
-    def __init__(self, url: str, model: str, timeout: float = 120.0):
+    def __init__(self, url: str, model: str, timeout: float = 300.0):
         self.url, self.model, self.timeout = url.rstrip("/"), model, timeout
 
     def embed(self, texts: list[str]) -> list[array]:
@@ -105,11 +107,15 @@ class Vectors:
         keys = [VectorCache.key(embedder.model, t) for t in texts]
         have = cache.get_many(keys)
         missing = [i for i, k in enumerate(keys) if k not in have]
-        if missing:
-            new = embedder.embed([texts[i] for i in missing])
-            fresh = {keys[i]: v for i, v in zip(missing, new)}
+        # one batch at a time, each saved at once: a timeout or a restart halfway keeps what was already embedded
+        for start in range(0, len(missing), BATCH):
+            part = missing[start:start + BATCH]
+            new = embedder.embed([texts[i] for i in part])
+            fresh = {keys[i]: v for i, v in zip(part, new)}
             cache.put_many(fresh)
             have.update(fresh)
+            if start and start % (BATCH * 25) == 0:
+                log.info("embeddings: %d of %d notes embedded", start + len(part), len(missing))
         return cls([have[k] for k in keys]), len(missing)
 
     def top(self, q: array, k: int) -> list[tuple[int, float]]:
