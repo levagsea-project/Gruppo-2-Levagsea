@@ -62,6 +62,13 @@ jobs:
           done
           echo "Backend did not become ready"; cat ../build/backend.log; exit 1
 
+      - name: Describe the server
+        # The backend generates its own address (http://localhost:8080, "Generated server url"): say what it is
+        run: |
+          SPEC=../build/api-docs/openapi.json
+          jq '.servers = [{"url": "http://localhost:8080", "description": "Local stack (docker compose up). In production every path is under /api on the domain of the site."}]' \
+            "$SPEC" > "$SPEC.tmp" && mv "$SPEC.tmp" "$SPEC"
+
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
@@ -73,7 +80,7 @@ jobs:
         run: |
           npm install --no-save --prefix ../build/tmp swagger-ui-dist@5
           DIST=../build/tmp/node_modules/swagger-ui-dist
-          cp "$DIST/swagger-ui.css" "$DIST/swagger-ui-bundle.js" "$DIST/swagger-ui-standalone-preset.js" ../build/api-docs/
+          cp "$DIST/swagger-ui.css" "$DIST/swagger-ui-bundle.js" ../build/api-docs/
           cat > ../build/api-docs/index.html <<'EOF'
           <!doctype html>
           <html lang="en">
@@ -82,23 +89,30 @@ jobs:
             <meta name="viewport" content="width=device-width, initial-scale=1">
             <title>QUORMA Backend API</title>
             <link rel="stylesheet" href="swagger-ui.css">
+            <style>
+              .build { font-family: sans-serif; font-size: 14px; color: #3b4151; max-width: 1460px; margin: 16px auto 0; padding: 0 20px; }
+            </style>
           </head>
           <body>
+            <p class="build">Built from <code>@BRANCH@</code> at commit <code>@COMMIT@</code> on @DATE@ (UTC) · <a href="redoc.html">Redoc view</a> · <a href="openapi.json">openapi.json</a></p>
             <div id="swagger-ui"></div>
             <script src="swagger-ui-bundle.js"></script>
-            <script src="swagger-ui-standalone-preset.js"></script>
             <script>
+              // BaseLayout: no top bar (the box that loads another OpenAPI file) and no "Try it out" (no submit methods)
               window.ui = SwaggerUIBundle({
                 url: "openapi.json",
                 dom_id: "#swagger-ui",
-                presets: [SwaggerUIBundle.presets.apis, SwaggerUIStandalonePreset],
-                layout: "StandaloneLayout",
+                presets: [SwaggerUIBundle.presets.apis],
+                layout: "BaseLayout",
                 supportedSubmitMethods: []
               });
             </script>
           </body>
           </html>
           EOF
+          # the build line at the top of the page: branch, short commit and date of this run
+          sed -i -e "s|@BRANCH@|${GITHUB_REF_NAME}|" -e "s|@COMMIT@|${GITHUB_SHA::7}|" \
+            -e "s|@DATE@|$(date -u '+%Y-%m-%d %H:%M')|" ../build/api-docs/index.html
 
       - name: Build Redoc page (alternative view)
         run: npx --yes @redocly/cli@2 build-docs ../build/api-docs/openapi.json -o ../build/api-docs/redoc.html
