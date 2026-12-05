@@ -14,7 +14,7 @@
       "maximum": 9223372036854775807
     },
     "ruleset_version": {
-      "description": "Ruleset the caller expects, e.g. 1.0-alpha. The engine refuses a different one.",
+      "description": "Ruleset the caller expects, e.g. 1.0-beta. The engine refuses a different one.",
       "type": "string",
       "minLength": 1,
       "maxLength": 32

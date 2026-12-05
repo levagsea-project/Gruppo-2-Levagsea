@@ -1,6 +1,6 @@
 # Golden files
 
-Each folder is one match: `input.json` must give exactly the bytes of `expected-log.json` (`GoldenTest`). The numbers in an expected log are worked out by hand from the rulebook (`docs/rules/regolamento-v1.0-alpha.md`), never taken on trust from the engine. A golden file changes only when a rule changes on purpose (`game-engine/AGENTS.md`).
+Each folder is one match: `input.json` must give exactly the bytes of `expected-log.json` (`GoldenTest`). The numbers in an expected log are worked out by hand from the rulebook (`docs/rules/regolamento-v1.0-beta.md`), never taken on trust from the engine. A golden file changes only when a rule changes on purpose (`game-engine/AGENTS.md`).
 
 ## Hand calculations
 

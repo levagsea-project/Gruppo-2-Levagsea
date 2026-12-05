@@ -168,7 +168,7 @@ export function App() {
       <footer className="foot">
         {active.requires === "rules" ? (
           <>
-            Progetto in lavorazione: il regolamento è in sviluppo e i valori sono provvisori.
+            Versione beta: il bilanciamento può ancora cambiare i valori.
             {rules?.status === "ok" && (
               <span className="foot-meta">
                 {" "}

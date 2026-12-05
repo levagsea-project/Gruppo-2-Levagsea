@@ -35,7 +35,7 @@ def test_the_pack_holds_nothing_internal():
 
 def test_the_pack_kinds(engine):
     r = engine.report()
-    assert r["stamp"].startswith("regolamento v1.0-alpha, dati del ")
+    assert r["stamp"].startswith("regolamento v1.0-beta, dati del ")
     assert set(r["kinds"]) == {"regola", "parola_chiave", "evoluzione", "sinergia", "valori"}
     assert r["cards"] == 150
     assert "Regola d'Oro 1" in engine.golden and "vale il testo della carta" in engine.golden

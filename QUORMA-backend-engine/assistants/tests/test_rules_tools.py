@@ -76,8 +76,8 @@ def test_search_returns_rules_with_their_source_and_the_golden_rules(arbitro):
     r = arbitro.search_rules("Come si calcola lo spill?")
     assert r.status == "notes" and "§9.6 Fase di Combattimento" in [n.title for n in r.notes]
     n = next(n for n in r.notes if n.title.startswith("§9.6"))
-    assert n.source == "regolamento §9.6, v1.0-alpha" and n.text.startswith("<<<REGOLA") and n.text.endswith("<<<FINE REGOLA>>>")
-    assert r.version.startswith("regolamento v1.0-alpha") and "golden_rules" not in r.model_dump()
+    assert n.source == "regolamento §9.6, v1.0-beta" and n.text.startswith("<<<REGOLA") and n.text.endswith("<<<FINE REGOLA>>>")
+    assert r.version.startswith("regolamento v1.0-beta") and "golden_rules" not in r.model_dump()
     assert voice.REMINDER in r.instructions and not r.followup and voice.CALC_NOTE not in r.instructions
 
 
@@ -127,7 +127,7 @@ def test_about_is_guarded_on_its_own(arbitro):
 def test_get_rule_by_number_section_and_keyword(arbitro):
     assert [n.title for n in arbitro.get_rule("9.6").notes] == ["§9.6 Fase di Combattimento"]
     r = arbitro.get_rule("7")
-    assert len(r.notes) == 6 and r.more and r.more[0].startswith("§7.2.1")
+    assert len(r.notes) == 6 and r.more and r.more[0].startswith("§7.1.6")
     assert arbitro.get_rule("Scudo").notes[0].kind == "parola_chiave"
     assert arbitro.get_rule("99.9").silence == voice.NO_RULE_TEXT
 

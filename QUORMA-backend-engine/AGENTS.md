@@ -19,10 +19,10 @@ Working in a subfolder? Its `AGENTS.md` adds to this file. `CLAUDE.md` files onl
 
 ## Source of truth
 
-1. **Rules and numbers:** `docs/rules/` (ruleset v1.0-alpha) for turn structure, hands, combat and suit synergies. `data/` is the machine-readable implementation of the abilities and synergies. The two must agree. If they differ, log it in `docs/KNOWN-ISSUES.md` and ask; never silently change either one.
+1. **Rules and numbers:** `docs/rules/` (ruleset v1.0-beta, Italian; `rulebook-v1.0-beta.md` is its English translation, and the Italian text applies) for turn structure, hands, combat and suit synergies. `data/` is the machine-readable implementation of the abilities and synergies. The two must agree. If they differ, log it in `docs/KNOWN-ISSUES.md` and ask; never silently change either one.
 2. **Names and lore:** `docs/lore/`. `data/ranks.json` is a lore *proposal* until the narrative team approves it.
 3. **Architecture:** `docs/architecture/` is a proposal. Decisions taken since are in `docs/DECISIONS.md`.
-4. Every number in square brackets or marked placeholder is a playtest value, not a final one.
+4. The numbers in the rulebook and `data/` are the game's own, shown to players as they are (`2026-12-05-final-numbers`): balancing may still change them, and every change goes in `docs/rules/CHANGELOG.md`. A number in square brackets would mark a value not yet set; the rulebook has none.
 
 ## Non-negotiables
 

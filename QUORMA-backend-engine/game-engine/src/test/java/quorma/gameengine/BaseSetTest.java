@@ -195,7 +195,7 @@ class BaseSetTest {
         ObjectNode root = MAPPER.createObjectNode();
         root.put("schema_version", 1);
         root.put("seed", seed);
-        root.put("ruleset_version", "1.0-alpha");
+        root.put("ruleset_version", "1.0-beta");
         ObjectNode players = root.putObject("players");
         player(players.putObject("A"), aIsPotenze ? "POTENZE_ARTIFICIALI" : "RESISTENZA_UMANA", deckA);
         player(players.putObject("B"), aIsPotenze ? "RESISTENZA_UMANA" : "POTENZE_ARTIFICIALI", deckB);

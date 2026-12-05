@@ -55,7 +55,7 @@ export function RulesetView() {
       <header className="ruleset-head">
         <h1>Regolamento</h1>
         <p className="subtitle">
-          {data.version}. I valori segnati «provvisorio» possono cambiare.
+          {data.version}. Il bilanciamento può ancora cambiare i valori.
         </p>
       </header>
       {sections.map((s) => (

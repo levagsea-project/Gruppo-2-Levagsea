@@ -6,32 +6,46 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 import org.springframework.stereotype.Service;
+import quorma.backend.catalogue.PreferredLocales;
 
 /**
- * The active ruleset: the highest {@code docs/rules/regolamento-v<version>.md}, copied into the jar at build time and
- * parsed once at startup. Until the first release a new file is a new version; after it, every version stays immutable
- * ({@code docs/rules/VERSIONING.md}).
+ * The active ruleset: the highest {@code docs/rules/regolamento-v<version>.md} (Italian, the text that applies), with
+ * its translations of the same version ({@code rulebook-v<version>.md}, English), copied into the jar at build time and
+ * parsed once at startup. A translation of another version is never served: a stale English file is skipped, and that
+ * language falls back to Italian. Until the first release a new file is a new version; after it, every version stays
+ * immutable ({@code docs/rules/VERSIONING.md}).
  */
 @Service
 public class RulesetService {
 
-    private static final Pattern NAME = Pattern.compile("regolamento-v(.+)\\.md$");
+    /** File name prefix of each language's rulebook; Italian is the one that decides the active version. */
+    private static final Map<String, String> FILE_PREFIX = Map.of("it", "regolamento", "en", "rulebook");
+    private static final String ITALIAN = "it";
 
-    private final Ruleset active;
+    private final Map<String, Ruleset> byLocale;
 
     public RulesetService() {
-        this.active = load();
+        this.byLocale = load();
     }
 
+    /** The Italian ruleset: the text that applies. */
     public Ruleset active() {
-        return active;
+        return byLocale.get(ITALIAN);
+    }
+
+    /** The ruleset in the first language of {@code locales} that has a translation of the active version, else Italian. */
+    public Ruleset active(PreferredLocales locales) {
+        return locales.candidates().stream().map(byLocale::get).filter(Objects::nonNull).findFirst().orElse(active());
     }
 
     /** {@code 1.0-alpha < 1.0 < 1.1 < 2.0}: a pre-release sorts before its release. */
@@ -56,22 +70,31 @@ public class RulesetService {
         return s.chars().allMatch(Character::isDigit) && !s.isEmpty() ? Integer.parseInt(s) : 0;
     }
 
-    private static Ruleset load() {
+    private static Map<String, Ruleset> load() {
         try {
-            Resource best = null;
-            String bestVersion = null;
-            for (Resource r : new PathMatchingResourcePatternResolver().getResources("classpath:ruleset/regolamento-v*.md")) {
-                Matcher m = NAME.matcher(r.getFilename());
-                if (m.find() && (bestVersion == null || VERSION_ORDER.compare(m.group(1), bestVersion) > 0)) {
-                    best = r;
-                    bestVersion = m.group(1);
+            Map<String, Map<String, Resource>> files = new HashMap<>();
+            for (Map.Entry<String, String> e : FILE_PREFIX.entrySet()) {
+                Pattern name = Pattern.compile(Pattern.quote(e.getValue()) + "-v(.+)\\.md$");
+                Map<String, Resource> versions = new HashMap<>();
+                for (Resource r : new PathMatchingResourcePatternResolver().getResources("classpath:ruleset/" + e.getValue() + "-v*.md")) {
+                    Matcher m = name.matcher(r.getFilename());
+                    if (m.find()) {
+                        versions.put(m.group(1), r);
+                    }
+                }
+                files.put(e.getKey(), versions);
+            }
+            String version = files.get(ITALIAN).keySet().stream().max(VERSION_ORDER)
+                    .orElseThrow(() -> new IllegalStateException("no ruleset/regolamento-v*.md on the classpath"));
+            Map<String, Ruleset> out = new HashMap<>();
+            for (Map.Entry<String, Map<String, Resource>> e : files.entrySet()) {
+                Resource r = e.getValue().get(version);
+                if (r != null) {
+                    String markdown = new String(r.getInputStream().readAllBytes(), StandardCharsets.UTF_8).replace("\r\n", "\n");
+                    out.put(e.getKey(), RulesetParser.parse(version, sha256(markdown), markdown, e.getKey()));
                 }
             }
-            if (best == null) {
-                throw new IllegalStateException("no ruleset/regolamento-v*.md on the classpath");
-            }
-            String markdown = new String(best.getInputStream().readAllBytes(), StandardCharsets.UTF_8).replace("\r\n", "\n");
-            return RulesetParser.parse(bestVersion, sha256(markdown), markdown);
+            return Map.copyOf(out);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
@@ -87,6 +110,6 @@ public class RulesetService {
 
     /** Every rule of the active ruleset in reading order, whatever its section. */
     public List<Ruleset.Rule> rules() {
-        return active.sections().stream().flatMap(s -> s.rules().stream()).toList();
+        return active().sections().stream().flatMap(s -> s.rules().stream()).toList();
     }
 }
