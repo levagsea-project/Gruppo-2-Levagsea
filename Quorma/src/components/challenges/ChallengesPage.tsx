@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { factions } from '../../data/factions'
 import type { Page } from '../../data/navItems'
 import { resultLabel } from '../../data/profile'
@@ -44,11 +44,12 @@ type Props = {
   onNavigate: (page: Page) => void
   onOpenMatches: () => void
   onChanged: () => void // rilegge mazzi, "posso giocare?" e il segnale sul menu
+  opponent?: string // arrivando dal pannello Amici («Sfidalo»): il nome è già scritto e il modulo ha il fuoco
 }
 
 // Sfide (design: Pagina-Sfide). Il design disegna missioni giornaliere e settimanali, che il backend non ha:
 // la stessa struttura (schede, righe, riepilogo a destra) ospita ciò che esiste, sfide per nome e stanze.
-export default function ChallengesPage({ decks, playStatus, onNavigate, onOpenMatches, onChanged }: Props) {
+export default function ChallengesPage({ decks, playStatus, onNavigate, onOpenMatches, onChanged, opponent: initialOpponent }: Props) {
   const demo = isDemoSession()
   const me = getSession()?.username ?? ''
   const [tab, setTab] = useState<Tab>('ricevute')
@@ -60,7 +61,13 @@ export default function ChallengesPage({ decks, playStatus, onNavigate, onOpenMa
   const [error, setError] = useState('')
   const [played, setPlayed] = useState<Played | null>(null)
   const [battle, setBattle] = useState<SeriesResponse | null>(null) // la serie da animare a tutto schermo
-  const [opponent, setOpponent] = useState('')
+  const [opponent, setOpponent] = useState(initialOpponent ?? '')
+  const opponentField = useRef<HTMLInputElement>(null)
+  useEffect(() => {
+    if (!initialOpponent) return
+    opponentField.current?.scrollIntoView({ block: 'center' })
+    opponentField.current?.focus({ preventScroll: true })
+  }, [initialOpponent])
   const [start, setStart] = useState<FactionId>('artificiali')
   const [chosen, setChosen] = useState<Partial<Record<FactionId, string>>>({})
 
@@ -299,7 +306,7 @@ export default function ChallengesPage({ decks, playStatus, onNavigate, onOpenMa
             <div className="q-tela__in sfide-form">
               <h2 className="q-elenco__titolo">{tx('Sfida un giocatore')}</h2>
               <label htmlFor="sfida-nome">{tx('Nome del giocatore')}</label>
-              <input id="sfida-nome" className="sfide-campo" value={opponent} maxLength={32} autoComplete="off" onChange={(e) => setOpponent(e.target.value)} />
+              <input ref={opponentField} id="sfida-nome" className="sfide-campo" value={opponent} maxLength={32} autoComplete="off" onChange={(e) => setOpponent(e.target.value)} />
               <small>{tx('Può essere offline: ha 48 ore per rispondere.')}</small>
               <button type="submit" className="q-btn q-btn--argento" disabled={!canAct || !opponent.trim()} aria-busy={busy === 'nuova'}>
                 <span className="q-btn__in">{busy === 'nuova' ? tx('Invio…') : tx('Invia sfida')}</span>
