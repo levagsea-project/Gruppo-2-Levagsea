@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Builds the demo database: players with collections, friends, trades, matches and news, written as a dump into
-deploy/demo/quorma-demo.sql (at the repository root), which deploy/compose.demo.yaml and deploy/compose.local-demo.yaml
-load into a new demo volume.
+"""Builds the demo database: players with collections, friends, trades, matches (ranked too) and news, written as a
+dump into deploy/demo/quorma-demo.sql (at the repository root), which deploy/compose.demo.yaml and
+deploy/compose.local-demo.yaml load into a new demo volume.
 
-Everything goes through the backend's own API (registration, packs, friends, trades, challenges, matchmaking, the
-admin's credits and news), so the demo data obeys every rule the game enforces; no SQL is written by hand.
+Everything goes through the backend's own API (registration, packs, friends, trades, challenges, matchmaking, ranked,
+the admin's credits and news), so the demo data obeys every rule the game enforces; no SQL is written by hand.
 
     python tools/db/demo_seed.py                 # build: empty demo database, seed it, dump it (on Linux: python3)
     python tools/db/demo_seed.py --keep-going    # the same, but a refused step is reported and skipped
@@ -187,6 +187,12 @@ def seed(api: Api, admin_user: str, admin_password: str, password: str) -> list[
             start, body = decks(name, FACTIONS[(i + k) % 2])
             api.call("POST", "/matchmaking", tokens[name], {"startingFaction": start, "decks": body})
 
+    print("Matches: ranked...")
+    for i, name in enumerate(names):
+        for k in range(1 + i % 2):                                  # 1 or 2 each, so the ratings spread
+            start, body = decks(name, FACTIONS[(i + k + 1) % 2])
+            api.call("POST", "/ranked", tokens[name], {"startingFaction": start, "decks": body})
+
     print("News and a contact message...")
     api.call("POST", "/admin/news", admin, {"texts": {
         "it": {"title": "Benvenuti nella beta di QUORMA", "summary": "La beta è aperta: mazzi iniziali, pacchetti, sfide e scambi tra amici.",
@@ -194,7 +200,7 @@ def seed(api: Api, admin_user: str, admin_password: str, password: str) -> list[
         "en": {"title": "Welcome to the QUORMA beta", "summary": "The beta is open: starter decks, packs, challenges and trades between friends.",
                "body": "Every new player gets two starter decks and 200 credits. Open packs, build decks and challenge your friends."}}})
     api.call("POST", "/admin/news", admin, {"texts": {
-        "it": {"title": "Arriva la classificata", "summary": "La modalità classificata con il punteggio ELO è in arrivo.", "body": "Presto potrete scalare la classifica."}}})
+        "it": {"title": "La classificata è aperta", "summary": "Le partite classificate muovono il vostro punteggio.", "body": "Giocate una serie classificata: l'avversario è scelto tra i giocatori con il punteggio più vicino al vostro."}}})
     api.call("POST", "/contact", body={"topic": "PROBLEM", "email": "ospite@demo.quorma.it", "subject": "Pacchetto",
                                        "message": "Ho aperto un pacchetto ma non vedo le carte nella collezione."})
     return names
