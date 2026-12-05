@@ -14,7 +14,7 @@ type Props = Pick<PageProps, 'reload' | 'notify'> & {
   report: Report
 }
 
-/** I testi di una carta o di un set, un modulo per lingua. */
+/** I testi di una carta, di un set o di un tipo di pacchetto (solo il nome, facoltativo), un modulo per lingua. */
 export default function TextForms(props: Props) {
   return (
     <Panel title={tx('Testi')} when={props.live ? 'now' : 'draft'}>
@@ -39,7 +39,7 @@ function LocaleForm({ kind, code, texts, live, report, language, reload, notify 
     run(async () => {
       const field = kind === 'CARD' ? 'flavour' : 'description'
       const text = extra.trim() || null // null toglie il testo; in bozza il campo vuoto non si manda
-      const body = live || text ? { name: name.trim(), [field]: text } : { name: name.trim() }
+      const body = kind === 'PACK_TYPE' ? { name: name.trim() } : live || text ? { name: name.trim(), [field]: text } : { name: name.trim() }
       if (live) await putText(kind, code, language, body)
       else await draftText(await ensureDraft(), kind, code, language, body)
       // I campi restano uguali a ciò che si è salvato: senza spazi di troppo.
@@ -59,12 +59,14 @@ function LocaleForm({ kind, code, texts, live, report, language, reload, notify 
       }}
     >
       <h3>{title}</h3>
-      <Field label={tx('Nome')} hint={language === 'it' ? tx('Obbligatorio in italiano.') : undefined}>
+      <Field label={tx('Nome')} hint={kind === 'PACK_TYPE' ? tx('Senza nome il Negozio mostra il codice.') : language === 'it' ? tx('Obbligatorio in italiano.') : undefined}>
         {(a) => <input {...a} className="bo-input" lang={language} value={name} maxLength={100} required onChange={(e) => setName(e.target.value)} />}
       </Field>
-      <Field label={kind === 'CARD' ? tx('Testo di colore') : tx('Descrizione')}>
-        {(a) => <textarea {...a} className="bo-input" lang={language} rows={4} value={extra} onChange={(e) => setExtra(e.target.value)} />}
-      </Field>
+      {kind !== 'PACK_TYPE' && (
+        <Field label={kind === 'CARD' ? tx('Testo di colore') : tx('Descrizione')}>
+          {(a) => <textarea {...a} className="bo-input" lang={language} rows={4} value={extra} onChange={(e) => setExtra(e.target.value)} />}
+        </Field>
+      )}
       <ErrorBox error={error} />
       <div className="bo-azioni">
         <Btn type="submit" disabled={busy || !dirty || !name.trim()}>{live ? tx('Salva subito') : tx('Metti in bozza')}</Btn>

@@ -213,12 +213,26 @@ export function buildBattle(raw: MatchLog, me: Seat, n: number, names: BattleNam
   }
 
   let board = clone(log.setup.board)
-  // Preparazione (regola 5.4): magie ed equipaggiamenti pescati riempiendo le corsie tornano nel mazzo, che si rimescola.
-  const reshuffled = (log.setup.events ?? []).filter((e) => e.type === 'deck_reshuffled' && e.side)
-  const setupStory: StoryPart[] = reshuffled.flatMap((e) => {
-    const n = e.cards_returned ?? 0
-    const text = n === 1 ? tx(': 1 magia o equipaggiamento torna nel mazzo, che si rimescola.') : tx(': {0} magie o equipaggiamenti tornano nel mazzo, che si rimescola.', n)
-    return [{ text: ' ' }, who(e.side!), { text }]
+  // Preparazione (regola 5.4): magie ed equipaggiamenti pescati riempiendo le corsie vengono messi da parte senza effetto
+  // (card_set_aside, uno per carta), poi tornano nel mazzo, che si rimescola (deck_reshuffled). Una frase per lato:
+  // «Tu metti da parte A e B: tornano nel mazzo, che si rimescola.»
+  const setupEvents = log.setup.events ?? []
+  const setupStory: StoryPart[] = (['A', 'B'] as Seat[]).flatMap((side) => {
+    const aside = setupEvents.filter((e) => e.type === 'card_set_aside' && e.side === side && e.card_id)
+    const back = setupEvents.find((e) => e.type === 'deck_reshuffled' && e.side === side)
+    if (!aside.length && !back) return []
+    if (!aside.length) {
+      const n = back?.cards_returned ?? 0
+      const text = n === 1 ? tx(': 1 magia o equipaggiamento torna nel mazzo, che si rimescola.') : tx(': {0} magie o equipaggiamenti tornano nel mazzo, che si rimescola.', n)
+      return [{ text: ' ' }, who(side), { text }]
+    }
+    const names = aside.flatMap((e, i): StoryPart[] => [
+      ...(i === 0 ? [] : [{ text: i === aside.length - 1 ? tx(' e ') : ', ' }]),
+      cardName(side, e.card_id!),
+    ])
+    const verb = side === me ? tx(' metti da parte ') : tx(' mette da parte ')
+    const end = back ? (aside.length === 1 ? tx(': torna nel mazzo, che si rimescola.') : tx(': tornano nel mazzo, che si rimescola.')) : '.'
+    return [{ text: ' ' }, who(side), { text: verb }, ...names, { text: end }]
   })
   const beats: Beat[] = [
     {

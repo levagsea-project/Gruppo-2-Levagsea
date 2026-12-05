@@ -15,6 +15,7 @@ export const SECTIONS: Section[] = [
   { path: 'bozza', label: 'Bozza' },
   { path: 'importa', label: 'Importa ed esporta' },
   { path: 'simulazione', label: 'Simulazione' },
+  { path: 'amministratori', label: 'Amministratori' },
 ]
 
 export const KIND_NAMES: Record<CardKind, string> = txAll({ CREATURE: 'Creatura', SPELL: 'Magia', EQUIPMENT: 'Equipaggiamento' })

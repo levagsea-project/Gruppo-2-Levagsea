@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState, type CSSProperties } from 'react'
+import { useEffect, useMemo, useState, useSyncExternalStore, type CSSProperties } from 'react'
 import { factions } from '../../data/factions'
 import type { FactionId } from '../../types/deck'
-import { packName, pendingPacks, subscribePending, syncPendingPacks } from '../../lib/shop'
+import { ApiError, GENERIC } from '../../lib/api'
+import { packName, refreshUnopened, subscribeUnopened, unopenedPacks } from '../../lib/shop'
 import CurrencyBar from '../layout/CurrencyBar'
 import SealedPack from '../shop/SealedPack'
 import '../../styles/collection.css'
@@ -9,27 +10,30 @@ import '../../styles/buste.css'
 import { tx } from '../../lib/i18n'
 
 type Props = { onOpen: (ids: string[]) => void; onShop: () => void; onCollection: () => void }
-type Group = { key: string; packType: string; faction: FactionId; size: number; setName?: string; ids: string[] }
+type Group = { key: string; packType: string; name: string | null; faction: FactionId; size: number; setName?: string; ids: string[] }
 
 // Buste da aprire, una alla volta come in una vetrina: a sinistra il nome della busta fra due frecce, lo stato,
 // l'azione e la descrizione; a destra la busta grande, con la successiva inclinata dietro.
-// Le buste comprate e non ancora rivelate sono raggruppate per tipo e fazione. Poi si passa alla pagina Apertura.
+// Le buste comprate e ancora chiuse (GET /packs/unopened) sono raggruppate per tipo e fazione. Poi si passa alla pagina
+// Apertura, che le apre sul server.
 export default function PacksPage({ onOpen, onShop, onCollection }: Props) {
-  // Si ridisegna quando cambiano le buste da aprire; all'ingresso si tolgono quelle che l'account non ha più.
-  const [version, setVersion] = useState(0)
-  useEffect(() => {
-    const stop = subscribePending(() => setVersion((v) => v + 1))
-    void syncPendingPacks()
-    return stop
-  }, [])
-  const packs = useMemo(() => pendingPacks(), [version])
+  // Le buste chiuse: all'ingresso si rileggono dal server (possono essere state comprate o aperte da un altro dispositivo).
+  const packs = useSyncExternalStore(subscribeUnopened, unopenedPacks)
+  const [state, setState] = useState<'loading' | 'ready' | string>('loading') // stringa = messaggio d'errore
+  const load = () => {
+    setState('loading')
+    refreshUnopened()
+      .then(() => setState('ready'))
+      .catch((err) => setState(err instanceof ApiError ? err.message : GENERIC))
+  }
+  useEffect(load, [])
   const groups = useMemo(() => {
     const map = new Map<string, Group>()
     for (const p of packs) {
       const key = `${p.packType}:${p.faction}`
       const g = map.get(key)
       if (g) g.ids.push(p.id)
-      else map.set(key, { key, packType: p.packType, faction: p.faction, size: p.cards.length, setName: p.cards[0]?.sets[0]?.name, ids: [p.id] })
+      else map.set(key, { key, packType: p.packType, name: p.name, faction: p.faction, size: p.size, setName: p.set?.name, ids: [p.id] })
     }
     return [...map.values()]
   }, [packs])
@@ -75,6 +79,25 @@ export default function PacksPage({ onOpen, onShop, onCollection }: Props) {
     </button>
   )
 
+  if (!sel && state !== 'ready' && !packs.length) {
+    return (
+      <main className="page coll-page buste-page">
+        <CurrencyBar />
+        {back}
+        <div className="buste-vuoto">
+          {state === 'loading' ? (
+            <p role="status">{tx('Caricamento dei pacchetti…')}</p>
+          ) : (
+            <>
+              <p role="alert">{state}</p>
+              <button type="button" className="q-btn q-btn--acciaio" onClick={load}><span className="q-btn__in">{tx('Riprova')}</span></button>
+            </>
+          )}
+        </div>
+      </main>
+    )
+  }
+
   if (!sel) {
     return (
       <main className="page coll-page buste-page">
@@ -90,7 +113,7 @@ export default function PacksPage({ onOpen, onShop, onCollection }: Props) {
   }
 
   const f = factions[sel.faction]
-  const name = packName(sel.packType)
+  const name = packName(sel.packType, sel.name)
 
   return (
     <main className="page coll-page buste-page" style={{ '--tinta': f.tint, '--tinta-chiara': f.tintText } as CSSProperties}>
@@ -149,7 +172,7 @@ export default function PacksPage({ onOpen, onShop, onCollection }: Props) {
             <div className="q-tela__in">
               <span className="q-tela__titolo">{tx('Pacchetto da {0} carte', sel.size)}</span>
               <span className="q-divisorio-giglio" aria-hidden="true"><span className="q-orn q-orn--giglio" /></span>
-              <p className="q-tela__testo">{tx('Le carte sono già nella tua collezione: si rivelano una alla volta, premendole per girarle, oppure tutte insieme.')}</p>
+              <p className="q-tela__testo">{tx('Le carte si pescano quando apri il pacchetto e finiscono subito nella tua collezione: si rivelano una alla volta, premendole per girarle, oppure tutte insieme.')}</p>
               {sel.setName && <span className="q-tela__nota">{sel.setName}</span>}
             </div>
           </div>

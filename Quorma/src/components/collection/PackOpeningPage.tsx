@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { factions } from '../../data/factions'
 import { creatureTier } from '../../lib/cards'
-import { packName, pendingCount, pendingPacks, removePending } from '../../lib/shop'
+import { ApiError, GENERIC } from '../../lib/api'
+import { openPacks, packName, unopenedCount, type OpenedPack } from '../../lib/shop'
 import CardFace from '../cards/CardFace'
 import PageTitle from '../layout/PageTitle'
 import '../../styles/collection.css'
@@ -10,15 +11,32 @@ import { tx } from '../../lib/i18n'
 
 type Props = { queue: string[]; onCollection: () => void; onShop: () => void; onPacks: () => void }
 
-// Apertura delle buste (design: Pagina-Apertura). Le carte sono già nella collezione dal momento dell'acquisto:
-// qui si rivelano. Tutte le buste scelte stanno in una sola schermata, una riga per busta, e le carte si girano
+// Apertura delle buste (design: Pagina-Apertura). All'ingresso le buste scelte si aprono sul server
+// (POST /packs/{packId}/open): le carte si pescano allora ed entrano nella collezione, e qui si rivelano. Tutte le buste scelte stanno in una sola schermata, una riga per busta, e le carte si girano
 // da sole una dopo l'altra (le rare si fermano un attimo col lampo). Premere una carta la gira subito,
-// "Rivela tutte" salta la cascata. Quando una busta ha tutte le carte girate esce da "Buste da aprire".
+// "Rivela tutte" salta la cascata. Se una busta non si apre (rete, pack.no_pool) resta chiusa e si può riprovare.
 export default function PackOpeningPage({ queue, onCollection, onShop, onPacks }: Props) {
-  const packs = useMemo(() => {
-    const all = pendingPacks()
-    return queue.flatMap((id) => all.filter((p) => p.id === id))
+  const [packs, setPacks] = useState<OpenedPack[]>([])
+  const [opening, setOpening] = useState(true)
+  const [error, setError] = useState('')
+  // Apre le buste della coda non ancora aperte. Aprire di nuovo la stessa busta dà le stesse carte: riprovare è sicuro.
+  const open = async (ids: string[]) => {
+    setOpening(true)
+    setError('')
+    const r = await openPacks(ids)
+    setPacks((now) => [...now, ...r.opened.filter((p) => !now.some((x) => x.id === p.id))])
+    if (r.opened.length) setCascading(true) // le carte appena arrivate si girano da sole
+    if (r.error) setError(r.error instanceof ApiError ? r.error.message : GENERIC)
+    setOpening(false)
+  }
+  const tried = useRef(false)
+  useEffect(() => {
+    if (tried.current) return // in sviluppo React monta due volte: una sola apertura
+    tried.current = true
+    void open(queue)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [queue])
+  const left = queue.filter((id) => !packs.some((p) => p.id === id)) // buste rimaste chiuse dopo un errore
   // tutte le carte in fila, nell'ordine in cui la cascata le gira; chiave "busta:carta"
   const order = useMemo(
     () => packs.flatMap((p, pi) => p.cards.map((c, i) => ({ key: `${pi}:${i}`, pi, i, tier: c.kind === 'CREATURE' ? creatureTier(c.rank) : 0 }))),
@@ -29,7 +47,6 @@ export default function PackOpeningPage({ queue, onCollection, onShop, onPacks }
   const revealedRef = useRef(revealed)
   revealedRef.current = revealed
   const rows = useRef<(HTMLElement | null)[]>([])
-  const done = useRef(new Set<string>())
 
   const multi = packs.length > 1
   const total = order.length
@@ -66,14 +83,24 @@ export default function PackOpeningPage({ queue, onCollection, onShop, onPacks }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cascading, order])
 
-  // una busta con tutte le carte girate esce dalle buste da aprire
-  useEffect(() => {
-    packs.forEach((p, pi) => {
-      if (done.current.has(p.id) || !p.cards.every((_, i) => revealed.has(`${pi}:${i}`))) return
-      done.current.add(p.id)
-      removePending(p.id)
-    })
-  }, [revealed, packs])
+  if (!packs.length && (opening || error)) {
+    return (
+      <main className="page open-page">
+        <PageTitle title={tx('APERTURA')} subtitle={queue.length === 1 ? tx('1 PACCHETTO') : tx('{0} PACCHETTI', queue.length)} />
+        <div className="coll-vuoto">
+          {opening ? (
+            <p role="status">{queue.length === 1 ? tx('Apertura del pacchetto…') : tx('Apertura dei pacchetti…')}</p>
+          ) : (
+            <>
+              <p role="alert">{error}</p>
+              <button type="button" className="q-btn q-btn--argento" onClick={() => void open(left)}><span className="q-btn__in">{tx('Riprova')}</span></button>
+              <button type="button" className="q-btn q-btn--acciaio" onClick={onPacks}><span className="q-btn__in">{tx('Torna ai pacchetti')}</span></button>
+            </>
+          )}
+        </div>
+      </main>
+    )
+  }
 
   if (!packs.length) {
     return (
@@ -94,7 +121,7 @@ export default function PackOpeningPage({ queue, onCollection, onShop, onPacks }
 
   const first = packs[0]
   const sameKind = packs.every((p) => p.packType === first.packType && p.faction === first.faction)
-  const subtitle = sameKind ? `${packName(first.packType)} · ${factions[first.faction].name}` : tx('{0} pacchetti', packs.length)
+  const subtitle = sameKind ? `${packName(first.packType, first.name)} · ${factions[first.faction].name}` : tx('{0} pacchetti', packs.length)
 
   return (
     <main className={`page open-page ${multi ? 'open-page--multi' : ''}`}>
@@ -102,6 +129,11 @@ export default function PackOpeningPage({ queue, onCollection, onShop, onPacks }
         <PageTitle title={tx('APERTURA')} subtitle={subtitle} />
         {multi && <span className="coll-nota">{tx('{0} pacchetti · {1} carte', packs.length, total)}</span>}
       </div>
+      {(error || (opening && left.length > 0)) && (
+        <p className="open-suggerimento open-suggerimento--errore" role={error ? 'alert' : 'status'}>
+          {opening ? tx('Apertura degli altri pacchetti…') : <>{left.length === 1 ? tx('1 pacchetto non si è aperto e resta da aprire.') : tx('{0} pacchetti non si sono aperti e restano da aprire.', left.length)} {error}{' '}<button type="button" className="open-riprova" onClick={() => void open(left)}>{tx('Riprova')}</button></>}
+        </p>
+      )}
       <p className="open-suggerimento" aria-live="polite">
         {allRevealed ? tx('Tutte le carte sono nella tua collezione.') : cascading ? tx('Le carte si stanno girando.') : tx('Premi una carta per girarla.')}
       </p>
@@ -165,7 +197,7 @@ export default function PackOpeningPage({ queue, onCollection, onShop, onPacks }
           )}
           <button type="button" className="q-btn q-btn--acciaio" onClick={onCollection}><span className="q-btn__in">{tx('Vai alla Collezione')}</span></button>
           {/* finite queste, se restano altre buste comprate si torna a sceglierle */}
-          {allRevealed && pendingCount() > 0 && (
+          {allRevealed && unopenedCount() > 0 && (
             <button type="button" className="q-btn q-btn--argento" onClick={onPacks}><span className="q-btn__in">{tx('Altri pacchetti da aprire')}</span></button>
           )}
         </div>

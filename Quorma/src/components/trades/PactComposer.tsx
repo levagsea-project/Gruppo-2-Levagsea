@@ -10,33 +10,38 @@ import PactTable from './PactTable'
 /** Patto da comporre: amico e carte già scelte (instanceId). replaces = il patto ricevuto a cui si risponde. */
 export type Draft = { friend: string; give: string[]; get: string[]; replaces?: string }
 
-type Entry = { card: OwnedCard; ids: string[]; free: string[] } // tutte le copie e quelle che si possono scambiare
+// tutte le copie, quelle che si possono scambiare e, se nessuna si può, perché: mazzo iniziale o mazzo di difesa
+type Entry = { card: OwnedCard; ids: string[]; free: string[]; starter: boolean }
 type Filter = 'doppioni' | 'tutte'
 type Side = 'mie' | 'sue' // su telefono si vede una collezione alla volta
 
 function group(cards: OwnedCard[], blocked: Set<string>): Entry[] {
   const byId = new Map<string, Entry>()
   for (const c of cards) {
-    const e = byId.get(c.cardId) ?? { card: c, ids: [], free: [] }
+    const e = byId.get(c.cardId) ?? { card: c, ids: [], free: [], starter: true }
     e.ids.push(c.instanceId)
-    if (!blocked.has(c.instanceId)) e.free.push(c.instanceId)
+    if (!c.starter && !blocked.has(c.instanceId)) e.free.push(c.instanceId)
+    if (!c.starter) e.starter = false // basta una copia non iniziale perché il motivo sia la difesa
     byId.set(c.cardId, e)
   }
   return [...byId.values()].sort((a, b) => a.card.name.localeCompare(b.card.name, locale()))
 }
 
+const lockedReason = (e: Entry) => (e.starter ? tx('Carta del mazzo iniziale: non si può scambiare.') : tx('Nel mazzo di difesa: non si può scambiare.'))
+
 type Props = {
   api: TradesApi
   friend: Friend
   mine: OwnedCard[]
-  defense: Set<string> // carte nei mazzi di difesa: non si possono dare
+  defense: Set<string> // carte nei mazzi di difesa: non si possono dare (come quelle dei mazzi iniziali, card.starter)
   draft: Draft
   onCancel: () => void
   onSent: (trade: Trade) => Promise<void>
 }
 
 // Comporre un patto sul tavolo: sotto le due metà le due collezioni, la tua e quella dell'amico. Una copia per carta:
-// toccare una carta la mette sul tavolo, toccarla di nuovo la toglie. Le carte dei mazzi di difesa restano fuori.
+// toccare una carta la mette sul tavolo, toccarla di nuovo la toglie. Le carte dei mazzi iniziali e di difesa si vedono
+// ma non si possono offrire (il backend rifiuta le iniziali con 409 trade.card_starter).
 export default function PactComposer({ api, friend, mine, defense, draft, onCancel, onSent }: Props) {
   const [give, setGive] = useState<string[]>(draft.give)
   const [get, setGet] = useState<string[]>(draft.get)
@@ -48,7 +53,7 @@ export default function PactComposer({ api, friend, mine, defense, draft, onCanc
   const [side, setSide] = useState<Side>('mie')
   const name = friend.displayName
 
-  // Le carte scambiabili dell'amico (il backend toglie già quelle dei suoi mazzi di difesa).
+  // Le carte scambiabili dell'amico (il backend toglie già quelle dei suoi mazzi iniziali e di difesa).
   useEffect(() => {
     let current = true
     setTheirs(null)
@@ -66,7 +71,7 @@ export default function PactComposer({ api, friend, mine, defense, draft, onCanc
   const shown = filter === 'tutte' ? myEntries : myEntries.filter((e) => e.ids.length > 1)
   const theirEntries = useMemo(() => group(theirs ?? [], new Set()), [theirs])
   const owned = useMemo(() => new Set(mine.map((c) => c.cardId)), [mine])
-  // Un account nuovo ha solo le carte iniziali, tutte nei mazzi di difesa: niente da dare finché non apre un pacchetto.
+  // Un account nuovo ha solo le carte dei mazzi iniziali: niente da dare finché non apre un pacchetto.
   const nothingToGive = myEntries.every((e) => e.free.length === 0)
 
   const toggle = (list: string[], set: (v: string[]) => void, e: Entry) => {
@@ -85,7 +90,7 @@ export default function PactComposer({ api, friend, mine, defense, draft, onCanc
     const [list, set] = mineSide ? [give, setGive] : [get, setGet]
     return {
       on: e.ids.some((id) => list.includes(id)),
-      locked: mineSide && e.free.length === 0 ? tx('Nel mazzo di difesa: non si può scambiare.') : undefined,
+      locked: mineSide && e.free.length === 0 ? lockedReason(e) : undefined,
       onToggle: () => toggle(list, set, e),
     }
   })
@@ -106,10 +111,11 @@ export default function PactComposer({ api, friend, mine, defense, draft, onCanc
 
   const cell = (e: Entry, list: string[], set: (v: string[]) => void, mineSide: boolean) => {
     const on = e.ids.some((id) => list.includes(id))
-    const locked = mineSide && e.free.length === 0 // tutte le copie nel mazzo di difesa
+    const locked = mineSide && e.free.length === 0 // nessuna copia scambiabile: mazzo iniziale o di difesa
     const missing = !mineSide && !owned.has(e.card.cardId)
-    const tag = locked ? tx('Difesa') : missing ? tx('Ti manca') : ''
-    const label = [e.card.name, `${e.ids.length} ${e.ids.length === 1 ? tx('copia') : tx('copie')}`, missing && tx('ti manca'), locked && tx('nel mazzo di difesa, non scambiabile'), on && tx('sul tavolo')].filter(Boolean).join(', ')
+    const tag = locked ? (e.starter ? tx('Iniziale') : tx('Difesa')) : missing ? tx('Ti manca') : ''
+    const lockedLabel = e.starter ? tx('carta del mazzo iniziale, non scambiabile') : tx('nel mazzo di difesa, non scambiabile')
+    const label = [e.card.name, `${e.ids.length} ${e.ids.length === 1 ? tx('copia') : tx('copie')}`, missing && tx('ti manca'), locked && lockedLabel, on && tx('sul tavolo')].filter(Boolean).join(', ')
     return (
       <li key={e.card.cardId}>
         <button type="button" className={`g-cella scambi-cella ${on ? 'g-cella--on scambi-cella--on' : ''}`} aria-pressed={on} aria-label={label} aria-disabled={locked || undefined} {...peek.bind(e.card)} onClick={() => !peek.swallow() && !locked && toggle(list, set, e)}>
@@ -177,7 +183,7 @@ export default function PactComposer({ api, friend, mine, defense, draft, onCanc
               </div>
             </div>
             {nothingToGive ? (
-              <p className="scambi-vuoto">{tx('Tutte le tue carte sono nei mazzi di difesa, che non si scambiano. Apri un pacchetto per avere carte da offrire.')}</p>
+              <p className="scambi-vuoto">{tx('Le carte dei mazzi iniziali e quelle nei mazzi di difesa non si scambiano. Apri un pacchetto per avere carte da offrire.')}</p>
             ) : shown.length ? (
               <ul className="scambi-griglia">{shown.map((e) => cell(e, give, setGive, true))}</ul>
             ) : (
@@ -197,7 +203,7 @@ export default function PactComposer({ api, friend, mine, defense, draft, onCanc
             ) : theirEntries.length ? (
               <ul className="scambi-griglia">{theirEntries.map((e) => cell(e, get, setGet, false))}</ul>
             ) : (
-              <p className="scambi-vuoto">{tx('{0} non ha carte da scambiare: le carte dei mazzi di difesa non si possono chiedere.', name)}</p>
+              <p className="scambi-vuoto">{tx('{0} non ha carte da scambiare: le carte dei mazzi iniziali e di difesa non si possono chiedere.', name)}</p>
             )}
           </section>
         </div>

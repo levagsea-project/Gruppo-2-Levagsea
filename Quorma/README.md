@@ -46,7 +46,7 @@ Il backend è in `QUORMA-backend-engine` (non va modificato da qui). Per avviarl
 
 ```bash
 cd QUORMA-backend-engine
-docker compose up -d --build     # postgres + engine + backend sulla porta 8080
+docker compose up -d --build     # postgres + engine + backend sulla porta 8080 + lorekeeper (archivista e Arbitro) su 127.0.0.1:8090
 ```
 
 Con `VITE_AUTH_DEMO=false` il frontend usa il backend:
@@ -55,16 +55,30 @@ Con `VITE_AUTH_DEMO=false` il frontend usa il backend:
 - accesso: `POST /auth/login` con `{ username, password }` (si accede con il **nome del giocatore**, non con l'email)
 - regole: nome 3–32 caratteri (lettere, cifre, `_ . -`), password 8–72 caratteri
 
-Il database parte vuoto: non ci sono account di prova, ognuno si registra da `/registrati`.
+### Account di prova (database locale)
 
-### Perché c'è un proxy
+| Nome giocatore | Password | Email |
+|---|---|---|
+| `giocatore1` | `Quorma-832f480b-cd8e` | `giocatore1@quorma.test` |
+| `giocatore2` | `Quorma-99ed8817-2fa9` | `giocatore2@quorma.test` |
+| `admin` (backoffice) | `Quorma-044474dd-4d0a` | `admin@quorma.test` |
+| `admin2` (backoffice) | `Quorma-fc8a4de7-87a4` | `admin2@quorma.test` |
 
-Il backend non ha CORS, quindi il browser non può chiamarlo direttamente da un'altra porta.
-In sviluppo Vite inoltra `/auth/*` al backend togliendo l'header `Origin` (vedi `vite.config.ts`).
-L'indirizzo del backend si cambia con `BACKEND_URL` nel file `.env`.
+- Valgono solo per il database Docker locale creato il 5 dicembre 2026: se il volume viene cancellato, vanno registrati di nuovo. Non usarli in produzione.
+- Ogni account ha i due mazzi iniziali (64 carte) e può giocare subito. Per provare sfide e stanze usa il secondo account in una finestra in incognito.
+- Partono con **200 crediti**, il prezzo di un pacchetto standard (bonus di registrazione `auth.registration-bonus`, di default 200).
+- Tutte le 64 carte iniziali stanno nei mazzi di difesa, che non si scambiano: per provare gli Scambi apri prima un pacchetto.
+- `giocatore1` e `giocatore2` sono già amici.
+- `admin` lo crea il backend da `QUORMA-backend-engine/.env` (locale, non su git); `admin2` è stato creato dal backoffice. Si accede da `/backoffice/accedi` e non possono giocare.
+- Altri account si creano da `/registrati`.
 
-> **Da risolvere prima della pubblicazione:** online il proxy di Vite non c'è. Serve che il backend abiliti CORS
-> per il dominio del sito, oppure che sito e backend stiano sotto lo stesso dominio. È compito del team backend.
+### Prefissi /api e /assistant
+
+Il sito chiama il backend su `/api` e l'assistente su `/assistant`, sullo stesso indirizzo del sito: niente CORS da configurare.
+In sviluppo il proxy di Vite (`vite.config.ts`) toglie il prefisso e inoltra (`/api/decks` → `BACKEND_URL/decks`,
+`/assistant/api/tools` → `ASSISTANT_URL/api/tools`); in produzione fa lo stesso Caddy (`deploy/Caddyfile`). Un endpoint nuovo
+del backend non chiede modifiche qui. `VITE_API_URL` punta a un backend su un altro indirizzo, chiamato direttamente dal browser:
+allora l'origine del sito deve essere in `cors.allowed-origins` del backend.
 
 ## Comandi
 
@@ -81,7 +95,9 @@ L'indirizzo del backend si cambia con `BACKEND_URL` nel file `.env`.
 | Variabile | Default | A cosa serve |
 |---|---|---|
 | `VITE_SITE_URL` | vuoto | indirizzo pubblico del sito, senza `/` finale. Quando c'è, la build aggiunge canonical, immagine per le anteprime social e `sitemap.xml` |
-| `BACKEND_URL` | `http://localhost:8080` | dove il proxy di sviluppo manda `/auth` |
+| `BACKEND_URL` | `http://localhost:8080` | dove il proxy di sviluppo manda `/api` (senza il prefisso) |
+| `ASSISTANT_URL` | `http://localhost:8090` | dove il proxy di sviluppo manda `/assistant` |
+| `VITE_API_URL` | `/api` | indirizzo del backend visto dal browser; si cambia solo per un backend su un altro dominio |
 | `VITE_AUTH_DEMO` | `false` | `true` = accesso demo senza backend (solo `npm run dev`) |
 
 Il file `.env` non va su git; `.env.example` sì.
@@ -105,14 +121,11 @@ Gli indirizzi sono in `src/routes.ts`. L'area di gioco per ora cambia schermata 
 Su `/backoffice`, solo con il backend vero e un account `ADMIN` (la modalità demo non vale). Usa `/admin/catalogue/**` e `/v1/simulate`:
 carte, testi, set, pacchetti, bozza con controllo e pubblicazione, importazione ed esportazione, simulazione di una partita.
 
-Il backend non ha un modo per creare un amministratore. Sul database Docker locale: registra un account **nuovo** da `/registrati`
-(con 0 crediti: un amministratore non può averne), poi
-
-```bash
-docker exec quorma-postgres psql -U quorma -d quorma -c "UPDATE users SET role = 'ADMIN' WHERE username = 'NOME'"
-```
-
-e accedi da `/backoffice/accedi`. Da quel momento l'account non può più giocare.
+Il primo amministratore lo crea il backend al primo avvio, da `QUORMA_ADMIN_USERNAME`, `QUORMA_ADMIN_EMAIL` e
+`QUORMA_ADMIN_PASSWORD` nel file `.env` di `QUORMA-backend-engine` (modello in `env.example`; in produzione `deploy/.env`).
+Vale solo per un database nuovo: su uno che esiste già si cancella il volume e si riavvia. Gli altri amministratori si creano
+dal backoffice, sezione **Amministratori**, dove si cambia anche la propria password e si imposta una password nuova a un
+altro amministratore che l'ha dimenticata. Un amministratore non può giocare.
 
 L'accesso è separato da quello del gioco (`lib/adminAuth.ts`): stesso `POST /auth/login`, ma accetta solo account `ADMIN`, ha una sessione
 propria che finisce chiudendo la scheda, e nello stesso browser si può restare dentro anche come giocatore. `/accedi` rifiuta gli `ADMIN`.
@@ -163,6 +176,10 @@ in `QUORMA-backend-engine/docs`: nomi di fazioni e sottofazioni vanno scritti es
 
 ## Immagini
 
+- **Immagini del profilo:** la lista è `QUORMA-backend-engine/data/profile/avatars.json`, letta anche dal backend. Per aggiungerne
+  una: il file `public/avatars/<codice>.webp`, il codice nella lista e le etichette `avatar.<codice>` in `data/labels/it.json` ed `en.json`.
+- **Favicon:** `public/favicon.png` (64 px) e `public/apple-touch-icon.png` (180 px), ritagliate dalla Q del logo.
+
 - Sono generate con ComfyUI (modello Z-Image) a partire da un workflow comune, per avere tutte lo stesso stile.
   Il workflow e la procedura sono in `tools/` e `CLAUDE.md`, che restano in locale e non sono su git.
 - Formati: hero 1920×1088, banner 1536×640, carte 832×1216. Sul sito vanno in WebP (l'hero da 2,5 MB in PNG scende sotto i 100 KB).
@@ -184,8 +201,5 @@ Colori, materiali e componenti (`q-tela`, `q-btn`, `q-borchia`…) vengono dal Q
 
 ## Da fare
 
-- CORS del backend per la pubblicazione (vedi sopra)
-- pagine Termini, Privacy, Chi siamo, FAQ completa: il modulo di registrazione e il piè di pagina non hanno ancora i link
-- recupero password: il backend non ha ancora l'endpoint
-- favicon: è ancora quella di Vite
+- Allenamento contro il computer e recupero password: il backend non ha ancora gli endpoint
 - indirizzi propri per le schermate dell'area di gioco (`/app/mazzi`, …)

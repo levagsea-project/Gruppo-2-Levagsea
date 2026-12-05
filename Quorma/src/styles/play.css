@@ -16,7 +16,7 @@
 .play-page { --stendardo-h: 98px; --punta: 26px; }
 .play-testa { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
 .play-testa > section { min-width: 0; }
-.play-modi { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: clamp(14px, 1.6vw, 26px); height: calc(var(--stendardo-h) + 26px); }
+.play-modi { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; gap: clamp(14px, 1.6vw, 26px); height: calc(var(--stendardo-h) + 26px); }
 /* intestazione: titolo a sinistra; Gestisci mazzi e valute sulla stessa riga, a destra (le valute qui non sono sovrapposte alla pagina) */
 .play-intestazione { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px 24px; }
 .play-intestazione .page-title { min-width: 0; }
@@ -177,12 +177,14 @@
   .play-stanze { min-height: 150px; }
 }
 
-/* ---------- Telefono: una colonna, tre stendardi uguali, avvio attaccato sopra le schede ---------- */
+/* ---------- Telefono: una colonna, quattro stendardi uguali, avvio attaccato sopra le schede ---------- */
 @media (max-width: 767px) {
   .page.play-page { overflow: visible; gap: 20px; }
   .play-corpo, .play-sinistra, .play-lato { display: contents; }
   .play-page { --stendardo-h: 104px; --punta: 18px; }
-  .play-modi { gap: 8px; }
+  .play-modi { gap: 6px; }
+  /* quattro stendardi in 390px: «Classificata» ci sta solo più piccolo e senza spaziatura */
+  .play-modi .q-stendardo__nome { font-size: 11px; letter-spacing: 0; hyphens: manual; }
   .play-intestazione { align-items: center; gap: 12px; }
   .play-intestazione__azioni { margin-top: 0; }
   .play-page .play-gestisci .q-btn__in { padding: 0 16px; font-size: 11px; letter-spacing: .08em; }

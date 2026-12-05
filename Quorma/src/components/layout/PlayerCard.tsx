@@ -1,6 +1,8 @@
 import type { Page } from '../../data/navItems'
 import { useCurrentPlayer } from '../../data/player'
 import { tx } from '../../lib/i18n'
+import { formatCredits } from '../../lib/balance'
+import { useRating } from '../../lib/series'
 
 // Riquadro del giocatore in basso a sinistra: foto del profilo nell'ogiva e nome di chi ha fatto l'accesso.
 type Props = { current: Page; onNavigate: (page: Page) => void }
@@ -8,6 +10,7 @@ type Props = { current: Page; onNavigate: (page: Page) => void }
 // Cliccandolo si apre la pagina Profilo.
 export default function PlayerCard({ current, onNavigate }: Props) {
   const player = useCurrentPlayer()
+  const rating = useRating()
 
   return (
     <a
@@ -32,6 +35,7 @@ export default function PlayerCard({ current, onNavigate }: Props) {
           </span>
           <span className="q-profilo__dati">
             <span className="q-profilo__nome">{player.name}</span>
+            {rating != null && <span className="q-profilo__liv" title={tx('Punteggio della Classificata')}>{tx('Punteggio {0}', formatCredits(rating))}</span>}
           </span>
         </span>
       </span>

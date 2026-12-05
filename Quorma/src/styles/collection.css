@@ -132,6 +132,9 @@
 /* ---------- Apertura ---------- */
 .open-testa { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; }
 .open-suggerimento { margin: 0; text-align: center; font-size: 14px; color: var(--q-testo-tenue, #A9BCC3); }
+.open-suggerimento--errore { color: var(--ember-500, #E07A4F); }
+.open-riprova { padding: 0; border: 0; background: none; font: inherit; color: var(--petrol-300); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.open-riprova:focus-visible { outline: 2px solid var(--petrol-300); outline-offset: 3px; }
 .open-carte { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 210px)); justify-content: center; gap: 24px; margin: 0; padding: 8px 4px 0; list-style: none; }
 .b-carta { width: 100%; aspect-ratio: 2 / 3; }
 .b-dorso { position: relative; flex: 1; align-items: center; justify-content: center; overflow: hidden; background: radial-gradient(circle at 50% 46%, rgba(74,166,173,.28) 0%, rgba(74,166,173,0) 46%), repeating-linear-gradient(45deg, rgba(213,225,229,.05) 0 1px, rgba(213,225,229,0) 1px 9px), repeating-linear-gradient(-45deg, rgba(213,225,229,.05) 0 1px, rgba(213,225,229,0) 1px 9px), linear-gradient(180deg, #12252D, #08131A); }

@@ -7,6 +7,7 @@ import { cardRows, packRows, setRows } from '../../lib/admin'
 import { ADMIN_LOGIN, getAdminSession } from '../../lib/adminAuth'
 import { LANGS, addTranslations, setLang, tx, useLang } from '../../lib/i18n'
 import { applySettings, clearAppliedSettings, loadSettings } from '../../lib/settings'
+import AdminsPage from './AdminsPage'
 import CardPage from './CardPage'
 import CardsPage from './CardsPage'
 import DraftPage from './DraftPage'
@@ -98,6 +99,8 @@ export default function BackofficeApp() {
         return <ImportPage {...props} />
       case 'simulazione':
         return <SimulationPage {...props} />
+      case 'amministratori':
+        return <AdminsPage {...props} />
       default:
         return <Head title={tx('Pagina non trovata')} lead={tx('Scegli una sezione dal menu.')} />
     }

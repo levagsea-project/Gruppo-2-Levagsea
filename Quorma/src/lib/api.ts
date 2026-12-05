@@ -15,10 +15,10 @@ const LABELS: Record<'it' | 'en', Record<string, string>> = { it: labelsIt, en: 
 /** La frase di un'etichetta del backend nella lingua del sito (italiano se manca); undefined se non esiste. */
 export const label = (code: string): string | undefined => LABELS[getLang()][code] ?? LABELS.it[code]
 
-// Indirizzo del backend senza "/" finale. Vuoto = stesso sito: in sviluppo ci pensa il proxy di Vite.
-// Se è impostato, il browser chiama il backend direttamente (CORS: l'origine deve essere in
-// cors.allowed-origins del backend, di default http://localhost:5173 e http://127.0.0.1:5173).
-const API_URL = (import.meta.env.VITE_API_URL ?? '').replace(/\/+$/, '')
+// Indirizzo del backend senza "/" finale. Di base /api sullo stesso sito: il proxy di Vite in sviluppo, e Caddy in
+// produzione, tolgono il prefisso e inoltrano al backend. VITE_API_URL punta a un backend diverso, che il browser chiama
+// direttamente (CORS: l'origine deve essere in cors.allowed-origins, di default http://localhost:5173 e 127.0.0.1:5173).
+const API_URL = (import.meta.env.VITE_API_URL || '/api').replace(/\/+$/, '')
 
 export let UNREACHABLE = ''
 export let GENERIC = ''

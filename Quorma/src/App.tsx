@@ -20,7 +20,7 @@ import DeckEditorPage from './components/editor/DeckEditorPage'
 import DeckSavedPage from './components/editor/DeckSavedPage'
 import { duplicateDeck, setDefenseDeck } from './lib/decks'
 import { applySettings, clearAppliedSettings, loadSettings, syncSettings } from './lib/settings'
-import { pendingCount, subscribePending, syncPendingPacks } from './lib/shop'
+import { forgetBrowserPacks, refreshUnopened, subscribeUnopened, unopenedCount } from './lib/shop'
 import type { DeckDetail, FactionId } from './types/deck'
 import RulesPage from './components/rules/RulesPage'
 import PlayPage from './components/play/PlayPage'
@@ -79,9 +79,9 @@ export default function App() {
   const { pendingTrades, reloadTrades } = useTradeAlert() // proposte di scambio ricevute in attesa (braci su Scambi)
   const tradeAlert = pendingTrades > 0 ? tx('{0} {1} in attesa', pendingTrades, pendingTrades === 1 ? tx('proposta') : tx('proposte')) : undefined
   const challengeAlert = pendingChallenges > 0 ? tx('{0} {1} in attesa', pendingChallenges, pendingChallenges === 1 ? tx('sfida') : tx('sfide')) : undefined
-  const packsToOpen = useSyncExternalStore(subscribePending, pendingCount) // buste comprate e non ancora rivelate
+  const packsToOpen = useSyncExternalStore(subscribeUnopened, unopenedCount) // buste comprate e ancora chiuse (sul server)
   const packAlert = packsToOpen > 0 ? tx('{0} {1} da aprire', packsToOpen, packsToOpen === 1 ? tx('pacchetto') : tx('pacchetti')) : undefined
-  const [packQueue, setPackQueue] = useState<string[]>([]) // buste da rivelare nella pagina Apertura
+  const [packQueue, setPackQueue] = useState<string[]>([]) // buste da aprire nella pagina Apertura
   const { reportEditor, leave, stay, confirmLeave, finishSave, askingToLeave } = useLeaveGuard() // modifiche non salvate dell'editor
 
   // Movimento, contrasto e velocità salvati: prima del primo disegno, e solo finché si è nell'area di gioco.
@@ -91,7 +91,8 @@ export default function App() {
   }, [])
   useEffect(() => {
     void syncSettings() // poi quelle dell'account (GET /me/settings), che seguono il giocatore su ogni dispositivo
-    void syncPendingPacks() // buste da aprire rimaste nel browser ma non più dell'account (database azzerato)
+    forgetBrowserPacks() // le buste salvate nel browser dal vecchio flusso: ora stanno sul server
+    void refreshUnopened().catch(() => {}) // le buste chiuse dell'account, per il segnale sulla voce Pacchetti
   }, [])
 
   const open = (next: Page) => {

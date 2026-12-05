@@ -5,7 +5,7 @@
 //   kind written: text è la frase già composta nella lingua textLocale; shortText la versione per il fronte della
 //     carta (null se è troppo lunga: si mostra shortKey, «Effetto speciale»). text null = effetto non descrivibile.
 //   related: le parole chiave ed Evoluzioni che l'abilità concede o toglie, con la stessa forma, per il pop-up.
-// Il backoffice usa ancora lib/abilities.ts: le carte dell'export sono nel formato del motore.
+// Il backoffice ha le carte nel formato del motore: il backend le descrive nella stessa forma (lib/admin.ts, describeAbilities).
 import { label } from './api'
 import { tx } from './i18n'
 

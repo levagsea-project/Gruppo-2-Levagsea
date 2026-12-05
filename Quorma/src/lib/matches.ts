@@ -1,6 +1,6 @@
 import { getSession } from './auth'
 import { toFaction } from './cards'
-import { detailFromLog, getReplay, listSeries, resultFor, seriesScore, type SeriesResponse } from './series'
+import { detailFromLog, getReplay, listSeries, resultFor, seriesScore, signed, type SeriesResponse } from './series'
 import type { Game, GameDetail, Series } from '../data/profile'
 import type { FactionId } from '../types/deck'
 import { tx, txAll, locale } from './i18n'
@@ -9,8 +9,8 @@ import { tx, txAll, locale } from './i18n'
 // Nel browser (localStorage, uno per account) teniamo solo quello che il backend non restituisce nello storico:
 //   - il dettaglio di ogni partita (turni, mani, vite), letto dal log. Il log arriva con la serie appena giocata
 //     (rememberSeries) o dal replay (loadGameDetail); una partita è deterministica, quindi non cambia mai;
-//   - i nomi dei mazzi usati, solo per le serie avviate da questo browser.
-// Se il browser perde questi dati non si perde nulla: il dettaglio si richiede al replay, i nomi dei mazzi mancano.
+//   - i nomi dei mazzi usati, solo per le serie giocate prima che il backend li mandasse (myDeckName).
+// Se il browser perde questi dati non si perde nulla: il dettaglio si richiede al replay, i nomi dei mazzi vecchi mancano.
 
 const PAGE_SIZE = 50 // il massimo del backend
 const MAX_PAGES = 4 // fino a 200 serie: oltre, il profilo mostra le più recenti
@@ -72,7 +72,13 @@ export async function loadHistory(): Promise<{ list: SeriesResponse[]; complete:
   return { list, complete: false }
 }
 
-const MODES = txAll({ MATCHMAKING: 'Partita libera', ROOM: 'Stanza', CHALLENGE: 'Sfida' } as const)
+const MODES = txAll({ MATCHMAKING: 'Partita libera', RANKED: 'Classificata', ROOM: 'Stanza', CHALLENGE: 'Sfida' } as const)
+
+const modeOf = (s: SeriesResponse) =>
+  s.kind === 'MATCHMAKING' ? MODES.MATCHMAKING : s.kind === 'RANKED' ? MODES.RANKED : s.code?.startsWith('rnd-') ? MODES.ROOM : MODES.CHALLENGE
+
+/** La modalità della serie, con i punti se è una Classificata: «Classificata +12». */
+export const modeLabel = (s: Series) => (s.ratingChange != null ? `${s.mode} ${signed(s.ratingChange)}` : s.mode)
 
 /** Le serie del backend viste da me, con i dettagli e i nomi dei mazzi che il browser ricorda. */
 export function toSeriesList(list: SeriesResponse[]): Series[] {
@@ -95,14 +101,15 @@ function toSeries(s: SeriesResponse, details: Record<string, GameDetail>, decks:
         myFaction,
         oppFaction: toFaction(me === 'A' ? g.factionB : g.factionA),
         playedAt: Date.parse(g.playedAt),
-        deck: decks?.[myFaction] ?? null,
+        deck: g.myDeckName ?? decks?.[myFaction] ?? null, // dal backend; nelle serie vecchie quello ricordato qui
         detail: details[g.matchId] ?? (g.log ? detailFromLog(g.log, me) : null),
       }
     })
   return {
     id: s.id,
     seat: me,
-    mode: s.kind === 'MATCHMAKING' ? MODES.MATCHMAKING : s.code?.startsWith('rnd-') ? MODES.ROOM : MODES.CHALLENGE,
+    mode: modeOf(s),
+    ratingChange: s.kind === 'RANKED' ? (s.ratingChange ?? null) : null,
     code: s.code ?? null,
     opponent: score.opponent,
     result: score.result,

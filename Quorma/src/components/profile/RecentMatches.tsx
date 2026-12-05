@@ -1,5 +1,5 @@
 import type { Series } from '../../data/profile'
-import { formatWhen } from '../../lib/matches'
+import { formatWhen, modeLabel } from '../../lib/matches'
 import ResultLabel from './ResultLabel'
 import { tx } from '../../lib/i18n'
 
@@ -20,7 +20,7 @@ export default function RecentMatches({ ready, series, onAll }: Props) {
                 <ResultLabel result={s.result} />
                 <span>
                   <b>{tx('contro {0}', s.opponent)}</b>
-                  <small>{s.mode} · {s.won}–{s.lost} · {formatWhen(s.finishedAt)}</small>
+                  <small>{modeLabel(s)} · {s.won}–{s.lost} · {formatWhen(s.finishedAt)}</small>
                 </span>
               </li>
             ))}

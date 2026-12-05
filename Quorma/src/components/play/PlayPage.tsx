@@ -5,12 +5,13 @@ import { playModes, type PlayModeId } from '../../data/play'
 import { resultLabel } from '../../data/profile'
 import { ApiError, GENERIC } from '../../lib/api'
 import { isDemoSession } from '../../lib/auth'
+import { formatCredits, refreshBalance, useNextSeriesReward } from '../../lib/balance'
 import { toFaction } from '../../lib/cards'
 import { cancelRoom, createChallenge, getMyRoom, joinRoom, listRooms, openRoom, timeLeft, type Room } from '../../lib/challenges'
 import { rememberSeries } from '../../lib/matches'
 import { readPlayPrefs, writePlayPrefs } from '../../lib/playPrefs'
 import { onRadioKeyDown } from '../../lib/radioKeys'
-import { getSeries, markSeriesSeen, playMatchmaking, seriesScore, type DeckPick, type SeriesResponse } from '../../lib/series'
+import { getSeries, refreshRating, useRating, markSeriesSeen, playMatchmaking, playRanked, seriesScore, signed, type DeckPick, type SeriesResponse } from '../../lib/series'
 import type { Deck, FactionId, PlayStatus } from '../../types/deck'
 import type { LoadState } from '../../hooks/useDecks'
 import { useIsPhone } from '../../hooks/useIsPhone'
@@ -44,10 +45,20 @@ type Outcome = { text: string; link?: 'profilo' | 'sfide'; again?: boolean }
 const RETRY_CODES = new Set(['engine.unavailable', 'matchmaking.no_opponent'])
 const canRetryError = (err: unknown) => err instanceof ApiError && (err.status === 0 || (!!err.code && RETRY_CODES.has(err.code)))
 
+// Punti e crediti di una classificata, da aggiungere all'esito: «+12 punti, +15 crediti.»
+const rankedGain = (series: SeriesResponse) => {
+  if (series.kind !== 'RANKED') return ''
+  const parts = [
+    series.ratingChange != null && tx('{0} punti', signed(series.ratingChange)),
+    !!series.creditsEarned && tx('+{0} crediti', formatCredits(series.creditsEarned)),
+  ].filter(Boolean)
+  return parts.length ? ` ${parts.join(', ')}.` : ''
+}
+
 // Il messaggio che resta sulla pagina dopo la battaglia.
 const playedOutcome = (series: SeriesResponse): Outcome => {
   const s = seriesScore(series)
-  return { text: tx('{0} {1}–{2} contro {3}.', resultLabel[s.result], s.won, s.lost, s.opponent), link: 'profilo', again: true }
+  return { text: tx('{0} {1}–{2} contro {3}.', resultLabel[s.result], s.won, s.lost, s.opponent) + rankedGain(series), link: 'profilo', again: true }
 }
 
 type RoomTab = 'entra' | 'apri'
@@ -65,7 +76,8 @@ type Props = {
 // Pagina Gioca: 1) modalità in alto, 2) i mazzi al centro, 3) a destra il leggìo per avviare la modalità scelta.
 // Una serie è al meglio delle 3 e le fazioni si scambiano a ogni partita, per questo serve un mazzo per fazione.
 // Si gioca solo con mazzi non obsoleti e con un mazzo di difesa valido per entrambe le fazioni (GET /decks/play-status).
-// Le modalità sono i tre avvii del backend: POST /matchmaking, /rooms (apri o entra) e /challenges.
+// Le modalità sono i quattro avvii del backend: POST /matchmaking, /ranked, /rooms (apri o entra) e /challenges.
+// Solo la Classificata dà punti (GET /ranked/me) e crediti: quanto vale la prossima lo dice GET /wallet (nextSeriesReward).
 // La serie finisce nello storico del backend (profilo); il browser ricorda turni e nomi dei mazzi (lib/matches.ts).
 // All'apertura ripropone l'ultima configurazione (lib/playPrefs.ts), così chi ha i mazzi pronti parte con un clic.
 export default function PlayPage({ decks, decksState, playStatus, playStatusFailed, onNavigate, onOpenMatches, onDecksChanged }: Props) {
@@ -83,6 +95,8 @@ export default function PlayPage({ decks, decksState, playStatus, playStatusFail
   const [opponent, setOpponent] = useState('')
   const [roomTab, setRoomTab] = useState<RoomTab | null>(null) // scheda scelta in Stanza; null = la decide la situazione
   const [battle, setBattle] = useState<SeriesResponse | null>(null) // la serie da animare a tutto schermo
+  const rating = useRating() // punteggio della Classificata; null = non ancora letto
+  const nextReward = useNextSeriesReward()
   const loadSeq = useRef(0) // scarta le risposte arrivate dopo una lettura più recente
   const waitingCode = useRef<string | null>(null) // la mia stanza che era aperta all'ultima lettura
   const roomDeckNames = useRef<Record<FactionId, string> | null>(null) // i mazzi con cui ho aperto la stanza
@@ -231,7 +245,8 @@ export default function PlayPage({ decks, decksState, playStatus, playStatusFail
               : tx('{0} e {1}, inizi con {2}.', picked[start]?.name, picked[otherFaction]?.name, factions[start].name)
 
   const canAct = !demo && !decksLoading && !fix && !busy
-  const canStart = canAct && (modeId === 'libera' || (modeId === 'stanza' && roomView === 'apri' && !roomOpen) || (modeId === 'sfida' && !!name))
+  const instant = modeId === 'libera' || modeId === 'classificata' // la serie si gioca subito, senza aspettare nessuno
+  const canStart = canAct && (instant || (modeId === 'stanza' && roomView === 'apri' && !roomOpen) || (modeId === 'sfida' && !!name))
 
   // Dopo un avvio riuscito: alla prossima visita la pagina riparte da qui.
   const remember = (m: PlayModeId) => {
@@ -271,6 +286,14 @@ export default function PlayPage({ decks, decksState, playStatus, playStatusFail
         remember('libera')
         return finish(series)
       })
+    if (modeId === 'classificata')
+      void run('avvio', async () => {
+        const series = await playRanked(start, pick)
+        remember('classificata')
+        void refreshRating()
+        void refreshBalance() // i crediti guadagnati e quanto vale la prossima
+        return finish(series)
+      })
     if (modeId === 'stanza')
       void run('avvio', async () => {
         const room = await openRoom(start, pick)
@@ -306,15 +329,21 @@ export default function PlayPage({ decks, decksState, playStatus, playStatusFail
       return { text: tx('Stanza chiusa.') }
     })
 
-  const busyLabel = modeId === 'libera' ? tx('In corso…') : modeId === 'stanza' ? tx('Apertura…') : tx('Invio…')
+  const busyLabel = instant ? tx('In corso…') : modeId === 'stanza' ? tx('Apertura…') : tx('Invio…')
   const actionLabel =
-    busy === 'avvio' ? busyLabel : modeId === 'libera' && outcome?.again ? tx('Gioca ancora') : mode.action
+    busy === 'avvio' ? busyLabel : instant && outcome?.again ? tx('Gioca ancora') : mode.action
+
+  // Classificata: il mio punteggio e quanto paga la prossima serie di oggi (0 = crediti di oggi finiti).
+  const rankedMeta = [
+    rating != null && tx('Punteggio {0}', formatCredits(rating)),
+    nextReward == null ? mode.meta : nextReward > 0 ? tx('La prossima vale {0} crediti', nextReward) : tx('Crediti di oggi finiti: si gioca per i punti'),
+  ].filter(Boolean).join(' · ')
 
   // Perché servono due mazzi e che cos'è la Difesa: vale per tutte le modalità.
   const seriesNote = (
     <>
       <p><b>{tx('Serie al meglio delle 3.')}</b>{' '}{tx('Scegli un mazzo per fazione: a ogni partita le fazioni si scambiano.')}</p>
-      <p><b>{tx('Difesa.')}</b>{' '}{tx('È il mazzo che ti rappresenta in Partita libera, anche quando non ci sei.')}</p>
+      <p><b>{tx('Difesa.')}</b>{' '}{tx('È il mazzo che ti rappresenta in Partita libera e in Classificata, anche quando non ci sei.')}</p>
       <button type="button" className="play-link" onClick={() => onNavigate('regole')}>{tx('Leggi le regole')}</button>
     </>
   )
@@ -348,7 +377,7 @@ export default function PlayPage({ decks, decksState, playStatus, playStatusFail
                     <svg className="q-stendardo__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       {m.paths.map((d) => <path key={d} d={d} />)}
                     </svg>
-                    <span className="q-stendardo__nome">{m.title}</span>
+                    <span className="q-stendardo__nome">{m.banner ?? m.title}</span>
                     {/* le stanze aperte si vedono da qualsiasi modalità */}
                     {m.id === 'stanza' && !!rooms?.length && (
                       <span className="play-stendardo__n">
@@ -518,7 +547,7 @@ export default function PlayPage({ decks, decksState, playStatus, playStatusFail
                       ? tx('In attesa di un avversario. La stanza usa i mazzi con cui l’hai aperta.')
                       : tx('Apri una stanza con i mazzi selezionati e aspetta che entri qualcuno.')}
               </p>
-              <p className="play-leggio__meta">{mode.meta}</p>
+              <p className="play-leggio__meta">{modeId === 'classificata' ? rankedMeta : mode.meta}</p>
 
               {modeId === 'stanza' &&
                 (demo ? (
@@ -636,7 +665,7 @@ export default function PlayPage({ decks, decksState, playStatus, playStatusFail
           <div className="play-riepilogo" role="status" aria-atomic="true">
             {busy && busy !== 'avvio' ? (
               <small>{tx('Operazione in corso…')}</small>
-            ) : busy && modeId === 'libera' ? (
+            ) : busy && instant ? (
               <small>{tx('Partita in corso: il motore sta giocando la serie…')}</small>
             ) : error ? (
               <small className="play-errore">

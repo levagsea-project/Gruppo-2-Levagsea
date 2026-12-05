@@ -5,6 +5,7 @@ import { useAction, useReportDirty, useUnsaved, type PageProps } from '../../hoo
 import { TIERS, deletePack, draftPack, ensureDraft, nameOf, packRows, putPack, removeDraftItem, setRows, type PackRow, type TierCode } from '../../lib/admin'
 import { locale, tx } from '../../lib/i18n'
 import { Btn, Confirm, ErrorBox, Field, Head, Panel, Select, Tag, UnsavedDialog } from './parts'
+import TextForms from './TextForms'
 
 const tierName = (t: TierCode) => TIER_NAMES[Number(t.slice(-1)) as Tier]
 
@@ -36,7 +37,7 @@ export function PacksPage({ cat }: PageProps) {
               {rows.map((p) => (
                 <tr key={p.code}>
                   <th scope="row">
-                    <Link to={`/backoffice/pacchetti/${p.code}`}>{p.code}</Link> {p.body.featured && <Tag tone="brace">{tx('In evidenza')}</Tag>}{' '}
+                    <Link to={`/backoffice/pacchetti/${p.code}`}>{nameOf(p.texts, p.code)}</Link>{nameOf(p.texts, p.code) !== p.code && <> <code className="bo-codice">{p.code}</code></>} {p.body.featured && <Tag tone="brace">{tx('In evidenza')}</Tag>}{' '}
                     {p.body.on_sale === false && <Tag>{tx('Non in vendita')}</Tag>}{' '}
                     {!p.live && <Tag tone="petrolio">{tx('Nuovo, in bozza')}</Tag>}
                   </th>
@@ -133,7 +134,7 @@ export function PackPage({ cat, reload, notify, row }: PageProps & { row: PackRo
 
   return (
     <>
-      <Head title={row?.code ?? tx('Nuovo pacchetto')} lead={row ? undefined : tx('Nasce dalla bozza, così il motore controlla che il set basti a riempirlo.')}>
+      <Head title={row ? nameOf(row.texts, row.code) : tx('Nuovo pacchetto')} lead={row ? row.code : tx('Nasce dalla bozza, così il motore controlla che il set basti a riempirlo.')}>
         {row && !live && <Tag tone="petrolio">{tx('Nuovo, in bozza')}</Tag>}
         <Link className="bo-link" to="/backoffice/pacchetti">{tx('Tutti i pacchetti')}</Link>
       </Head>
@@ -149,7 +150,7 @@ export function PackPage({ cat, reload, notify, row }: PageProps & { row: PackRo
         >
           <div className="bo-griglia">
             {isNew && (
-              <Field label={tx('Codice')} hint={tx('Il nome mostrato ai giocatori va aggiunto alle etichette come pack.type.<codice>.')} error={codeError}>
+              <Field label={tx('Codice')} hint={tx('Il nome mostrato ai giocatori si scrive dopo, nella sezione Testi del pacchetto.')} error={codeError}>
                 {(a) => <input {...a} className="bo-input bo-codice" value={f.code} maxLength={32} required onChange={(e) => set({ code: e.target.value.toLowerCase() })} />}
               </Field>
             )}
@@ -194,6 +195,8 @@ export function PackPage({ cat, reload, notify, row }: PageProps & { row: PackRo
           </div>
         </form>
       </Panel>
+      {/* il nome per lingua (facoltativo): subito se il pacchetto è nel gioco, altrimenti nella bozza */}
+      {row && <TextForms kind="PACK_TYPE" code={row.code} texts={row.texts} live={live} report={report} reload={reload} notify={notify} />}
       {asking === 'save' && (
         <Confirm
           title={tx('Salvare il pacchetto?')}
