@@ -1258,4 +1258,6 @@ export const en: Record<string, string> = {
   'Proponi uno scambio': 'Propose a trade',
   'Richieste · {0}': 'Requests · {0}',
   'Sfidalo': 'Challenge',
+  '1 richiesta': '1 request',
+  '{0} richieste': '{0} requests',
 }

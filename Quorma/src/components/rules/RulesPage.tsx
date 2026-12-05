@@ -3,6 +3,7 @@ import { label } from '../../lib/api'
 import { DECK_SIZE } from '../../lib/cards'
 import { locale, tx } from '../../lib/i18n'
 import { useRules, type Glossary, type Rule, type RuleSection } from '../../lib/rules'
+import CurrencyBar from '../layout/CurrencyBar'
 import PageTitle from '../layout/PageTitle'
 import { RuleText, inline } from './RuleBlocks'
 import '../../styles/landing/quorma-ds.css'
@@ -135,6 +136,7 @@ export default function RulesPage() {
 
   return (
     <main className="page rules-page">
+      <CurrencyBar />
       <header className="rules-header">
         <PageTitle title={tx('REGOLE')} subtitle={version ? tx('REGOLAMENTO BASE · V{0}', version) : tx('REGOLAMENTO BASE')} />
         {rules.state === 'ready' && rules.ruleset.note && <p className="rules-alpha">{inline(rules.ruleset.note)}</p>}

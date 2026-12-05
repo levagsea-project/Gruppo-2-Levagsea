@@ -1,20 +1,23 @@
-/* Amici da ogni pagina: linguetta sul bordo destro e pannello che entra da destra (components/layout/FriendsDrawer.tsx).
+/* Amici da ogni pagina: pulsante accanto alle valute e pannello che entra da destra (components/layout/FriendsDrawer.tsx).
    Il pannello è la navata di destra: stessa pietra scura della sidebar, filo d'argento di 2px sul lato che guarda la pagina. */
 
-/* ---------- Linguetta ---------- */
-.amici-linguetta { position: fixed; right: 0; top: 50%; z-index: 18; display: flex; flex-direction: column; align-items: center; gap: 10px;
-  padding: 16px 8px 18px 10px; border: 0; cursor: pointer; transform: translateY(-50%); color: var(--silver-100);
-  clip-path: polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 calc(100% - 14px), 0 14px);
-  background: linear-gradient(180deg, #15242C 0%, #0C161B 100%);
-  box-shadow: inset 2px 0 0 rgba(213,225,229,.45), inset 0 1px 0 rgba(213,225,229,.14), -6px 0 18px rgba(0,0,0,.35);
-  transition: color .2s ease, box-shadow .2s ease, padding .2s cubic-bezier(.16,1,.3,1); }
-.amici-linguetta:hover, .amici-linguetta[aria-expanded="true"] { color: var(--silver-50); padding-right: 12px;
-  box-shadow: inset 2px 0 0 var(--petrol-300), inset 0 0 18px rgba(74,166,173,.35), -6px 0 18px rgba(0,0,0,.35); }
-.amici-linguetta:focus-visible { outline: 2px solid var(--petrol-300); outline-offset: -4px; }
-.amici-linguetta__testo { writing-mode: vertical-rl; transform: rotate(180deg); font-family: var(--font-display); font-size: 12px; font-weight: 700; letter-spacing: .24em; text-transform: uppercase; }
-.amici-linguetta__conto { display: flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box;
-  font-family: var(--font-sans); font-size: 11px; font-weight: 700; color: #1B0E08;
-  background: linear-gradient(160deg, var(--ember-200), var(--ember-500) 60%, var(--ember-700)); box-shadow: 0 0 10px rgba(224,135,74,.6); }
+/* ---------- Pulsante: nella barra in alto a destra, accanto alle valute (CurrencyBar) ---------- */
+/* Stendardo orizzontale: l'asta d'argento a destra e il telo a doppia punta che si svolge verso sinistra
+   (solo la prima volta dopo l'accesso). Con richieste in attesa il filo diventa brace e compare quante sono. */
+.amici-pulsante { position: relative; flex: none; align-self: center; display: flex; align-items: stretch; min-height: 54px; padding: 0 9px 0 0; border: 0; cursor: pointer; font: inherit; color: var(--silver-100); background: none; }
+.amici-pulsante__asta { position: absolute; top: -4px; bottom: -4px; right: 0; width: 7px; border-radius: 3px; background: linear-gradient(90deg, #F2F7F8 0%, #C3D1D6 50%, #93A7AF 100%); box-shadow: 2px 0 3px rgba(0,0,0,.6); }
+.amici-pulsante__telo { --forma: polygon(0 0, 100% 0, 100% 100%, 0 100%, 12px 75%, 0 50%, 12px 25%); position: relative; isolation: isolate; display: flex; padding: 2px; }
+.amici-pulsante__telo--srotola { animation: amici-svolgi .7s cubic-bezier(.16,1,.3,1) both; }
+.amici-pulsante__telo::before { content: ""; position: absolute; inset: 0; z-index: -1; clip-path: var(--forma); background: linear-gradient(160deg, rgba(242,247,248,.75) 0%, rgba(124,144,152,.5) 26%, rgba(213,225,229,.65) 50%, rgba(62,80,88,.55) 76%, rgba(168,196,200,.7) 100%); }
+.amici-pulsante__in { position: relative; display: grid; grid-template-columns: auto auto; align-items: center; column-gap: 12px; padding: 0 18px 0 30px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 11.4px 75%, 0 50%, 11.4px 25%); background: linear-gradient(270deg, rgba(18,58,63,.95), rgba(10,18,23,.97) 85%); }
+.amici-pulsante__in svg { grid-row: span 2; width: 20px; height: 20px; }
+.amici-pulsante__nome { font-family: var(--font-display); font-size: 13px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--silver-50); line-height: 1.2; }
+.amici-pulsante__stato { font-family: var(--font-sans); font-size: 11px; font-weight: 600; letter-spacing: .04em; color: var(--ember-200); line-height: 1.2; }
+.amici-pulsante:hover .amici-pulsante__in, .amici-pulsante[aria-expanded="true"] .amici-pulsante__in { background: linear-gradient(270deg, rgba(31,92,98,.95), rgba(12,26,32,.97) 85%); }
+.amici-pulsante[data-pending] .amici-pulsante__telo::before { background: linear-gradient(160deg, var(--ember-200), var(--ember-500) 45%, var(--ember-700)); }
+.amici-pulsante:focus-visible { outline: 2px solid var(--petrol-300); outline-offset: 4px; }
+@keyframes amici-svolgi { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0 0 0 0); } }
 
 /* ---------- Pannello ---------- */
 .amici[hidden] { display: none; }
@@ -66,9 +69,8 @@
 .amici-amico__menu { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 0 0 12px 42px; }
 .amici-amico__menu .scambi-vuoto { flex-basis: 100%; margin: 0; }
 
-/* Telefono: niente linguetta (c'è l'icona nella barra in alto) e il pannello copre tutta la larghezza */
+/* Telefono: il pulsante sta nella barra in alto del telefono (MobileTopBar) e il pannello copre tutta la larghezza */
 @media (max-width: 767px) {
-  .amici-linguetta { display: none; }
   .amici-cassetto { width: 100vw; box-shadow: none; }
   .amici-cassetto__testa { padding: 14px 12px 12px 16px; }
   .amici-cassetto__corpo { padding: 16px 16px calc(28px + env(safe-area-inset-bottom)); }
@@ -76,5 +78,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .amici-cassetto, .amici__velo { animation: none; }
+  .amici-cassetto, .amici__velo, .amici-pulsante__telo { animation: none; }
 }

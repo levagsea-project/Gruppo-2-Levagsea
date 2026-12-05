@@ -11,7 +11,7 @@ import '../../styles/challenges.css' // sfide-campo
 import '../../styles/trades.css' // righe degli amici, ogive con le iniziali
 import '../../styles/friends-drawer.css'
 
-// Gli amici da ogni pagina: un pannello che entra da destra sopra la pagina, aperto dalla linguetta sul bordo (su
+// Gli amici da ogni pagina: un pannello che entra da destra sopra la pagina, aperto dal pulsante accanto alle valute (su
 // telefono dall'icona nella barra in alto). Toccando un amico si aprono le sue azioni: proporre uno scambio, sfidarlo,
 // guardarne il profilo, toglierlo o bloccarlo. Sotto: richieste ricevute e inviate, aggiungi un amico, bloccati.
 // La pagina Scambi ha la sua lista, legata ai patti; questa è la stessa rubrica, raggiungibile ovunque.
@@ -24,7 +24,7 @@ type Props = {
   onClose: () => void
   onTrade: (username: string) => void
   onChallenge: (username: string) => void
-  onChanged: () => void // richieste cambiate: il numero sulla linguetta va riletto
+  onChanged: () => void // richieste cambiate: il numero sul pulsante va riletto
 }
 
 type Data = { friends: Friend[]; requests: FriendRequests; blocked: Player[] }
@@ -346,23 +346,6 @@ function AddFriend({ busy, onAdd }: { busy: boolean; onAdd: (username: string) =
         </div>
       )}
     </section>
-  )
-}
-
-/** La linguetta sul bordo destro che apre il pannello (solo da desktop: su telefono c'è l'icona nella barra in alto). */
-export function FriendsTab({ requests, open, onOpen }: { requests: number; open: boolean; onOpen: () => void }) {
-  return (
-    <button
-      type="button"
-      className="amici-linguetta"
-      aria-expanded={open}
-      aria-label={requests > 0 ? (requests === 1 ? tx('Amici: 1 richiesta in attesa') : tx('Amici: {0} richieste in attesa', requests)) : tx('Amici')}
-      onClick={onOpen}
-    >
-      <FriendsIcon />
-      <span className="amici-linguetta__testo" aria-hidden="true">{tx('Amici')}</span>
-      {requests > 0 && <b className="amici-linguetta__conto" aria-hidden="true">{requests}</b>}
-    </button>
   )
 }
 
