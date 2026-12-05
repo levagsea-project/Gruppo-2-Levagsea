@@ -2,10 +2,11 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from 're
 import { buildBattle, type BattleGame } from '../../lib/battle'
 import { NO_NAMES, loadBattleNames } from '../../lib/battleNames'
 import { getReplay, type SeriesResponse } from '../../lib/series'
-import { battleRate } from '../../lib/settings'
+import { battleRate, loadSettings, saveBattleSpeed } from '../../lib/settings'
 import BattleBoard, { Story } from './BattleBoard'
 import BattleResult from './BattleResult'
 import '../../styles/battle.css'
+import { tx } from '../../lib/i18n'
 
 type Props = {
   series: SeriesResponse
@@ -17,18 +18,14 @@ type Props = {
 type Phase = 'partita' | 'intermezzo' | 'esito'
 
 const SPEEDS = [1, 2, 4]
-const SPEED_KEY = 'quorma.battaglia.velocita'
 const INTERLUDE_MS = 3600
 const IMPACT_AT = 0.52 // il punto della battuta in cui il colpo arriva (battle.css, bt-colpo)
 const CHRONICLE_MAX = 40
 
+// La velocità ×1/×2/×4 è un'impostazione dell'account (battleSpeed di /me/settings, lib/settings.ts).
 function readSpeed() {
-  try {
-    const n = Number(localStorage.getItem(SPEED_KEY))
-    return SPEEDS.includes(n) ? n : 1
-  } catch {
-    return 1
-  }
+  const n = loadSettings().battleSpeed
+  return SPEEDS.includes(n) ? n : 1
 }
 
 const NextIcon = ({ double }: { double?: boolean }) => (
@@ -118,11 +115,7 @@ export default function BattleScreen({ series, startGame, onClose, onOpenMatches
 
   const changeSpeed = (s: number) => {
     setSpeed(s)
-    try {
-      localStorage.setItem(SPEED_KEY, String(s))
-    } catch {
-      /* la velocità vale solo per questa battaglia */
-    }
+    void saveBattleSpeed(s) // resta per le prossime battaglie, anche su un altro dispositivo
   }
 
   const impacted = !beat?.strikes.length || impactKey === key
@@ -140,7 +133,7 @@ export default function BattleScreen({ series, startGame, onClose, onOpenMatches
     <dialog
       ref={dialog}
       className="bt"
-      aria-label={`Battaglia contro ${opponent}`}
+      aria-label={tx('Battaglia contro {0}', opponent)}
       style={{ '--t': `${(beat?.ms ?? 900) / rate}ms`, '--v': rate } as CSSProperties}
       onCancel={(e) => {
         e.preventDefault()
@@ -151,22 +144,22 @@ export default function BattleScreen({ series, startGame, onClose, onOpenMatches
       {phase !== 'esito' && (
         <header className="bt-testa">
           <div className="bt-serie">
-            <strong>Partita {game?.n ?? 1} di {series.games.length}</strong>
-            <span>{won}–{lost} contro {opponent}</span>
+            <strong>{tx('Partita {0} di {1}', game?.n ?? 1, series.games.length)}</strong>
+            <span>{tx('{0}–{1} contro {2}', won, lost, opponent)}</span>
           </div>
           <div className="bt-comandi">
-            <div className="bt-velocita" role="group" aria-label="Velocità della battaglia">
+            <div className="bt-velocita" role="group" aria-label={tx('Velocità della battaglia')}>
               {SPEEDS.map((s) => (
                 <button key={s} type="button" aria-pressed={speed === s} onClick={() => changeSpeed(s)}>×{s}</button>
               ))}
             </div>
             {!lastGame && (
-              <button type="button" className="q-btn q-btn--acciaio bt-salta" aria-label="Salta la partita" onClick={phase === 'intermezzo' ? nextGame : endGame}>
-                <span className="q-btn__in"><NextIcon /><span>Salta partita</span></span>
+              <button type="button" className="q-btn q-btn--acciaio bt-salta" aria-label={tx('Salta la partita')} onClick={phase === 'intermezzo' ? nextGame : endGame}>
+                <span className="q-btn__in"><NextIcon /><span>{tx('Salta partita')}</span></span>
               </button>
             )}
-            <button type="button" className="q-btn q-btn--acciaio bt-salta" aria-label="Salta al risultato" onClick={() => setPhase('esito')}>
-              <span className="q-btn__in"><NextIcon double /><span>Risultato</span></span>
+            <button type="button" className="q-btn q-btn--acciaio bt-salta" aria-label={tx('Salta al risultato')} onClick={() => setPhase('esito')}>
+              <span className="q-btn__in"><NextIcon double /><span>{tx('Risultato')}</span></span>
             </button>
           </div>
         </header>
@@ -183,7 +176,7 @@ export default function BattleScreen({ series, startGame, onClose, onOpenMatches
           }}
         />
       ) : !games || !game || !beat || !shownBoard ? (
-        <div className="bt-attesa" role="status"><span className="bt-rombo" aria-hidden="true" />Preparo la battaglia…</div>
+        <div className="bt-attesa" role="status"><span className="bt-rombo" aria-hidden="true" />{tx('Preparo la battaglia…')}</div>
       ) : (
         <>
           <div className="bt-palco">
@@ -196,12 +189,12 @@ export default function BattleScreen({ series, startGame, onClose, onOpenMatches
               names={{ me: myName, them: opponent }}
             />
             {/* La cronaca: quello che è appena successo, dal più recente. Su schermi stretti resta solo la frase al centro */}
-            <aside className="bt-cronaca" aria-label="Cronaca della partita">
-              <h2>Cronaca</h2>
+            <aside className="bt-cronaca" aria-label={tx('Cronaca della partita')}>
+              <h2>{tx('Cronaca')}</h2>
               <ol>
                 {game.beats.slice(1, beatIndex + 1).slice(-CHRONICLE_MAX).reverse().map((b, i, list) => (
                   <li key={`${b.turn}-${list.length - i}`} className={b.tags.length ? 'bt-cronaca__speciale' : undefined}>
-                    {list[i + 1]?.turn !== b.turn && <span className="bt-cronaca__turno">Turno {b.turn}</span>}
+                    {list[i + 1]?.turn !== b.turn && <span className="bt-cronaca__turno">{tx('Turno {0}', b.turn)}</span>}
                     <p><Story parts={b.story} me={game.me} /></p>
                     {b.tags.length > 0 && <small>{b.tags.join(' · ')}</small>}
                   </li>
@@ -211,9 +204,9 @@ export default function BattleScreen({ series, startGame, onClose, onOpenMatches
           </div>
           {justPlayed && (
             <div className={`bt-intermezzo bt-intermezzo--${justPlayed.stats.result}`} role="status">
-              <span>Partita {justPlayed.n}</span>
-              <strong>{justPlayed.stats.result === 'vittoria' ? 'Vinta' : justPlayed.stats.result === 'sconfitta' ? 'Persa' : 'Pareggiata'}</strong>
-              <p>Serie {won}–{lost}</p>
+              <span>{tx('Partita {0}', justPlayed.n)}</span>
+              <strong>{justPlayed.stats.result === 'vittoria' ? tx('Vinta') : justPlayed.stats.result === 'sconfitta' ? tx('Persa') : tx('Pareggiata')}</strong>
+              <p>{tx('Serie {0}–{1}', won, lost)}</p>
             </div>
           )}
         </>

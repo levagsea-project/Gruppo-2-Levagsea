@@ -75,8 +75,10 @@ public class MatchService {
         Map<UUID, List<Match>> games = matches
                 .findBySeriesIdInOrderBySeriesIdAscGameNumberAsc(found.stream().map(MatchSeries::getId).toList()).stream()
                 .collect(Collectors.groupingBy(Match::getSeriesId));
+        Map<UUID, Long> earned = views.creditsEarned(userId, found.stream().map(MatchSeries::getId).toList());
         return found.stream()
-                .map(s -> views.view(userId, s, games.getOrDefault(s.getId(), List.of()), null))
+                .map(s -> views.view(userId, s, games.getOrDefault(s.getId(), List.of()), null,
+                        earned.getOrDefault(s.getId(), 0L)))
                 .toList();
     }
 }

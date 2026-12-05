@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "seed": 1,
+  "ruleset_version": "1.0-beta",
+  "players": {
+    "A": {
+      "faction": "RESISTENZA_UMANA",
+      "deck": [
+        {
+          "id": "RU-FRA-5",
+          "kind": "CREATURE",
+          "rank": 5,
+          "suit": "FRATTURA",
+          "subfaction": "ADATTATI",
+          "atk": 0,
+          "def": 1000,
+          "abilities": [
+            {
+              "expansions": [
+                {
+                  "trigger_id": "T2",
+                  "trigger_params": {
+                    "phase": "Ciclo 1"
+                  },
+                  "effect_id": "E2",
+                  "effect_params": {
+                    "mode": "flat",
+                    "amount": 2000
+                  },
+                  "target_id": "S1",
+                  "duration": "D_FinoAllaFineDelCombattimento",
+                  "class": "T"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "B": {
+      "faction": "POTENZE_ARTIFICIALI",
+      "deck": [
+        {
+          "id": "PA-VES-5",
+          "kind": "CREATURE",
+          "rank": 5,
+          "suit": "VESTIGIO",
+          "subfaction": "SEKTAC",
+          "atk": 2500,
+          "def": 5000,
+          "abilities": []
+        }
+      ]
+    }
+  }
+}

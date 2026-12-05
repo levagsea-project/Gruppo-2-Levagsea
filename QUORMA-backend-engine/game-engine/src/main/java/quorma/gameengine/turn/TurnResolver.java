@@ -2,7 +2,9 @@ package quorma.gameengine.turn;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -67,13 +69,17 @@ public final class TurnResolver {
         this(rules, HandEvaluator::evaluate, HandEvaluator::compare, CardEffects.NONE);
     }
 
+    /** Telemetry of the turn being played: the tiers that decided a blow (see {@link Game#decisive}). */
+    private final Map<Side, Set<String>> decisive = new EnumMap<>(Side.class);
+
     private Game game(MatchState state, Evaluation evaluation) {
-        return new Game(rules, binder, state, evaluation, cardEffects);
+        return new Game(rules, binder, state, evaluation, cardEffects, decisive);
     }
 
     /** Plays the turn of {@code state}: every phase in order. Moves {@code state} to the next turn if the match goes on. */
     public TurnReport playTurn(MatchState state) {
         int turn = state.turn();
+        decisive.clear();
         Game g = game(state, null);
         List<MatchEvent> opening = new ArrayList<>();
         g.phase("Valutazione", opening);
@@ -104,7 +110,10 @@ public final class TurnResolver {
         if (result.isEmpty() && state.turn() < MatchState.LAST_TURN) {
             state.nextTurn();
         }
-        return new TurnReport(turn, evaluation, attacks, opening, cycle1, cycle2, refill, closing, board, result);
+        Map<Side, List<String>> decided = new EnumMap<>(Side.class);
+        decisive.forEach((side, ids) -> decided.put(side, List.copyOf(ids)));
+        return new TurnReport(turn, evaluation, attacks, opening, cycle1, cycle2, refill, closing, board, result,
+                new Synergies(decided));
     }
 
     /**
@@ -138,7 +147,7 @@ public final class TurnResolver {
      * After Declare, in attack order: T9 of the declared target, T8 of the creatures that watch declarations, T35 of
      * the target's adjacent allies (the attacker is the creature that triggered them); then the stack resolves; then
      * the redirects (E24) take effect. Returns the attacks as they stand, in the same order: a redirected attack keeps
-     * its place and its cycle (ruleset 9.4).
+     * its place and its cycle (ruleset 9.8).
      */
     public List<Attack> declareTriggers(MatchState state, List<Attack> attacks, List<MatchEvent> log) {
         return Declaration.declareTriggers(game(state, null), attacks, log);
@@ -195,7 +204,7 @@ public final class TurnResolver {
     }
 
     /**
-     * The two sides in resolution order (ruleset 4.3 and 10.3): Potenze Artificiali first; with the same faction,
+     * The two sides in resolution order (ruleset 12.3 and 10.3): Potenze Artificiali first; with the same faction,
      * {@code Side.A} first.
      */
     static Side[] prioritySides(MatchState state) {
@@ -207,7 +216,7 @@ public final class TurnResolver {
     // ================================================================ Combat
 
     /**
-     * Cycle 1 (9.2, 9.5 to 9.7): attacks on the opposite lane, simultaneous. Before the blows, each attack's
+     * Cycle 1 (9.2, 9.4, 9.6, 9.7): attacks on the opposite lane, simultaneous. Before the blows, each attack's
      * replacements (T39, T22) and its T6/T7 triggers. Once every blow has landed, the destructions trigger, then the
      * damage, then the survivors, each time the stack resolving. Appends events to {@code log}.
      */
@@ -216,7 +225,7 @@ public final class TurnResolver {
     }
 
     /**
-     * Cycle 2 (9.3): the other attacks, one at a time in attacker lane order. After each attack its triggers resolve
+     * Cycle 2 (9.5): the other attacks, one at a time in attacker lane order. After each attack its triggers resolve
      * before the next. Then the end of Combat: its T2 effects, and the end of what lasts until it. Appends events to
      * {@code log}.
      */

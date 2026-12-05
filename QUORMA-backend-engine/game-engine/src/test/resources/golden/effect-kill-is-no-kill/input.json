@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "seed": 4,
+  "ruleset_version": "1.0-beta",
+  "players": {
+    "A": {
+      "faction": "RESISTENZA_UMANA",
+      "deck": [
+        {
+          "id": "RU-FRA-9",
+          "kind": "CREATURE",
+          "rank": 9,
+          "suit": "FRATTURA",
+          "subfaction": "ADATTATI",
+          "atk": 4000,
+          "def": 9000,
+          "abilities": [
+            {
+              "id": "K_INSAZIABILE"
+            },
+            {
+              "expansions": [
+                {
+                  "trigger_id": "T19",
+                  "effect_id": "E7",
+                  "effect_params": {
+                    "amount": 600
+                  },
+                  "target_id": "S7",
+                  "duration": "D_Istantanea",
+                  "class": "T"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "RU-VES-2",
+          "kind": "CREATURE",
+          "rank": 2,
+          "suit": "VESTIGIO",
+          "subfaction": "ADATTATI",
+          "atk": 0,
+          "def": 500,
+          "abilities": []
+        },
+        {
+          "id": "RU-SPI-3",
+          "kind": "CREATURE",
+          "rank": 3,
+          "suit": "SPIRA",
+          "subfaction": "ADATTATI",
+          "atk": 0,
+          "def": 500,
+          "abilities": []
+        }
+      ]
+    },
+    "B": {
+      "faction": "POTENZE_ARTIFICIALI",
+      "deck": [
+        {
+          "id": "PA-VES-5",
+          "kind": "CREATURE",
+          "rank": 5,
+          "suit": "VESTIGIO",
+          "subfaction": "SEKTAC",
+          "atk": 0,
+          "def": 1500,
+          "abilities": []
+        }
+      ]
+    }
+  }
+}

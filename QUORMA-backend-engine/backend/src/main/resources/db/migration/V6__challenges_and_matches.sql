@@ -4,6 +4,8 @@
 -- MATCHMAKING (the system picks an opponent and plays at once against that player's defense decks,
 -- even if they are offline; there is no challenge row).
 --
+-- RANKED is matchmaking that also moves the rating of both players; match_series keeps what each one gained or lost.
+--
 -- A series is the unit that is started. It holds one or more games (`matches`):
 --   SINGLE       : one game.
 --   FACTION_SWAP : one faction each (opposite factions), then swapped for game 2; further games
@@ -44,6 +46,7 @@ CREATE TABLE challenge_decks
     faction          varchar(24) NOT NULL,
     pool_snapshot_id uuid        NOT NULL,
     deck             jsonb       NOT NULL,
+    deck_name        varchar(64),
     PRIMARY KEY (challenge_id, side, faction),
     FOREIGN KEY (pool_snapshot_id, faction) REFERENCES pool_snapshots (id, faction)
 );
@@ -69,7 +72,7 @@ EXECUTE FUNCTION challenge_decks_check_format();
 CREATE TABLE match_series
 (
     id           uuid PRIMARY KEY     DEFAULT gen_random_uuid(),
-    kind         varchar(12) NOT NULL CHECK (kind IN ('CHALLENGE', 'MATCHMAKING')),
+    kind         varchar(12) NOT NULL CHECK (kind IN ('CHALLENGE', 'MATCHMAKING', 'RANKED')),
     format       varchar(16) NOT NULL CHECK (format IN ('SINGLE', 'FACTION_SWAP')),
     challenge_id uuid UNIQUE REFERENCES challenges (id) ON DELETE RESTRICT,
     player_a_id  uuid        NOT NULL REFERENCES users (id) ON DELETE RESTRICT,
@@ -79,6 +82,11 @@ CREATE TABLE match_series
     created_at   timestamptz NOT NULL DEFAULT now(),
     finished_at  timestamptz,
     version      bigint      NOT NULL DEFAULT 0,
+    -- rating points gained or lost: a finished ranked series has both, any other series neither
+    rating_change_a integer,
+    rating_change_b integer,
+    CHECK ((rating_change_a IS NULL) = (rating_change_b IS NULL)),
+    CHECK (rating_change_a IS NULL OR kind = 'RANKED'),
     CHECK (player_a_id <> player_b_id),
     CHECK ((kind = 'CHALLENGE') = (challenge_id IS NOT NULL)),
     CHECK ((status = 'FINISHED') = (outcome IS NOT NULL)),
@@ -97,6 +105,8 @@ CREATE TABLE matches
     player_b_id        uuid        NOT NULL,
     deck_a             jsonb       NOT NULL,
     deck_b             jsonb       NOT NULL,
+    deck_name_a        varchar(64),
+    deck_name_b        varchar(64),
     pool_snapshot_a_id uuid        NOT NULL REFERENCES pool_snapshots (id),
     pool_snapshot_b_id uuid        NOT NULL REFERENCES pool_snapshots (id),
     seed               bigint      NOT NULL,

@@ -5,6 +5,7 @@ import InfoPage from './InfoPage'
 import { InfoLink } from './InfoSections'
 import SearchBox from './SearchBox'
 import SideList from './SideList'
+import { tx } from '../../lib/i18n'
 
 const ALL = 'Tutti'
 
@@ -28,36 +29,36 @@ export default function FaqPage({ onNavigate }: { onNavigate: (page: Page) => vo
     <InfoPage
       page="faq"
       title="FAQ"
-      subtitle="DOMANDE FREQUENTI"
+      subtitle={tx('DOMANDE FREQUENTI')}
       sideTop={
         <SideList
-          title="Argomenti"
-          items={topics.map((t, i) => ({ label: t, count: counts[i] }))}
+          title={tx('Argomenti')}
+          items={topics.map((t, i) => ({ label: tx(t), count: counts[i] }))}
           active={topics.indexOf(topic)}
           onSelect={(i) => setTopic(topics[i])}
         />
       }
-      sideLabel={topic === ALL ? 'Tutti gli argomenti' : `Argomento: ${topic}`}
+      sideLabel={topic === ALL ? tx('Tutti gli argomenti') : tx('Argomento: {0}', topic)}
       aside={
         <>
           <div className="q-tela q-tela--arco info-aiuto">
             <div className="q-tela__in">
-              <span className="info-aiuto__titolo">Non trovi la risposta?</span>
-              <p>Il glossario spiega i termini del gioco, il regolamento tutte le sue regole.</p>
+              <span className="info-aiuto__titolo">{tx('Non trovi la risposta?')}</span>
+              <p>{tx('Il glossario spiega i termini del gioco, il regolamento tutte le sue regole.')}</p>
               <button type="button" className="q-btn q-btn--argento" onClick={() => onNavigate('glossario')}>
-                <span className="q-btn__in">Apri il glossario</span>
+                <span className="q-btn__in">{tx('Apri il glossario')}</span>
               </button>
             </div>
             <span className="q-borchia q-borchia--n" aria-hidden="true" />
           </div>
           <button type="button" className="q-btn q-btn--acciaio" onClick={() => onNavigate('regole')}>
-            <span className="q-btn__in">Leggi le regole</span>
+            <span className="q-btn__in">{tx('Leggi le regole')}</span>
           </button>
         </>
       }
       onNavigate={onNavigate}
     >
-      <SearchBox value={query} onChange={setQuery} placeholder="Cerca una domanda" label="Cerca nelle FAQ" />
+      <SearchBox value={query} onChange={setQuery} placeholder={tx('Cerca una domanda')} label={tx('Cerca nelle FAQ')} />
 
       <div className="info-faq" aria-live="polite">
         {groups.map((g) => (
@@ -85,8 +86,8 @@ export default function FaqPage({ onNavigate }: { onNavigate: (page: Page) => vo
         ))}
         {groups.length === 0 && (
           <p className="info-vuoto">
-            Nessuna domanda trovata. Prova con altre parole oppure{' '}
-            <InfoLink label="scrivici" page="contatti" onNavigate={onNavigate} />.
+            {tx('Nessuna domanda trovata. Prova con altre parole oppure')}{' '}
+            <InfoLink label={tx('scrivici')} page="contatti" onNavigate={onNavigate} />.
           </p>
         )}
       </div>

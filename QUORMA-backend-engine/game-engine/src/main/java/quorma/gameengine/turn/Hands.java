@@ -66,7 +66,11 @@ final class Hands {
             for (Aura aura : b.state().player(owner).auras()) {
                 BoundExpansion e = aura.expansion();
                 if ("T4".equals(e.triggerId()) && e.effectId().equals(ExcludeFromHandEffect.ID)) {
-                    pick(b, e, owner, null).ifPresent(out::add);
+                    if (aura.isFixed()) { // chosen when the spell resolved; nothing if it is gone
+                        aura.fixed().stream().filter(aura::reachesFixed).findFirst().ifPresent(out::add);
+                    } else {
+                        pick(b, e, owner, null).ifPresent(out::add);
+                    }
                 }
             }
         }
@@ -84,7 +88,7 @@ final class Hands {
             Comparator<HandResult> comparator) {
         List<Creature> creatures = new ArrayList<>();
         for (Creature c : b.state().player(side).creatures()) {
-            if (!excluded.contains(c)) { // destroyed creatures still count until Refill (ruleset 7.9)
+            if (!excluded.contains(c)) { // destroyed creatures still count until Refill (ruleset 7.3.2)
                 creatures.add(c);
             }
         }

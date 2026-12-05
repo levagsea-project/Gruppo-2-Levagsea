@@ -22,7 +22,7 @@ public interface TargetView {
     /** Every creature in play, in lane order, Potenze Artificiali first within a lane. */
     List<Creature> everyone();
 
-    /** Ruleset 7.10.4: whether two creatures of {@code side} are adjacent (E34 links and E60 included). */
+    /** Ruleset 2.3: whether two creatures of {@code side} are adjacent (E34 links and E60 included). */
     boolean adjacent(Side side, Creature a, Creature b);
 
     /** The living creatures of {@code side} in the lanes next to {@code creature} (lanes differing by 1). */

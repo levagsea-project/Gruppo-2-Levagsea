@@ -1,6 +1,11 @@
-import { useRef, useState } from 'react'
-import { advantage, matchFacts, pokerHands, ruleSections } from '../../data/rules'
+import { useEffect, useRef, useState } from 'react'
+import { label } from '../../lib/api'
+import { DECK_SIZE } from '../../lib/cards'
+import { locale, tx } from '../../lib/i18n'
+import { useRules, type Glossary, type Rule, type RuleSection } from '../../lib/rules'
+import CurrencyBar from '../layout/CurrencyBar'
 import PageTitle from '../layout/PageTitle'
+import { RuleText, inline } from './RuleBlocks'
 import '../../styles/landing/quorma-ds.css'
 import '../../styles/rules.css'
 
@@ -15,16 +20,103 @@ function Row({ n, label, value }: { n?: number; label: string; value: string }) 
   )
 }
 
-// Pagina Regole: indice a sinistra, una sezione alla volta al centro, riferimento rapido a destra.
+// Numeri fissi del tavolo che il glossario non manda (regolamento 4.1, 5 e 6).
+const LANES = 5
+const MAX_TURNS = 50
+
+const number = (n: number) => n.toLocaleString(locale())
+const factor = (permille: number) => `×${number(permille / 1000)}`
+
+// Colonna di destra: mani, vantaggio e numeri della partita, tutti da GET /glossary.
+function QuickReference({ glossary }: { glossary: Glossary }) {
+  // dalla più forte alla più debole; "nessuna mano" non è una mano
+  const hands = glossary.handTypes.filter((h) => h.code !== 'NONE').reverse()
+  const { strong, weak } = glossary.subfactionAdvantage
+  return (
+    <aside className="r-rapido" aria-label={tx('Riferimento rapido')}>
+      <div className="r-gruppo">
+        <span className="r-etichetta">{tx('Mani di poker')}</span>
+        {hands.map((h, i) => (
+          <Row key={h.code} n={i + 1} label={label(h.labelKey) ?? h.code} value={h.multiplier} />
+        ))}
+        <span className="r-nota-piccola">{tx('Moltiplicatore del danno da traboccamento')}</span>
+      </div>
+      <div className="r-gruppo">
+        <span className="r-etichetta">{tx('Vantaggio')}</span>
+        <Row label={tx('Forte contro il difensore')} value={factor(strong)} />
+        <Row label={tx('Debole contro il difensore')} value={factor(weak)} />
+      </div>
+      <div className="r-gruppo">
+        <span className="r-etichetta">{tx('Partita')}</span>
+        <Row label={tx('Punti vita iniziali')} value={number(glossary.startingLife)} />
+        <Row label={tx('Corsie per giocatore')} value={String(LANES)} />
+        <Row label={tx('Turni massimi')} value={String(MAX_TURNS)} />
+        <Row label={tx('Carte nel mazzo')} value={String(DECK_SIZE)} />
+      </div>
+    </aside>
+  )
+}
+
+// Una regola: il numero è un link all'ancora (#r-7.3.1), poi il testo e gli esempi.
+function RuleItem({ rule }: { rule: Rule }) {
+  return (
+    <div id={rule.anchor} className="r-regola">
+      <a className="r-num" href={`#${rule.anchor}`} aria-label={tx('Regola {0}', rule.number)}>{rule.number}</a>
+      <div className="r-regola__testo">
+        <RuleText text={rule.text} />
+        {rule.examples.map((e, i) => (
+          <p key={i} className="r-esempio">
+            <b>{tx('Esempio')}</b> {inline(e)}
+          </p>
+        ))}
+        {rule.provisional && <p className="r-provvisoria">{tx('Numero provvisorio: verrà fissato con il playtesting.')}</p>}
+      </div>
+    </div>
+  )
+}
+
+type Chapter = { section: RuleSection; children: RuleSection[] }
+
+/** Le sezioni principali (0-13), ciascuna con le sue sottosezioni (4.1, 4.2…). */
+function chapters(sections: RuleSection[]): Chapter[] {
+  return sections.filter((s) => !s.parent).map((section) => ({ section, children: sections.filter((s) => s.parent === section.number) }))
+}
+
+/** Il capitolo che contiene un'ancora (#s-7, #s-7.3, #r-7.3.1), oppure -1. */
+function chapterOf(list: Chapter[], anchor: string) {
+  const inSection = (s: RuleSection) => s.anchor === anchor || s.rules.some((r) => r.anchor === anchor)
+  return list.findIndex((c) => inSection(c.section) || c.children.some(inSection))
+}
+
+const hashAnchor = () => decodeURIComponent(window.location.hash.replace(/^#/, ''))
+
+// Pagina Regole: indice a sinistra, un capitolo alla volta al centro, riferimento rapido a destra.
+// Testo da GET /ruleset; un link con #r-<numero> (es. i «§» dell'Arbitro) apre il capitolo giusto e porta alla regola.
 export default function RulesPage() {
-  const [index, setIndex] = useState(0) // sezione aperta
+  const rules = useRules()
+  const [index, setIndex] = useState(0) // capitolo aperto
+  const [target, setTarget] = useState(hashAnchor) // ancora da raggiungere appena il capitolo è sullo schermo
   const textRef = useRef<HTMLDivElement>(null)
-  const section = ruleSections[index]
-  const prev = ruleSections[index - 1]
-  const next = ruleSections[index + 1]
+  const list = rules.state === 'ready' ? chapters(rules.ruleset.sections) : []
+
+  // Un'ancora nell'indirizzo (all'apertura o cambiata dopo): apre il suo capitolo.
+  useEffect(() => {
+    const onHash = () => setTarget(hashAnchor())
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
+  const targetChapter = target ? chapterOf(list, target) : -1
+  useEffect(() => {
+    if (targetChapter < 0) return
+    setIndex(targetChapter)
+    requestAnimationFrame(() => document.getElementById(target)?.scrollIntoView({ block: 'start' }))
+  }, [targetChapter, target])
 
   const open = (i: number) => {
     setIndex(i)
+    setTarget('')
+    // via l'ancora dall'indirizzo: così un rimando alla stessa regola, seguito di nuovo, cambia l'indirizzo e funziona
+    if (window.location.hash) history.replaceState(null, '', window.location.pathname + window.location.search)
     const text = textRef.current
     if (!text) return
     // Sotto i 1024px scorre tutta la pagina: si torna all'inizio del testo
@@ -33,79 +125,91 @@ export default function RulesPage() {
       text.scrollIntoView({ block: 'start' })
       document.querySelectorAll('.r-voce')[i]?.scrollIntoView({ block: 'nearest', inline: 'center' })
     } else {
-      text.scrollTo({ top: 0 }) // la nuova sezione parte dall'alto
+      text.scrollTo({ top: 0 }) // il nuovo capitolo parte dall'alto
     }
   }
 
+  const version = rules.state === 'ready' ? rules.ruleset.version.toUpperCase() : ''
+  const chapter = list[Math.min(index, list.length - 1)]
+  const prev = list[index - 1]
+  const next = list[index + 1]
+
   return (
     <main className="page rules-page">
+      <CurrencyBar />
       <header className="rules-header">
-        <PageTitle title="REGOLE" subtitle="REGOLAMENTO BASE · V1.0-ALPHA" />
-        <p className="rules-alpha">Versione alpha: le regole e i numeri tra parentesi quadre possono cambiare con il playtesting.</p>
+        <PageTitle title={tx('REGOLE')} subtitle={version ? tx('REGOLAMENTO BASE · V{0}', version) : tx('REGOLAMENTO BASE')} />
+        {rules.state === 'ready' && rules.ruleset.note && <p className="rules-alpha">{inline(rules.ruleset.note)}</p>}
       </header>
 
-      <div className="rules-body">
-        <nav className="r-indice" aria-label="Indice del regolamento">
-          <span className="r-etichetta">Indice</span>
-          {ruleSections.map((s, i) => (
-            <button
-              key={s.id}
-              type="button"
-              className="r-voce"
-              aria-current={i === index ? 'true' : undefined}
-              onClick={() => open(i)}
-            >
-              <span className="r-voce-num">{s.num}</span>
-              {s.title}
-            </button>
-          ))}
-        </nav>
+      {rules.state === 'loading' && <p className="r-stato" role="status">{tx('Carico il regolamento…')}</p>}
+      {rules.state === 'error' && (
+        <div className="r-stato" role="alert">
+          <p>{rules.message || tx('Non riesco a caricare il regolamento.')}</p>
+          <button type="button" className="q-btn q-btn--acciaio" onClick={rules.reload}>
+            <span className="q-btn__in">{tx('Riprova')}</span>
+          </button>
+        </div>
+      )}
 
-        <article className="q-tela rules-tela">
-          <div ref={textRef} className="q-tela__in r-testo">
-            <section aria-labelledby={`t-${section.id}`}>
-              <div className="r-titolo">
-                <span className="q-marker__num">
-                  <span>{section.num}</span>
-                </span>
-                <h2 id={`t-${section.id}`}>{section.title}</h2>
+      {rules.state === 'ready' && chapter && (
+        <div className="rules-body">
+          <nav className="r-indice" aria-label={tx('Indice del regolamento')}>
+            <span className="r-etichetta">{tx('Indice')}</span>
+            {list.map((c, i) => (
+              <button
+                key={c.section.anchor}
+                type="button"
+                className="r-voce"
+                aria-current={i === index ? 'true' : undefined}
+                onClick={() => open(i)}
+              >
+                <span className="r-voce-num">{c.section.number}</span>
+                {c.section.title}
+              </button>
+            ))}
+          </nav>
+
+          <article className="q-tela rules-tela">
+            <div ref={textRef} className="q-tela__in r-testo">
+              <section id={chapter.section.anchor} aria-labelledby={`t-${chapter.section.anchor}`}>
+                <div className="r-titolo">
+                  <span className="q-marker__num">
+                    <span>{chapter.section.number}</span>
+                  </span>
+                  <h2 id={`t-${chapter.section.anchor}`}>{chapter.section.title}</h2>
+                </div>
+                {chapter.section.summary && (
+                  <p className="r-breve">
+                    <b>{tx('In breve')}</b> {inline(chapter.section.summary)}
+                  </p>
+                )}
+                {chapter.section.rules.map((r) => <RuleItem key={r.anchor} rule={r} />)}
+                {chapter.children.map((sub) => (
+                  <section key={sub.anchor} id={sub.anchor} aria-labelledby={`t-${sub.anchor}`}>
+                    <h3 id={`t-${sub.anchor}`} className="r-h3">
+                      <span className="r-h3__num">{sub.number}</span>
+                      {sub.title}
+                    </h3>
+                    {sub.rules.map((r) => <RuleItem key={r.anchor} rule={r} />)}
+                  </section>
+                ))}
+              </section>
+
+              <div className="r-sfoglia">
+                <button type="button" className="q-btn q-btn--acciaio" disabled={!prev} onClick={() => open(index - 1)}>
+                  <span className="q-btn__in">{prev ? `← ${prev.section.title}` : tx('Inizio')}</span>
+                </button>
+                <button type="button" className="q-btn q-btn--acciaio" disabled={!next} onClick={() => open(index + 1)}>
+                  <span className="q-btn__in">{next ? `${next.section.title} →` : tx('Fine')}</span>
+                </button>
               </div>
-              {section.body}
-            </section>
-
-            <div className="r-sfoglia">
-              <button type="button" className="q-btn q-btn--acciaio" disabled={!prev} onClick={() => open(index - 1)}>
-                <span className="q-btn__in">{prev ? `← ${prev.title}` : 'Inizio'}</span>
-              </button>
-              <button type="button" className="q-btn q-btn--acciaio" disabled={!next} onClick={() => open(index + 1)}>
-                <span className="q-btn__in">{next ? `${next.title} →` : 'Fine'}</span>
-              </button>
             </div>
-          </div>
-        </article>
+          </article>
 
-        <aside className="r-rapido" aria-label="Riferimento rapido">
-          <div className="r-gruppo">
-            <span className="r-etichetta">Mani di poker</span>
-            {pokerHands.map(([label, value], i) => (
-              <Row key={label} n={i + 1} label={label} value={`×${value}`} />
-            ))}
-            <span className="r-nota-piccola">Moltiplicatore del danno da traboccamento</span>
-          </div>
-          <div className="r-gruppo">
-            <span className="r-etichetta">Vantaggio</span>
-            {advantage.map(([label, value]) => (
-              <Row key={label} label={label} value={value} />
-            ))}
-          </div>
-          <div className="r-gruppo">
-            <span className="r-etichetta">Partita</span>
-            {matchFacts.map(([label, value]) => (
-              <Row key={label} label={label} value={value} />
-            ))}
-          </div>
-        </aside>
-      </div>
+          <QuickReference glossary={rules.glossary} />
+        </div>
+      )}
     </main>
   )
 }

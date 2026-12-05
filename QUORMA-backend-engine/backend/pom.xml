@@ -7,7 +7,7 @@
     <parent>
         <groupId>quorma</groupId>
         <artifactId>quorma-parent</artifactId>
-        <version>1.0.0-SNAPSHOT</version>
+        <version>1.0.0-beta.1</version>
     </parent>
 
     <artifactId>backend</artifactId>
@@ -105,6 +105,48 @@
     </dependencies>
 
     <build>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+            </resource>
+            <!-- The player-facing labels of data/labels, served by GET /labels/{locale}; re-copied on every build. -->
+            <resource>
+                <directory>../data/labels</directory>
+                <targetPath>labels</targetPath>
+                <includes>
+                    <include>*.json</include>
+                </includes>
+            </resource>
+            <!-- The avatar codes (GET /avatars, the check of PUT /me/profile); the frontend reads the same file. -->
+            <resource>
+                <directory>../data/profile</directory>
+                <targetPath>profile</targetPath>
+                <includes>
+                    <include>avatars.json</include>
+                </includes>
+            </resource>
+            <!-- The rulebook (every version; the service serves the highest) and its English translation, served by GET /ruleset. -->
+            <resource>
+                <directory>../docs/rules</directory>
+                <targetPath>ruleset</targetPath>
+                <includes>
+                    <include>regolamento-v*.md</include>
+                    <include>rulebook-v*.md</include>
+                </includes>
+            </resource>
+            <!-- The three data files the game text reads (the public balance numbers and the shape of each ability's
+                 params), under game-data/ so they do not clash with the engine's copy of data/. -->
+            <resource>
+                <directory>../data</directory>
+                <targetPath>game-data</targetPath>
+                <includes>
+                    <include>balance.json</include>
+                    <include>keyword.json</include>
+                    <include>evolutions.json</include>
+                    <include>synergies.json</include>
+                </includes>
+            </resource>
+        </resources>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -144,6 +186,8 @@
                     <execution>
                         <goals>
                             <goal>repackage</goal>
+                            <!-- META-INF/build-info.properties: the API documentation shows the project version -->
+                            <goal>build-info</goal>
                         </goals>
                     </execution>
                 </executions>

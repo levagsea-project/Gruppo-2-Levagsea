@@ -4,8 +4,18 @@ import type { Deck, DeckDetail, DeckStats, FactionId, OwnedCard, PlayStatus } fr
 import { ApiError, translate, type FieldError } from './api'
 import { authedRequest } from './auth'
 import { DECK_SIZE, SUITS, SUIT_NAMES, getCollection, rankLabel, toBackendFaction, toFaction, toOwnedCard, type CardResponse } from './cards'
+import { tx } from './i18n'
 
 export { DECK_SIZE }
+
+// Lunghezza massima del nome del mazzo (come nel design). La decide il frontend: il backend accetta fino a 64,
+// quindi il limite vale per ciò che si scrive (maxLength dei campi) e per ciò che si invia (fitDeckName in saveDeck).
+// I nomi più lunghi già salvati, o creati dal server come i mazzi iniziali, si accorciano al primo salvataggio;
+// finché restano lunghi vengono tagliati con i puntini dove si mostrano (decks.css, editor.css).
+export const DECK_NAME_MAX = 24
+
+/** Il nome come lo vuole il gioco: senza spazi ai bordi ed entro DECK_NAME_MAX caratteri. */
+export const fitDeckName = (name: string) => name.trim().slice(0, DECK_NAME_MAX).trimEnd()
 
 // ---------- Forma delle risposte del backend ----------
 type DeckSummary = {
@@ -26,6 +36,7 @@ type PlayStatusResponse = {
   outdatedDefense: string[]
   missingDefense: string[]
   outdatedDecks: { id: string; name: string; faction: string; defense: boolean }[]
+  incompleteDecks?: { id: string; name: string; faction: string; defense: boolean; cardCount: number }[] // carte cedute in uno scambio
 }
 
 // ---------- Conversioni ----------
@@ -74,7 +85,7 @@ function errorText(e: FieldError): string {
   // "C:VINCOLO/3" → "3 di Vincolo"
   if (e.code === 'deck.duplicate_slot' && typeof params.slot === 'string') {
     const m = /^C:(\w+)\/(\d+)$/.exec(params.slot)
-    if (m) params.slot = `${rankLabel(Number(m[2]))} di ${SUIT_NAMES[m[1] as keyof typeof SUIT_NAMES] ?? m[1]}`
+    if (m) params.slot = tx('{0} di {1}', rankLabel(Number(m[2])), SUIT_NAMES[m[1] as keyof typeof SUIT_NAMES] ?? m[1])
   }
   return translate(e.code, params)
 }
@@ -115,7 +126,7 @@ export async function saveDeck({ id, name, faction, snapshotIds, instanceIds }: 
   let lastError: unknown = new ApiError(400, 'deck.snapshot_invalid', translate('deck.snapshot_invalid'))
   for (const snapshotId of snapshotIds) {
     try {
-      const body = { name: name.trim(), snapshotId, cardInstanceIds: instanceIds }
+      const body = { name: fitDeckName(name), snapshotId, cardInstanceIds: instanceIds }
       const r = id
         ? await authedRequest<DeckResponse>('PUT', `/decks/${id}`, body)
         : await authedRequest<DeckResponse>('POST', '/decks', { ...body, faction: toBackendFaction(faction) })
@@ -128,14 +139,12 @@ export async function saveDeck({ id, name, faction, snapshotIds, instanceIds }: 
   throw lastError
 }
 
-const NAME_MAX = 64
-
 /** Il primo nome libero per la copia: "Nome (copia)", "Nome (copia 2)"… sempre entro la lunghezza massima. */
 function copyName(name: string, taken: string[]) {
   const used = new Set(taken.map((n) => n.toLowerCase()))
   for (let n = 1; ; n++) {
-    const suffix = n === 1 ? ' (copia)' : ` (copia ${n})`
-    const candidate = name.slice(0, NAME_MAX - suffix.length).trimEnd() + suffix
+    const suffix = n === 1 ? tx(' (copia)') : tx(' (copia {0})', n)
+    const candidate = fitDeckName(name.trim().slice(0, DECK_NAME_MAX - suffix.length) + suffix)
     if (!used.has(candidate.toLowerCase())) return candidate
   }
 }
@@ -149,6 +158,13 @@ export async function duplicateDeck(id: string, takenNames: string[]): Promise<D
   return saveDeck({ name: copyName(deck.name, takenNames), faction: deck.faction, snapshotIds, instanceIds: deck.cardList.map((c) => c.instanceId) })
 }
 
+// Un mazzo di difesa incompleto rende canPlay falso, ma il backend non lo elenca per fazione: lo ricaviamo dai mazzi.
+function incomplete(list: NonNullable<PlayStatusResponse['incompleteDecks']>) {
+  const incompleteDecks = list.map((d) => ({ ...d, faction: toFaction(d.faction) }))
+  const incompleteDefense = [...new Set(incompleteDecks.filter((d) => d.defense).map((d) => d.faction))]
+  return { incompleteDecks, incompleteDefense }
+}
+
 export async function getPlayStatus(): Promise<PlayStatus> {
   const s = await authedRequest<PlayStatusResponse>('GET', '/decks/play-status')
   return {
@@ -156,5 +172,6 @@ export async function getPlayStatus(): Promise<PlayStatus> {
     missingDefense: s.missingDefense.map(toFaction),
     outdatedDefense: s.outdatedDefense.map(toFaction),
     outdatedDecks: s.outdatedDecks.map((d) => ({ ...d, faction: toFaction(d.faction) })),
+    ...incomplete(s.incompleteDecks ?? []),
   }
 }

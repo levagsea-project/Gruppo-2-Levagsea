@@ -1,30 +1,40 @@
 // Chiamate al backend e traduzione dei suoi errori.
 //
 // Il backend non manda mai testo per il giocatore: ogni errore ha un `code` (es. "auth.invalid_credentials")
-// che è una chiave di QUORMA-backend-engine/data/labels/it.json. Leggiamo le frasi da lì, così restano
+// che è una chiave di QUORMA-backend-engine/data/labels/<lingua>.json. Leggiamo le frasi da lì, così restano
 // sempre allineate al backend. Forma della risposta (ProblemDetail, RFC 9457):
 //   { status, detail, code }                          errori normali (detail ripete il code)
 //   { status, detail, code: "validation.failed",
 //     fieldErrors: { campo: { code, params } } }      400 di validazione, un errore per campo
 // `params` riempie i segnaposto {min}, {max}, {value} della frase.
-import labels from '../../../QUORMA-backend-engine/data/labels/it.json'
+import labelsEn from '../../../QUORMA-backend-engine/data/labels/en.json'
+import labelsIt from '../../../QUORMA-backend-engine/data/labels/it.json'
+import { acceptLanguage, getLang, subscribeLang, tx } from './i18n'
 
-const LABELS: Record<string, string> = labels
+const LABELS: Record<'it' | 'en', Record<string, string>> = { it: labelsIt, en: labelsEn }
+/** La frase di un'etichetta del backend nella lingua del sito (italiano se manca); undefined se non esiste. */
+export const label = (code: string): string | undefined => LABELS[getLang()][code] ?? LABELS.it[code]
 
-// Indirizzo del backend senza "/" finale. Vuoto = stesso sito: in sviluppo ci pensa il proxy di Vite.
-// Se è impostato, il browser chiama il backend direttamente (CORS: l'origine deve essere in
-// cors.allowed-origins del backend, di default http://localhost:5173 e http://127.0.0.1:5173).
-const API_URL = (import.meta.env.VITE_API_URL ?? '').replace(/\/+$/, '')
+// Indirizzo del backend senza "/" finale. Di base /api sullo stesso sito: il proxy di Vite in sviluppo, e Caddy in
+// produzione, tolgono il prefisso e inoltrano al backend. VITE_API_URL punta a un backend diverso, che il browser chiama
+// direttamente (CORS: l'origine deve essere in cors.allowed-origins, di default http://localhost:5173 e 127.0.0.1:5173).
+const API_URL = (import.meta.env.VITE_API_URL || '/api').replace(/\/+$/, '')
 
-export const UNREACHABLE = 'Server non raggiungibile. Riprova tra poco.'
-export const GENERIC = 'Qualcosa è andato storto. Riprova.'
+export let UNREACHABLE = ''
+export let GENERIC = ''
+const updateMessages = () => {
+  UNREACHABLE = tx('Server non raggiungibile. Riprova tra poco.')
+  GENERIC = tx('Qualcosa è andato storto. Riprova.')
+}
+updateMessages()
+subscribeLang(updateMessages) // seguono il cambio di lingua
 
 export type Params = Record<string, unknown>
 export type FieldError = { code: string; params?: Params }
 
-/** Frase italiana per un codice del backend; se il codice è sconosciuto, un messaggio generico. */
+/** Frase, nella lingua del sito, per un codice del backend; se il codice è sconosciuto, un messaggio generico. */
 export function translate(code: string | null | undefined, params: Params = {}): string {
-  const text = code ? LABELS[code] : undefined
+  const text = code ? label(code) : undefined
   if (!text) return GENERIC
   return text.replace(/\{(\w+)\}/g, (all, key: string) => (key in params ? String(params[key]) : all))
 }
@@ -34,25 +44,25 @@ export class ApiError extends Error {
   code: string | null
   fieldErrors: Record<string, FieldError>
   errors: FieldError[] // regole violate, una per voce (es. mazzo non valido: "deck.size", "deck.creature_count"...)
+  details: Record<string, unknown> // il corpo dell'errore com'è arrivato: il backoffice ci legge reason e report
 
-  constructor(status: number, code: string | null, message: string, fieldErrors: Record<string, FieldError> = {}, errors: FieldError[] = []) {
+  constructor(status: number, code: string | null, message: string, fieldErrors: Record<string, FieldError> = {}, errors: FieldError[] = [], details: Record<string, unknown> = {}) {
     super(message)
     this.status = status
     this.code = code
     this.fieldErrors = fieldErrors
     this.errors = errors
+    this.details = details
   }
 }
-
-// Lingua dei testi delle carte (nome, testo di colore, nome del set). L'interfaccia è in italiano, quindi chiediamo
-// l'italiano: il backend usa la prima lingua che la carta ha e ripiega sull'italiano carta per carta (textLocale).
-const TEXT_LANGUAGE = 'it'
 
 type RequestOptions = { body?: unknown; token?: string; headers?: Record<string, string> }
 
 /** Chiama il backend e restituisce il JSON; in caso di errore lancia ApiError con il messaggio già tradotto. */
 export async function request<T>(method: string, path: string, { body, token, headers: extra }: RequestOptions = {}): Promise<T> {
-  const headers: Record<string, string> = { 'Accept-Language': TEXT_LANGUAGE, ...extra }
+  // Lingua dei testi delle carte (nome, testo di colore, nome del set): il backend usa la prima lingua che la carta ha e
+  // ripiega sull'italiano carta per carta (textLocale).
+  const headers: Record<string, string> = { 'Accept-Language': acceptLanguage(), ...extra }
   if (body !== undefined) headers['Content-Type'] = 'application/json'
   if (token) headers.Authorization = `Bearer ${token}`
 
@@ -75,8 +85,8 @@ export async function request<T>(method: string, path: string, { body, token, he
   const fieldErrors: Record<string, FieldError> = data?.fieldErrors ?? {}
   const errors: FieldError[] = Array.isArray(data?.errors) ? data.errors : []
   let message: string
-  if (code && LABELS[code]) message = translate(code)
+  if (code && label(code)) message = translate(code)
   else if (res.status >= 500 || !data) message = UNREACHABLE
   else message = GENERIC
-  throw new ApiError(res.status, code, message, fieldErrors, errors)
+  throw new ApiError(res.status, code, message, fieldErrors, errors, data ?? {})
 }

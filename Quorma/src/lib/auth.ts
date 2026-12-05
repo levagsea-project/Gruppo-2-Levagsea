@@ -1,6 +1,7 @@
 // Accesso e registrazione verso il backend (POST /auth/login e /auth/register).
 // Le chiamate e la traduzione degli errori sono in api.ts.
 import { ApiError, GENERIC, request, translate } from './api'
+import { tx, subscribeLang } from './i18n'
 
 export type AuthResponse = {
   token: string
@@ -29,8 +30,14 @@ const PASSWORD_MAX = 72 // caratteri e anche byte UTF-8: BCrypt legge solo i pri
 
 const blank = (s: string) => s.trim() === ''
 
-export const USERNAME_HINT = translate('validation.username.pattern')
-export const PASSWORD_HINT = translate('validation.password.size', { min: PASSWORD_MIN, max: PASSWORD_MAX })
+export let USERNAME_HINT = ''
+export let PASSWORD_HINT = ''
+const updateHints = () => {
+  USERNAME_HINT = translate('validation.username.pattern')
+  PASSWORD_HINT = translate('validation.password.size', { min: PASSWORD_MIN, max: PASSWORD_MAX })
+}
+updateHints()
+subscribeLang(updateHints) // seguono il cambio di lingua
 
 export function validateRegister(d: RegisterData, termsAccepted: boolean): FieldErrors {
   const errors: FieldErrors = {}
@@ -48,8 +55,24 @@ export function validateRegister(d: RegisterData, termsAccepted: boolean): Field
     errors.password = translate('validation.max_utf8_bytes', { value: PASSWORD_MAX })
 
   // Solo frontend: il backend non riceve i termini.
-  if (!termsAccepted) errors.terms = 'Per registrarti devi accettare i termini.'
+  if (!termsAccepted) errors.terms = tx('Per registrarti devi accettare i termini.')
   return errors
+}
+
+/** Una password nuova (cambio password): le regole della registrazione. Vuoto se va bene. */
+export function validateNewPassword(password: string): string {
+  if (blank(password)) return translate('validation.required')
+  if (password.length < PASSWORD_MIN || password.length > PASSWORD_MAX) return PASSWORD_HINT
+  if (new TextEncoder().encode(password).length > PASSWORD_MAX) return translate('validation.max_utf8_bytes', { value: PASSWORD_MAX })
+  return ''
+}
+
+/** Un indirizzo email (cambio email): le regole della registrazione. Vuoto se va bene. */
+export function validateEmail(email: string): string {
+  if (blank(email)) return translate('validation.required')
+  if (!EMAIL_RE.test(email)) return translate('validation.email.invalid')
+  if (email.length > EMAIL_MAX) return translate('validation.email.max_length', { max: EMAIL_MAX })
+  return ''
 }
 
 export function validateLogin(d: LoginData): FieldErrors {
@@ -123,7 +146,7 @@ export async function authedRequest<T>(method: string, path: string, body?: unkn
   const session = getSession()
   if (!session) {
     window.location.replace('/accedi')
-    throw new ApiError(401, null, 'Sessione scaduta: accedi di nuovo.')
+    throw new ApiError(401, null, tx('Sessione scaduta: accedi di nuovo.'))
   }
   try {
     return await request<T>(method, path, { body, token: session.token, headers })
@@ -139,16 +162,27 @@ export async function authedRequest<T>(method: string, path: string, body?: unkn
 // ---------- Sessione ----------
 // "Ricordami" = localStorage (resta dopo la chiusura del browser), altrimenti sessionStorage.
 const KEY = 'quorma.session'
-type Session = { token: string; username: string; expiresAt: number }
+type Session = { token: string; username: string; expiresAt: number; role?: string } // senza role: accesso salvato prima del backoffice
 
 export function saveSession(r: AuthResponse, remember: boolean) {
-  const session: Session = { token: r.token, username: r.username, expiresAt: Date.now() + r.expiresInSeconds * 1000 }
+  const session: Session = { token: r.token, username: r.username, expiresAt: Date.now() + r.expiresInSeconds * 1000, role: r.role }
   clearSession()
   try {
     ;(remember ? localStorage : sessionStorage).setItem(KEY, JSON.stringify(session))
   } catch {
     // archiviazione bloccata: l'accesso vale solo finché la pagina resta aperta
   }
+}
+
+/** Un token nuovo per la stessa sessione (dopo il cambio password): resta dove stava, con o senza "Ricordami". */
+export function replaceSession(r: AuthResponse) {
+  let remember = false
+  try {
+    remember = localStorage.getItem(KEY) !== null
+  } catch {
+    /* archiviazione bloccata: come senza Ricordami */
+  }
+  saveSession(r, remember)
 }
 
 export function getSession(): Session | null {
@@ -165,6 +199,9 @@ export function getSession(): Session | null {
     return null
   }
 }
+
+/** Un accesso di gioco salvato con un account amministratore, che non può giocare: il backoffice ha il suo (adminAuth.ts). */
+export const isAdmin = () => getSession()?.role === 'ADMIN'
 
 export function clearSession() {
   try {

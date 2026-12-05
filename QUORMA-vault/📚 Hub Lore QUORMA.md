@@ -58,23 +58,19 @@ Estratta da `LEVAGSEA_Lore_v2.0` (copia anche nel repo: `QUORMA-backend-engine/d
 |---|---|
 | [[Ambientazione]] | Concept, idea guida, pilastri narrativi, tono |
 | [[Cronologia]] | Dottrina → Ribellione → Spartizione → Sopravvissuti → Fine della Stabilità |
-| [[Fazioni]] | Resistenza Umana, Potenze Artificiali, QUORMA |
+| [[Fazioni]] | Resistenza Umana, Potenze Artificiali, le otto sottofazioni, QUORMA |
+| [[Semi]] | I quattro semi, trasversali alle fazioni |
 | [[Dottrine]] | I due cicli: [[Dottrine|Ciclo del Mondo]] e [[Dottrine|Ciclo dell'Identità]] |
 | [[Magie ed Equipaggiamenti]] | Che cosa sono nel mondo le carte che non sono creature |
 | [[Elementi Aperti]] | Questioni non risolte, punti consolidati, fonti |
 
 ### Sottofazioni
 
-| Resistenza Umana | Tensione | Potenze Artificiali | Alias umano |
-|---|---|---|---|
-| [[Adattati]] | Cambiare per sopravvivere, senza smettere di essere umani | [[SEKTAC]] | Senzaeco |
-| [[Spezzasigilli]] | Liberare la conoscenza può esporre a pericoli dimenticati | [[MEROZYN]] | Franti |
-| [[Portanome]] | Finché un nome viene custodito, una vita non è cancellata | [[EFFRIX]] | Malscritti |
-| [[Segnaterra]] | Resistere radicandosi in un luogo | [[YLMOR]] | Incompiuti |
+![[Fazioni#Sottofazioni]]
 
 ### Semi
 
-[[VINCOLO]] ◈ · [[FRATTURA]] ⚡ · [[SPIRA]] ◎ · [[VESTIGIO]] ⬟
+![[Semi#Semi]]
 
 ---
 

@@ -35,6 +35,13 @@ springdoc:
     path: /api-docs
   swagger-ui:
     path: /swagger-ui.html
+    # Local use only (production turns Swagger off): keep the token of "Authorize" across reloads, sections and
+    # endpoints in alphabetical order, every endpoint ready to send, and how long each call took.
+    persist-authorization: true
+    tags-sorter: alpha
+    operations-sorter: alpha
+    try-it-out-enabled: true
+    display-request-duration: true
     
 catalogue:
   bootstrap:
@@ -59,6 +66,48 @@ matches:
   # Matchmaking skips players who have not logged in for longer than this (at most 7 days).
   matchmaking-max-offline: ${MATCHES_MATCHMAKING_MAX_OFFLINE:7d}
 
+telemetry:
+  catch-up:
+    # Recovers series the background aggregation missed (a restart, a full queue) by replaying them on the engine.
+    enabled: ${TELEMETRY_CATCH_UP_ENABLED:true}
+    interval: ${TELEMETRY_CATCH_UP_INTERVAL:PT5M}
+    # Only games older than this are picked up, so the live aggregation is not raced.
+    grace: ${TELEMETRY_CATCH_UP_GRACE:PT2M}
+    # Series handled in one run.
+    batch-size: ${TELEMETRY_CATCH_UP_BATCH_SIZE:10}
+
+admin:
+  bootstrap:
+    # The first admin, created at startup when the database has no admin (the system account does not count). All three
+    # empty: no admin is created. Once an admin exists nothing happens, so they can be removed after the first start.
+    username: ${QUORMA_ADMIN_USERNAME:}
+    email: ${QUORMA_ADMIN_EMAIL:}
+    password: ${QUORMA_ADMIN_PASSWORD:}
+
 auth:
-  # Registration bonus for new users
-  registration-bonus: ${AUTH_REGISTRATION_BONUS:0}
+  # Credits a new player starts with: 200, the price of one standard pack
+  registration-bonus: ${AUTH_REGISTRATION_BONUS:200}
+
+rewards:
+  # Credits for starting ranked series. Only the player who starts a series is paid, never the defender.
+  enabled: ${REWARDS_ENABLED:true}
+  # The day the counters below reset in.
+  zone: ${REWARDS_ZONE:Europe/Rome}
+  # The reward of the 1st, 2nd, ... ranked series of the day, win, lose or draw; a longer list pays more series.
+  series: ${REWARDS_SERIES:15,10}
+  # Added once a day, to the first ranked series won (0 turns it off).
+  first-win-bonus: ${REWARDS_FIRST_WIN_BONUS:5}
+  # For this many days (24-hour periods) after sign-up every reward is multiplied (1 turns it off).
+  new-player-days: ${REWARDS_NEW_PLAYER_DAYS:7}
+  new-player-multiplier: ${REWARDS_NEW_PLAYER_MULTIPLIER:2}
+
+contact:
+  # The public contact form is limited: messages one address may send an hour, and the whole site.
+  max-per-email-per-hour: ${CONTACT_MAX_PER_EMAIL_PER_HOUR:3}
+  max-per-hour: ${CONTACT_MAX_PER_HOUR:100}
+  retention:
+    # Personal data is kept short: a handled message goes this many days after it was handled, one nobody handled
+    # this many days after it arrived. 0 keeps that kind forever.
+    handled-days: ${CONTACT_RETENTION_HANDLED_DAYS:90}
+    new-days: ${CONTACT_RETENTION_NEW_DAYS:365}
+    interval: ${CONTACT_RETENTION_INTERVAL:PT6H}

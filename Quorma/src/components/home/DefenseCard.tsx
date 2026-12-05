@@ -2,6 +2,7 @@ import { factions } from '../../data/factions'
 import type { LoadState } from '../../hooks/useDecks'
 import type { Deck, FactionId } from '../../types/deck'
 import InfoCard, { CardButton } from './InfoCard'
+import { tx } from '../../lib/i18n'
 
 type Props = { decks: Deck[]; state: LoadState; onManage: () => void }
 
@@ -13,8 +14,10 @@ type Row = { faction: FactionId; tone: 'ok' | 'manca' | 'obsoleto'; text: string
 // Stato del mazzo di difesa di una fazione, dai mazzi del giocatore (GET /decks).
 function rowFor(faction: FactionId, decks: Deck[]): Row {
   const defense = decks.find((d) => d.faction === faction && d.defense)
-  if (!defense) return { faction, tone: 'manca', text: 'Da scegliere' }
-  if (defense.outdated) return { faction, tone: 'obsoleto', text: `${defense.name} · obsoleto` }
+  if (!defense) return { faction, tone: 'manca', text: tx('Da scegliere') }
+  if (defense.outdated) return { faction, tone: 'obsoleto', text: tx('{0} · obsoleto', defense.name) }
+  // ha perso carte in uno scambio: stesso avviso di un mazzo obsoleto
+  if (defense.cards < defense.maxCards) return { faction, tone: 'obsoleto', text: tx('{0} · incompleto', defense.name) }
   return { faction, tone: 'ok', text: defense.name }
 }
 
@@ -44,10 +47,10 @@ export default function DefenseCard({ decks, state, onManage }: Props) {
   return (
     <InfoCard
       seed="spira"
-      title="Mazzi di difesa"
-      meta={loaded ? `${ready} di 2 pronti` : state === 'loading' ? 'Caricamento…' : 'Non disponibile'}
+      title={tx('Mazzi di difesa')}
+      meta={loaded ? tx('{0} di 2 pronti', ready) : state === 'loading' ? tx('Caricamento…') : tx('Non disponibile')}
       metaTone={loaded && ready < 2 ? 'ember' : undefined}
-      lead="Ne serve uno valido per ogni fazione per giocare."
+      lead={tx('Ne serve uno valido per ogni fazione per giocare.')}
     >
       {loaded ? (
         <ul className="difesa">
@@ -61,10 +64,10 @@ export default function DefenseCard({ decks, state, onManage }: Props) {
         </ul>
       ) : (
         <p className="info-card-body">
-          {state === 'loading' ? 'Sto leggendo i tuoi mazzi.' : 'Non riesco a caricare i tuoi mazzi.'}
+          {state === 'loading' ? tx('Sto leggendo i tuoi mazzi.') : tx('Non riesco a caricare i tuoi mazzi.')}
         </p>
       )}
-      <CardButton onClick={onManage}>Gestisci mazzi</CardButton>
+      <CardButton onClick={onManage}>{tx('Gestisci mazzi')}</CardButton>
     </InfoCard>
   )
 }

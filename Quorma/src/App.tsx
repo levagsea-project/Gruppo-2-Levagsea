@@ -1,10 +1,12 @@
-import { useLayoutEffect, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { Page } from './data/navItems'
 import { useDecks } from './hooks/useDecks'
+import { useTradeAlert } from './hooks/useTradeAlert'
 import { rememberDeckStats } from './hooks/useDeckStats'
 import { usePlayStatus } from './hooks/usePlayStatus'
 import { useMatchNews } from './hooks/useMatchNews'
 import { useWalletSync } from './lib/balance'
+import { useProfileSync } from './lib/profile'
 import AwayResults from './components/layout/AwayResults'
 import type { Tab as ProfileTab } from './components/profile/ProfileTabs'
 import Sidebar from './components/layout/Sidebar'
@@ -17,8 +19,8 @@ import NewDeckPage from './components/newdeck/NewDeckPage'
 import DeckEditorPage from './components/editor/DeckEditorPage'
 import DeckSavedPage from './components/editor/DeckSavedPage'
 import { duplicateDeck, setDefenseDeck } from './lib/decks'
-import { applySettings, clearAppliedSettings, loadSettings } from './lib/settings'
-import { pendingCount, subscribePending } from './lib/shop'
+import { applySettings, clearAppliedSettings, loadSettings, syncSettings } from './lib/settings'
+import { forgetBrowserPacks, refreshUnopened, subscribeUnopened, unopenedCount } from './lib/shop'
 import type { DeckDetail, FactionId } from './types/deck'
 import RulesPage from './components/rules/RulesPage'
 import PlayPage from './components/play/PlayPage'
@@ -30,11 +32,16 @@ import LegalPage from './components/info/LegalPage'
 import ProfilePage from './components/profile/ProfilePage'
 import EditProfilePage from './components/profile/EditProfilePage'
 import ChallengesPage from './components/challenges/ChallengesPage'
-import CollectionPage, { type CollectionTab } from './components/collection/CollectionPage'
+import CollectionPage from './components/collection/CollectionPage'
+import PacksPage from './components/collection/PacksPage'
 import PackOpeningPage from './components/collection/PackOpeningPage'
 import ShopPage from './components/shop/ShopPage'
+import TradesPage from './components/trades/TradesPage'
 import LeaveDialog from './components/editor/LeaveDialog'
 import { useChallengeAlert } from './hooks/useChallengeAlert'
+import { useFriendAlert } from './hooks/useFriendAlert'
+import FriendsDrawer from './components/layout/FriendsDrawer'
+import { setFriendsButton } from './lib/friendsButton'
 import { useLeaveGuard } from './hooks/useLeaveGuard'
 import './styles/layout.css'
 import './styles/sidebar.css'
@@ -43,37 +50,64 @@ import './styles/ui.css'
 import './styles/pages.css'
 import './styles/decks.css'
 import './styles/newdeck.css'
+import './styles/cattedrale.css' // spazi, caratteri e titolo di pagina del design system Cattedrale
 import './styles/mobile.css' // su telefono sovrascrive gli stili sopra
 import './styles/cifre.css'
 import './styles/preferences.css' // per ultimo: movimento ridotto e contrasto elevato vincono su tutto
+import { tx, useLang } from './lib/i18n'
+
+// Un indirizzo che porta a una regola: /app#r-7.3.1 (i link «§») oppure /app/regole.
+const isRuleAnchor = () => window.location.hash.startsWith('#r-') || window.location.pathname.replace(/\/+$/, '').endsWith('/regole')
 
 // Tutta l'app: sidebar a sinistra + la pagina scelta a destra.
 // Su telefono la sidebar sparisce e al suo posto ci sono la barra in alto e le schede in basso.
 export default function App() {
-  const [page, setPage] = useState<Page>('home') // pagina aperta ora
+  useLang() // tutto il gioco si ridisegna quando cambia la lingua, senza perdere la pagina aperta
+  // Pagina aperta ora. Un indirizzo con l'ancora di una regola (/app/regole#r-7.3.1, /app#r-7.3.1: i link «§») apre le Regole.
+  const [page, setPage] = useState<Page>(() => (isRuleAnchor() ? 'regole' : 'home'))
   useWalletSync(page)
+  useProfileSync() // nome e immagine dal backend (GET /me/profile)
   // Stanno qui così non si perdono cambiando pagina. Entrambi letti dal backend.
-  const { decks, state: decksState, error: decksError, reload: reloadDecks, selected, setSelectedId, deleteDeck } = useDecks()
+  const { decks, state: decksState, error: decksError, reload: reloadDecks, selected, setSelectedId, deleteDeck, markDefense } = useDecks()
   const { playStatus, playStatusFailed, reloadPlayStatus } = usePlayStatus()
   // Novità sulle partite: risultati non letti (finestra "Mentre eri via") e ultima serie (home su telefono).
   const { unread, latest, reload: reloadNews, markAllSeen } = useMatchNews()
   const [awayOpen, setAwayOpen] = useState(true) // la finestra si mostra una volta per ingresso nell'app
   const [profileTab, setProfileTab] = useState<ProfileTab>('panoramica') // scheda con cui si apre il profilo
   // Mazzo in lavorazione nell'editor (deckId null = nuovo) e mazzo mostrato in "Mazzo salvato".
-  const [editing, setEditing] = useState<{ faction: FactionId; deckId: string | null }>({ faction: 'artificiali', deckId: null })
+  // name: il nome scelto in "Nuovo mazzo" per un mazzo nuovo ('' = usa quello proposto)
+  const [editing, setEditing] = useState<{ faction: FactionId; deckId: string | null; name: string }>({ faction: 'artificiali', deckId: null, name: '' })
   const [saved, setSaved] = useState<{ id: string; deck: DeckDetail | null } | null>(null)
   const { pendingChallenges, reloadChallenges } = useChallengeAlert() // sfide ricevute in attesa (braci sul menu)
-  const challengeAlert = pendingChallenges > 0 ? `${pendingChallenges} ${pendingChallenges === 1 ? 'sfida' : 'sfide'} in attesa` : undefined
-  const packsToOpen = useSyncExternalStore(subscribePending, pendingCount) // buste comprate e non ancora rivelate
-  const packAlert = packsToOpen > 0 ? `${packsToOpen} ${packsToOpen === 1 ? 'busta' : 'buste'} da aprire` : undefined
-  const [collectionTab, setCollectionTab] = useState<CollectionTab>('carte')
-  const [packQueue, setPackQueue] = useState<string[]>([]) // buste da rivelare nella pagina Apertura
+  const { pendingTrades, reloadTrades } = useTradeAlert() // proposte di scambio ricevute in attesa (braci su Scambi)
+  const tradeAlert = pendingTrades > 0 ? tx('{0} {1} in attesa', pendingTrades, pendingTrades === 1 ? tx('proposta') : tx('proposte')) : undefined
+  const challengeAlert = pendingChallenges > 0 ? tx('{0} {1} in attesa', pendingChallenges, pendingChallenges === 1 ? tx('sfida') : tx('sfide')) : undefined
+  const packsToOpen = useSyncExternalStore(subscribeUnopened, unopenedCount) // buste comprate e ancora chiuse (sul server)
+  const packAlert = packsToOpen > 0 ? tx('{0} {1} da aprire', packsToOpen, packsToOpen === 1 ? tx('pacchetto') : tx('pacchetti')) : undefined
+  const [packQueue, setPackQueue] = useState<string[]>([]) // buste da aprire nella pagina Apertura
   const { reportEditor, leave, stay, confirmLeave, finishSave, askingToLeave } = useLeaveGuard() // modifiche non salvate dell'editor
+  // Pannello Amici, raggiungibile da ogni pagina. intent: l'amico con cui aprire Scambi o Sfide (seq rimonta la pagina).
+  const { friendRequests, reloadFriendRequests } = useFriendAlert()
+  const [friendsOpen, setFriendsOpen] = useState(() => window.location.hash === '#amici') // /app#amici lo apre subito
+  const openFriends = useCallback(() => setFriendsOpen(true), [])
+  useEffect(() => setFriendsButton({ requests: friendRequests, open: friendsOpen, onOpen: openFriends }), [friendRequests, friendsOpen, openFriends])
+  // Il pannello aperto resta nell'indirizzo (#amici): ricaricando la pagina si riapre.
+  useEffect(() => {
+    const { pathname, search, hash } = window.location
+    if (friendsOpen && hash !== '#amici') history.replaceState(history.state, '', pathname + search + '#amici')
+    else if (!friendsOpen && hash === '#amici') history.replaceState(history.state, '', pathname + search)
+  }, [friendsOpen])
+  const [intent, setIntent] = useState<{ page: 'scambi' | 'sfide'; friend: string; seq: number } | null>(null)
 
   // Movimento, contrasto e velocità salvati: prima del primo disegno, e solo finché si è nell'area di gioco.
   useLayoutEffect(() => {
     applySettings(loadSettings())
     return clearAppliedSettings
+  }, [])
+  useEffect(() => {
+    void syncSettings() // poi quelle dell'account (GET /me/settings), che seguono il giocatore su ogni dispositivo
+    forgetBrowserPacks() // le buste salvate nel browser dal vecchio flusso: ora stanno sul server
+    void refreshUnopened().catch(() => {}) // le buste chiuse dell'account, per il segnale sulla voce Pacchetti
   }, [])
 
   const open = (next: Page) => {
@@ -83,12 +117,30 @@ export default function App() {
     if (next === 'home' || next === 'gioca' || next === 'sfide') reloadPlayStatus()
     if (next === 'home') reloadNews() // dopo una partita l'ultima serie della home cambia
     if (next === 'home' || next === 'sfide') reloadChallenges()
+    if (next === 'home' || next === 'scambi') reloadTrades()
     if (next === 'profilo') setProfileTab('panoramica')
-    if (next === 'collezione') setCollectionTab(packsToOpen > 0 ? 'buste' : 'carte') // chi ha buste da aprire arriva lì
   }
 
   // Per i comandi sempre visibili (menu, barra in alto, schede): dall'editor chiedono conferma se ci sono modifiche.
   const go = (next: Page) => leave(() => open(next))
+  const withFriend = (next: 'scambi' | 'sfide', friend: string) =>
+    leave(() => {
+      setIntent((i) => ({ page: next, friend, seq: (i?.seq ?? 0) + 1 }))
+      open(next)
+    })
+  const friendFor = (p: 'scambi' | 'sfide') => (intent?.page === p ? intent : null)
+
+  // Un link a una regola seguito dentro l'app (#r-…): si passa alle Regole, che poi scorrono fino all'ancora.
+  const current = useRef({ go, page })
+  current.current = { go, page }
+  useEffect(() => {
+    const onHash = () => {
+      if (window.location.hash.startsWith('#r-') && current.current.page !== 'regole') current.current.go('regole')
+      if (window.location.hash === '#amici') setFriendsOpen(true)
+    }
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
 
   const openPacks = (ids: string[]) => {
     setPackQueue(ids)
@@ -106,9 +158,15 @@ export default function App() {
     markAllSeen()
   }
 
-  const openEditor = (faction: FactionId, deckId: string | null) => {
-    setEditing({ faction, deckId })
+  const openEditor = (faction: FactionId, deckId: string | null, name = '') => {
+    setEditing({ faction, deckId, name })
     open('editor-mazzo')
+  }
+
+  // "Nuovo mazzo" da zero (dalla pagina Mazzi): dimentica fazione e nome di un mazzo nuovo lasciato a metà.
+  const startNewDeck = () => {
+    setEditing({ faction: 'artificiali', deckId: null, name: '' })
+    open('nuovo-mazzo')
   }
 
   // Dopo il salvataggio: la lista dei mazzi e "posso giocare?" cambiano, il mazzo salvato diventa quello scelto.
@@ -118,6 +176,7 @@ export default function App() {
     reloadPlayStatus()
     setSelectedId(deck.id)
     setSaved({ id: deck.id, deck })
+    setEditing((e) => ({ ...e, name: '' })) // il prossimo "Nuovo mazzo" propone di nuovo un nome libero
     finishSave(() => open('mazzo-salvato'))
   }
 
@@ -130,16 +189,16 @@ export default function App() {
   }
 
   const makeDefense = async (id: string) => {
-    await setDefenseDeck(id)
-    reloadDecks()
+    const { faction } = await setDefenseDeck(id)
+    markDefense(id, faction)
     reloadPlayStatus()
   }
 
   // Nome proposto per un mazzo nuovo: "Mazzo 03" se ne hai già due (il primo nome libero).
   const names = new Set(decks.map((d) => d.name.toLowerCase()))
   let n = decks.length + 1
-  while (names.has(`mazzo ${String(n).padStart(2, '0')}`)) n++
-  const defaultName = `Mazzo ${String(n).padStart(2, '0')}`
+  while (names.has(tx('mazzo {0}', String(n).padStart(2, '0')))) n++
+  const defaultName = tx('Mazzo {0}', String(n).padStart(2, '0'))
 
   // Dopo un'eliminazione cambiano i mazzi obsoleti: si rilegge anche "posso giocare?".
   const removeDeck = async (id: string) => {
@@ -149,8 +208,8 @@ export default function App() {
 
   return (
     <div className="app">
-      <Sidebar current={page} onNavigate={go} challengeAlert={challengeAlert} packAlert={packAlert} />
-      <MobileTopBar onHome={() => go('home')} onProfile={() => go('profilo')} balanceMode={page === 'negozio' ? 'always' : page === 'home' ? 'never' : 'known'} />
+      <Sidebar current={page} onNavigate={go} challengeAlert={challengeAlert} packAlert={packAlert} tradeAlert={tradeAlert} />
+      <MobileTopBar onHome={() => go('home')} onProfile={() => go('profilo')} onFriends={() => setFriendsOpen(true)} friendRequests={friendRequests} balanceMode={page === 'negozio' ? 'always' : page === 'home' ? 'never' : 'known'} />
 
       {page === 'home' && (
         <HomePage
@@ -179,19 +238,27 @@ export default function App() {
           onDuplicate={copyDeck}
           onDelete={removeDeck}
           onSetDefense={makeDefense}
-          onNewDeck={() => open('nuovo-mazzo')}
+          onNewDeck={startNewDeck}
           onPlay={() => open('gioca')}
         />
       )}
 
-      {page === 'nuovo-mazzo' && <NewDeckPage onCancel={() => open('mazzi')} onCreate={(f) => openEditor(f, null)} />}
+      {/* Tornando indietro dall'editor la pagina ritrova la fazione e il nome scelti */}
+      {page === 'nuovo-mazzo' && (
+        <NewDeckPage
+          initialFaction={editing.deckId ? 'artificiali' : editing.faction}
+          initialName={(!editing.deckId && editing.name) || defaultName}
+          onCancel={() => open('mazzi')}
+          onCreate={(f, name) => openEditor(f, null, name)}
+        />
+      )}
 
       {page === 'editor-mazzo' && (
         <DeckEditorPage
           key={editing.deckId ?? `nuovo-${editing.faction}`}
           faction={editing.faction}
           deckId={editing.deckId}
-          defaultName={defaultName}
+          defaultName={editing.name || defaultName}
           onCancel={() => go(editing.deckId ? 'mazzi' : 'nuovo-mazzo')}
           onSaved={onSaved}
           onStatusChange={reportEditor}
@@ -206,10 +273,8 @@ export default function App() {
           onPlay={() => open('gioca')}
           onEdit={(d) => openEditor(d.faction, d.id)}
           onBack={() => open('mazzi')}
-          onDefenseChanged={() => {
-            reloadDecks()
-            reloadPlayStatus()
-          }}
+          decks={decks}
+          onSetDefense={makeDefense}
         />
       )}
 
@@ -230,6 +295,8 @@ export default function App() {
 
       {page === 'sfide' && (
         <ChallengesPage
+          key={friendFor('sfide')?.seq ?? 0}
+          opponent={friendFor('sfide')?.friend}
           decks={decks}
           playStatus={playStatus}
           onNavigate={open}
@@ -242,16 +309,19 @@ export default function App() {
         />
       )}
 
-      {page === 'collezione' && <CollectionPage key={collectionTab} initialTab={collectionTab} onNavigate={open} onOpenPacks={openPacks} />}
+      {page === 'collezione' && <CollectionPage onNavigate={open} />}
+      {page === 'buste' && <PacksPage onOpen={openPacks} onShop={() => open('negozio')} onCollection={() => open('collezione')} />}
       {page === 'apertura' && (
         <PackOpeningPage
           key={packQueue.join()}
           queue={packQueue}
           onCollection={() => open('collezione')}
+          onPacks={() => open('buste')}
           onShop={() => open('negozio')}
         />
       )}
       {page === 'negozio' && <ShopPage onOpenPacks={openPacks} />}
+      {page === 'scambi' && <TradesPage key={friendFor('scambi')?.seq ?? 0} startWith={friendFor('scambi')?.friend} onChange={reloadTrades} />}
 
       {page === 'regole' && <RulesPage />}
 
@@ -274,10 +344,12 @@ export default function App() {
             setProfileTab('impostazioni')
           }}
           challengeAlert={challengeAlert}
+          packAlert={packAlert}
+          tradeAlert={tradeAlert}
         />
       )}
 
-      <MobileTabBar current={page} onNavigate={go} challengeAlert={challengeAlert} packAlert={packAlert} />
+      <MobileTabBar current={page} onNavigate={go} challengeAlert={challengeAlert} packAlert={packAlert} tradeAlert={tradeAlert} />
 
       {awayOpen && unread.length > 0 && (
         <AwayResults
@@ -289,6 +361,14 @@ export default function App() {
           }}
         />
       )}
+
+      <FriendsDrawer
+        open={friendsOpen}
+        onClose={() => setFriendsOpen(false)}
+        onTrade={(u) => withFriend('scambi', u)}
+        onChallenge={(u) => withFriend('sfide', u)}
+        onChanged={reloadFriendRequests}
+      />
 
       {askingToLeave && <LeaveDialog onStay={stay} onLeave={confirmLeave} />}
     </div>

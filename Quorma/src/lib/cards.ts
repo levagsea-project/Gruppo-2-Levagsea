@@ -1,7 +1,8 @@
 // Carte: conversione dalle risposte del backend, regole del mazzo e collezione (GET /collection).
 import type { CardKind, FactionId, OwnedCard, SuitId } from '../types/deck'
-import { abilityTexts } from './abilities'
+import { cardAbilityTexts, type CardAbility } from './cardAbilities'
 import { authedRequest } from './auth'
+import { tx } from './i18n'
 
 // ---------- Fazioni: nomi del backend <-> nomi del frontend ----------
 const TO_FRONT: Record<string, FactionId> = { RESISTENZA_UMANA: 'umani', POTENZE_ARTIFICIALI: 'artificiali' }
@@ -28,7 +29,7 @@ export const creatureTier = (rank: number | null): 1 | 2 | 3 | 4 =>
   rank === 1 ? 4 : rank !== null && rank >= 11 ? 3 : rank !== null && rank >= 7 ? 2 : 1
 /** "l'Asso", "il 7", "il Jack"… per frasi come "Hai già il 7 di Vincolo". */
 export const rankArticle = (rank: number | null) =>
-  rank === 1 ? 'l’Asso' : rank === 11 ? 'il Jack' : rank === 12 ? 'la Queen' : rank === 13 ? 'il King' : `il ${rank}`
+  rank === 1 ? tx('l’Asso') : rank === 11 ? tx('il Jack') : rank === 12 ? tx('la Queen') : rank === 13 ? tx('il King') : tx('il {0}', rank)
 
 // ---------- Dal backend ----------
 // Una carta posseduta, come la restituiscono GET /collection (CollectionCardResponse) e GET /decks/{id}
@@ -48,7 +49,7 @@ export type CardResponse = {
   rank: number | null
   atk: number | null
   def: number | null
-  abilities: unknown[] // abilità con i loro parametri: il testo si ricava in lib/abilities.ts
+  abilities: CardAbility[] // abilità già descritte dal backend: il testo si ricava in lib/cardAbilities.ts
   originType?: string // solo in GET /collection: da dove viene la copia (es. STARTER = mazzo iniziale)
   acquiredAt?: string // solo in GET /collection
   deckSlot?: string // solo nei mazzi: il posto nel mazzo (lo calcoliamo anche noi, slotOf)
@@ -58,7 +59,7 @@ export type CardResponse = {
 const slotOf = (c: CardResponse) => (c.kind === 'CREATURE' ? `C:${c.suit}/${c.rank}` : `N:${c.cardCode}`)
 
 export function toOwnedCard(c: CardResponse, faction?: FactionId): OwnedCard {
-  const abilities = abilityTexts(c.abilities, c.kind)
+  const abilities = cardAbilityTexts(c.abilities)
   return {
     instanceId: c.cardInstanceId,
     cardId: c.cardId,
@@ -77,6 +78,7 @@ export function toOwnedCard(c: CardResponse, faction?: FactionId): OwnedCard {
     sets: c.sets ?? [],
     abilities,
     untextedAbilities: Array.isArray(c.abilities) ? Math.max(0, c.abilities.length - abilities.length) : 0,
+    ...(c.originType === 'STARTER' && { starter: true }),
   }
 }
 

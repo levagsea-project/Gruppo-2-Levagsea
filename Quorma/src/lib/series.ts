@@ -2,7 +2,8 @@
 // Una serie è sempre tra due giocatori: A è chi l'ha avviata, B l'altro. Ognuno mette un mazzo per fazione
 // e le fazioni si scambiano a ogni partita. Il backend gioca tutta la serie in una volta: il log di ogni partita
 // arriva solo in quella risposta; dopo, lo storico (GET /matches) ha solo gli esiti e il log si riottiene dal replay.
-import { authedRequest } from './auth'
+import { useEffect, useSyncExternalStore } from 'react'
+import { authedRequest, getSession, isDemoSession } from './auth'
 import { toBackendFaction } from './cards'
 import { handName, handOrder } from '../data/profile'
 import type { GameDetail, Result } from '../data/profile'
@@ -25,12 +26,13 @@ export type GameResponse = {
   outcome: Outcome
   playedAt: string
   log?: MatchLog // solo nella risposta che ha giocato la serie
+  myDeckName?: string | null // il nome che il mio mazzo aveva all'inizio della serie; manca nelle serie più vecchie
 }
 
 export type SeriesResponse = {
   id: string
-  kind: 'CHALLENGE' | 'MATCHMAKING'
-  code?: string // ch-… (sfida) o rnd-… (stanza); assente nel matchmaking
+  kind: 'CHALLENGE' | 'MATCHMAKING' | 'RANKED'
+  code?: string // ch-… (sfida) o rnd-… (stanza); assente nel matchmaking e nella classificata
   playerA: { id: string; username: string }
   playerB: { id: string; username: string }
   mySeat: Seat
@@ -39,6 +41,8 @@ export type SeriesResponse = {
   finishedAt: string
   unread: boolean
   games: GameResponse[]
+  ratingChange?: number // solo nelle classificate: punti guadagnati o persi (chi difende ne vede la metà)
+  creditsEarned?: number // crediti guadagnati con questa serie (solo le classificate avviate da me), 0 se nessuno
 }
 
 type ReplayResponse = { seriesId: string; gameNumber: number; matchId: string; outcome: Outcome; verified: boolean; log: MatchLog }
@@ -53,6 +57,45 @@ const decksBody = (decks: DeckPick) =>
 /** Partita libera: il server sceglie un avversario a caso e gioca subito la serie contro i suoi mazzi di difesa. */
 export const playMatchmaking = (startingFaction: FactionId, decks: DeckPick) =>
   authedRequest<SeriesResponse>('POST', '/matchmaking', { startingFaction: toBackendFaction(startingFaction), decks: decksBody(decks) })
+
+/** Classificata: come la partita libera, ma l'avversario ha il punteggio più vicino al mio e la serie dà punti e crediti. */
+export const playRanked = (startingFaction: FactionId, decks: DeckPick) =>
+  authedRequest<SeriesResponse>('POST', '/ranked', { startingFaction: toBackendFaction(startingFaction), decks: decksBody(decks) })
+
+/** Il mio punteggio della Classificata: parte da 1000 e non scende sotto 0. */
+export const getRating = () => authedRequest<{ rating: number }>('GET', '/ranked/me').then((r) => r.rating)
+
+// Il punteggio in memoria, per chi lo mostra (riquadro del giocatore, Profilo, Gioca): si rilegge dopo ogni Classificata.
+let rating: { user: string; value: number } | null = null
+const ratingListeners = new Set<() => void>()
+const subscribeRating = (notify: () => void) => {
+  ratingListeners.add(notify)
+  return () => {
+    ratingListeners.delete(notify)
+  }
+}
+const currentRating = () => (rating && rating.user === getSession()?.username ? rating.value : null)
+
+/** Rilegge il punteggio dal server; se non riesce resta quello di prima. */
+export async function refreshRating() {
+  const user = getSession()?.username
+  if (!user || isDemoSession()) return
+  try {
+    rating = { user, value: await getRating() }
+    ratingListeners.forEach((notify) => notify())
+  } catch {
+    /* senza punteggio non si mostra */
+  }
+}
+
+/** Il punteggio della Classificata (null = non ancora letto, o modalità demo). Al primo uso lo legge. */
+export function useRating(): number | null {
+  const value = useSyncExternalStore(subscribeRating, currentRating)
+  useEffect(() => {
+    if (value === null) void refreshRating()
+  }, [value])
+  return value
+}
 
 /** Una pagina dello storico, dalla serie più recente. Il backend accetta al massimo 50 serie per pagina. */
 export const listSeries = (page: number, size: number, unread = false) =>
@@ -69,6 +112,9 @@ export const getReplay = (seriesId: string, n: number) =>
   authedRequest<ReplayResponse>('GET', `/matches/${seriesId}/games/${n}/replay`)
 
 // ---------- Dal punto di vista del giocatore ----------
+/** Un numero con il segno: +12, −8, 0 (il meno tipografico, come nel resto del sito). */
+export const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0')
+
 export const otherSeat = (s: Seat): Seat => (s === 'A' ? 'B' : 'A')
 
 /** Vittoria, sconfitta o pareggio per chi siede in `seat`. */

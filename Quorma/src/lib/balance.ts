@@ -1,25 +1,26 @@
 // Saldo del giocatore, letto dal backend (GET /wallet). Resta solo in memoria: nel browser non si salva,
 // così non può sopravvivere a un saldo cambiato altrove. null = non ancora letto, oppure lettura non riuscita.
+// Insieme al saldo arriva nextSeriesReward: i crediti che paga la prossima Classificata di oggi (0 = finiti per oggi).
 import { useEffect, useSyncExternalStore } from 'react'
 import { authedRequest, getSession, isDemoSession } from './auth'
+import { getLang } from './i18n'
 
 const listeners = new Set<() => void>()
-let known: { username: string; credits: number } | null = null
+let known: { username: string; credits: number; nextReward: number | null } | null = null
 let version = 0 // cresce a ogni saldo ricevuto: una lettura partita prima non può sovrascriverne uno più recente
 
-/** "4.800": in italiano toLocaleString non separa le migliaia sotto 10.000, il design sì. */
-export const formatCredits = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+/** "4.800" ("4,800" in inglese): in italiano toLocaleString non separa le migliaia sotto 10.000, il design sì. */
+export const formatCredits = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, getLang() === 'it' ? '.' : ',')
 
-const read = () => {
-  const username = getSession()?.username
-  return known && known.username === username ? known.credits : null
-}
+const mine = () => (known && known.username === getSession()?.username ? known : null)
+const read = () => mine()?.credits ?? null
+const readReward = () => mine()?.nextReward ?? null
 
-export function setBalance(credits: number) {
+export function setBalance(credits: number, nextReward: number | null = mine()?.nextReward ?? null) {
   const username = getSession()?.username
   if (!username) return
   version++
-  known = { username, credits }
+  known = { username, credits, nextReward }
   listeners.forEach((notify) => notify())
 }
 
@@ -28,8 +29,8 @@ export async function refreshBalance() {
   if (!getSession() || isDemoSession()) return
   const startedAt = version
   try {
-    const { credits } = await authedRequest<{ credits: number }>('GET', '/wallet')
-    if (startedAt === version && Number.isFinite(credits)) setBalance(credits)
+    const { credits, nextSeriesReward } = await authedRequest<{ credits: number; nextSeriesReward?: number }>('GET', '/wallet')
+    if (startedAt === version && Number.isFinite(credits)) setBalance(credits, Number.isFinite(nextSeriesReward) ? nextSeriesReward! : null)
   } catch {
     /* la barra mostra il trattino e a decidere un acquisto resta il backend */
   }
@@ -58,3 +59,6 @@ function subscribe(notify: () => void) {
 
 /** Il saldo attuale; la pagina si aggiorna da sola quando cambia. */
 export const useBalance = () => useSyncExternalStore(subscribe, read, () => null)
+
+/** I crediti della prossima Classificata di oggi (0 = finiti per oggi); null se non ancora letti. */
+export const useNextSeriesReward = () => useSyncExternalStore(subscribe, readReward, () => null)

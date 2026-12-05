@@ -65,7 +65,7 @@ public final class AbilityBinder {
     }
 
     /**
-     * The immediate expansions of a spell or an equipment (ruleset 3.3, 3.4): class I with no trigger, in card order.
+     * The immediate expansions of a spell or an equipment (ruleset 4.3, 4.4): class I with no trigger, in card order.
      * A keyword or an Evolution is for creatures, so a reference is refused. A spell aims at groups of creatures,
      * selections ({@code S33}-{@code S40}), the players, an empty lane or its deck; an equipment at the creature it
      * is applied to ({@code S27}) or the players.
@@ -250,8 +250,9 @@ public final class AbilityBinder {
     }
 
     /**
-     * The params a card may write for {@code keyword}: the ones it declares, the tier-scaled ones and the numbers of
-     * its {@code balance.json} entry, which {@code $tune} reads from the card first (data/AGENTS.md section 3).
+     * The params a card may write for {@code keyword} besides the ones it declares: the numbers its
+     * {@code balance.json} entry lists in {@code tier_scaled} and {@code per_card}, which {@code $tune} reads from the
+     * card first (data/AGENTS.md section 3). Any other number of the entry is the same on every card.
      */
     private Set<String> allowedCardParams(KeywordDef keyword) {
         Set<String> out = new LinkedHashSet<>();
@@ -265,8 +266,12 @@ public final class AbilityBinder {
                         }
                     }
                 }
-                if (entry.get("params") instanceof Value.MapV p) {
-                    out.addAll(p.fields().keySet());
+                if (entry.get("per_card") instanceof Value.ListV names) {
+                    for (Value name : names.items()) {
+                        if (name instanceof Value.StrV s) {
+                            out.add(s.v());
+                        }
+                    }
                 }
             }
         }

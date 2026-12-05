@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "QUORMA match input",
-  "description": "What the engine needs to play one match: the seed, the ruleset the caller expects and both decks with full card definitions. Player A is shuffled first (ruleset 12.2). The engine also checks what a schema cannot: card ids unique within a deck, every card of the player's faction, abilities known and implemented.",
+  "description": "What the engine needs to play one match: the seed, the ruleset the caller expects and both decks with full card definitions. Player A is shuffled first (game-engine/AGENTS.md, determinism checklist). The engine also checks what a schema cannot: card ids unique within a deck, every card of the player's faction, abilities known and implemented.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema_version", "seed", "ruleset_version", "players"],
@@ -14,7 +14,7 @@
       "maximum": 9223372036854775807
     },
     "ruleset_version": {
-      "description": "Ruleset the caller expects, e.g. 1.0-alpha. The engine refuses a different one.",
+      "description": "Ruleset the caller expects, e.g. 1.0-beta. The engine refuses a different one.",
       "type": "string",
       "minLength": 1,
       "maxLength": 32

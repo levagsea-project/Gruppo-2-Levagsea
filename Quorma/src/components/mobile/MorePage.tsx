@@ -1,11 +1,12 @@
 import { useNavigate } from 'react-router'
 import type { Page } from '../../data/navItems'
 import { footerLinks } from '../../data/navItems'
-import { currentPlayer } from '../../data/player'
+import { useCurrentPlayer } from '../../data/player'
 import { clearSession } from '../../lib/auth'
 import NavIcon from '../layout/NavIcon'
 import Arch from './Arch'
 import MobileRow from './MobileRow'
+import { tx } from '../../lib/i18n'
 
 // Un gruppo dell'elenco: titoletto + riquadro con le righe.
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
@@ -34,9 +35,9 @@ const SettingsIcon = () => (
 )
 
 // Pagina "Altro" (solo telefono): tutte le sezioni che non stanno nella barra in basso.
-export default function MorePage({ onNavigate, onOpenSettings, challengeAlert }: { onNavigate: (page: Page) => void; onOpenSettings: () => void; challengeAlert?: string }) {
+export default function MorePage({ onNavigate, onOpenSettings, challengeAlert, packAlert, tradeAlert }: { onNavigate: (page: Page) => void; onOpenSettings: () => void; challengeAlert?: string; packAlert?: string; tradeAlert?: string }) {
   const navigate = useNavigate()
-  const player = currentPlayer()
+  const player = useCurrentPlayer()
 
   const logout = () => {
     clearSession()
@@ -46,34 +47,35 @@ export default function MorePage({ onNavigate, onOpenSettings, challengeAlert }:
   return (
     <main className="page more-page">
       <div className="mb-targa">
-        <h1>Altro</h1>
-        <span>Tutte le sezioni</span>
+        <h1>{tx('Altro')}</h1>
+        <span>{tx('Tutte le sezioni')}</span>
       </div>
 
-      <Group title="Gioco">
-        <MobileRow title="Scambi" detail="Scambia i doppioni con altri giocatori" icon={<Arch><NavIcon name="scambi" /></Arch>} />
-        <MobileRow title="Sfide" detail={challengeAlert ?? 'Sfida gli altri giocatori'} icon={<Arch alert={!!challengeAlert}><NavIcon name="sfide" /></Arch>} onClick={() => onNavigate('sfide')} />
-        <MobileRow title="Negozio" detail="Buste" icon={<Arch><NavIcon name="negozio" /></Arch>} onClick={() => onNavigate('negozio')} />
+      <Group title={tx('Gioco')}>
+        <MobileRow title={tx('Scambi')} detail={tradeAlert ?? tx('Scambia i doppioni con altri giocatori')} icon={<Arch alert={!!tradeAlert}><NavIcon name="scambi" /></Arch>} onClick={() => onNavigate('scambi')} />
+        <MobileRow title={tx('Sfide')} detail={challengeAlert ?? tx('Sfida gli altri giocatori')} icon={<Arch alert={!!challengeAlert}><NavIcon name="sfide" /></Arch>} onClick={() => onNavigate('sfide')} />
+        <MobileRow title={tx('Negozio')} detail={tx('Pacchetti')} icon={<Arch><NavIcon name="negozio" /></Arch>} onClick={() => onNavigate('negozio')} />
+        <MobileRow title={tx('Pacchetti')} detail={packAlert ?? tx('Apri i pacchetti comprati')} icon={<Arch alert={!!packAlert}><NavIcon name="buste" /></Arch>} onClick={() => onNavigate('buste')} />
         <MobileRow
-          title="Regole"
-          detail="Regolamento base · v1.0-alpha"
+          title={tx('Regole')}
+          detail={tx('Regolamento base · v1.0-alpha')}
           icon={<Arch><NavIcon name="regole" /></Arch>}
           onClick={() => onNavigate('regole')}
         />
       </Group>
 
       <Group title="Account">
-        <MobileRow title="Profilo" detail={player.name} icon={<Arch><ProfileIcon /></Arch>} onClick={() => onNavigate('profilo')} />
-        <MobileRow title="Impostazioni" detail="Account, partita, audio" icon={<Arch><SettingsIcon /></Arch>} onClick={onOpenSettings} />
+        <MobileRow title={tx('Profilo')} detail={player.name} icon={<Arch><ProfileIcon /></Arch>} onClick={() => onNavigate('profilo')} />
+        <MobileRow title={tx('Impostazioni')} detail={tx('Account, partita, lingua')} icon={<Arch><SettingsIcon /></Arch>} onClick={onOpenSettings} />
       </Group>
 
-      <Group title="Informazioni">
+      <Group title={tx('Informazioni')}>
         {footerLinks.info.map((link) => (
           <MobileRow key={link.page} title={link.label} onClick={() => onNavigate(link.page)} />
         ))}
       </Group>
 
-      <Group title="Note legali">
+      <Group title={tx('Note legali')}>
         {footerLinks.legal.map((link) => (
           <MobileRow key={link.page} title={link.label} onClick={() => onNavigate(link.page)} />
         ))}
@@ -81,7 +83,7 @@ export default function MorePage({ onNavigate, onOpenSettings, challengeAlert }:
 
       <div className="mb-esci">
         <button type="button" className="q-btn q-btn--acciaio" onClick={logout}>
-          <span className="q-btn__in">Esci</span>
+          <span className="q-btn__in">{tx('Esci')}</span>
         </button>
         <span>© 2026 QUORMA</span>
       </div>

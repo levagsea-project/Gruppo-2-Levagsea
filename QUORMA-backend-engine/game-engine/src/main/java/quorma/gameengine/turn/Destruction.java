@@ -96,12 +96,28 @@ final class Destruction {
         destroyed(side, t, sourceSide, source, after);
     }
 
+    /**
+     * A creature whose DEF fell to 0 or less without damage (a DEF bonus that ended or was taken away) is destroyed
+     * by effect, unless a T20 replacement saves it (ruleset 4.2.6). Does nothing to a creature above 0 or already
+     * destroyed.
+     *
+     * @param source the creature whose effect took the bonus away, null when nothing did (a bonus that ended)
+     */
+    void defDropped(Side side, Creature t, Side sourceSide, Creature source, Followups after) {
+        if (t.destroyed() || t.currentDef() > 0) {
+            return;
+        }
+        if (saveFromDestruction(side, t, after)) {
+            return;
+        }
+        t.markDestroyed();
+        destroyed(side, t, sourceSide, source, after);
+    }
+
     void destroyed(Side side, Creature t, Side sourceSide, Creature source, Followups after) {
         after.logs().add(new CreatureDestroyed(side, t.lane(), t.card().id()));
-        after.events().add(new GameEvent.Destroyed(side, t, source != null ? sourceSide : null, source));
-        if (source != null) {
-            source.endUntilKill();
-        }
+        // A destruction by an effect is never its source's kill: no T19, and what lasts until a kill goes on.
+        after.events().add(new GameEvent.Destroyed(side, t, source != null ? sourceSide : null, source, false));
     }
 
     /** E13: puts {@code t} in its owner's discard pile, with no destruction (no T10, no T20). */

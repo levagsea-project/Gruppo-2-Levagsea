@@ -12,7 +12,7 @@ import quorma.backend.common.ErrorCodes;
 
 /** {@code POST /decks}. The deck rules are checked by {@link DeckService}. */
 public record DeckRequest(
-        @NotBlank(message = ErrorCodes.REQUIRED) @Size(max = 64, message = ErrorCodes.DECK_NAME_MAX_LENGTH) String name,
+        @Schema(description = "Deck name, at most 24 characters") @NotBlank(message = ErrorCodes.REQUIRED) @Size(max = NAME_MAX, message = ErrorCodes.DECK_NAME_MAX_LENGTH) String name,
         @Schema(description = "Faction of the deck", allowableValues = {"POTENZE_ARTIFICIALI", "RESISTENZA_UMANA"})
         @NotBlank(message = ErrorCodes.REQUIRED)
         @Pattern(regexp = Faction.PATTERN, message = ErrorCodes.FACTION_UNKNOWN) String faction,
@@ -20,4 +20,7 @@ public record DeckRequest(
         @NotNull(message = ErrorCodes.REQUIRED) UUID snapshotId,
         @Schema(description = "Owned card instances, exactly 32")
         @NotNull(message = ErrorCodes.REQUIRED) List<@NotNull(message = ErrorCodes.REQUIRED) UUID> cardInstanceIds) {
+
+    /** The longest deck name a request may send, as the frontend allows; the column stays wider, so older names fit. */
+    public static final int NAME_MAX = 24;
 }

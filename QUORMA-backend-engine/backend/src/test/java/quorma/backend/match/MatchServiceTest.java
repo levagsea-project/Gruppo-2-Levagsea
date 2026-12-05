@@ -46,7 +46,7 @@ class MatchServiceTest {
     @Test
     void bothPlayersCanReadASeriesAndAStrangerCannot() {
         MatchSeries s = finished();
-        when(views.view(any(), eq(s), any(), eq(null))).thenReturn(mock(SeriesResponse.class));
+        when(views.view(any(), eq(s), any(), eq(null), eq(0L))).thenReturn(mock(SeriesResponse.class));
 
         service.get(a, seriesId);
         service.get(b, seriesId);

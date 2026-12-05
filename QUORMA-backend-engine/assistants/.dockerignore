@@ -1,0 +1,8 @@
+tests
+__pycache__
+*.pyc
+.pytest_cache
+*.egg-info
+.cache
+web/node_modules
+web/dist

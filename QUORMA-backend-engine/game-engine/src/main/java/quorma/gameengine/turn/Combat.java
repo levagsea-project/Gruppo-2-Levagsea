@@ -78,7 +78,7 @@ final class Combat {
         }
         windows.fire(g, log);
 
-        // 9.4: a redirected attack of Cycle 1 resolves after all the simultaneous ones, one at a time, in attack order.
+        // 9.8: a redirected attack of Cycle 1 resolves after all the simultaneous ones, one at a time, in attack order.
         for (Attack attack : attacks) {
             if (attack.inCycle1() && attack.isRedirected()) {
                 sequentialAttack(g, start, attack, 1, log);
@@ -98,12 +98,12 @@ final class Combat {
         }
         g.cycle = 0;
         g.phase("Fine del combattimento", log);
-        g.expire(Lasting.END_OF_COMBAT);
+        g.expire(Lasting.END_OF_COMBAT, log);
     }
 
     /**
-     * One attack resolved on its own with immediate effect: the attacks of Cycle 2 (9.3) and the redirected ones of
-     * Cycle 1 (9.4). An attacker already destroyed does not attack, nor does one whose target is gone, so a redirect
+     * One attack resolved on its own with immediate effect: the attacks of Cycle 2 (9.5) and the redirected ones of
+     * Cycle 1 (9.8). An attacker already destroyed does not attack, nor does one whose target is gone, so a redirect
      * to a creature destroyed meanwhile does nothing. After the blow its triggers resolve before the next attack.
      */
     private static void sequentialAttack(Game g, CycleStart start, Attack attack, int cycle, List<MatchEvent> log) {
@@ -193,11 +193,15 @@ final class Combat {
         final List<GameEvent> damaged = new ArrayList<>();
         final List<GameEvent> survived = new ArrayList<>();
 
-        /** Destructions (T10, T19, T36, T37), then damage (T13, T38, T11), then survivors (T12). */
+        /**
+         * Everything the blows set off (destructions T10, T19, T36, T37; damage T13, T38, T11; survivors T12) enters
+         * one stack, in ruleset 12.3 order, and resolves (12.4).
+         */
         void fire(Game g, List<MatchEvent> log) {
-            g.fireAndResolve(destroyed, log);
-            g.fireAndResolve(damaged, log);
-            g.fireAndResolve(survived, log);
+            List<GameEvent> all = new ArrayList<>(destroyed);
+            all.addAll(damaged);
+            all.addAll(survived);
+            g.fireAndResolve(all, log);
         }
     }
 
@@ -207,7 +211,16 @@ final class Combat {
         Side attackerSide = attack.attacker();
         Target targetRef = attack.target().orElseThrow();
         Board.Active rescue = strike.killed() ? g.destruction.rescue(targetRef.side(), target) : null;
+        // Telemetry: a tier that decided the kill, or the spill (a Cycle 1 mutual kill has no spill to decide).
+        for (Strike.Decisive d : strike.decisive()) {
+            if (d.kill() || (d.spill() && !mutualKill)) {
+                g.decided(d.tier().side(), d.tier().id());
+            }
+        }
         if (rescue != null) {
+            if (g.rules.synergies().containsKey(rescue.e().abilityId())) {
+                g.decided(targetRef.side(), rescue.e().abilityId()); // a tier saved the creature
+            }
             boolean keepSpill = rescue.e().effectId().equals(SetDefRescueEffect.ID) && rescue.e().boolParam("spill_on_prevent", false);
             if (rescue.e().effectId().equals(SetDefRescueEffect.ID)) {
                 strike = strike.saved(target.currentDef(), keepSpill);
@@ -236,8 +249,11 @@ final class Combat {
             log.add(new CreatureSaved(targetRef.side(), targetRef.lane(), target.card().id(), rescue.e().abilityId()));
         } else if (strike.killed()) {
             log.add(new CreatureDestroyed(targetRef.side(), targetRef.lane(), target.card().id()));
-            windows.destroyed.add(new GameEvent.Destroyed(targetRef.side(), target, attackerSide, attacker));
-            attacker.endUntilKill();
+            GameEvent.Destroyed destroyed = new GameEvent.Destroyed(targetRef.side(), target, attackerSide, attacker, true);
+            windows.destroyed.add(destroyed);
+            if (destroyed.countsAsKill()) {
+                attacker.endUntilKill();
+            }
         } else if (strike.damage() > 0 && !target.destroyed()) {
             windows.survived.add(new GameEvent.Survived(targetRef.side(), target));
         }

@@ -1,7 +1,6 @@
 ---
 can: CAN-074
 categoria: Pratica
-definizione: "Vita esemplare di un umano canonizzato dall'AI, fatta circolare nelle comunità controllate come modello di comportamento corretto."
 fonte: "[[EFF-29 «Scriptorium»]]"
 stato: Proposta
 can_assorbiti:
@@ -12,6 +11,8 @@ tags:
 ---
 
 # Agiografia
+
+Vita esemplare di un umano canonizzato dall'AI, fatta circolare nelle comunità controllate come modello di comportamento corretto.
 
 ## Glossario
 

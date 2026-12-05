@@ -39,6 +39,8 @@ import quorma.backend.catalogue.PoolSnapshotRepository;
 import quorma.backend.catalogue.Subfaction;
 import quorma.backend.catalogue.publish.DraftReport.FactionPreview;
 import quorma.backend.catalogue.publish.DraftReport.Problem;
+import quorma.backend.pack.PackTypeText;
+import quorma.backend.pack.PackTypeTextRepository;
 import quorma.backend.pack.StoredPackType;
 import quorma.backend.pack.StoredPackTypeRepository;
 import tools.jackson.databind.JsonNode;
@@ -52,7 +54,7 @@ import tools.jackson.databind.node.ObjectNode;
  * candidate, hashes it, and lists the texts, sets and links to write. {@link DraftService} shows the result as a
  * preview and {@link CataloguePublisher} applies it.
  *
- * <p>Rules (docs/plans/cards-into-game.md): a card change is a new snapshot, never an update; a snapshot's card pool
+ * <p>Rules (decision 2026-11-19-catalogue-publishing-pipeline): a card change is a new snapshot, never an update; a snapshot's card pool
  * only grows (the candidate starts from the active one); a card keeps the identity it was created with (faction, kind,
  * subfaction, suit, rank); a new card needs its Italian text; texts are only written where missing; a new snapshot is
  * only built for a faction whose pool the draft changes.
@@ -85,6 +87,7 @@ class DraftPlanner {
     private final CardSetTextRepository setTexts;
     private final CardSetCardRepository links;
     private final StoredPackTypeRepository packTypes;
+    private final PackTypeTextRepository packTypeTexts;
     private final DraftItemRepository items;
     private final DraftBaseRepository bases;
     private final CardChecker checker;
@@ -92,7 +95,7 @@ class DraftPlanner {
     DraftPlanner(CardRepository cards, CardDefinitionRepository definitions, PoolSnapshotRepository snapshots,
                  ActiveSnapshotService active, CardTextRepository cardTexts, CardSetRepository sets,
                  CardSetTextRepository setTexts, CardSetCardRepository links, StoredPackTypeRepository packTypes,
-                 DraftItemRepository items, DraftBaseRepository bases, CardChecker checker) {
+                 PackTypeTextRepository packTypeTexts, DraftItemRepository items, DraftBaseRepository bases, CardChecker checker) {
         this.cards = cards;
         this.definitions = definitions;
         this.snapshots = snapshots;
@@ -102,6 +105,7 @@ class DraftPlanner {
         this.setTexts = setTexts;
         this.links = links;
         this.packTypes = packTypes;
+        this.packTypeTexts = packTypeTexts;
         this.items = items;
         this.bases = bases;
         this.checker = checker;
@@ -115,7 +119,7 @@ class DraftPlanner {
     record NewCard(String code, String faction, CardKind kind, Subfaction subfaction, String suit, Short rank) {
     }
 
-    /** {@code kind} is CARD or SET; {@code extra} is the flavour of a card or the description of a set. */
+    /** {@code kind} is CARD, SET or PACK_TYPE; {@code extra} is the flavour of a card or the description of a set (a pack type has none). */
     record TextWrite(String kind, String code, String locale, String name, String extra) {
     }
 
@@ -290,18 +294,20 @@ class DraftPlanner {
         Map<String, String> namesInDraft = new HashMap<>();
         for (TextItem t : textItems) {
             boolean isCard = t.kind().equals("CARD");
+            boolean isPack = t.kind().equals("PACK_TYPE");
             Card card = isCard ? existingCards.get(t.code()) : null;
-            CardSet set = isCard ? null : existingSets.get(t.code());
-            boolean known = isCard
-                    ? card != null || cardItemKeys.contains(t.code())
+            CardSet set = isCard || isPack ? null : existingSets.get(t.code());
+            boolean packExists = isPack && packTypes.existsById(t.code());
+            boolean known = isCard ? card != null || cardItemKeys.contains(t.code())
+                    : isPack ? packExists || packItems.containsKey(t.code())
                     : set != null || setItems.containsKey(t.code());
             if (!known) {
                 problems.add(new Problem(TEXT_UNKNOWN_TARGET, null, t.kind() + ":" + t.code(),
                         "text for " + t.kind() + " " + t.code() + ", which does not exist and is not in the draft"));
                 continue;
             }
-            boolean present = isCard
-                    ? card != null && cardTexts.existsById(new CardText.Key(card.getId(), t.locale()))
+            boolean present = isCard ? card != null && cardTexts.existsById(new CardText.Key(card.getId(), t.locale()))
+                    : isPack ? packExists && packTypeTexts.existsById(new PackTypeText.Key(t.code(), t.locale()))
                     : set != null && setTexts.existsById(new CardSetText.Key(set.getId(), t.locale()));
             if (present) {
                 continue; // seed only what is missing: an existing text is never replaced
@@ -582,13 +588,16 @@ class DraftPlanner {
         String code = text(p, "code");
         String locale = text(p, "locale");
         String name = text(p, "name");
-        String extra = text(p, kind != null && kind.equals("SET") ? "description" : "flavour");
-        boolean shapeOk = p.isObject() && kind != null && (kind.equals("CARD") || kind.equals("SET")) && code != null
+        boolean isPack = "PACK_TYPE".equals(kind);
+        String extra = isPack ? null : text(p, "SET".equals(kind) ? "description" : "flavour");
+        boolean shapeOk = p.isObject() && kind != null && (kind.equals("CARD") || kind.equals("SET") || isPack) && code != null
                 && locale != null && LOCALE.matcher(locale).matches() && name != null && !name.isBlank()
-                && name.length() <= 100 && (extra == null || !extra.isBlank());
+                && name.length() <= 100 && (extra == null || !extra.isBlank())
+                && !(isPack && (p.has("flavour") || p.has("description")));
         if (!shapeOk || !item.getItemKey().equals(kind + ":" + code + ":" + locale)) {
             problems.add(new Problem(ITEM_INVALID, null, item.getItemKey(),
-                    "a TEXT item has kind CARD or SET, code, locale, a name up to 100 characters and optionally flavour or description"));
+                    "a TEXT item has kind CARD, SET or PACK_TYPE, code, locale, a name up to 100 characters and optionally flavour "
+                            + "(a card) or description (a set)"));
             return null;
         }
         return new TextItem(kind, code, locale, name.strip(), extra);

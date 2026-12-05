@@ -1,0 +1,138 @@
+# Words refused in player names (username and display name). Format in quorma.backend.common.BadWords:
+#   word    refused anywhere in the name (after normalising: lowercase, 0=o 1=i/l 3=e 4=a 5=s 7=t 8=b)
+#   =word   refused only as the whole name or a whole part between _ . - and digits (short words that hide inside
+#           innocent ones: =ass does not block "classic", =rapist does not block "therapist")
+#   !word   allowed: cut out of the name before the search
+# Lowercase letters a-z only. Before adding an "anywhere" entry, check it does not sit inside a common English or
+# Italian word (rape is in "grape", wank in "swanky", tit in "title", fag in "fagiolo", anal in "canale").
+#
+# Source: "List of Dirty, Naughty, Obscene, and Otherwise Bad Words", file "en"
+# (https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words), licensed CC BY 4.0
+# (https://creativecommons.org/licenses/by/4.0/). Changes: entries cut to roots and written in the format above;
+# multi-word phrases dropped or joined; left out the words with a common innocent meaning (butt, suck, escort, scat,
+# hooker, snatch, nude, sex, domination...); added the entries of the second section.
+
+# From LDNOOBW
+fuck
+shit
+cunt
+bitch
+=ass
+asshole
+assmunch
+arsehole
+bastard
+=dick
+=cock
+=cocks
+cocksucker
+pussy
+whore
+slut
+=wank
+wanker
+twat
+tosser
+bollock
+=pissing
+pisspig
+=tit
+=tits
+titties
+=titty
+=boob
+=boobs
+=cum
+cumshot
+porn
+dildo
+blowjob
+handjob
+footjob
+rimjob
+jizz
+=clit
+clitoris
+=boner
+=penis
+vagina
+=vulva
+=anal
+=anus
+anilingus
+cunnilingus
+fellatio
+=felch
+bukkake
+gangbang
+creampie
+deepthroat
+masturbat
+orgasm
+=orgy
+=milf
+hentai
+=incest
+bestiality
+beastiality
+zoophilia
+=nsfw
+=xxx
+=spunk
+=schlong
+=queef
+=quim
+=smut
+=sodomy
+sodomiz
+=bdsm
+poontang
+=punany
+jailbait
+nigger
+nigga
+=negro
+faggot
+=fag
+=spic
+=kike
+=coon
+=coons
+wetback
+tranny
+=shemale
+beaner
+=paki
+raghead
+towelhead
+jigaboo
+jiggaboo
+=darkie
+=honkey
+slanteye
+=poof
+=mong
+=spastic
+=rape
+=raping
+=rapist
+daterape
+pedophil
+paedophil
+pedobear
+=nambla
+neonazi
+swastika
+whitepower
+
+# Added (not in LDNOOBW)
+=fuk
+=fck
+!scunthorpe
+=arse
+dickhead
+=piss
+retard
+=chink
+=pedo
+=kkk

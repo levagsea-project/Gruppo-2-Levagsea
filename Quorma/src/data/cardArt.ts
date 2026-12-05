@@ -2,6 +2,7 @@
 import type { CSSProperties } from 'react'
 import type { FactionId } from '../types/deck'
 import { factions } from './factions'
+import { txAll } from '../lib/i18n'
 
 //
 // CORNICI (public/images/carte/cornici/): una per Tier di rarità, solo per le creature.
@@ -10,7 +11,9 @@ import { factions } from './factions'
 //
 // ILLUSTRAZIONI (public/images/carte/arte/): un file per carta, chiamato col codice della carta.
 //   es. BASE-AI-A-FRA-SEK.webp (768px) e BASE-AI-A-FRA-SEK-320.webp (320px, per le carte piccole), ritagliate per la
-//   finestra della cornice (753:770). Quando aggiungi i file, aggiungi il codice a CARD_ART:
+//   finestra della cornice (753:770). Magie ed equipaggiamenti hanno la loro finestra, più larga che alta
+//   (magia 712:596, equipaggiamento 684:552): stessi nomi, 768 e 320px di larghezza.
+//   Quando aggiungi i file, aggiungi il codice a CARD_ART:
 //   così il sito non chiede immagini che non esistono e le carte senza illustrazione mostrano rango e seme.
 
 // Fine del codice delle creature IA (seme-sottofazione), per rango.
@@ -34,7 +37,7 @@ const AI_SUBFACTIONS: Record<string, string[]> = {
 export const CARD_ART = new Set<string>([
   // Potenze Artificiali: tutte le 52 creature
   ...['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'].flatMap((rank) => AI_SUBFACTIONS[rank].map((end) => `BASE-AI-${rank}-${end}`)),
-  // Resistenza Umana: Frattura, Vestigio e Vincolo complete; di Spira per ora c'è solo l'Asso
+  // Resistenza Umana: tutte le 52 creature
   ...['A-SPE', '2-ADA', '3-POR', '4-SPE', '5-SEG', '6-POR', '7-ADA', '8-SPE', '9-ADA', '10-POR', 'J-SEG', 'Q-SPE', 'K-SEG'].map((c) => {
     const [rank, sub] = c.split('-')
     return `BASE-RES-${rank}-FRA-${sub}`
@@ -47,7 +50,15 @@ export const CARD_ART = new Set<string>([
     const [rank, sub] = c.split('-')
     return `BASE-RES-${rank}-VIN-${sub}`
   }),
-  'BASE-RES-A-SPI-ADA',
+  ...['A-ADA', '2-SEG', '3-SPE', '4-POR', '5-POR', '6-ADA', '7-SPE', '8-SEG', '9-SEG', '10-SPE', 'J-ADA', 'Q-POR', 'K-POR'].map((c) => {
+    const [rank, sub] = c.split('-')
+    return `BASE-RES-${rank}-SPI-${sub}`
+  }),
+  // Magie (13 per fazione) ed equipaggiamenti (10 per fazione): ritagliate per la finestra della loro cornice
+  ...['AI', 'RES'].flatMap((f) => [
+    ...Array.from({ length: 13 }, (_, i) => `BASE-${f}-MAG-${String(i + 1).padStart(2, '0')}`),
+    ...Array.from({ length: 10 }, (_, i) => `BASE-${f}-EQU-${String(i + 1).padStart(2, '0')}`),
+  ]),
 ])
 
 /** Illustrazione della carta nelle due misure, o null se non c'è ancora. */
@@ -57,21 +68,36 @@ export const cardArt = (code: string): { src: string; srcSet: string } | null =>
   return { src: `${base}.webp`, srcSet: `${base}-320.webp 320w, ${base}.webp 768w` }
 }
 
-// COPERTINE DELLE BUSTE (public/images/carte/buste/): busta-<tipo>-<ia|umani>.webp, 640×640.
+// COPERTINE DELLE BUSTE (public/images/carte/buste/): busta-<tipo>-<ia|umani>.webp, 640×896 (5:7 come la busta).
+//   Stile da copertina TCG cupa, con uno STYLE proprio: i workflow sono in tools/comfy/runs/busta-*-dark.json.
 const PACK_COVERS = new Set(['standard', 'advanced', 'elite'])
+const PACK_COVERS_VERSION = 5 // da alzare quando si rigenerano le copertine, così il browser non tiene le vecchie in cache
 
 /** Sfondo della busta per tipo e fazione. Un tipo nuovo, senza copertina, usa l'illustrazione della fazione. */
 export const packCover = (code: string, faction: FactionId): CSSProperties =>
   PACK_COVERS.has(code)
-    ? { backgroundImage: `url(/images/carte/buste/busta-${code}-${faction === 'umani' ? 'umani' : 'ia'}.webp)`, backgroundPosition: 'center' }
+    ? { backgroundImage: `url(/images/carte/buste/busta-${code}-${faction === 'umani' ? 'umani' : 'ia'}.webp?v=${PACK_COVERS_VERSION})`, backgroundPosition: 'center' }
     : { backgroundImage: `url(${factions[faction].cover})`, backgroundPosition: factions[faction].coverFocus }
 
 export type Tier = 1 | 2 | 3 | 4
-export const TIER_NAMES: Record<Tier, string> = { 1: 'Comune', 2: 'Non comune', 3: 'Rara', 4: 'Epica' }
+export const TIER_NAMES: Record<Tier, string> = txAll({ 1: 'Comune', 2: 'Non comune', 3: 'Rara', 4: 'Epica' })
 
 /** Cornice della creatura per Tier: le due misure, per srcSet. */
 export const creatureFrame = (tier: Tier) => {
   const base = `/images/carte/cornici/creatura-tier${tier}`
+  return { src: `${base}.webp`, srcSet: `${base}-400.webp 400w, ${base}.webp 800w` }
+}
+
+/** Cornice di magie ed equipaggiamenti (public/images/carte/cornici/magia|equipaggiamento): le due misure, per srcSet.
+ *  I sorgenti PNG sono in tools/cornici/. */
+export const supportFrame = (kind: 'SPELL' | 'EQUIPMENT') => {
+  const base = `/images/carte/cornici/${kind === 'SPELL' ? 'magia' : 'equipaggiamento'}`
+  return { src: `${base}.webp`, srcSet: `${base}-400.webp 400w, ${base}.webp 800w` }
+}
+
+/** Retro di magie ed equipaggiamenti: solo il simbolo, senza testi (la lore sta sul fronte). */
+export const supportBack = (kind: 'SPELL' | 'EQUIPMENT') => {
+  const base = `/images/carte/retro/retro-${kind === 'SPELL' ? 'magia' : 'equipaggiamento'}`
   return { src: `${base}.webp`, srcSet: `${base}-400.webp 400w, ${base}.webp 800w` }
 }
 

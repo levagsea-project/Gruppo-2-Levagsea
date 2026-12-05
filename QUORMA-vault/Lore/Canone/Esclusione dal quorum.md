@@ -1,7 +1,6 @@
 ---
 can: CAN-078
 categoria: Pratica
-definizione: "Procedura SEKTAC che toglie un presidio o un nodo dal conteggio delle voci: nessun segnale entra o esce. Gli umani la chiamano scomunica."
 fonte: "[[SEK-88 «Inquisitore»]]"
 stato: Proposta
 can_assorbiti:
@@ -13,6 +12,8 @@ tags:
 ---
 
 # Esclusione dal quorum
+
+Procedura SEKTAC che toglie un presidio o un nodo dal conteggio delle voci: nessun segnale entra o esce. Gli umani la chiamano scomunica.
 
 ## Glossario
 

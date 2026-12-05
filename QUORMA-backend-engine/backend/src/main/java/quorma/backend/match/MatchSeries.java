@@ -51,6 +51,16 @@ public class MatchSeries {
     @Setter
     private MatchOutcome outcome;
 
+    /** Rating points player A gained or lost: ranked series only, null for the others. */
+    @Setter
+    @Column(name = "rating_change_a")
+    private Integer ratingChangeA;
+
+    /** The same for player B. */
+    @Setter
+    @Column(name = "rating_change_b")
+    private Integer ratingChangeB;
+
     @Generated(event = EventType.INSERT)
     @Column(insertable = false, updatable = false)
     private Instant createdAt;

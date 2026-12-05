@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type MouseEvent, type PointerEvent } from 'react'
 import { SORT_OPTIONS, type CardSort } from '../../lib/cardFilters'
 import '../../styles/card-tools.css'
+import { tx } from '../../lib/i18n'
 
 export type FilterOption = { value: string; label: string; count: number; suit?: string }
 export type FilterGroup = { id: string; label: string; value: string; defaultValue: string; options: FilterOption[]; onChange: (value: string) => void }
@@ -15,7 +16,7 @@ type Props = {
   onReset: () => void // azzera filtri e ordine, non il testo cercato
 }
 
-const cards = (n: number) => (n === 1 ? '1 carta' : `${n} carte`)
+const cards = (n: number) => (n === 1 ? tx('1 carta') : tx('{0} carte', n))
 const sortLabel = (sort: CardSort) => SORT_OPTIONS.find((o) => o.value === sort)?.label ?? ''
 
 function CloseIcon() {
@@ -68,21 +69,21 @@ function FilterSheet({ groups, sort, onSort, resultCount, canReset, onReset, onC
       onClick={(e: MouseEvent<HTMLDialogElement>) => e.target === dialogRef.current && downOnBackdrop.current && onClose()}
     >
       <div className="card-tools__testa">
-        <h2 id={`${id}-titolo`}>Filtri</h2>
-        <button type="button" className="card-tools__chiudi" aria-label="Chiudi i filtri" onClick={onClose}><CloseIcon /></button>
+        <h2 id={`${id}-titolo`}>{tx('Filtri')}</h2>
+        <button type="button" className="card-tools__chiudi" aria-label={tx('Chiudi i filtri')} onClick={onClose}><CloseIcon /></button>
       </div>
       <div className="card-tools__corpo">
-        <OptionGroup className="card-tools__gruppo--ordine" label="Ordina per" name={`${id}-ordine`} value={sort} options={SORT_OPTIONS} onChange={(v) => onSort(v as CardSort)} />
+        <OptionGroup className="card-tools__gruppo--ordine" label={tx('Ordina per')} name={`${id}-ordine`} value={sort} options={SORT_OPTIONS} onChange={(v) => onSort(v as CardSort)} />
         {groups.map((g) => (
           <OptionGroup key={g.id} label={g.label} name={`${id}-${g.id}`} value={g.value} options={g.options} onChange={g.onChange} />
         ))}
       </div>
       <div className="card-tools__piede">
         <button type="button" className="q-btn q-btn--acciaio" disabled={!canReset} onClick={onReset}>
-          <span className="q-btn__in">Azzera</span>
+          <span className="q-btn__in">{tx('Azzera')}</span>
         </button>
         <button type="button" className="q-btn q-btn--argento" onClick={onClose}>
-          <span className="q-btn__in">Mostra {cards(resultCount)}</span>
+          <span className="q-btn__in">{tx('Mostra {0}', cards(resultCount))}</span>
         </button>
       </div>
     </dialog>
@@ -104,11 +105,11 @@ export default function CardToolbar({ query, onQuery, sort, onSort, groups, resu
             <circle cx="11" cy="11" r="7" />
             <path d="m20 20-4-4" />
           </svg>
-          <input ref={inputRef} type="search" value={query} placeholder="Cerca per nome o abilità" aria-label="Cerca carte per nome o abilità" onChange={(e) => onQuery(e.target.value)} />
+          <input ref={inputRef} type="search" value={query} placeholder={tx('Cerca per nome o abilità')} aria-label={tx('Cerca carte per nome o abilità')} onChange={(e) => onQuery(e.target.value)} />
           {query && (
             <button
               type="button"
-              aria-label="Cancella la ricerca"
+              aria-label={tx('Cancella la ricerca')}
               onClick={() => {
                 onQuery('')
                 inputRef.current?.focus()
@@ -119,7 +120,7 @@ export default function CardToolbar({ query, onQuery, sort, onSort, groups, resu
           )}
         </div>
         <label className="card-tools__ordine">
-          <span>Ordina</span>
+          <span>{tx('Ordina')}</span>
           <select value={sort} onChange={(e) => onSort(e.target.value as CardSort)}>
             {SORT_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
           </select>
@@ -130,7 +131,7 @@ export default function CardToolbar({ query, onQuery, sort, onSort, groups, resu
           className={`card-tools__filtri ${groups.length === 0 ? 'card-tools__filtri--solo-ordine' : ''}`}
           aria-haspopup="dialog"
           aria-expanded={open}
-          aria-label={active.length ? `Filtri e ordine, ${active.length} attivi` : 'Filtri e ordine'}
+          aria-label={active.length ? tx('Filtri e ordine, {0} attivi', active.length) : tx('Filtri e ordine')}
           onClick={() => setOpen(true)}
         >
           <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
@@ -138,22 +139,22 @@ export default function CardToolbar({ query, onQuery, sort, onSort, groups, resu
             <circle cx="16" cy="7" r="2" />
             <circle cx="8" cy="17" r="2" />
           </svg>
-          Filtri
+          {tx('Filtri')}
           {active.length > 0 && <b>{active.length}</b>}
         </button>
       </div>
 
       {canReset && (
-        <div className="card-tools__attivi" role="group" aria-label="Filtri attivi">
+        <div className="card-tools__attivi" role="group" aria-label={tx('Filtri attivi')}>
           {active.map((g) => (
-            <button key={g.id} type="button" aria-label={`Togli il filtro ${g.label}: ${g.options.find((o) => o.value === g.value)?.label}`} onClick={() => g.onChange(g.defaultValue)}>
+            <button key={g.id} type="button" aria-label={tx('Togli il filtro {0}: {1}', g.label, g.options.find((o) => o.value === g.value)?.label)} onClick={() => g.onChange(g.defaultValue)}>
               {g.options.find((o) => o.value === g.value)?.label}
               <CloseIcon />
             </button>
           ))}
           {/* su desktop l'ordine si legge già nel menu: l'etichetta serve solo su telefono */}
           {sort !== 'base' && (
-            <button type="button" className="card-tools__attivo-ordine" aria-label={`Togli l'ordine ${sortLabel(sort)}`} onClick={() => onSort('base')}>
+            <button type="button" className="card-tools__attivo-ordine" aria-label={tx('Togli l\'ordine {0}', sortLabel(sort))} onClick={() => onSort('base')}>
               {sortLabel(sort)}
               <CloseIcon />
             </button>

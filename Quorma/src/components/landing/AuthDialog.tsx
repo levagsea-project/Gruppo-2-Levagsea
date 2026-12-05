@@ -12,6 +12,8 @@ import {
   validateRegister,
   type FieldErrors,
 } from '../../lib/auth'
+import { tx } from '../../lib/i18n'
+import { loadSettings, saveSettings } from '../../lib/settings'
 
 export type AuthMode = 'login' | 'signup'
 
@@ -54,7 +56,16 @@ export default function AuthDialog({ mode }: { mode: AuthMode }) {
     setSending(true)
     try {
       const res = signup ? await register({ username, email, password }) : await login({ username, password })
+      // Gli amministratori non giocano e hanno il loro accesso (/backoffice/accedi): qui non si salva niente.
+      if (res.role === 'ADMIN') {
+        setServerError(tx('Questo account non può giocare.'))
+        setSending(false)
+        return
+      }
       saveSession(res, remember)
+      // Un account nuovo parte dalle impostazioni di base del backend (lingua italiana): gli si salva subito la lingua
+      // in cui ha usato il sito, altrimenti all'ingresso nell'area di gioco cambierebbe.
+      if (signup) await saveSettings(loadSettings())
       navigate('/app')
     } catch (err) {
       // Il backend dice quale campo è sbagliato: l'errore va sotto quel campo, il resto nel riquadro.
@@ -81,28 +92,28 @@ export default function AuthDialog({ mode }: { mode: AuthMode }) {
     >
       <div className="q-tela q-tela--arco">
         <div className="q-tela__in">
-          <button type="button" className="l-chiudi" aria-label="Chiudi" onClick={close}>
+          <button type="button" className="l-chiudi" aria-label={tx('Chiudi')} onClick={close}>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
               <path d="M6 6l12 12M18 6 6 18" />
             </svg>
           </button>
           <img className="l-dialog__logo" src="/images/ui/logo-quorma.png" alt="" width={640} height={179} />
-          <h2 id="auth-titolo">{signup ? 'Crea il tuo account' : 'Bentornato'}</h2>
+          <h2 id="auth-titolo">{signup ? tx('Crea il tuo account') : tx('Bentornato')}</h2>
 
-          <nav className="l-schede" aria-label="Accesso o registrazione">
-            <Link to="/accedi" replace preventScrollReset className="l-scheda" aria-current={signup ? undefined : 'page'}>Accedi</Link>
-            <Link to="/registrati" replace preventScrollReset className="l-scheda" aria-current={signup ? 'page' : undefined}>Registrati</Link>
+          <nav className="l-schede" aria-label={tx('Accesso o registrazione')}>
+            <Link to="/accedi" replace preventScrollReset className="l-scheda" aria-current={signup ? undefined : 'page'}>{tx('Accedi')}</Link>
+            <Link to="/registrati" replace preventScrollReset className="l-scheda" aria-current={signup ? 'page' : undefined}>{tx('Registrati')}</Link>
           </nav>
 
           {DEMO_AUTH && (
             <p className="l-campo__hint" role="note">
-              Modalità demo attiva: va bene qualsiasi nome e password, il backend non viene chiamato.
+              {tx('Modalità demo attiva: va bene qualsiasi nome e password, il backend non viene chiamato.')}
             </p>
           )}
 
           <form className="l-form" noValidate onSubmit={onSubmit}>
             <Field
-              label="Nome del giocatore"
+              label={tx('Nome del giocatore')}
               name="username"
               value={username}
               onChange={edit('username', setUsername)}
@@ -127,7 +138,7 @@ export default function AuthDialog({ mode }: { mode: AuthMode }) {
 
             <label className="l-spunta">
               <input type="checkbox" name="remember" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
-              Ricordami su questo dispositivo
+              {tx('Ricordami su questo dispositivo')}
             </label>
 
             {signup && (
@@ -144,7 +155,7 @@ export default function AuthDialog({ mode }: { mode: AuthMode }) {
                     aria-invalid={errors.terms ? true : undefined}
                     aria-describedby={errors.terms ? 'terms-err' : undefined}
                   />
-                  <span>Accetto i Termini e l'informativa sulla privacy.</span>
+                  <span>{tx('Accetto i Termini e l\'informativa sulla privacy.')}</span>
                 </label>
                 {errors.terms && <p id="terms-err" className="l-errore" style={{ marginTop: 6 }}>{errors.terms}</p>}
               </div>
@@ -154,15 +165,15 @@ export default function AuthDialog({ mode }: { mode: AuthMode }) {
 
             <button type="submit" className="q-btn q-btn--argento" disabled={sending}>
               <span className="q-btn__in">
-                {sending ? 'Attendi…' : signup ? 'Crea account ed entra' : 'Accedi ed entra'}
+                {sending ? tx('Attendi…') : signup ? tx('Crea account ed entra') : tx('Accedi ed entra')}
               </span>
             </button>
           </form>
 
           <p className="l-cambia">
-            {signup ? 'Hai già un account? ' : 'Non hai un account? '}
+            {signup ? tx('Hai già un account? ') : tx('Non hai un account? ')}
             <Link to={signup ? '/accedi' : '/registrati'} replace preventScrollReset>
-              {signup ? 'Accedi' : 'Registrati'}
+              {signup ? tx('Accedi') : tx('Registrati')}
             </Link>
           </p>
         </div>

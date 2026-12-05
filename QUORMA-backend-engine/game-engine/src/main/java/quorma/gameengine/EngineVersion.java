@@ -7,7 +7,7 @@ import java.util.Properties;
 /** The engine's own version, from the Maven build ({@code engine.properties}), recorded in every MatchLog. */
 public final class EngineVersion {
 
-    /** For example {@code 1.0.0-SNAPSHOT}. */
+    /** For example {@code 1.0.0-alpha.3}. */
     public static final String VERSION = load();
 
     private EngineVersion() {}

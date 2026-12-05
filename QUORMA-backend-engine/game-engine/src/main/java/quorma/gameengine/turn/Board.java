@@ -52,7 +52,7 @@ import quorma.gameengine.model.Side;
  * with trigger T0) and takes away the keywords static effects remove (E15). Static effects that grant or remove are
  * read on the first layer, so a granted keyword never grants another.</p>
  *
- * <p>A destroyed creature neither gives nor receives static effects (ruleset 7.10.3).</p>
+ * <p>A destroyed creature neither gives nor receives static effects (ruleset 2.7).</p>
  */
 final class Board implements TargetView {
 
@@ -114,7 +114,7 @@ final class Board implements TargetView {
         throw new IllegalStateException("not in play: " + c);
     }
 
-    /** The two sides in resolution order (ruleset 4.3): Potenze Artificiali first; with the same faction, A first. */
+    /** The two sides in resolution order (ruleset 12.3): Potenze Artificiali first; with the same faction, A first. */
     Side[] prioritySides() {
         return TurnResolver.prioritySides(state);
     }
@@ -275,6 +275,9 @@ final class Board implements TargetView {
         if (receiver.destroyed()) {
             return false;
         }
+        if (a.aura() != null && a.aura().isFixed()) {
+            return a.aura().reachesFixed(receiver); // chosen when the spell resolved (S9, S10, S11, T4)
+        }
         Creature source = a.source();
         boolean ok = Targets.find(a.e().targetId())
                 .map(t -> t.reaches(this, a.side(), source, side, receiver)).orElse(false);
@@ -349,7 +352,7 @@ final class Board implements TargetView {
     }
 
     /**
-     * Ruleset 7.10.4: two creatures of one player are adjacent when their lanes differ by exactly 1 (lanes 1 and 5
+     * Ruleset 2.3: two creatures of one player are adjacent when their lanes differ by exactly 1 (lanes 1 and 5
      * are not adjacent), or when an E34 of one of them says the other counts as adjacent to it (its suit, or every
      * creature of its player). A creature reached by E60 is adjacent to no one.
      */

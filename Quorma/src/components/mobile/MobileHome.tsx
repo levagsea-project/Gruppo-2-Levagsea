@@ -1,12 +1,13 @@
 import type { CSSProperties } from 'react'
 import { factions } from '../../data/factions'
 import type { Page } from '../../data/navItems'
-import { currentPlayer } from '../../data/player'
+import { useCurrentPlayer } from '../../data/player'
 import type { LoadState } from '../../hooks/useDecks'
 import type { PlayNotice } from '../../hooks/usePlayStatus'
 import type { Deck } from '../../types/deck'
 import { resultLabel, type Series } from '../../data/profile'
-import { formatWhen } from '../../lib/matches'
+import { formatWhen, modeLabel } from '../../lib/matches'
+import { tx, txAll } from '../../lib/i18n'
 
 const Star = () => (
   <svg className="q-stella" aria-hidden="true" viewBox="0 0 20 28">
@@ -35,31 +36,31 @@ type Props = {
   onOpenMatches: () => void // profilo, scheda Partite
 }
 
-const ACTION_LABEL: Record<NonNullable<PlayNotice['action']>, string> = { mazzi: 'Vai ai mazzi', riprova: 'Riprova' }
+const ACTION_LABEL: Record<NonNullable<PlayNotice['action']>, string> = txAll({ mazzi: 'Vai ai mazzi', riprova: 'Riprova' })
 
 // Home su telefono: riprendi a giocare, partite, scorciatoie.
 export default function MobileHome({ lastDeck, decksState, onRetry, notice, onNoticeAction, onNavigate, latestSeries, onOpenMatches }: Props) {
   const action = notice.action
-  const player = currentPlayer()
+  const player = useCurrentPlayer()
   const faction = lastDeck ? factions[lastDeck.faction] : factions.artificiali
   const ready = decksState === 'ready'
 
   // Testi della card in alto: caricamento, errore, mazzo scelto oppure nessun mazzo.
-  const label = !ready ? 'Mazzi' : lastDeck ? 'Mazzo selezionato' : 'Nessun mazzo'
-  const title = decksState === 'loading' ? 'Caricamento…' : decksState === 'error' ? 'Mazzi non disponibili' : lastDeck ? lastDeck.name : 'Il tuo primo mazzo'
+  const label = !ready ? tx('Mazzi') : lastDeck ? tx('Mazzo selezionato') : tx('Nessun mazzo')
+  const title = decksState === 'loading' ? tx('Caricamento…') : decksState === 'error' ? tx('Mazzi non disponibili') : lastDeck ? lastDeck.name : tx('Il tuo primo mazzo')
   const sub =
     decksState === 'loading'
-      ? 'Sto leggendo i tuoi mazzi'
+      ? tx('Sto leggendo i tuoi mazzi')
       : decksState === 'error'
-        ? 'Non riesco a caricarli: riprova'
+        ? tx('Non riesco a caricarli: riprova')
         : lastDeck
           ? `${faction.name} · ${lastDeck.cards} / ${lastDeck.maxCards}`
-          : 'Scegli una fazione e costruiscilo'
+          : tx('Scegli una fazione e costruiscilo')
 
   return (
     <div className="home-mobile">
       <div className="mb-targa">
-        <h1>Bentornato</h1>
+        <h1>{tx('Bentornato')}</h1>
         <span className="mb-nome">{player.name}</span>
       </div>
 
@@ -86,14 +87,14 @@ export default function MobileHome({ lastDeck, decksState, onRetry, notice, onNo
             </div>
             {decksState === 'error' && (
               <button type="button" className="q-btn q-btn--argento" onClick={onRetry}>
-                <span className="q-btn__in">Riprova</span>
+                <span className="q-btn__in">{tx('Riprova')}</span>
               </button>
             )}
             {ready && lastDeck && (
               <button type="button" className="q-btn q-btn--sigillo" onClick={() => onNavigate('gioca')}>
                 <span className="q-btn__in">
                   <Star />
-                  Gioca
+                  {tx('Gioca')}
                 </span>
                 <span className="q-borchia q-borchia--w" />
                 <span className="q-borchia q-borchia--e" />
@@ -101,7 +102,7 @@ export default function MobileHome({ lastDeck, decksState, onRetry, notice, onNo
             )}
             {ready && !lastDeck && (
               <button type="button" className="q-btn q-btn--argento" onClick={() => onNavigate('nuovo-mazzo')}>
-                <span className="q-btn__in">Crea mazzo</span>
+                <span className="q-btn__in">{tx('Crea mazzo')}</span>
               </button>
             )}
           </div>
@@ -110,15 +111,15 @@ export default function MobileHome({ lastDeck, decksState, onRetry, notice, onNo
       </section>
 
       <section className="mbh-sezione" aria-labelledby="h-partite">
-        <Marker id="h-partite" title="Partite" />
+        <Marker id="h-partite" title={tx('Partite')} />
         <div className="q-tela">
           {latestSeries ? (
             // L'ultima serie: tocca per vederla nel profilo
             <button type="button" className="q-tela__in mbh-partita mbh-partita--link" onClick={onOpenMatches}>
               <span className={`mbh-esito is-${latestSeries.result}`}>{resultLabel[latestSeries.result]}</span>
               <span className="mbh-avversario">
-                <span>contro {latestSeries.opponent}</span>
-                <small>{latestSeries.mode} · {latestSeries.won}–{latestSeries.lost} · {formatWhen(latestSeries.finishedAt)}</small>
+                <span>{tx('contro {0}', latestSeries.opponent)}</span>
+                <small>{modeLabel(latestSeries)} · {latestSeries.won}–{latestSeries.lost} · {formatWhen(latestSeries.finishedAt)}</small>
               </span>
               <svg className="mbh-freccia" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="m9 6 6 6-6 6" />
@@ -127,20 +128,20 @@ export default function MobileHome({ lastDeck, decksState, onRetry, notice, onNo
           ) : (
             <div className="q-tela__in mbh-partita">
               <span className="mbh-avversario">
-                <span>Nessuna partita giocata</span>
-                <small>Qui vedrai l'esito della tua ultima serie.</small>
+                <span>{tx('Nessuna partita giocata')}</span>
+                <small>{tx('Qui vedrai l\'esito della tua ultima serie.')}</small>
               </span>
             </div>
           )}
         </div>
       </section>
 
-      <section className="mbh-scorciatoie" aria-label="Scorciatoie">
+      <section className="mbh-scorciatoie" aria-label={tx('Scorciatoie')}>
         <button type="button" className="q-btn q-btn--acciaio" onClick={() => onNavigate('negozio')}>
-          <span className="q-btn__in">Negozio</span>
+          <span className="q-btn__in">{tx('Negozio')}</span>
         </button>
         <button type="button" className="q-btn q-btn--acciaio" onClick={() => onNavigate('regole')}>
-          <span className="q-btn__in">Regole</span>
+          <span className="q-btn__in">{tx('Regole')}</span>
         </button>
       </section>
     </div>

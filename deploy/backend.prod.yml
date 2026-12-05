@@ -1,0 +1,58 @@
+# Production settings of the backend's services: only Caddy (caddy.yaml) is reachable, secrets come from deploy/.env.
+# Not used alone: compose.yaml and compose.demo.yaml include it on top of QUORMA-backend-engine/docker-compose.yml,
+# whose folder stays the base of every relative path here.
+
+services:
+  postgres:
+    ports: !reset []
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    restart: unless-stopped
+
+  engine:
+    ports: !reset []
+    environment:
+      JAVA_OPTS: "-Dfile.encoding=UTF-8 -XX:MaxRAMPercentage=75"
+    mem_limit: 1g
+    restart: unless-stopped
+
+  backend:
+    ports: !reset []
+    environment:
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env (openssl rand -base64 48)}
+      # Caddy forwards plain HTTP, so Spring sees the browser's https origin as another origin: allow it
+      CORS_ALLOWED_ORIGINS: https://${DOMAIN:?set DOMAIN in .env}
+      # the contract stays published on GitHub Pages; no Swagger UI on the live server
+      SPRINGDOC_APIDOCS_ENABLED: "false"
+      SPRINGDOC_SWAGGERUI_ENABLED: "false"
+      JAVA_OPTS: "-Dfile.encoding=UTF-8 -XX:MaxRAMPercentage=75"
+    mem_limit: 1536m
+    restart: unless-stopped
+
+  lorekeeper:
+    ports: !reset []
+    environment:
+      # full: every answer may use the hidden lore (Lore interna); progressive: only when a note is opened; surface: never
+      DISCLOSURE: ${DISCLOSURE:-full}
+      RATE_LIMIT_PER_MIN: ${RATE_LIMIT_PER_MIN:-1200}
+      TRUSTED_PROXIES: 172.28.0.0/16                       # Caddy, on the network below: the real client IP is read from it
+      ALLOWED_HOSTS: ${DOMAIN:?set DOMAIN in .env}
+      CORS_ORIGINS: ""                                     # same origin as the site (/assistant): no CORS
+    mem_limit: 768m
+
+  ollama:
+    profiles: !reset []                                    # always on in production: the assistants search semantically
+    environment:
+      OLLAMA_KEEP_ALIVE: "-1"                              # keep bge-m3 loaded: no cold start on the first question
+    cpus: 1.0                                              # embeddings never starve the matches
+    mem_limit: 3g
+
+  ollama-pull:
+    profiles: !reset []
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.28.0.0/16

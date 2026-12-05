@@ -1,7 +1,6 @@
 ---
 can: CAN-110
 categoria: Pratica
-definizione: "Principio EFFRIX: in caso di discrepanza, il dato registrato prevale sul mondo."
 fonte: "[[EFF-C4 «Banco di Conformità»]]"
 stato: Proposta
 can_assorbiti:
@@ -13,6 +12,8 @@ tags:
 ---
 
 # Il registro precede
+
+Principio EFFRIX: in caso di discrepanza, il dato registrato prevale sul mondo.
 
 ## Glossario
 

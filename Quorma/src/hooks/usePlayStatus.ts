@@ -4,6 +4,7 @@ import { translate } from '../lib/api'
 import { isDemoSession } from '../lib/auth'
 import { getPlayStatus } from '../lib/decks'
 import { factions } from '../data/factions'
+import { tx } from '../lib/i18n'
 
 // "Posso giocare?" (GET /decks/play-status). Il backend chiede di rileggerlo quando si apre la home:
 // lo stato può cambiare durante la sessione (un mazzo diventa obsoleto, ne scegli uno di difesa...).
@@ -44,7 +45,7 @@ export function usePlayStatus() {
 
 // Nome della fazione con l'articolo giusto: "della Resistenza Umana", "delle Potenze Artificiali".
 const DI: Record<FactionId, string> = { umani: 'della', artificiali: 'delle' }
-const ofFaction = (id: FactionId) => `${DI[id]} ${factions[id].name}`
+const ofFaction = (id: FactionId) => `${tx(DI[id])} ${factions[id].name}`
 
 export type PlayNotice = {
   tone: 'bloccato' | 'avviso' | 'info' // bloccato = non puoi giocare; avviso = non sappiamo; info = tutto a posto
@@ -57,19 +58,23 @@ export function playBlockReason(s: PlayStatus | null): string {
   if (!s || s.canPlay) return ''
   const missing = s.missingDefense
   const outdated = s.outdatedDefense
-  if (missing.length === 2) return 'Ti manca il mazzo di difesa per entrambe le fazioni.'
-  if (outdated.length === 2) return 'I tuoi mazzi di difesa sono obsoleti per entrambe le fazioni.'
+  if (missing.length === 2) return tx('Ti manca il mazzo di difesa per entrambe le fazioni.')
+  if (outdated.length === 2) return tx('I tuoi mazzi di difesa sono obsoleti per entrambe le fazioni.')
   if (missing.length && outdated.length)
-    return `Ti manca il mazzo di difesa ${ofFaction(missing[0])} e quello ${ofFaction(outdated[0])} è obsoleto.`
-  if (missing.length) return `Ti manca il mazzo di difesa ${ofFaction(missing[0])}.`
-  if (outdated.length) return `Il mazzo di difesa ${ofFaction(outdated[0])} è obsoleto.`
+    return tx('Ti manca il mazzo di difesa {0} e quello {1} è obsoleto.', ofFaction(missing[0]), ofFaction(outdated[0]))
+  if (missing.length) return tx('Ti manca il mazzo di difesa {0}.', ofFaction(missing[0]))
+  if (outdated.length) return tx('Il mazzo di difesa {0} è obsoleto.', ofFaction(outdated[0]))
+  // mazzo di difesa che ha perso carte in uno scambio
+  const incomplete = s.incompleteDefense
+  if (incomplete.length === 2) return tx('Ai tuoi mazzi di difesa mancano delle carte, per entrambe le fazioni.')
+  if (incomplete.length) return tx('Al mazzo di difesa {0} mancano delle carte.', ofFaction(incomplete[0]))
   return translate('deck.defense_required') // caso imprevisto: la frase generica del backend
 }
 
 /** Il messaggio sotto GIOCA, per ogni stato. */
 export function playNotice(s: PlayStatus | null, failed: boolean): PlayNotice {
-  if (failed) return { tone: 'avviso', text: 'Non riesco a controllare i tuoi mazzi di difesa.', action: 'riprova' }
+  if (failed) return { tone: 'avviso', text: tx('Non riesco a controllare i tuoi mazzi di difesa.'), action: 'riprova' }
   const reason = playBlockReason(s)
   if (reason) return { tone: 'bloccato', text: reason, action: 'mazzi' }
-  return { tone: 'info', text: 'Scegli la modalità e il mazzo, poi inizia la partita.' }
+  return { tone: 'info', text: tx('Scegli la modalità e il mazzo, poi inizia la partita.') }
 }

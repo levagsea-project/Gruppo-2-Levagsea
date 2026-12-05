@@ -22,11 +22,12 @@ import tools.jackson.databind.node.ObjectNode;
  *                    "slots": {"TIER_1": 2}, "support_slots": 2} ],
  *   "cards": [ {"id": "...", "sets": ["BASE"], "kind": "CREATURE", ...} ],  engine cards plus their sets
  *   "texts": { "it": { "card.&lt;id&gt;.name": "...", "card.&lt;id&gt;.flavour": "...",
- *                      "set.&lt;CODE&gt;.name": "...", "set.&lt;CODE&gt;.description": "..." } } }
+ *                      "set.&lt;CODE&gt;.name": "...", "set.&lt;CODE&gt;.description": "...",
+ *                      "pack_type.&lt;code&gt;.name": "..." } } }
  * </pre>
  *
  * Keys that start with an underscore ({@code _readme}) are ignored. {@code texts} is optional and may be partial for
- * every locale but Italian, which every new card and set needs.
+ * every locale but Italian, which every new card and set needs (a pack type's name is optional in every language).
  *
  * @param cards the cards as written, in file order
  * @param sets  the sets the batch defines
@@ -40,7 +41,7 @@ public record Changeset(List<ObjectNode> cards, List<SetDefinition> sets, List<O
     public static final int MAX_CARDS = 5000;
 
     private static final Pattern LOCALE = Pattern.compile("^[a-z]{2}(-[A-Z]{2})?$");
-    private static final Pattern TEXT_KEY = Pattern.compile("^(card|set)\\.([A-Za-z0-9_-]{1,64})\\.(name|flavour|description)$");
+    private static final Pattern TEXT_KEY = Pattern.compile("^(card|set|pack_type)\\.([A-Za-z0-9_-]{1,64})\\.(name|flavour|description)$");
     private static final Set<String> SET_KEYS = Set.of("code", "status", "release_date", "close_date");
 
     public record SetDefinition(String code, String status, String releaseDate, String closeDate) {
@@ -113,7 +114,7 @@ public record Changeset(List<ObjectNode> cards, List<SetDefinition> sets, List<O
                 Map<String, String> entries = new LinkedHashMap<>();
                 for (String key : table.propertyNames()) {
                     if (!TEXT_KEY.matcher(key).matches() || !table.get(key).isString() || table.get(key).asString().isBlank()) {
-                        throw invalid("texts." + locale + "." + key + ": a key is card.<id>.name|flavour or set.<CODE>.name|description, "
+                        throw invalid("texts." + locale + "." + key + ": a key is card.<id>.name|flavour, set.<CODE>.name|description or pack_type.<code>.name, "
                                 + "and its text a non-empty string");
                     }
                     entries.put(key, table.get(key).asString());
@@ -160,18 +161,27 @@ public record Changeset(List<ObjectNode> cards, List<SetDefinition> sets, List<O
         return new Changeset(new ArrayList<>(cards.values()), new ArrayList<>(sets.values()), new ArrayList<>(packTypes.values()), texts);
     }
 
-    /** What the text key means: kind CARD or SET, the code, and the field (name, flavour or description). */
+    /** What the text key means: kind CARD, SET or PACK_TYPE, the code, and the field (name, flavour or description). */
     record TextKey(String kind, String code, String field) {
 
         static TextKey of(String key) {
             var m = TEXT_KEY.matcher(key);
             if (!m.matches()) {
-                throw invalid("text key '" + key + "' is not card.<id>.name|flavour or set.<CODE>.name|description");
+                throw invalid("text key '" + key + "' is not card.<id>.name|flavour, set.<CODE>.name|description or pack_type.<code>.name");
             }
-            String kind = m.group(1).equals("card") ? "CARD" : "SET";
+            String kind = switch (m.group(1)) {
+                case "card" -> "CARD";
+                case "set" -> "SET";
+                default -> "PACK_TYPE";
+            };
             String field = m.group(3);
-            if (kind.equals("CARD") ? field.equals("description") : field.equals("flavour")) {
-                throw invalid("text key '" + key + "': a card has a name and a flavour, a set a name and a description");
+            boolean fits = switch (kind) {
+                case "CARD" -> !field.equals("description");
+                case "SET" -> !field.equals("flavour");
+                default -> field.equals("name");
+            };
+            if (!fits) {
+                throw invalid("text key '" + key + "': a card has a name and a flavour, a set a name and a description, a pack type a name");
             }
             return new TextKey(kind, m.group(2), field);
         }

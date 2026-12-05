@@ -27,9 +27,10 @@
 
 /* ---------- Valute: riquadro a guglia del design system (Q-Tela guglia + Q-Valore) ---------- */
 /* Nelle altre pagine sta in alto a destra sopra il contenuto; nella Home è il primo elemento della colonna */
-.currency-bar { position: absolute; top: 24px; right: 38px; z-index: 2; }
-.home .currency-bar { position: relative; top: auto; right: auto; align-self: flex-end; }
-.currency-bar > .q-tela__in { display: flex; align-items: stretch; padding: 0 22px; }
+.currency-bar { position: absolute; top: 24px; right: 38px; z-index: 2; display: flex; align-items: stretch; gap: 10px; }
+.home .currency-bar { right: 30px; }
+.currency-bar__valute { padding: 2px; }
+.currency-bar__valute > .q-tela__in { display: flex; align-items: stretch; padding: 0 22px; }
 .q-valore { display: flex; align-items: center; gap: 16px; padding: 8px 20px; }
 .q-valore + .q-valore { border-left: 1px solid rgba(213,225,229,.12); }
 .q-valore__testo { display: flex; flex-direction: column; line-height: 1.15; }

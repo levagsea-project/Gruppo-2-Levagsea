@@ -1,4 +1,5 @@
 import type { MetaDescriptor } from 'react-router'
+import { tx, locale } from './i18n'
 
 // Dati del sito usati da titoli, descrizioni e anteprime social.
 // L'indirizzo del sito arriva da VITE_SITE_URL (file .env): finché non c'è un dominio resta vuoto
@@ -22,7 +23,7 @@ export function pageMeta({ title, description, path, noindex }: PageMeta): MetaD
     { name: 'robots', content: noindex ? 'noindex, follow' : 'index, follow' },
     { property: 'og:type', content: 'website' },
     { property: 'og:site_name', content: SITE_NAME },
-    { property: 'og:locale', content: 'it_IT' },
+    { property: 'og:locale', content: locale().replace('-', '_') },
     { property: 'og:title', content: title },
     { property: 'og:description', content: description },
     { name: 'twitter:card', content: 'summary_large_image' },
@@ -37,7 +38,7 @@ export function pageMeta({ title, description, path, noindex }: PageMeta): MetaD
       { property: 'og:image', content: SITE_URL + OG_IMAGE },
       { property: 'og:image:width', content: '1200' },
       { property: 'og:image:height', content: '630' },
-      { property: 'og:image:alt', content: 'Due colossi delle IA si scontrano sopra una città in rovina, osservati da sopravvissuti con le torce' },
+      { property: 'og:image:alt', content: tx('Due colossi delle IA si scontrano sopra una città in rovina, osservati da sopravvissuti con le torce') },
       { name: 'twitter:image', content: SITE_URL + OG_IMAGE },
     )
   }

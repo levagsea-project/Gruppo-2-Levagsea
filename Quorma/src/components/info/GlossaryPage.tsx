@@ -4,6 +4,7 @@ import { glossary } from '../../data/info'
 import InfoPage from './InfoPage'
 import LetterGrid, { ALL_LETTERS } from './LetterGrid'
 import SearchBox from './SearchBox'
+import { tx, locale } from '../../lib/i18n'
 
 const fold = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
 const initial = (term: string) => term[0].toUpperCase()
@@ -15,20 +16,20 @@ export default function GlossaryPage({ onNavigate }: { onNavigate: (page: Page) 
 
   const available = new Set(glossary.map((g) => initial(g.term)))
   const q = fold(query.trim())
-  const shown = glossary.filter((g) => (letter === ALL_LETTERS || initial(g.term) === letter) && (!q || fold(g.term + ' ' + g.text).includes(q)))
+  const shown = [...glossary].sort((a, b) => a.term.localeCompare(b.term, locale())).filter((g) => (letter === ALL_LETTERS || initial(g.term) === letter) && (!q || fold(g.term + ' ' + g.text).includes(q)))
 
   return (
     <InfoPage
       page="glossario"
-      title="GLOSSARIO"
-      subtitle="I TERMINI DEL GIOCO"
+      title={tx('GLOSSARIO')}
+      subtitle={tx('I TERMINI DEL GIOCO')}
       sideTop={<LetterGrid available={available} active={letter} onPick={setLetter} />}
-      sideLabel={letter === ALL_LETTERS ? 'Scegli una lettera' : `Lettera ${letter}`}
+      sideLabel={letter === ALL_LETTERS ? tx('Scegli una lettera') : tx('Lettera {0}', letter)}
       onNavigate={onNavigate}
     >
-      <SearchBox value={query} onChange={setQuery} placeholder="Cerca un termine" label="Cerca nel glossario" />
+      <SearchBox value={query} onChange={setQuery} placeholder={tx('Cerca un termine')} label={tx('Cerca nel glossario')} />
       <p className="info-conteggio" aria-live="polite">
-        {shown.length === 1 ? '1 termine' : `${shown.length} termini`}
+        {shown.length === 1 ? tx('1 termine') : tx('{0} termini', shown.length)}
       </p>
       <dl className="info-voci">
         {shown.map((g) => (
@@ -39,14 +40,14 @@ export default function GlossaryPage({ onNavigate }: { onNavigate: (page: Page) 
               <p>{g.text}</p>
               {g.rules && (
                 <button type="button" className="info-voce__link" onClick={() => onNavigate('regole')}>
-                  Vedi nelle Regole · {g.rules}
+                  {tx('Vedi nelle Regole · {0}', g.rules)}
                 </button>
               )}
             </dd>
           </div>
         ))}
       </dl>
-      {shown.length === 0 && <p className="info-vuoto">Nessun termine trovato. Prova con un’altra parola o scegli “·” per vederli tutti.</p>}
+      {shown.length === 0 && <p className="info-vuoto">{tx('Nessun termine trovato. Prova con un’altra parola o scegli “·” per vederli tutti.')}</p>}
     </InfoPage>
   )
 }

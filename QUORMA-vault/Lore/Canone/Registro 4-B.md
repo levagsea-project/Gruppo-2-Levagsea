@@ -1,7 +1,6 @@
 ---
 can: CAN-015
 categoria: Oggetto
-definizione: "Registro operativo del settore 4, contenente una designazione corrotta: «sabotaggio anarchico»."
 fonte: "[[SEK-12 «Cordone»]]"
 stato: Proposta
 can_assorbiti:
@@ -11,6 +10,8 @@ tags:
 ---
 
 # Registro 4-B
+
+Registro operativo del settore 4, contenente una designazione corrotta: «sabotaggio anarchico».
 
 ## Glossario
 

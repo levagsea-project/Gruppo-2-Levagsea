@@ -1,5 +1,10 @@
+import { useEffect, useState } from 'react'
 import { currencies } from '../../data/player'
+import { getSession } from '../../lib/auth'
 import { useBalance } from '../../lib/balance'
+import { useFriendsButton } from '../../lib/friendsButton'
+import { tx } from '../../lib/i18n'
+import { FriendsIcon } from './FriendsDrawer'
 
 // Icone delle due valute: anello per la Valuta 1, rombo petrolio per la Valuta 2.
 const ICONS = [
@@ -15,21 +20,24 @@ const ICONS = [
 // Le due valute in alto a destra, nel riquadro a guglia del design system.
 // La Valuta 2 mostra il saldo letto dal backend (lib/balance.ts). Se la lettura non riesce
 // la barra si vede solo dove serve per comprare (always, nel Negozio), con un trattino al posto del numero.
-export default function CurrencyBar({ always = false }: { always?: boolean }) {
+// Accanto alle valute c'è il pulsante Amici; money={false} lo mostra da solo, nelle pagine senza valute.
+export default function CurrencyBar({ always = false, money = true }: { always?: boolean; money?: boolean }) {
   const credits = useBalance()
-  if (credits === null && !always) return null
+  const showMoney = money && (credits !== null || always)
   return (
-    <div className="currency-bar q-tela q-tela--guglia">
+    <div className="currency-bar">
+      {showMoney && (
+    <div className="currency-bar__valute q-tela q-tela--guglia">
       <div className="q-tela__in">
         {currencies(credits).map((c, i) => (
-          <div className="q-valore" key={c.label} title={c.value === null ? `${c.label}: saldo non disponibile` : `${c.label}: saldo attuale`}>
+          <div className="q-valore" key={c.label} title={c.value === null ? tx('{0}: saldo non disponibile', c.label) : tx('{0}: saldo attuale', c.label)}>
             {ICONS[i]}
             <span className="q-valore__testo">
               <span className="q-valore__etichetta">{c.label}</span>
               {c.value === null ? (
                 <span className="q-valore__numero q-valore__numero--vuoto">
                   <span aria-hidden="true">—</span>
-                  <span className="sr-only">saldo non disponibile</span>
+                  <span className="sr-only">{tx('saldo non disponibile')}</span>
                 </span>
               ) : (
                 <span className="q-valore__numero">{c.value}</span>
@@ -39,5 +47,55 @@ export default function CurrencyBar({ always = false }: { always?: boolean }) {
         ))}
       </div>
     </div>
+      )}
+      <FriendsButton />
+    </div>
+  )
+}
+
+// Il telo si srotola solo la prima volta dopo l'accesso: il token della sessione per cui l'ha già fatto resta in localStorage.
+const UNROLLED_KEY = 'quorma.amici.srotolato'
+let unrolledThisLoad = false
+
+function firstUnroll() {
+  const token = getSession()?.token
+  if (!token || unrolledThisLoad) return false
+  try {
+    return localStorage.getItem(UNROLLED_KEY) !== token
+  } catch {
+    return false
+  }
+}
+
+function FriendsButton() {
+  const { requests, open, onOpen } = useFriendsButton()
+  const [unroll] = useState(firstUnroll)
+  useEffect(() => {
+    if (!unroll) return
+    unrolledThisLoad = true
+    try {
+      localStorage.setItem(UNROLLED_KEY, getSession()?.token ?? '')
+    } catch {
+      // senza localStorage si srotola a ogni caricamento: nessun danno
+    }
+  }, [unroll])
+  return (
+    <button
+      type="button"
+      className="amici-pulsante"
+      data-pending={requests > 0 || undefined}
+      aria-expanded={open}
+      aria-label={requests > 0 ? (requests === 1 ? tx('Amici: 1 richiesta in attesa') : tx('Amici: {0} richieste in attesa', requests)) : tx('Amici')}
+      onClick={onOpen}
+    >
+      <span className={`amici-pulsante__telo${unroll ? ' amici-pulsante__telo--srotola' : ''}`}>
+        <span className="amici-pulsante__in" aria-hidden="true">
+          <span className="amici-pulsante__nome">{tx('Amici')}</span>
+          <FriendsIcon />
+          {requests > 0 && <span className="amici-pulsante__stato">{requests === 1 ? tx('1 richiesta') : tx('{0} richieste', requests)}</span>}
+        </span>
+      </span>
+      <span className="amici-pulsante__asta" aria-hidden="true" />
+    </button>
   )
 }

@@ -1,0 +1,3 @@
+# The demo dump (tools/db/demo_seed.py) holds password hashes: not committed by default.
+*.sql
+*.sql.previous

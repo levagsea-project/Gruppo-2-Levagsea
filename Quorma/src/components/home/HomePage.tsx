@@ -1,3 +1,4 @@
+import CurrencyBar from '../layout/CurrencyBar'
 import type { Page } from '../../data/navItems'
 import type { Deck, PlayStatus } from '../../types/deck'
 import type { Series } from '../../data/profile'
@@ -49,6 +50,7 @@ export default function HomePage(props: Props) {
 
   return (
     <main className="home">
+      <CurrencyBar />
       <div className="home-desktop">
         {/* Decorazioni in un livello ritagliato: non allungano lo scorrimento quando lo schermo è basso */}
         <div className="home-decoro" aria-hidden="true">
@@ -58,7 +60,7 @@ export default function HomePage(props: Props) {
         <section className="home-santuario">
           <HeroText onPlay={() => onNavigate('gioca')} notice={notice} onNoticeAction={onNoticeAction} />
         </section>
-        <InfoCards decks={decks} decksState={decksState} onManageDecks={() => onNavigate('mazzi')} />
+        <InfoCards decks={decks} decksState={decksState} onManageDecks={() => onNavigate('mazzi')} onTrades={() => onNavigate('scambi')} />
       </div>
       <MobileHome
         lastDeck={lastDeck}

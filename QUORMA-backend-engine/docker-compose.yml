@@ -1,3 +1,9 @@
+# Local and development stack: every port on the PC, development defaults, no secrets needed.
+#   docker compose up --build          (make up tags the engine image with its version)
+# Production and the demo database live in deploy/ at the repository root (deploy/README.md): their entry files
+# include this file, so it stays the one definition of the services.
+# The containers have fixed names, so only one stack runs at a time; their database volumes stay apart.
+
 services:
   postgres:
     image: postgres:16
@@ -48,6 +54,11 @@ services:
       JWT_EXPIRATION: 86400000
       SERVER_PORT: 8080
       CATALOGUE_BOOTSTRAP_PATH: /catalogue/sets
+      # The first admin, created at the backend's first start when all three are set (in .env next to this file, or
+      # deploy/.env in production). Empty: no admin, players can still register and play.
+      QUORMA_ADMIN_USERNAME: ${QUORMA_ADMIN_USERNAME:-}
+      QUORMA_ADMIN_EMAIL: ${QUORMA_ADMIN_EMAIL:-}
+      QUORMA_ADMIN_PASSWORD: ${QUORMA_ADMIN_PASSWORD:-}
     volumes:
       - ./data/sets:/catalogue/sets:ro
     depends_on:
@@ -56,5 +67,58 @@ services:
       engine:
         condition: service_started
 
+  # The lore archivist and l'Arbitro, with the chat page at http://127.0.0.1:8090/. The model that writes the answers
+  # is the player's (an API key or their Ollama, from the browser); the server only searches.
+  # Embeddings (hybrid search) are optional. Without them search is keyword-only and /health says so.
+  #   docker compose --profile embeddings up -d --build    Ollama sidecar; pulls bge-m3 (about 1.2 GB) the first time
+  #   EMBED_URL=http://host.docker.internal:11434 docker compose up -d --build    the host's Ollama (ollama pull bge-m3)
+  lorekeeper:
+    build: ./assistants
+    container_name: quorma-lorekeeper
+    ports:
+      - "127.0.0.1:8090:8090"      # local only: /reindex has no authentication
+    environment:
+      DISCLOSURE: ${DISCLOSURE:-full}        # full | surface (a public deployment starts at surface)
+      RATE_LIMIT_PER_MIN: ${RATE_LIMIT_PER_MIN:-60}
+      EMBED_URL: ${EMBED_URL:-http://ollama:11434}   # the sidecar; "off" for keyword-only
+      EMBED_MODEL: ${EMBED_MODEL:-bge-m3}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"  # the host's Ollama, also on Linux (EC2); Docker Desktop has it already
+    volumes:
+      - ../QUORMA-vault:/vault:ro
+      - lorekeeper_vectors:/cache           # vector cache: only edited notes are re-embedded after a restart
+    read_only: true
+    restart: unless-stopped
+    depends_on:
+      ollama-pull:                           # start once the model is there (otherwise the first retries are wasted)
+        condition: service_completed_successfully
+        required: false                      # without the profile the lorekeeper starts alone
+
+  ollama:                                    # embeddings sidecar, only with --profile embeddings
+    image: ollama/ollama
+    container_name: quorma-ollama
+    profiles: ["embeddings"]
+    volumes:
+      - ollama_models:/root/.ollama          # no published port: no clash with an Ollama on the host
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  ollama-pull:                               # one-shot: pulls the model only when the volume lacks it (works offline after)
+    image: ollama/ollama
+    profiles: ["embeddings"]
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint: ["sh", "-c", "ollama show ${EMBED_MODEL:-bge-m3} >/dev/null 2>&1 || ollama pull ${EMBED_MODEL:-bge-m3}"]
+    depends_on:
+      ollama:
+        condition: service_healthy
+    restart: "no"
+
 volumes:
   quorma_postgres_data:
+  lorekeeper_vectors:
+  ollama_models:

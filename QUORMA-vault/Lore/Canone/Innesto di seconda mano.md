@@ -1,7 +1,6 @@
 ---
 can: CAN-055
 categoria: Pratica
-definizione: "Pratica Adattati di trapianto da cadavere non registrato; il materiale funziona, il nome del donatore non esiste."
 fonte: "[[Innestati di Seconda Mano]]"
 stato: Proposta
 can_assorbiti:
@@ -13,6 +12,8 @@ tags:
 ---
 
 # Innesto di seconda mano
+
+Pratica Adattati di trapianto da cadavere non registrato; il materiale funziona, il nome del donatore non esiste.
 
 ## Glossario
 

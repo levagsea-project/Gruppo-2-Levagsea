@@ -1,7 +1,6 @@
 ---
 can: CAN-048
 categoria: Seme
-definizione: "Seme di rottura degli equilibri. Resistenza: liberazione e ribellione. AI: interruzione, divisione ed eliminazione di ostacoli."
 fonte: "Lore v2.0"
 stato: Approvata
 tags:
@@ -14,11 +13,14 @@ tags:
 
 # FRATTURA
 
+Seme di rottura degli equilibri. Resistenza: liberazione e ribellione. AI: interruzione, divisione ed eliminazione di ostacoli.
+
 Rottura degli equilibri.
 
 - **Resistenza:** liberazione e ribellione
 - **AI:** interruzione, divisione ed eliminazione di ostacoli
 
+%%
 ## Come si lega alle carte
 
 Ogni carta può essere associata a questo seme. Il seme **NON** identifica una sottofazione esclusiva: descrive un principio, mentre la sottofazione identifica una tradizione, un'origine o una specializzazione narrativa.
@@ -32,3 +34,4 @@ Rottura e pressione offensiva: potenzia determinate condizioni di attacco e il d
 ---
 
 *Fonte: LEVAGSEA_Lore_v2.0 — Semi universali*
+%%

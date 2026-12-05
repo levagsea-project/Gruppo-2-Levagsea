@@ -2,13 +2,14 @@ import { useState } from 'react'
 import type { Game, Result, Series } from '../../data/profile'
 import MatchRow from './MatchRow'
 import MatchDetail from './MatchDetail'
+import { tx, txAll } from '../../lib/i18n'
 
-const filters: { label: string; result?: Result }[] = [
+const filters: { label: string; result?: Result }[] = txAll([
   { label: 'Tutte' },
   { label: 'Vittorie', result: 'vittoria' },
   { label: 'Sconfitte', result: 'sconfitta' },
   { label: 'Pareggi', result: 'pareggio' },
-]
+])
 
 type Props = {
   ready: boolean
@@ -28,7 +29,7 @@ export default function MatchesTab({ ready, series, onLoadDetail, onPlay }: Prop
   return (
     <div className="pf-body pf-matches">
       <div className="pf-list">
-        <div className="pf-filters" role="group" aria-label="Filtra le serie">
+        <div className="pf-filters" role="group" aria-label={tx('Filtra le serie')}>
           {filters.map((f, i) => (
             <button key={f.label} type="button" className="pf-tab" aria-pressed={i === filter} onClick={() => setFilter(i)}>
               {f.label}
@@ -40,11 +41,11 @@ export default function MatchesTab({ ready, series, onLoadDetail, onPlay }: Prop
             <p className="pf-empty">
               {series.length === 0 ? (
                 <>
-                  Non hai ancora giocato serie.{' '}
-                  <button type="button" className="pf-link-btn" onClick={onPlay}>Gioca ora</button>
+                  {tx('Non hai ancora giocato serie.')}{' '}
+                  <button type="button" className="pf-link-btn" onClick={onPlay}>{tx('Gioca ora')}</button>
                 </>
               ) : (
-                'Nessuna serie con questo filtro.'
+                tx('Nessuna serie con questo filtro.')
               )}
             </p>
           )}
@@ -58,10 +59,10 @@ export default function MatchesTab({ ready, series, onLoadDetail, onPlay }: Prop
         // key: cambiando serie il dettaglio riparte dalla partita 1
         <MatchDetail key={selected.id} series={selected} onLoadDetail={onLoadDetail} />
       ) : (
-        <section className="q-tela pf-detail" aria-label="Dettaglio serie">
+        <section className="q-tela pf-detail" aria-label={tx('Dettaglio serie')}>
           <div className="q-tela__in">
-            <span className="pf-label">Serie</span>
-            <p className="pf-empty">Qui vedrai il dettaglio di ogni serie: le tre partite, i turni e le mani.</p>
+            <span className="pf-label">{tx('Serie')}</span>
+            <p className="pf-empty">{tx('Qui vedrai il dettaglio di ogni serie: le tre partite, i turni e le mani.')}</p>
           </div>
         </section>
       )}

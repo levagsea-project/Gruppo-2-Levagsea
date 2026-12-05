@@ -1,17 +1,18 @@
 // Ricerca e ordinamento delle carte, uguali in Collezione ed editor.
-import type { AbilityText } from './abilities'
+import type { AbilityText } from './cardAbilities'
 import type { GameCard } from '../types/deck'
+import { tx, txAll, locale } from './i18n'
 
 export type CardSort = 'base' | 'rank-desc' | 'rank-asc' | 'atk' | 'def' | 'ability'
 
-export const SORT_OPTIONS: { value: CardSort; label: string }[] = [
+export const SORT_OPTIONS: { value: CardSort; label: string }[] = txAll([
   { value: 'base', label: 'Seme e rango' },
   { value: 'rank-desc', label: 'Rango: dal più alto' },
   { value: 'rank-asc', label: 'Rango: dal più basso' },
   { value: 'atk', label: 'ATK: dal più alto' },
   { value: 'def', label: 'DEF: dalla più alta' },
   { value: 'ability', label: 'Abilità: dalla A alla Z' },
-]
+])
 
 // Senza accenti e maiuscole: "comunita" trova "comunità".
 const normalize = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
@@ -30,7 +31,7 @@ export function matchesCard(card: GameCard, query: string) {
 const rankValue = (c: GameCard) => (c.rank === 1 ? 14 : c.rank)
 const abilityName = (c: GameCard) => {
   const first = c.abilities?.[0]
-  return first ? (first.free ? 'Effetto' : first.name) : null
+  return first ? (first.free ? tx('Effetto') : first.name) : null
 }
 
 // Le carte senza quel valore (magie ed equipaggiamenti per rango, ATK e DEF) vanno sempre in fondo.
@@ -51,7 +52,7 @@ export function sortCards<T>(items: T[], cardOf: (item: T) => GameCard, sort: Ca
       case 'rank-asc': return compareMissingLast(rankValue(a), rankValue(b), up)
       case 'atk': return compareMissingLast(a.atk, b.atk, down)
       case 'def': return compareMissingLast(a.def, b.def, down)
-      case 'ability': return compareMissingLast(abilityName(a), abilityName(b), (x, y) => x.localeCompare(y, 'it'))
+      case 'ability': return compareMissingLast(abilityName(a), abilityName(b), (x, y) => x.localeCompare(y, locale()))
     }
   }
   return [...items].sort((a, b) => compare(cardOf(a), cardOf(b)))

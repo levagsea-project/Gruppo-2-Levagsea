@@ -26,7 +26,7 @@ class ModelTest {
         return new CreatureCard("9F", 9, Suit.FRATTURA, Subfaction.ADATTATI, atk, def);
     }
 
-    // ---- Creature: damage and the destroyed flag (ruleset 3.2.5, 3.2.6) ----
+    // ---- Creature: damage and the destroyed flag (ruleset 4.2.5, 4.2.6) ----
 
     @Test
     void damageLowersDefAndStaysBelowTheKillLine() {
@@ -257,7 +257,7 @@ class ModelTest {
         assertEquals(Side.A, Side.B.other());
     }
 
-    // ---- Attack: which cycle (ruleset 9.2) ----
+    // ---- Attack: which cycle (ruleset 9.4) ----
 
     @Test
     void anAttackOnTheOppositeLaneIsInCycleOne() {

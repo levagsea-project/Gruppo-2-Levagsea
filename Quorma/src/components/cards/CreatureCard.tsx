@@ -1,10 +1,11 @@
 import { Fragment } from 'react'
 import { cardArt, creatureFrame, TIER_NAMES } from '../../data/cardArt'
-import { abilityFront, frontParts } from '../../lib/abilities'
+import { abilityFront, frontParts } from '../../lib/cardAbilities'
 import { SUIT_NAMES, creatureTier, rankLabel } from '../../lib/cards'
 import type { GameCard } from '../../types/deck'
 import AbilityButton from './AbilityButton'
 import '../../styles/card-frame.css'
+import { tx, locale } from '../../lib/i18n'
 
 type Props = {
   card: GameCard
@@ -13,7 +14,7 @@ type Props = {
   interactive?: boolean // parole chiave premibili: solo se la carta non sta dentro un altro bottone
 }
 
-const fmt = (n: number | null) => (n === null ? '–' : n.toLocaleString('it-IT'))
+const fmt = (n: number | null) => (n === null ? '–' : n.toLocaleString(locale()))
 
 // Una creatura con la sua cornice (una per Tier, data/cardArt.ts).
 // La cornice è un'immagine con la finestra dell'illustrazione trasparente: l'illustrazione sta sotto,
@@ -31,7 +32,7 @@ export default function CreatureCard({ card, className = '', sizes = '160px', in
   return (
     <span className={`q-cf q-cf--t${tier} ${className}`} title={`${card.name} · ${TIER_NAMES[tier]}`}>
       <span className="q-cf__arte">
-        {art && <img className="q-cf__img" src={art.src} srcSet={art.srcSet} sizes={sizes} alt={`Illustrazione di ${card.name}`} draggable={false} decoding="async" loading="lazy" />}
+        {art && <img className="q-cf__img" src={art.src} srcSet={art.srcSet} sizes={sizes} alt={tx('Illustrazione di {0}', card.name)} draggable={false} decoding="async" loading="lazy" />}
         {!art && (
           <span className="q-cf__vuoto" aria-hidden="true">
             {suit && <span className={`deck-seme deck-seme--${suit} q-cf__vuoto-seme`} />}
@@ -68,7 +69,7 @@ export default function CreatureCard({ card, className = '', sizes = '160px', in
       {/* nelle griglie, sotto i 220px: solo il nome della prima abilità e quante altre ce ne sono */}
       {!!card.abilities?.length && (
         <span className="q-cf__abilita" aria-hidden="true">
-          <span>{card.abilities[0].free ? 'Effetto' : card.abilities[0].name}</span>
+          <span>{card.abilities[0].free ? tx('Effetto') : card.abilities[0].name}</span>
           {card.abilities.length > 1 && <b>+{card.abilities.length - 1}</b>}
         </span>
       )}

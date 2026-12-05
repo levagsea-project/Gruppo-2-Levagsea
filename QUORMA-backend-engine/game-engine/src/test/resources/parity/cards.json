@@ -1,6 +1,12 @@
 {
   "_readme": "Cards that the engine's card check (CardPoolChecker) and data/validate.py (check 12) must judge the same way. CardCheckParityTest feeds each card to both. A card has no id here (the test gives each one), and `sets` is added for validate.py. `expect` is ok or reject for both; a case may instead say {engine, validate, why} when the two are known to differ, and the test then asserts exactly that, so the difference cannot move unnoticed.",
   "cases": [
+    { "name": "a number its balance entry declares per card (per_card)", "expect": "ok",
+      "card": { "kind": "CREATURE", "rank": 3, "suit": "SPIRA", "subfaction": "SEGNATERRA", "atk": 3000, "def": 5000,
+                "abilities": [ { "id": "K_INSAZIABILE", "params": { "permille": 150, "max_stacks": 3 } } ] } },
+    { "name": "a number of the balance entry that is not declared per card", "expect": "reject",
+      "card": { "kind": "CREATURE", "rank": 1, "suit": "FRATTURA", "subfaction": "SPEZZASIGILLI", "atk": 3850, "def": 5750,
+                "abilities": [ { "id": "K_LETALE", "params": { "spill_def_permille": 300 } } ] } },
     { "name": "a creature with a keyword", "expect": "ok",
       "card": { "kind": "CREATURE", "rank": 5, "suit": "VINCOLO", "subfaction": "ADATTATI", "atk": 3000, "def": 5000,
                 "abilities": [ { "id": "K_PERFORANTE", "params": { "x": 20 } } ] } },

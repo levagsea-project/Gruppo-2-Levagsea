@@ -11,7 +11,7 @@ export type PlayPrefs = {
 }
 
 const DEFAULTS: PlayPrefs = { mode: 'libera', start: 'artificiali', decks: {} }
-const MODES: PlayModeId[] = ['libera', 'stanza', 'sfida']
+const MODES: PlayModeId[] = ['libera', 'classificata', 'stanza', 'sfida']
 const key = () => `quorma.gioca.${getSession()?.username ?? 'ospite'}`
 const text = (v: unknown) => (typeof v === 'string' && v ? v : undefined)
 

@@ -4,7 +4,7 @@ import quorma.gameengine.data.ConditionDef;
 import quorma.gameengine.model.Creature;
 import quorma.gameengine.model.Side;
 
-/** C22: at the start of the cycle the blow's target had more DEF than the source had ATK (ruleset 7.10.6). */
+/** C22: at the start of the cycle the blow's target had more DEF than the source had ATK (ruleset 7.4.5). */
 public final class TargetDefAboveAtkCondition implements Condition {
 
     @Override

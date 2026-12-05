@@ -19,15 +19,16 @@ import tools.jackson.databind.JsonNode;
  * @param slots    creatures per Tier, {@code TIER_1}..{@code TIER_4} (0 when absent)
  * @param support  spells and equipment, no Tier
  * @param featured the shop highlights it
+ * @param onSale   false closes this type alone; null when the body does not say (a new type is on sale, an existing one keeps its value)
  */
-public record PackTypeSpec(String code, String setCode, long price, Map<String, Integer> slots, int support, boolean featured) {
+public record PackTypeSpec(String code, String setCode, long price, Map<String, Integer> slots, int support, boolean featured, Boolean onSale) {
 
     private static final Pattern CODE = Pattern.compile("^[a-z0-9_]{1,32}$");
     public static final java.util.List<String> TIERS = java.util.List.of("TIER_1", "TIER_2", "TIER_3", "TIER_4");
 
     /**
      * @param code the code from the path, or null to read it from the body
-     * @param body {@code {code?, set, price, slots: {TIER_n: n}, support_slots, featured}}
+     * @param body {@code {code?, set, price, slots: {TIER_n: n}, support_slots, featured, on_sale?}}
      * @throws CatalogueException 400 {@code catalogue.pack_type_invalid}, with the reason
      */
     public static PackTypeSpec parse(String code, JsonNode body) {
@@ -35,7 +36,7 @@ public record PackTypeSpec(String code, String setCode, long price, Map<String, 
             throw invalid("a pack type is an object");
         }
         for (String key : body.propertyNames()) {
-            if (!java.util.Set.of("code", "set", "price", "slots", "support_slots", "featured").contains(key)) {
+            if (!java.util.Set.of("code", "set", "price", "slots", "support_slots", "featured", "on_sale").contains(key)) {
                 throw invalid("unknown key '" + key + "'");
             }
         }
@@ -89,7 +90,12 @@ public record PackTypeSpec(String code, String setCode, long price, Map<String, 
         if (featured != null && !featured.isBoolean()) {
             throw invalid("featured is true or false");
         }
-        return new PackTypeSpec(c, set, price.asLong(), slots, supportSlots, featured != null && featured.asBoolean());
+        JsonNode onSale = body.get("on_sale");
+        if (onSale != null && !onSale.isBoolean()) {
+            throw invalid("on_sale is true or false");
+        }
+        return new PackTypeSpec(c, set, price.asLong(), slots, supportSlots, featured != null && featured.asBoolean(),
+                onSale == null ? null : onSale.asBoolean());
     }
 
     private static CatalogueException invalid(String reason) {

@@ -1,0 +1,82 @@
+/* Amici da ogni pagina: pulsante accanto alle valute e pannello che entra da destra (components/layout/FriendsDrawer.tsx).
+   Il pannello è la navata di destra: stessa pietra scura della sidebar, filo d'argento di 2px sul lato che guarda la pagina. */
+
+/* ---------- Pulsante: nella barra in alto a destra, accanto alle valute (CurrencyBar) ---------- */
+/* Stendardo orizzontale: l'asta d'argento a destra e il telo a doppia punta che si svolge verso sinistra
+   (solo la prima volta dopo l'accesso). Con richieste in attesa il filo diventa brace e compare quante sono. */
+.amici-pulsante { position: relative; flex: none; align-self: center; display: flex; align-items: stretch; min-height: 54px; padding: 0 9px 0 0; border: 0; cursor: pointer; font: inherit; color: var(--silver-100); background: none; }
+.amici-pulsante__asta { position: absolute; top: -4px; bottom: -4px; right: 0; width: 7px; border-radius: 3px; background: linear-gradient(90deg, #F2F7F8 0%, #C3D1D6 50%, #93A7AF 100%); box-shadow: 2px 0 3px rgba(0,0,0,.6); }
+.amici-pulsante__telo { --forma: polygon(0 0, 100% 0, 100% 100%, 0 100%, 12px 75%, 0 50%, 12px 25%); position: relative; isolation: isolate; display: flex; padding: 2px; }
+.amici-pulsante__telo--srotola { animation: amici-svolgi .7s cubic-bezier(.16,1,.3,1) both; }
+.amici-pulsante__telo::before { content: ""; position: absolute; inset: 0; z-index: -1; clip-path: var(--forma); background: linear-gradient(160deg, rgba(242,247,248,.75) 0%, rgba(124,144,152,.5) 26%, rgba(213,225,229,.65) 50%, rgba(62,80,88,.55) 76%, rgba(168,196,200,.7) 100%); }
+.amici-pulsante__in { position: relative; display: grid; grid-template-columns: auto auto; align-items: center; column-gap: 12px; padding: 0 18px 0 30px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 11.4px 75%, 0 50%, 11.4px 25%); background: linear-gradient(270deg, rgba(18,58,63,.95), rgba(10,18,23,.97) 85%); }
+.amici-pulsante__in svg { grid-row: span 2; width: 20px; height: 20px; }
+.amici-pulsante__nome { font-family: var(--font-display); font-size: 13px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--silver-50); line-height: 1.2; }
+.amici-pulsante__stato { font-family: var(--font-sans); font-size: 11px; font-weight: 600; letter-spacing: .04em; color: var(--ember-200); line-height: 1.2; }
+.amici-pulsante:hover .amici-pulsante__in, .amici-pulsante[aria-expanded="true"] .amici-pulsante__in { background: linear-gradient(270deg, rgba(31,92,98,.95), rgba(12,26,32,.97) 85%); }
+.amici-pulsante[data-pending] .amici-pulsante__telo::before { background: linear-gradient(160deg, var(--ember-200), var(--ember-500) 45%, var(--ember-700)); }
+.amici-pulsante:focus-visible { outline: 2px solid var(--petrol-300); outline-offset: 4px; }
+@keyframes amici-svolgi { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0 0 0 0); } }
+
+/* ---------- Pannello ---------- */
+.amici[hidden] { display: none; }
+.amici { position: fixed; inset: 0; z-index: 45; }
+.amici__velo { position: absolute; inset: 0; background: rgba(4,9,11,.62); animation: amici-velo .28s ease-out both; }
+.amici-cassetto { position: absolute; top: 0; right: 0; bottom: 0; display: flex; flex-direction: column; width: min(400px, 100vw); box-sizing: border-box; outline: 0;
+  color: var(--silver-100);
+  background: linear-gradient(115deg, rgba(255,255,255,.035) 0%, rgba(255,255,255,0) 38%), linear-gradient(180deg, #13222A 0%, #0A1418 100%);
+  box-shadow: inset 2px 0 0 rgba(213,225,229,.4), -24px 0 48px rgba(0,0,0,.55);
+  animation: amici-entra .42s cubic-bezier(.16,1,.3,1) both; }
+@keyframes amici-entra { from { transform: translateX(100%); clip-path: inset(0 0 0 30%); } to { transform: none; clip-path: inset(0); } }
+@keyframes amici-velo { from { opacity: 0; } }
+
+.amici-cassetto__testa { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 22px 20px 16px 26px;
+  border-bottom: 1px solid rgba(213,225,229,.1); }
+.amici-cassetto__testa h2 { display: flex; align-items: baseline; gap: 12px; margin: 0; font-family: var(--font-display); font-size: 22px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #EEF4F5; }
+.amici-cassetto__conto { font-family: var(--font-sans); font-size: 13px; font-weight: 600; letter-spacing: .08em; color: var(--petrol-300); font-variant-numeric: tabular-nums; }
+.amici-cassetto__chiudi { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; border: 0; cursor: pointer; color: var(--silver-100); background: transparent;
+  box-shadow: inset 0 0 0 1px rgba(213,225,229,.22); transition: background .2s ease, color .2s ease; }
+.amici-cassetto__chiudi:hover { color: var(--silver-50); background: rgba(213,225,229,.08); }
+.amici-cassetto__chiudi:focus-visible { outline: 2px solid var(--petrol-300); outline-offset: 2px; }
+
+.amici-cassetto__corpo { flex: 1; display: flex; flex-direction: column; gap: 22px; padding: 18px 20px 28px 26px; overflow-y: auto; overscroll-behavior: contain;
+  scrollbar-width: thin; scrollbar-color: rgba(213,225,229,.3) transparent; }
+.amici-gruppo { display: flex; flex-direction: column; gap: 4px; margin: 0; }
+.amici-gruppo h3 { margin: 0 0 4px; }
+.amici-gruppo--richieste .scambi-amico { box-shadow: inset 0 -1px 0 rgba(224,135,74,.22); }
+.amici-gruppo--richieste .scambi-freccia { color: var(--ember-200); }
+.amici-gruppo--richieste .scambi-freccia::after { background: linear-gradient(90deg, rgba(224,135,74,.55), rgba(224,135,74,0)); }
+.amici-icona { padding: 0 10px; }
+
+.amici-avviso { margin: 0; padding: 10px 12px; font-size: 13px; line-height: 19px; color: var(--silver-100); background: rgba(74,166,173,.1); box-shadow: inset 0 0 0 1px rgba(74,166,173,.35); }
+.amici-avviso--errore { color: #F4CDB8; background: rgba(168,80,42,.14); box-shadow: inset 0 0 0 1px rgba(224,135,74,.45); }
+.amici-errore { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+
+/* Un amico: una riga compatta con nome e data, e a destra scambio, sfida e «altre azioni» (profilo, togli, blocca) */
+.amici-elenco { gap: 0; }
+.amici-amico { border-bottom: 1px solid rgba(213,225,229,.07); }
+.amici-amico:last-child { border-bottom: 0; }
+.amici-amico__riga { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 2px; }
+.amici-amico__nome { display: flex; align-items: baseline; gap: 10px; flex: 1; min-width: 0; }
+.amici-amico__nome b { font-family: var(--font-display); font-size: 14px; font-weight: 700; letter-spacing: .06em; color: #EEF4F5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.amici-amico__nome small { flex: none; font-size: 11px; color: var(--steel-300); font-variant-numeric: tabular-nums; }
+.amici-amico__ico { display: flex; align-items: center; justify-content: center; flex: none; width: 36px; height: 36px; padding: 0; border: 0; cursor: pointer; color: var(--silver-100); background: transparent;
+  box-shadow: inset 0 0 0 1px rgba(213,225,229,.18); transition: color .2s ease, background .2s ease, box-shadow .2s ease; }
+.amici-amico__ico:hover { color: var(--petrol-300); background: rgba(74,166,173,.1); box-shadow: inset 0 0 0 1px rgba(143,214,219,.5); }
+.amici-amico__ico:focus-visible { outline: 2px solid var(--petrol-300); outline-offset: 2px; }
+.amici-amico__ico[aria-expanded="true"] { color: var(--petrol-300); box-shadow: inset 0 0 0 1px var(--petrol-500); }
+.amici-amico__menu { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 0 0 12px 42px; }
+.amici-amico__menu .scambi-vuoto { flex-basis: 100%; margin: 0; }
+
+/* Telefono: il pulsante sta nella barra in alto del telefono (MobileTopBar) e il pannello copre tutta la larghezza */
+@media (max-width: 767px) {
+  .amici-cassetto { width: 100vw; box-shadow: none; }
+  .amici-cassetto__testa { padding: 14px 12px 12px 16px; }
+  .amici-cassetto__corpo { padding: 16px 16px calc(28px + env(safe-area-inset-bottom)); }
+  .amici-amico__ico { width: 40px; height: 40px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .amici-cassetto, .amici__velo, .amici-pulsante__telo { animation: none; }
+}

@@ -1,5 +1,5 @@
 // I "tipi" descrivono la forma dei dati: così TypeScript ci avvisa se sbagliamo.
-import type { AbilityText } from '../lib/abilities'
+import type { AbilityText } from '../lib/cardAbilities'
 
 export type FactionId = 'umani' | 'artificiali'
 
@@ -37,7 +37,8 @@ export type GameCard = {
   flavour: string | null // testo di colore, nella lingua textLocale
   textLocale: string // lingua di name e flavour (es. "it"): quella chiesta se la carta ce l'ha, altrimenti l'italiano
   sets: { code: string; name: string }[] // set della carta (es. BASE, "Set base")
-  abilities?: AbilityText[] // abilità con il loro testo (lib/abilities.ts)
+  abilities?: AbilityText[] // abilità con il loro testo (lib/cardAbilities.ts)
+  starter?: boolean // copia di un mazzo iniziale (originType STARTER in GET /collection): non si scambia mai
   untextedAbilities?: number // effetti della carta che non si sanno descrivere
 }
 
@@ -62,4 +63,6 @@ export type PlayStatus = {
   missingDefense: FactionId[] // fazioni senza mazzo di difesa
   outdatedDefense: FactionId[] // fazioni con il mazzo di difesa obsoleto
   outdatedDecks: { id: string; name: string; faction: FactionId; defense: boolean }[]
+  incompleteDefense: FactionId[] // fazioni con il mazzo di difesa a cui mancano carte (cedute in uno scambio)
+  incompleteDecks: { id: string; name: string; faction: FactionId; defense: boolean; cardCount: number }[]
 }

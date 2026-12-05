@@ -1,7 +1,6 @@
 ---
 can: CAN-079
 categoria: Luogo
-definizione: "Presidio umano escluso dal quorum da SEK-88; dopo il giorno 14 non ha più risposto."
 fonte: "[[SEK-88 «Inquisitore»]]"
 stato: Proposta
 can_assorbiti:
@@ -11,6 +10,8 @@ tags:
 ---
 
 # Presidio di Vado Secco
+
+Presidio umano escluso dal quorum da SEK-88; dopo il giorno 14 non ha più risposto.
 
 ## Glossario
 

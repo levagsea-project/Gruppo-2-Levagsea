@@ -49,7 +49,7 @@ class CataloguePublishTest extends IntegrationTest {
 
     @BeforeEach
     void createAdmin() {
-        admin = users.save(new User("sistema", "sistema@quorma.local", "x", Role.ADMIN, 0)).getId();
+        admin = users.save(new User("sistema", "sistema@quorma.local", "x", Role.ADMIN, 0, "sistema", "atona")).getId();
     }
 
     private UUID openWithBaseSet() {
@@ -103,7 +103,7 @@ class CataloguePublishTest extends IntegrationTest {
                 Integer.class, admin));
         assertEquals("PUBLISHED", jdbc.queryForObject("select status from catalogue_drafts where id = ?", String.class, draft));
         assertEquals("it", jdbc.queryForObject("select distinct locale from card_texts", String.class));
-        assertEquals("1.0-alpha", jdbc.queryForObject("select distinct ruleset_version from pool_snapshots", String.class));
+        assertEquals("1.0-beta", jdbc.queryForObject("select distinct ruleset_version from pool_snapshots", String.class));
     }
 
     @Test
