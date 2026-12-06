@@ -3,6 +3,12 @@
 // {0}, {1}… sono i valori inseriti nella frase; gli spazi all'inizio e alla fine contano.
 // Fazioni, sottofazioni e semi restano uguali nelle due lingue, come nelle etichette del backend.
 export const en: Record<string, string> = {
+  '1 creatura': '1 creature',
+  '{0} creature': '{0} creatures',
+  '1 magia': '1 spell',
+  '{0} magie': '{0} spells',
+  '{0} equip.': '{0} equip.',
+  'Cambia: inizia con {0}': 'Change: start with {0}',
   'Dai {0} · Ricevi {1}': 'Give {0} · Get {1}',
   'Invia': 'Send',
   'Invio della proposta': 'Send the proposal',
@@ -552,8 +558,6 @@ export const en: Record<string, string> = {
   'Scrivi il nome del mazzo.': 'Enter the deck name.',
   'Crea mazzo: {0}': 'Create deck: {0}',
   '{0} creature, {1} magie, {2} equipaggiamenti': '{0} creatures, {1} spells, {2} equipment',
-  '{0}: {1} creature': '{0}: {1} creatures',
-  '{0} Cr · {1} Ma · {2} Eq': '{0} Cr · {1} Sp · {2} Eq',
   'Mentre eri via qualcuno è entrato nella tua stanza. {0}': 'While you were away someone joined your room. {0}',
   'La tua stanza è scaduta senza avversari.': 'Your room expired with no opponents.',
   'Non riesco a leggere i tuoi mazzi.': 'I can\'t read your decks.',
@@ -571,7 +575,6 @@ export const en: Record<string, string> = {
   'Puoi chiudere la stanza finché nessuno entra.': 'You can close the room until someone joins.',
   'Entrando giochi subito con {0} e {1}.': 'If you join, you play right away with {0} and {1}.',
   'Scrivi il nome del giocatore che vuoi sfidare.': 'Enter the name of the player you want to challenge.',
-  '{0} e {1}, inizi con {2}.': '{0} and {1}, you start with {2}.',
   'Stanza aperta: resta qui, il risultato arriva appena entra qualcuno.': 'Room open: stay here, the result arrives as soon as someone joins.',
   'Sfida inviata a {0}: ha 48 ore per rispondere.': 'Challenge sent to {0}: they have 48 hours to respond.',
   'Stanza chiusa.': 'Room closed.',
