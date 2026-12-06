@@ -198,7 +198,7 @@ export default function ChallengesPage({ decks, playStatus, onNavigate, onOpenMa
                   <div className="q-tela__in x-sfida">
                     <span className="x-sigillo" aria-hidden="true"><Flag /></span>
                     <div>
-                      <h3>{r.creator.username}</h3>
+                      <h3 className="x-nome">{r.creator.username}</h3>
                       <p>{tx('Gioca la prima partita con {0} · scade tra {1}', factions[toFaction(r.creatorFaction)].name, timeLeft(r.expiresAt))}</p>
                     </div>
                     <div className="x-premio">
@@ -237,7 +237,7 @@ export default function ChallengesPage({ decks, playStatus, onNavigate, onOpenMa
                     <div className="q-tela__in x-sfida">
                       <span className="x-sigillo" aria-hidden="true"><Flag /></span>
                       <div>
-                        <h3>{other}</h3>
+                        <h3 className="x-nome">{other}</h3>
                         <p>{tx('{0} inizia con {1} · al meglio delle 3', other, factions[theirFaction].name)}</p>
                         <span className="sfide-stato">{pending ? tx('Scade tra {0}', timeLeft(c.expiresAt)) : STATUS[c.status]}</span>
                       </div>

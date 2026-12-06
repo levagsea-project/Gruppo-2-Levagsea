@@ -182,6 +182,7 @@
   .mb-riga--presto:hover { background: none; }
   .mb-riga--presto .q-ogiva-wrap, .mb-riga--presto > span:nth-child(2) { opacity: .6; }
   .mb-nome { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mb-targa > .mb-nome { font-size: 15px; font-weight: 600; letter-spacing: 0; text-transform: none; } /* il nome come l'ha scritto il giocatore */
   .mb-tab .q-navata__item[aria-disabled="true"] { opacity: .5; cursor: default; }
   .mbh-scorciatoie .q-btn[aria-disabled="true"] { cursor: default; }
 }

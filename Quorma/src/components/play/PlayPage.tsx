@@ -569,7 +569,7 @@ export default function PlayPage({ decks, decksState, playStatus, playStatusFail
                     {waiting && roomOpen && (
                       <article className="play-stanza play-stanza--mia">
                         <div>
-                          <h3>{roomOpen.code}</h3>
+                          <h3 className="x-codice">{roomOpen.code}</h3>
                           <p>{tx('Inizi con {0} · scade tra {1}', factions[toFaction(roomOpen.creatorFaction)].name, timeLeft(roomOpen.expiresAt))}</p>
                         </div>
                         <button type="button" className="q-btn q-btn--acciaio sfide-btn" disabled={!!busy} aria-busy={busy === roomOpen.code} onClick={() => closeRoom(roomOpen)}>
@@ -583,7 +583,7 @@ export default function PlayPage({ decks, decksState, playStatus, playStatusFail
                       return (
                         <article key={r.id} className="play-stanza">
                           <div>
-                            <h3>{r.creator.username}</h3>
+                            <h3 className="x-nome">{r.creator.username}</h3>
                             <p>{tx('Inizi con {0} · scade tra {1}', factions[mine].name, timeLeft(r.expiresAt))}</p>
                           </div>
                           <button type="button" className="q-btn q-btn--argento sfide-btn" disabled={!canAct} aria-busy={busy === r.code} onClick={() => join(r)}>

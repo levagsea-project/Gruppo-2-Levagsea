@@ -39,7 +39,7 @@ button.mb-avatar { padding: 0; border: 0; background: none; cursor: pointer; }
   font-family: var(--font-sans); font-size: 12px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--steel-300); transition: color .15s ease; }
 .pf-esci:hover { color: #EEF4F5; }
 .pf-esci:focus-visible { outline: 2px solid var(--petrol-300); outline-offset: 2px; }
-.pf-player-name { margin: 6px 0 0; font-family: var(--font-display); font-size: 22px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #EEF4F5; }
+.pf-player-name { margin: 6px 0 0; font-family: var(--font-sans); font-size: 22px; font-weight: 600; letter-spacing: 0; color: #EEF4F5; overflow-wrap: anywhere; } /* il nome come l'ha scritto il giocatore */
 .pf-punteggio { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 0; }
 .pf-punteggio span { font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--steel-300); }
 .pf-punteggio b { font-family: var(--font-display); font-size: 26px; font-weight: 700; letter-spacing: .04em; color: var(--petrol-300); }
@@ -96,7 +96,7 @@ button.mb-avatar { padding: 0; border: 0; background: none; cursor: pointer; }
 .pf-match:hover { background: rgba(213,225,229,.05); }
 .pf-match:focus-visible { outline: 2px solid var(--petrol-300); outline-offset: -2px; }
 .pf-match[aria-current="true"] { border-left-color: var(--petrol-300); background: linear-gradient(90deg, rgba(74,166,173,.28), rgba(74,166,173,.06)); }
-.pf-match-main b { display: block; font-family: var(--font-display); font-size: 14px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #EEF4F5; }
+.pf-match-main b { display: block; font-family: var(--font-sans); font-size: 15px; font-weight: 600; color: #EEF4F5; }
 .pf-match-main small { display: block; margin-top: 2px; font-size: 12px; color: var(--steel-300); }
 .pf-match-when { font-size: 12px; color: var(--steel-300); white-space: nowrap; }
 .pf-nuova { display: inline-block; margin-left: 8px; padding: 0 6px; font-family: var(--font-sans); font-size: 10.5px; line-height: 16px; font-style: normal; font-weight: 700; letter-spacing: .08em; color: var(--ground-950); background: var(--ember-500); vertical-align: 1px; }
@@ -108,7 +108,7 @@ button.mb-avatar { padding: 0; border: 0; background: none; cursor: pointer; }
 .pf-detail-result { font-family: var(--font-display); font-size: 26px; letter-spacing: .08em; }
 .pf-detail-head time { font-size: 12px; color: var(--steel-300); }
 .pf-versus { display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; gap: 10px; padding-bottom: 14px; border-bottom: 1px solid rgba(213,225,229,.1); }
-.pf-versus b { display: block; font-family: var(--font-display); font-size: 14px; letter-spacing: .06em; text-transform: uppercase; color: #EEF4F5; }
+.pf-versus b { display: block; font-family: var(--font-sans); font-size: 15px; font-weight: 600; color: #EEF4F5; overflow-wrap: anywhere; }
 .pf-versus .is-right { text-align: right; }
 .pf-versus em { align-self: center; font-style: normal; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--steel-300); }
 .pf-link { display: block; margin-top: 3px; font-size: 12px; color: var(--petrol-300); }

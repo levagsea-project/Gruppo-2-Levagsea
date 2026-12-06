@@ -97,6 +97,8 @@
 .play-stanze { flex: 1 1 auto; height: 0; min-height: 76px; margin-right: -8px; padding-right: 8px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(213,225,229,.3) transparent; }
 .play-stanza { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid rgba(124,144,152,.25); }
 .play-stanza h3 { margin: 0; font-family: var(--font-display); font-size: 14px; line-height: 19px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #EEF4F5; overflow-wrap: anywhere; }
+.play-stanza h3.x-nome { font-family: var(--font-sans); font-size: 15px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.play-stanza h3.x-codice { font-family: var(--font-sans); font-size: 16px; font-weight: 600; letter-spacing: .14em; font-variant-numeric: tabular-nums; }
 .play-stanza p { margin: 2px 0 0; font-size: 12px; line-height: 17px; color: var(--q-testo-tenue, #A9BCC3); }
 .play-stanza--mia h3 { color: var(--petrol-300); }
 /* Stanza: le due strade (entrare o aprire) e i mazzi fermi mentre la propria stanza è aperta */
