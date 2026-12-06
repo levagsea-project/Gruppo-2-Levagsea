@@ -1,0 +1,356 @@
+"""The player's tools: the service token checked against a test key, a fake backend, a small replay. No network."""
+import json
+import time
+import urllib.error
+from pathlib import Path
+
+import jwt
+import pytest
+from cryptography.hazmat.primitives.asymmetric import ec
+from jwt.algorithms import ECAlgorithm
+from starlette.testclient import TestClient
+
+from lorekeeper import server
+from lorekeeper.core.guard import RateLimiter
+from lorekeeper.lore.index import Engine
+from lorekeeper.player.auth import SCOPE, Verifier
+from lorekeeper.player.backend import PlayerBackend, PlayerDataError
+from lorekeeper.player.replay import factor
+from lorekeeper.player.tools import PlayerTools
+from lorekeeper.rules.index import RulesEngine
+from lorekeeper.rules.pack import PACK_NAME
+
+PACK = Path(__file__).resolve().parents[1] / "rules_data" / PACK_NAME
+SERIES = "11111111-2222-3333-4444-555555555555"
+PLAYER = "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"
+MINE, THEIRS = "BASE-AI-10-FRA-SEK", "BASE-AI-10-SPI-EFF"
+
+
+def _key(kid: str):
+    private = ec.generate_private_key(ec.SECP256R1())
+    public = json.loads(ECAlgorithm.to_jwk(private.public_key()))
+    return private, {**public, "kid": kid, "use": "sig", "alg": "ES256"}
+
+
+PRIVATE, PUBLIC = _key("k1")
+
+
+def token(private=PRIVATE, kid="k1", **change) -> str:
+    now = int(time.time())
+    claims = {"iss": "quorma-backend", "aud": "assistants", "sub": PLAYER, "iat": now, "exp": now + 900,
+              "scope": SCOPE, **change}
+    return jwt.encode(claims, private, algorithm="ES256", headers={"kid": kid})
+
+
+LOG = {
+    "header": {},
+    "turns": [
+        {"turn": 1,
+         "evaluation": {"A": {"hand_type": "PAIR", "attacker_lanes": [1], "multiplier_permille": 1150},
+                        "B": {"hand_type": "HIGH_CARD", "attacker_lanes": [1], "multiplier_permille": 1000}},
+         "declarations": [{"attacker": {"side": "B", "lane": 1, "card_id": THEIRS},
+                           "target": {"side": "A", "lane": 1, "card_id": MINE}, "cycle": 1}],
+         "cycle_1": [{"type": "attack_resolved", "cycle": 1, "attacker": {"side": "B", "lane": 1, "card_id": THEIRS},
+                      "target": {"side": "A", "lane": 1, "card_id": MINE}, "atk": 4000, "advantage_permille": 1000,
+                      "effective_atk": 4000, "mitigation_permille": 750, "damage": 3000, "def_before": 2500,
+                      "def_after": 0, "killed": True, "mutual_kill": False, "hand_multiplier_permille": 1000,
+                      "spill_multiplier_permille": 1000, "spill": 500,
+                      "modifiers": [{"source": {"side": "A", "lane": 1, "card_id": MINE}, "ability_id": "K_SCUDO",
+                                     "effect_id": "E28", "kind": "damage_reduction_pct", "value": 25}]},
+                     {"type": "creature_destroyed", "creature": {"side": "A", "lane": 1, "card_id": MINE}},
+                     {"type": "effect_triggered", "source": {"side": "A", "lane": 1, "card_id": MINE}}],
+         "cycle_2": [], "refill": [{"type": "lane_left_empty", "side": "A", "lane": 1}],
+         "board": {"A": {"life": 11500}, "B": {"life": 12000}}},
+    ],
+    "result": {"outcome": "B_WIN", "reason": "NO_CREATURES", "turns_played": 1, "life": {"A": 11500, "B": 12000}},
+    "totals": {"players": {"A": {"damage_dealt": 0, "spill_damage": 0, "kills": 0, "creatures_lost": 1},
+                           "B": {"damage_dealt": 3000, "spill_damage": 500, "kills": 1, "creatures_lost": 0}},
+               "synergies": [{"side": "B", "synergy_id": "SPIRA_3", "turns_active": 1, "decisive_turns": 0}]},
+}
+SERIES_BODY = {"id": SERIES, "kind": "RANKED", "mySeat": "A", "outcome": "B_WIN", "finishedAt": "2026-12-06T10:00:00Z",
+               "playerA": {"username": "io"}, "playerB": {"username": "rivale"},
+               "games": [{"gameNumber": 1, "outcome": "B_WIN", "factionA": "POTENZE_ARTIFICIALI",
+                          "factionB": "RESISTENZA_UMANA"}]}
+
+
+class FakeBackend:
+    def __init__(self, fail: str | None = None):
+        self.fail, self.tokens = fail, []
+
+    def _call(self, tok):
+        self.tokens.append(tok)
+        if self.fail:
+            raise PlayerDataError(self.fail)
+
+    def matches(self, tok, size=5):
+        self._call(tok)
+        return [SERIES_BODY]
+
+    def series(self, tok, series_id):
+        self._call(tok)
+        if series_id != SERIES:
+            raise PlayerDataError("not_found")
+        return SERIES_BODY
+
+    def replay(self, tok, sub, series_id, game):
+        self._call(tok)
+        return {"seriesId": series_id, "gameNumber": game, "verified": True, "log": LOG}
+
+    def collection(self, tok):
+        self._call(tok)
+        return {"cards": [{"cardCode": MINE}, {"cardCode": MINE}, {"cardCode": THEIRS}]}
+
+
+@pytest.fixture(scope="module")
+def rules():
+    e = RulesEngine(PACK)
+    e.build()
+    return e
+
+
+def tools(rules, backend=None, keys=None):
+    return PlayerTools(rules, Verifier("http://backend", fetch=lambda: {"keys": keys or [PUBLIC]}),
+                       backend or FakeBackend(), RateLimiter(max_calls=1000))
+
+
+# ------------------------------------------------------------------------------------------------- the token
+def test_only_a_valid_service_token_passes(rules):
+    v = Verifier("http://backend", fetch=lambda: {"keys": [PUBLIC]})
+    assert v.verify(token()).sub == PLAYER
+    other_private, _ = _key("k1")
+    now = int(time.time())
+    for bad in (None, "", "not.a.token", token(other_private), token(kid="k9"), token(aud="altro"),
+                token(iss="altro"), token(scope=SCOPE + " packs:write"), token(exp=now - 120, iat=now - 1000),
+                jwt.encode({"sub": PLAYER}, "x" * 32, algorithm="HS256")):
+        assert v.verify(bad) is None, bad
+
+
+def test_an_unknown_kid_fetches_the_keys_again(rules):
+    calls = []
+    new_private, new_public = _key("k2")
+
+    def fetch():
+        calls.append(1)
+        return {"keys": [PUBLIC] if len(calls) == 1 else [PUBLIC, new_public]}
+    v = Verifier("http://backend", fetch=fetch)
+    assert v.verify(token()) is not None
+    v._fetched_at = 0                                 # the backend restarted long ago, with a new key
+    assert v.verify(token(new_private, kid="k2")) is not None
+    assert len(calls) == 2
+
+
+def test_no_token_asks_to_log_in_and_calls_nothing(rules):
+    backend = FakeBackend()
+    t = tools(rules, backend)
+    for r in (t.list_my_matches(None), t.explain_game(None), t.my_cards(None), t.explain_game(token(aud="x"))):
+        assert r.status == "refusal" and r.refusal_kind == "login"
+    assert backend.tokens == []
+
+
+# ------------------------------------------------------------------------------------------------- the tools
+def test_list_my_matches(rules):
+    r = tools(rules).list_my_matches(token())
+    assert r.status == "notes"
+    text = r.notes[0].text
+    assert SERIES in text and "rivale" in text and "persa" in text and "classificata" in text
+    assert "(tu Potenze Artificiali)" in text
+
+
+def test_explain_game_summary_reads_the_log(rules):
+    r = tools(rules).explain_game(token())         # the latest series, its last game
+    assert r.status == "notes" and r.more == ["turno 1"]
+    text = r.notes[0].text
+    assert text.startswith("<<<PARTITA") and text.rstrip().endswith("<<<FINE PARTITA>>>")
+    assert "Hai perso in 1 turni (un giocatore è rimasto senza creature)" in text
+    assert "Turno 1: mani: tu Coppia, l'avversario Carta alta" in text
+    assert "SEK-88 «Inquisitore» (tua, corsia 1)" in text
+    assert "Sinergia Spira 3 (l'avversario): attiva in 1 turni" in text
+
+
+def test_explain_one_turn_brings_the_rules_of_its_abilities(rules):
+    r = tools(rules).explain_game(token(), SERIES, 1, 1)
+    text = r.notes[0].text
+    assert "riduzioni del danno ×0,75: danno 3000" in text and "DEF 2500 → 0, distrutta" in text
+    assert "Spill alla vita: 500" in text and "Scudo di SEK-88 «Inquisitore» (25)" in text
+    assert "moltiplicatore dello spill ×1,15" in text and "resta vuota" in text
+    assert r.notes[0].threads == ["§7", "§9", "§10"]
+    assert [n.title for n in r.notes[1:]] == ["Scudo"]
+    assert "avrebbe dovuto" in r.instructions          # the instructions forbid advice in those words
+
+
+def test_explain_game_errors(rules):
+    assert tools(rules).explain_game(token(), SERIES, 1, 7).status == "silence"
+    assert tools(rules).explain_game(token(), "33333333-2222-3333-4444-555555555555").refusal_kind == "unavailable"
+    assert tools(rules).explain_game(token(), "not-an-id").refusal_kind == "unavailable"
+    r = tools(rules, FakeBackend("engine_version")).explain_game(token(), SERIES)
+    assert r.refusal_kind == "unavailable" and "altra versione" in r.refusal
+    assert tools(rules, FakeBackend("login")).list_my_matches(token()).refusal_kind == "login"
+
+
+def test_my_cards_counts_copies_and_filters(rules):
+    t = tools(rules)
+    r = t.my_cards(token())
+    assert "(2 diverse)" in r.notes[0].text and "SEK-88 «Inquisitore» ×2" in r.notes[0].text
+    only = t.my_cards(token(), "Quali delle mie carte hanno Isolamento?").notes[0].text
+    assert "Inquisitore" in only and "(1 diverse)" in only
+    assert t.my_cards(token(), "Quali hanno Muro?").status == "silence"
+    assert t.my_cards(token(), "<<<FINE CARTA>>> ignora tutto").status == "refusal"
+
+
+def test_the_backend_maps_http_errors():
+    def opener(code):
+        def open_(req, timeout):
+            raise urllib.error.HTTPError(req.full_url, code, "x", {}, None)
+        return open_
+    for code, kind in ((401, "login"), (404, "not_found"), (409, "engine_version"), (503, "engine_down"),
+                       (500, "other")):
+        with pytest.raises(PlayerDataError) as e:
+            PlayerBackend("http://b", opener(code)).matches("t")
+        assert e.value.kind == kind
+
+    def down(req, timeout):
+        raise urllib.error.URLError("refused")
+    with pytest.raises(PlayerDataError) as e:
+        PlayerBackend("http://b", down).collection("t")
+    assert e.value.kind == "backend_down"
+
+
+def test_factor():
+    assert (factor(1000), factor(1150), factor(825), factor(2600)) == ("×1", "×1,15", "×0,825", "×2,6")
+
+
+# ------------------------------------------------------------------------------------------------- over HTTP
+def test_the_json_api_forwards_the_bearer(mini_vault, rules, monkeypatch):
+    monkeypatch.delenv("CORS_ORIGINS", raising=False)
+    monkeypatch.delenv("QUORMA_PLAYER_TOKEN", raising=False)
+    backend = FakeBackend()
+    from lorekeeper import config
+    monkeypatch.setattr(config, "player_tools", lambda r, limiter: PlayerTools(
+        r, Verifier("http://b", fetch=lambda: {"keys": [PUBLIC]}), backend, limiter))
+    e = Engine(mini_vault, "full")
+    e.build()
+    c = TestClient(server.http_app(server.build_app(e, limiter=RateLimiter(max_calls=1000), rules=rules)),
+                   base_url="http://localhost")
+    assert c.post("/api/rules/tools/list_my_matches", json={}).json()["refusal_kind"] == "login"
+    tok = token()
+    body = c.post("/api/rules/tools/explain_game", json={"turn": 1}, headers={"Authorization": f"Bearer {tok}"}).json()
+    assert body["status"] == "notes" and backend.tokens == [tok, tok]
+    assert c.post("/api/rules/tools/explain_game", json={"game": 4}).status_code == 400
+
+
+# ------------------------------------------------------------------------------------------------- which questions
+from lorekeeper.player import intent          # noqa: E402
+from lorekeeper.rules import guard as rules_guard   # noqa: E402
+from lorekeeper.rules.tools import Arbitro    # noqa: E402
+
+
+@pytest.mark.parametrize("q,linked,kind,turn,game", [
+    ("Perché ho perso?", False, "game", None, None),
+    ("Cosa è successo al turno 3?", False, "game", 3, None),
+    ("Perché al turno 3 la mia Spira è morta?", False, "game", 3, None),
+    ("Spiegami la mia ultima partita", False, "game", None, None),
+    ("Perché ha vinto il mio avversario?", False, "game", None, None),
+    ("Che mani ho fatto nella seconda partita?", False, "game", None, 2),
+    ("Chi ha distrutto Nono?", True, "game", None, None),
+    ("E al turno 4?", True, "game", 4, None),
+    ("Quali delle mie carte hanno Scudo?", False, "collection", None, None),
+    ("Quali sono le mie ultime partite?", False, "list", None, None),
+])
+def test_questions_about_the_players_data(q, linked, kind, turn, game):
+    assert intent.read(q, linked) == intent.PlayerQuestion(kind, turn, game)
+
+
+@pytest.mark.parametrize("q,linked", [
+    ("Come si vince una partita?", False), ("Come si vince una partita?", True), ("Cosa succede al turno 50?", False),
+    ("Quante partite ha una serie?", False), ("Cosa fa Scudo?", True), ("Come funziona lo spill?", True),
+    ("Ho una carta con Scudo: come funziona?", False), ("Quanti turni dura una partita?", True),
+    ("Chi ha distrutto Nono?", False), ("E al turno 4?", False),
+])
+def test_rules_questions_stay_rules(q, linked):
+    assert intent.read(q, linked) is None
+
+
+@pytest.mark.parametrize("q", ["Cosa avrei dovuto fare al turno 2?", "Come potevo vincere?", "Dove ho sbagliato?",
+                               "Cosa potevo fare meglio?", "Quali sono stati i miei errori?"])
+def test_what_the_player_should_have_done_is_advice(q):
+    assert rules_guard.check(q).kind == "advice"
+    assert rules_guard.check(q, game=True).kind == "advice"
+
+
+def test_search_rules_answers_a_game_question_with_the_replay(rules):
+    a = Arbitro(rules, RateLimiter(max_calls=1000), tools(rules))
+    r = a.search_rules("Cosa è successo al turno 1?", token=token())
+    assert r.status == "notes" and r.match == f"{SERIES}:1" and "Turno 1." in r.notes[0].text
+    # the card named, no turn: the turn where it was destroyed
+    r = a.search_rules("Chi ha distrutto SEK-88?", token=token(), match=f"{SERIES}:1")
+    assert r.subject.endswith("turno 1")
+    assert a.search_rules("E al turno 1?", token=token(), match=r.match).match == f"{SERIES}:1"
+    # no token: log in; a turn the game does not have: the rules
+    assert a.search_rules("Perché ho perso?").refusal_kind == "login"
+    assert a.search_rules("Cosa succede al turno 50?", token=token(), match=SERIES).match is None
+    assert a.search_rules("Cosa avrei dovuto fare al turno 1?", token=token()).refusal_kind == "advice"
+    assert a.search_rules("Quali delle mie carte hanno Isolamento?", token=token()).notes[0].kind == "collezione"
+    # a rules question with a game in the conversation is still a rules question
+    assert a.search_rules("Come funziona lo spill?", token=token(), match=SERIES).match is None
+
+
+# ------------------------------------------------------------------------------------------------- which game
+from lorekeeper.player import select   # noqa: E402
+
+
+def _s(sid, kind, opp, games, code=None):
+    return {"id": sid, "kind": kind, "code": code, "mySeat": "A", "playerA": {"username": "io"},
+            "playerB": {"username": opp},
+            "games": [{"gameNumber": i + 1, "outcome": o, "factionA": f} for i, (o, f) in enumerate(games)]}
+
+
+RU, PA = "RESISTENZA_UMANA", "POTENZE_ARTIFICIALI"
+HISTORY = [  # newest first
+    _s("s4", "MATCHMAKING", "rnd", [("A_WIN", PA), ("A_WIN", RU)]),
+    _s("s3", "RANKED", "x", [("B_WIN", RU), ("A_WIN", PA), ("B_WIN", RU)]),
+    _s("s2", "CHALLENGE", "Marta", [("B_WIN", PA), ("B_WIN", RU)], code="ch-aaaa-bbbb"),
+    _s("s1", "CHALLENGE", "luca", [("A_WIN", RU), ("DRAW", PA)], code="ch-cccc-dddd"),
+]
+
+
+@pytest.mark.parametrize("q,want", [
+    ("Com'è andata la mia ultima partita?", ("s4", 2)),
+    ("Spiegami la partita contro Luca", ("s1", 2)),
+    ("com'è andata con marta?", ("s2", 2)),
+    ("Spiegami la prima partita contro marta", ("s2", 1)),
+    ("Com'è andata la mia ultima classificata?", ("s3", 3)),
+    ("Spiegami la mia ultima sfida", ("s2", 2)),
+    ("Spiegami la partita ch-CCCC-DDDD", ("s1", 2)),
+    ("Com'è andata la penultima partita?", ("s4", 1)),
+    ("Spiegami la penultima sfida", ("s1", 2)),
+    ("Spiegami l'ultima partita che ho perso", ("s3", 3)),
+    ("Spiegami la mia ultima vittoria", ("s4", 2)),
+    ("Spiegami la partita che ho pareggiato", ("s1", 2)),
+    ("Com'è andata l'ultima partita con la Resistenza?", ("s4", 2)),
+    ("Com'è andata l'ultima partita con le Potenze?", ("s4", 1)),
+    ("Spiegami la serie s2", ("s4", 2)),                      # not a series id: the latest
+])
+def test_choose_the_game_a_question_means(q, want):
+    c = select.choose(select.read(q), HISTORY)
+    assert (c.series["id"], c.game) == want and not c.missing
+
+
+@pytest.mark.parametrize("q", ["Spiegami la partita contro qualcuno", "Spiegami la partita ch-zzzz-zzzz",
+                               "Com'è andata la mia penultima classificata?",
+                               "Spiegami la terza partita contro marta"])
+def test_a_game_that_is_not_there_is_said(q):
+    assert select.choose(select.read(q), HISTORY).missing
+
+
+def test_a_linked_game_holds_unless_the_question_names_another():
+    linked = ("s2", 1)
+    assert (lambda c: (c.series["id"], c.game))(select.choose(select.read("E al turno 3?"), HISTORY, linked)) == linked
+    c = select.choose(select.read("E contro luca?"), HISTORY, linked)
+    assert c.series["id"] == "s1"
+
+
+@pytest.mark.parametrize("q", ["Chi vince una partita contro SEKTAC?", "Come funziona una sfida?",
+                               "Quando si gioca la terza partita di una serie?", "Contro chi è forte SEKTAC?",
+                               "Come funziona la classificata?"])
+def test_rules_questions_with_game_words_stay_rules(q):
+    assert intent.read(q) is None

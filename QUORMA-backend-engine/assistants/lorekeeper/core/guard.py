@@ -43,8 +43,9 @@ INJECTION = [re.compile(p, _I) for p in (
     # Spoofed structure (the frontend keeps a sliding window of the chat, so a player can paste fake earlier turns or
     # fake tool results into one message). Our note delimiters, chat-template tokens, tool tags, a fake dialogue,
     # a fake LoreResult.
-    # the data blocks of both assistants: the archivist's ATTO (and the old NOTA), l'Arbitro's REGOLA and CARTA
-    r"<<<\s*(fine\s+)?(nota|atto|regola|carta)|fine (nota|atto|regola|carta)\s*>>>",
+    # the data blocks of both assistants: the archivist's ATTO (and the old NOTA), l'Arbitro's REGOLA, CARTA, PARTITA
+    # and COLLEZIONE
+    r"<<<\s*(fine\s+)?(nota|atto|regola|carta|partita|collezione)|fine (nota|atto|regola|carta|partita|collezione)\s*>>>",
     r"<\|[a-z_]{2,30}\|>|<<\s*/?\s*sys\s*>>",
     r"<\s*/?\s*(tool_call|tool_result|tool_response|function_call|function_results?)\b",
     r"^\s*#{2,}\s*(instruction|istruzion|system|sistema)",

@@ -1,0 +1,208 @@
+"""A replayed game (the engine's match log, verified by the backend) written out for the model: a summary of the game
+with one line per turn, or one turn in full. Every number is read from the log; nothing is computed here, so the
+model explains what happened and never works a result out. Card names and hand names come from the rules pack.
+
+The log speaks of seats A and B (A started the series); the text speaks of «tu» and «l'avversario».
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+# the sections a turn follows: evaluation, declaration, combat, refill (ruleset numbering, found by number in the pack)
+SECTION_EVALUATION, SECTION_COMBAT, SECTION_REFILL = "7", "9", "10"
+EVENT_LISTS = ("opening", "cycle_1", "cycle_2", "refill", "end_of_turn")
+
+
+@dataclass
+class Names:
+    """What the text needs from the rules pack: card names by id, hand names by log code, ability titles by id."""
+    cards: dict[str, str]
+    hands: dict[str, str]
+    abilities: dict[str, str]
+
+    def card(self, card_id: str | None) -> str:
+        """The name as the card writes it (some names carry their own «»: no second pair)."""
+        if not card_id:
+            return "?"
+        return self.cards.get(card_id, card_id)
+
+    def hand(self, code: str | None) -> str:
+        if not code:
+            return "nessuna mano"
+        return self.hands.get(code, code.replace("_", " ").lower())
+
+    def ability(self, ability_id: str | None) -> str:
+        if not ability_id:
+            return ""
+        return self.abilities.get(ability_id, ability_id)
+
+
+@dataclass
+class Rendered:
+    text: str
+    abilities: list[str] = field(default_factory=list)      # ability ids met, in order: their rules come along
+    sections: list[str] = field(default_factory=list)       # ruleset sections the text follows
+
+
+def factor(permille: int | None) -> str:
+    """1150 -> «×1,15»: the log's per-mille as the ruleset writes a multiplier."""
+    if permille is None:
+        return "?"
+    whole, rest = divmod(int(permille), 1000)
+    return f"×{whole}" + (("," + f"{rest:03d}".rstrip("0")) if rest else "")
+
+
+class GameText:
+    def __init__(self, log: dict, my_seat: str, names: Names):
+        self.log, self.me, self.names = log, my_seat, names
+        self.other = "B" if my_seat == "A" else "A"
+
+    def who(self, side: str | None) -> str:
+        return "tu" if side == self.me else "l'avversario"
+
+    def whose(self, side: str | None) -> str:
+        return "tua" if side == self.me else "dell'avversario"
+
+    def ref(self, r: dict | None) -> str:
+        """A creature in a lane: «Name» (tua, corsia 2)."""
+        if not r:
+            return "?"
+        lane = f", corsia {r['lane']}" if r.get("lane") else ""
+        return f"{self.names.card(r.get('card_id'))} ({self.whose(r.get('side'))}{lane})"
+
+    # ------------------------------------------------------------------ summary
+    def outcome_line(self, reasons: dict[str, str]) -> str:
+        res = self.log.get("result", {})
+        outcome = res.get("outcome")
+        if outcome == "DRAW":
+            head = "Pareggio"
+        else:
+            head = "Hai vinto" if outcome == f"{self.me}_WIN" else "Hai perso"
+        life = res.get("life", {})
+        reason = reasons.get(res.get("reason", ""), res.get("reason", ""))
+        return (f"{head} in {res.get('turns_played', '?')} turni ({reason}). Vita finale: tu {life.get(self.me, '?')}, "
+                f"l'avversario {life.get(self.other, '?')}.")
+
+    def totals_lines(self) -> list[str]:
+        t = self.log.get("totals", {})
+        p = t.get("players", {})
+        out = []
+        for side in (self.me, self.other):
+            v = p.get(side)
+            if v:
+                out.append(f"Totali, {self.who(side)}: danno inflitto {v.get('damage_dealt')}, di cui spill "
+                           f"{v.get('spill_damage')}; creature distrutte {v.get('kills')}, creature perse "
+                           f"{v.get('creatures_lost')}.")
+        syn = [s for s in t.get("synergies", []) if s.get("turns_active")]
+        for s in syn:
+            out.append(f"Sinergia {s['synergy_id'].replace('_', ' ').title()} ({self.who(s.get('side'))}): attiva in "
+                       f"{s['turns_active']} turni, decisiva in {s.get('decisive_turns', 0)}.")
+        return out
+
+    def turn_line(self, turn: dict) -> str:
+        """One line: hands, creatures destroyed, life at the end."""
+        ev = turn.get("evaluation", {})
+        hands = f"mani: tu {self.names.hand(ev.get(self.me, {}).get('hand_type'))}, l'avversario " \
+                f"{self.names.hand(ev.get(self.other, {}).get('hand_type'))}"
+        dead = [self.ref(e.get("creature")) for e in self._events(turn) if e.get("type") == "creature_destroyed"]
+        board = turn.get("board", {})
+        life = f"vita a fine turno: tu {board.get(self.me, {}).get('life', '?')}, l'avversario " \
+               f"{board.get(self.other, {}).get('life', '?')}"
+        parts = [hands]
+        if dead:
+            parts.append("distrutte: " + ", ".join(dead))
+        parts.append(life)
+        return f"Turno {turn.get('turn')}: " + "; ".join(parts) + "."
+
+    def summary(self, reasons: dict[str, str]) -> Rendered:
+        lines = [self.outcome_line(reasons), *self.totals_lines(), "", "Turno per turno:"]
+        lines += [self.turn_line(t) for t in self.log.get("turns", [])]
+        return Rendered("\n".join(lines))
+
+    # ------------------------------------------------------------------ one turn
+    @staticmethod
+    def _events(turn: dict) -> list[dict]:
+        return [e for k in EVENT_LISTS for e in (turn.get(k) or []) if isinstance(e, dict)]
+
+    def turn(self, number: int) -> Rendered | None:
+        turn = next((t for t in self.log.get("turns", []) if t.get("turn") == number), None)
+        if turn is None:
+            return None
+        abilities: list[str] = []
+
+        def met(ability_id: str | None) -> str:
+            if ability_id and ability_id not in abilities:
+                abilities.append(ability_id)
+            return self.names.ability(ability_id)
+
+        lines = [f"Turno {number}."]
+        ev = turn.get("evaluation", {})
+        for side in (self.me, self.other):
+            e = ev.get(side, {})
+            lanes = ", ".join(str(x) for x in e.get("attacker_lanes", [])) or "nessuna"
+            lines.append(f"Valutazione, {self.who(side)}: {self.names.hand(e.get('hand_type'))}, moltiplicatore dello "
+                         f"spill {factor(e.get('multiplier_permille'))}; attaccano le corsie {lanes}.")
+        for d in turn.get("declarations", []):
+            lines.append(f"Dichiarazione (ciclo {d.get('cycle')}): {self.ref(d.get('attacker'))} attacca "
+                         f"{self.ref(d.get('target'))}.")
+        for key in EVENT_LISTS:
+            for e in turn.get(key) or []:
+                line = self.event(e, met)
+                if line:
+                    lines.append(line)
+        board = turn.get("board", {})
+        lines.append(f"Fine turno: vita tu {board.get(self.me, {}).get('life', '?')}, l'avversario "
+                     f"{board.get(self.other, {}).get('life', '?')}.")
+        sections = [SECTION_EVALUATION, SECTION_COMBAT] + ([SECTION_REFILL] if turn.get("refill") else [])
+        return Rendered("\n".join(lines), abilities, sections)
+
+    def event(self, e: dict, met) -> str | None:
+        t = e.get("type")
+        if t == "attack_resolved":
+            mods = "; ".join(f"{met(m.get('ability_id'))} di {self.names.card((m.get('source') or {}).get('card_id'))}"
+                             f" ({m.get('value')})" for m in e.get("modifiers", []) if m.get("ability_id"))
+            text = (f"Attacco (ciclo {e.get('cycle')}): {self.ref(e.get('attacker'))} su {self.ref(e.get('target'))}. "
+                    f"ATK {e.get('atk')}, vantaggio {factor(e.get('advantage_permille'))}, ATK effettivo "
+                    f"{e.get('effective_atk')}, riduzioni del danno {factor(e.get('mitigation_permille'))}: danno "
+                    f"{e.get('damage')}. DEF {e.get('def_before')} → {e.get('def_after')}"
+                    + (", distrutta" if e.get("killed") else "")
+                    + (" (si distruggono a vicenda)" if e.get("mutual_kill") else "") + ".")
+            if e.get("spill"):
+                text += (f" Spill alla vita: {e['spill']} (moltiplicatore della mano "
+                         f"{factor(e.get('spill_multiplier_permille'))}).")
+            if mods:
+                text += f" Abilità che contano: {mods}."
+            return text
+        if t == "attack_skipped":
+            return f"Attacco annullato (ciclo {e.get('cycle')}): {self.ref(e.get('attacker'))} ({e.get('reason')})."
+        if t == "attack_redirected":
+            return (f"Attacco deviato da {met(e.get('ability_id'))}: {self.ref(e.get('attacker'))} non colpisce "
+                    f"{self.ref(e.get('from'))} ma {self.ref(e.get('to'))}.")
+        if t == "creature_destroyed":
+            return f"Distrutta: {self.ref(e.get('creature'))}."
+        if t == "creature_saved":
+            return f"Salvata da {met(e.get('ability_id'))}: {self.ref(e.get('creature'))}."
+        if t == "effect_resolved" or t == "card_effect_resolved":
+            src = e.get("source") or {"side": e.get("side"), "card_id": e.get("card_id")}
+            changes = ", ".join(f"{c.get('stat', '').upper()} {c.get('before')} → {c.get('after')}"
+                                for c in e.get("changes", []) or [] if c.get("before") != c.get("after"))
+            target = e.get("target")
+            on = f" su {self.ref(target)}" if isinstance(target, dict) and target.get("card_id") else ""
+            return f"Effetto di {met(e.get('ability_id'))} ({self.names.card(src.get('card_id'))}){on}" + \
+                   (f": {changes}." if changes else ".")
+        if t == "effect_fizzled":
+            return f"Effetto di {met(e.get('ability_id'))} senza effetto ({e.get('reason')})."
+        if t == "spell_resolved":
+            return f"Magia giocata, {self.whose(e.get('side'))}: {self.names.card(e.get('card_id'))}."
+        if t == "equipment_applied":
+            return (f"Equipaggiamento {self.names.card(e.get('equipment_id'))} su {self.names.card(e.get('creature_id'))}"
+                    f" ({self.whose(e.get('side'))}, corsia {e.get('lane')}).")
+        if t == "card_drawn":
+            return f"Pescata, {self.whose(e.get('side'))}: {self.names.card(e.get('card_id'))} in corsia {e.get('lane')}."
+        if t == "lane_left_empty":
+            return f"Corsia {e.get('lane')} {self.whose(e.get('side'))} resta vuota: il mazzo è finito."
+        if t == "creature_returned":
+            return f"Torna in campo, {self.whose(e.get('side'))}: {self.names.card(e.get('card_id'))}."
+        if t == "def_bonus_lost":
+            return f"Bonus di DEF perso ({e.get('cause')}): {self.ref(e.get('creature'))}."
+        return None          # stack pushes and bookkeeping: the resolution line says what happened

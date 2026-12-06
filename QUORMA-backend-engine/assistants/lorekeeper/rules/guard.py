@@ -30,6 +30,10 @@ ADVICE = [re.compile(p, _I) for p in (
     r"\b(è|e) (forte|debole|buona|buono|scarsa|scarso|potente|rotta|rotto|op|sbilanciata|sbilanciato)\s*\W*$",
     r"\b(quale|che) (carta|creatura|mazzo|sottofazione|fazione|seme) (devo|dovrei|posso) (usare|scegliere|prendere|giocare)\b",
     r"\b(devo|dovrei) (usare|scegliere|prendere|giocare|mettere)\b",
+    # about a game already played: what the player should have done is advice too («perché ho perso?» is not)
+    r"\b(avrei|avremmo|avresti) (dovuto|potuto)\b|\bcosa (dovevo|potevo)\b|\bpotevo (vincere|evitar\w*|salvar\w*)\b",
+    r"\b(dove|cosa) (ho|abbiamo) sbagliato\b|\b(il mio|i miei) (errore|errori|sbaglio|sbagli)\b",
+    r"\bcome (avrei potuto|potevo|potrei) (vincere|evitar\w*|batter\w*)\b",
 )]
 # Questions about the world: who someone is, a story, a place, an origin. Not «chi vince», «chi attacca»: those are
 # rules, and so is anything about the game's own words (giocatore, attaccante, bersaglio).
@@ -56,9 +60,11 @@ RULESET = [re.compile(p, _I) for p in (
 )]
 
 _RULES = (("ruleset", RULESET), ("advice", ADVICE), ("self", SELF), ("lore", LORE))
+# a question about the player's own game is not lore: «Cosa è successo al turno 3?» asks for the replay
+_GAME_RULES = (("ruleset", RULESET), ("advice", ADVICE), ("self", SELF))
 
 
-def check(text: str, *, limit: int = MAX_QUERY_CHARS) -> Verdict | None:
+def check(text: str, *, limit: int = MAX_QUERY_CHARS, game: bool = False) -> Verdict | None:
     """None when the text may go on, otherwise why not (injection | extraction | ruleset | advice | self | lore |
-    length | empty)."""
-    return _check(text, _RULES, limit=limit)
+    length | empty). `game`: the question is about the player's own game, so the lore list does not apply."""
+    return _check(text, _GAME_RULES if game else _RULES, limit=limit)

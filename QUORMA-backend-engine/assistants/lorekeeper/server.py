@@ -26,14 +26,15 @@ from starlette.responses import JSONResponse
 
 from . import config
 from .core.guard import RateLimiter
-from .core.http import (add_json_api, client_ip, content_security_policy, context_key, mount_mcp, trusted_proxies,
-                        transport_security, web_dir, wrap_app)
+from .core.http import (add_json_api, client_ip, content_security_policy, context_key, current_bearer, mount_mcp,
+                        trusted_proxies, transport_security, web_dir, wrap_app)
 from .lore import persona
 from .lore.index import Engine
 from .lore.parser import format_report
 from .lore.tools import LoreResult, Lorekeeper, MysteriesResult
 from .rules import voice
 from .rules.index import RulesEngine
+from .player.tools import PlayerTools
 from .rules.tools import Arbitro, RulesResult
 
 # client_ip, content_security_policy and web_dir live in core.http; re-exported for the callers of this module
@@ -48,6 +49,10 @@ class _SearchArgs(BaseModel):
     query: str
     about: str | None = None
     explored: list[str] | None = Field(default=None, max_length=50)
+
+
+class _RulesSearchArgs(_SearchArgs):
+    match: str | None = Field(default=None, max_length=64)
 
 
 class _NoteArgs(BaseModel):
@@ -70,6 +75,23 @@ class _CardArgs(BaseModel):
     name: str
 
 
+class _MatchesArgs(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    size: int | None = Field(default=None, ge=1, le=10)
+
+
+class _GameArgs(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    series_id: str | None = Field(default=None, max_length=64)
+    game: int | None = Field(default=None, ge=1, le=3)
+    turn: int | None = Field(default=None, ge=1, le=100)
+
+
+class _MyCardsArgs(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    query: str | None = Field(default=None, max_length=400)
+
+
 def rules_health(rules: RulesEngine | None) -> dict:
     if rules is None or rules.index is None:
         return {"status": "off", "reason": "no rules pack (python -m lorekeeper rules-pack)"}
@@ -79,10 +101,11 @@ def rules_health(rules: RulesEngine | None) -> dict:
 
 
 def build_rules_app(rules: RulesEngine, limiter: RateLimiter, nets: list, host: str = "127.0.0.1",
-                    port: int = 8090) -> tuple[FastMCP, Arbitro]:
+                    port: int = 8090) -> tuple[FastMCP, Arbitro, PlayerTools]:
     """L'Arbitro's MCP app (mounted at /rules by http_app), sharing the rate limit with the archivist: one budget
-    per player."""
-    arbitro = Arbitro(rules, limiter)
+    per player. With the player's tools, which read their own games and cards from the backend."""
+    player = config.player_tools(rules, limiter)
+    arbitro = Arbitro(rules, limiter, player)
 
     def _client_key(ctx: Context | None) -> str:
         return context_key(ctx, nets)
@@ -92,13 +115,17 @@ def build_rules_app(rules: RulesEngine, limiter: RateLimiter, nets: list, host: 
 
     @mcp.tool(structured_output=True)
     def search_rules(query: str, about: str | None = None, explored: list[str] | None = None,
-                     ctx: Context | None = None) -> RulesResult:
+                     match: str | None = None, ctx: Context | None = None) -> RulesResult:
         """Search the rules of QUORMA: the ruleset, the keywords, the Evolutions, the suit synergies and the cards.
         Call it first for every question, with the player's question as written (not shortened, not rewritten).
         `about` = the card or rule the question refers to when it does not say it, from earlier in the chat
         (question «Che abilità ha?» after talking of ARACNO: about «ARACNO»). A question that names a card gets
-        the card's sheet too. Returns rules (answer only from them), silence or a refusal (not a rules question)."""
-        return arbitro.search_rules(query, explored, client=_client_key(ctx), about=about)
+        the card's sheet too. A question about the player's own game or cards («perché ho perso?», «cosa è successo
+        al turno 3?») gets their replay or collection instead; `match` = the `match` of an earlier result, so a
+        follow-up stays on that game. Returns rules (answer only from them), silence or a refusal (not a rules
+        question)."""
+        return arbitro.search_rules(query, explored, client=_client_key(ctx), about=about,
+                                    token=current_bearer(ctx), match=match)
 
     @mcp.tool(structured_output=True)
     def get_rule(ref: str, ctx: Context | None = None) -> RulesResult:
@@ -112,11 +139,31 @@ def build_rules_app(rules: RulesEngine, limiter: RateLimiter, nets: list, host: 
         (card text overrides the ruleset)."""
         return arbitro.get_card(name, client=_client_key(ctx))
 
+    @mcp.tool(structured_output=True)
+    def list_my_matches(size: int | None = None, ctx: Context | None = None) -> RulesResult:
+        """The player's latest series (needs the player logged in): opponent, result, each game with its number,
+        and the `series_id` to pass to explain_game."""
+        return player.list_my_matches(current_bearer(ctx), client=_client_key(ctx), size=size or 5)
+
+    @mcp.tool(structured_output=True)
+    def explain_game(series_id: str | None = None, game: int | None = None, turn: int | None = None,
+                     ctx: Context | None = None) -> RulesResult:
+        """A game the player played, from its verified replay (needs the player logged in). Without `turn`: the
+        result and one line per turn. With `turn`: that turn in full (hands, attacks, damage, abilities) with the
+        rules it follows. No `series_id`: the latest series; no `game`: its last game. Explain, never advise."""
+        return player.explain_game(current_bearer(ctx), series_id, game, turn, client=_client_key(ctx))
+
+    @mcp.tool(structured_output=True)
+    def my_cards(query: str | None = None, ctx: Context | None = None) -> RulesResult:
+        """The cards the player owns (needs the player logged in), one line each with the copies owned. `query` =
+        the player's question when it asks for some of them («quali delle mie carte hanno Scudo?»)."""
+        return player.my_cards(current_bearer(ctx), query, client=_client_key(ctx))
+
     @mcp.prompt(name="arbitro", description="Voice and rules of l'Arbitro, the rules referee of QUORMA.")
     def arbitro_prompt() -> str:
         return voice.prompt_text()
 
-    return mcp, arbitro
+    return mcp, arbitro, player
 
 
 def build_app(engine: Engine, host: str = "127.0.0.1", port: int = 8090, limiter: RateLimiter | None = None,
@@ -203,11 +250,17 @@ def build_app(engine: Engine, host: str = "127.0.0.1", port: int = 8090, limiter
 
     mcp.rules_app = None          # type: ignore[attr-defined]
     if rules is not None and rules.index is not None:
-        rules_mcp, arbitro = build_rules_app(rules, limiter, nets, host, port)
+        rules_mcp, arbitro, player = build_rules_app(rules, limiter, nets, host, port)
         rules_runners = {
-            "search_rules": (_SearchArgs, lambda a, c: arbitro.search_rules(a.query, a.explored, client=c, about=a.about)),
+            "search_rules": (_RulesSearchArgs, lambda a, c: arbitro.search_rules(
+                a.query, a.explored, client=c, about=a.about, token=current_bearer(), match=a.match)),
             "get_rule": (_RuleArgs, lambda a, c: arbitro.get_rule(a.ref, client=c)),
             "get_card": (_CardArgs, lambda a, c: arbitro.get_card(a.name, client=c)),
+            "list_my_matches": (_MatchesArgs, lambda a, c: player.list_my_matches(current_bearer(), client=c,
+                                                                                   size=a.size or 5)),
+            "explain_game": (_GameArgs, lambda a, c: player.explain_game(current_bearer(), a.series_id, a.game,
+                                                                         a.turn, client=c)),
+            "my_cards": (_MyCardsArgs, lambda a, c: player.my_cards(current_bearer(), a.query, client=c)),
         }
         add_json_api(mcp, "/api/rules", rules_runners,
                      lambda: {"instructions": voice.SERVER_INSTRUCTIONS, "prompt": voice.prompt_text(),
@@ -262,7 +315,7 @@ def main(argv: list[str] | None = None) -> None:
     if a.transport == "stdio" and a.domain == "rules":
         if rules is None:
             raise SystemExit("no rules pack: python -m lorekeeper rules-pack")
-        rules_mcp, _ = build_rules_app(rules, RateLimiter(max_calls=int(os.environ.get("RATE_LIMIT_PER_MIN", "60"))),
+        rules_mcp, _, _ = build_rules_app(rules, RateLimiter(max_calls=int(os.environ.get("RATE_LIMIT_PER_MIN", "60"))),
                                        trusted_proxies(), a.host, a.port)
         rules_mcp.run(transport="stdio")
         return

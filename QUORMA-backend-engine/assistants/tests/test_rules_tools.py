@@ -158,7 +158,8 @@ def app(mini_vault, rules, monkeypatch):
 def test_the_rules_json_api(app):
     c = TestClient(server.http_app(app), base_url="http://localhost")
     body = c.get("/api/rules/tools").json()
-    assert {t["name"] for t in body["tools"]} == {"search_rules", "get_rule", "get_card"}
+    assert {t["name"] for t in body["tools"]} == {"search_rules", "get_rule", "get_card", "list_my_matches",
+                                                  "explain_game", "my_cards"}
     assert body["instructions"] == voice.SERVER_INSTRUCTIONS and "l'Arbitro" in body["prompt"] and body["version"]
     assert c.post("/api/rules/tools/get_card", json={"name": "ARACNO"}).json()["subject"] == "ARACNO «Anarco»"
     assert c.post("/api/rules/tools/search_rules", json={"query": "Chi è Lorna?"}).json()["refusal_kind"] == "lore"

@@ -23,8 +23,9 @@ def rules_engine():
 
 
 def backend_url() -> str:
-    """QUORMA_BACKEND: the backend `rules-pack` reads the game text from (default http://localhost:8080). Never the container:
-    the server only reads the pack."""
+    """QUORMA_BACKEND: the backend `rules-pack` reads the game text from, and the server reads the player's games and
+    cards from with their service token (default http://localhost:8080; the backend's internal address in the
+    container)."""
     return os.environ.get("QUORMA_BACKEND") or "http://localhost:8080"
 
 
@@ -67,3 +68,13 @@ def engine():
     e.cache = embed.VectorCache(None if cache.lower() in ("", "off", "none") else Path(cache))
     e.min_vector_score = float(os.environ.get("EMBED_MIN_SCORE", "0.43"))
     return e
+
+
+def player_tools(rules, limiter):
+    """L'Arbitro's tools on the player's own games and cards: the backend at QUORMA_BACKEND (in the container the
+    backend's internal address), its public keys checked for every service token."""
+    from .player.auth import Verifier
+    from .player.backend import PlayerBackend
+    from .player.tools import PlayerTools
+    url = backend_url()
+    return PlayerTools(rules, Verifier(url), PlayerBackend(url), limiter)

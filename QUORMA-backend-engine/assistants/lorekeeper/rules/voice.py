@@ -94,12 +94,52 @@ REFUSAL_LENGTH = "La domanda è troppo lunga: chiedimi qualcosa di più breve."
 REFUSAL_EMPTY = "Non ho sentito nessuna domanda."
 REFUSAL_RATE = "Troppe domande, troppo in fretta: aspetta un momento."
 
+# ------------------------------------------------------------------ the player's own matches and cards
+# (list_my_matches, explain_game, my_cards: lorekeeper/player). Need the player's service token.
+LOGIN_TEXT = "Per parlare delle tue partite e delle tue carte devi accedere a QUORMA: poi chiedimelo di nuovo."
+PLAYER_ERRORS = {
+    "login": "Il tuo accesso è scaduto: accedi di nuovo a QUORMA e chiedimelo ancora.",
+    "not_found": "Non trovo questa partita tra le tue: forse non l'hai giocata tu, o il codice è sbagliato.",
+    "engine_version": ("Questa partita è stata giocata con un'altra versione del gioco: non posso rigiocarla per "
+                       "spiegartela."),
+    "engine_down": "Il motore del gioco non risponde in questo momento: riprova tra poco.",
+    "backend_down": "Il server del gioco non risponde in questo momento: riprova tra poco.",
+    "other": "Non riesco a leggere le tue partite in questo momento: riprova tra poco.",
+}
+NO_MATCHES_TEXT = "Non hai ancora partite finite: giocane una e poi chiedimi di spiegartela."
+NO_SUCH_GAME_TEXT = ("Non trovo tra le tue partite recenti {what}. Chiedimi delle tue ultime partite per vedere "
+                     "quali ci sono.")
+NO_TURN_TEXT = "Questa partita non ha quel turno. Chiedimi il riepilogo per vedere quanti turni è durata."
+NO_CARDS_TEXT = "Nessuna delle tue carte corrisponde a questa richiesta."
+# Why a game ended (the log's result.reason): the ruleset's end of the game, in plain words.
+END_REASONS = {
+    "NO_CREATURES": "un giocatore è rimasto senza creature",
+    "LIFE_ZERO": "la vita di un giocatore è arrivata a zero",
+    "BOTH_LOST": "entrambi hanno perso nello stesso momento",
+    "TURN_50_LIFE": "al turno 50, per la vita rimasta",
+    "TURN_50_HAND": "al turno 50, per la mano",
+    "TURN_50_DRAW": "al turno 50, in parità",
+}
+GAME_HOW = ("Il blocco PARTITA è il replay verificato della partita del giocatore: ogni numero viene dal gioco. Spiega "
+            "cosa è successo con quei numeri, senza rifare calcoli e senza aggiungere eventi. Non nominare gli "
+            "strumenti né i codici della partita. Per il perché di un "
+            "passaggio cita la regola o l'abilità dei blocchi REGOLA. Nessun consiglio: non dire cosa avrebbe dovuto "
+            "fare il giocatore né quale mazzo usare.")
+SUMMARY_HOW = ("Questo è il riepilogo. Se il giocatore chiede di un turno, chiama explain_game con lo stesso "
+               "series_id, la stessa partita e `turn`. Al giocatore puoi proporre di chiederti un turno preciso, ma "
+               "non nominare mai gli strumenti, i loro parametri o i codici della partita.")
+MATCHES_HOW = ("Elenco delle ultime serie del giocatore. Per spiegarne una partita chiama explain_game con il suo "
+               "series_id e il numero della partita.")
+CARDS_HOW = ("Il blocco COLLEZIONE elenca le carte del giocatore. Rispondi solo da lì; per le regole di un'abilità "
+             "chiama get_rule con il suo nome. Nessun consiglio su quali carte usare.")
+
 SERVER_INSTRUCTIONS = (
     "L'Arbitro of QUORMA: explain the game's rules (the prompt `arbitro` holds the voice). For every question, first "
     "call search_rules with the player's question as written (do not shorten it: the server needs the whole question "
     "to recognise lore and advice questions). If the question refers to a card or rule said earlier without naming "
     "it, keep the question as written and put that name in `about`. Then get_rule for a rule by number or a keyword "
-    "by name, get_card for a card; at most three calls per question. Answer in Italian, only from what the tools "
+    "by name, get_card for a card; at most three calls per question. For the player's own games and cards (when they "
+    "are logged in): list_my_matches, explain_game (a summary, then one turn), my_cards. Answer in Italian, only from what the tools "
     "return, citing each rule's source; card text overrides the ruleset; no advice; never pick a side where a result "
     "says the ruleset and the data disagree."
 )
