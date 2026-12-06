@@ -92,7 +92,8 @@ export default function App() {
   const packAlert = packsToOpen > 0 ? tx('{0} {1} da aprire', packsToOpen, packsToOpen === 1 ? tx('pacchetto') : tx('pacchetti')) : undefined
   const packQueue = navState?.packs ?? [] // buste da aprire nella pagina Apertura
   const { reportEditor, stay, confirmLeave, finishSave, askingToLeave } = useLeaveGuard() // modifiche non salvate dell'editor
-  // Pannello Amici, raggiungibile da ogni pagina. Scambi e Sfide con un amico: /app/scambi?amico=<nome> (withFriend).
+  // Pannello Amici, raggiungibile da ogni pagina. «Proponi uno scambio» apre /app/scambi?amico=<nome>,
+  // «Sfidalo» apre Gioca sulla modalità Sfida con il nome già scritto (/app/gioca?modo=sfida&avversario=<nome>).
   const { friendRequests, reloadFriendRequests } = useFriendAlert()
   const [friendsOpen, setFriendsOpen] = useState(() => window.location.hash === '#amici') // /app#amici lo apre subito
   const openFriends = useCallback(() => setFriendsOpen(true), [])
@@ -147,7 +148,8 @@ export default function App() {
     if (to === location.pathname && !location.search) return arrive(next)
     navigate(to)
   }
-  const withFriend = (next: 'scambi' | 'sfide', friend: string) => navigate(pathFor({ page: next, friend }))
+  const tradeWith = (friend: string) => navigate(pathFor({ page: 'scambi', friend }))
+  const openPlay = (mode: 'sfida' | 'stanza', opponent: string | null = null) => navigate(pathFor({ page: 'gioca', mode, opponent }))
 
   // Indirizzi da sistemare: uno che non esiste torna alla Home; /app#r-7.3.1 (i vecchi link «§») apre le Regole;
   // l'Apertura senza buste (ricaricata, o aperta da un link) torna ai Pacchetti;
@@ -179,7 +181,8 @@ export default function App() {
   // Il profilo aperto direttamente sulla scheda Partite (da "Mentre eri via" e dall'ultima serie della home).
   const openMatches = () => openRoute({ page: 'profilo', tab: 'partite' })
   const profileTab: ProfileTab = route?.page === 'profilo' ? route.tab : 'panoramica'
-  const friendOn = (p: 'scambi' | 'sfide') => (route?.page === p ? route.friend : null)
+  const tradeFriend = route?.page === 'scambi' ? route.friend : null
+  const playRoute = route?.page === 'gioca' ? route : null
 
   const closeAway = () => {
     setAwayOpen(false)
@@ -315,6 +318,9 @@ export default function App() {
 
       {page === 'gioca' && (
         <PlayPage
+          key={playRoute?.mode || playRoute?.opponent ? location.key : 'gioca'}
+          initialMode={playRoute?.mode ?? undefined}
+          initialOpponent={playRoute?.opponent ?? undefined}
           decks={decks}
           decksState={decksState}
           playStatus={playStatus}
@@ -330,8 +336,7 @@ export default function App() {
 
       {page === 'sfide' && (
         <ChallengesPage
-          key={friendOn('sfide') ? location.key : 'sfide'}
-          opponent={friendOn('sfide') ?? undefined}
+          onPlay={(mode) => openPlay(mode)}
           decks={decks}
           playStatus={playStatus}
           onNavigate={open}
@@ -356,7 +361,7 @@ export default function App() {
         />
       )}
       {page === 'negozio' && <ShopPage onOpenPacks={openPacks} />}
-      {page === 'scambi' && <TradesPage key={friendOn('scambi') ? location.key : 'scambi'} startWith={friendOn('scambi') ?? undefined} onChange={reloadTrades} />}
+      {page === 'scambi' && <TradesPage key={tradeFriend ? location.key : 'scambi'} startWith={tradeFriend ?? undefined} onChange={reloadTrades} />}
 
       {page === 'regole' && <RulesPage />}
 
@@ -397,8 +402,8 @@ export default function App() {
       <FriendsDrawer
         open={friendsOpen}
         onClose={() => setFriendsOpen(false)}
-        onTrade={(u) => withFriend('scambi', u)}
-        onChallenge={(u) => withFriend('sfide', u)}
+        onTrade={tradeWith}
+        onChallenge={(u) => openPlay('sfida', u)}
         onChanged={reloadFriendRequests}
       />
 

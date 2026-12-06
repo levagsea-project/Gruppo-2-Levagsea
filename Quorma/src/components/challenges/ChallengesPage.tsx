@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { factions } from '../../data/factions'
 import type { Page } from '../../data/navItems'
 import { resultLabel } from '../../data/profile'
@@ -7,13 +7,12 @@ import { ApiError, GENERIC } from '../../lib/api'
 import { getSession, isDemoSession } from '../../lib/auth'
 import { toFaction } from '../../lib/cards'
 import {
-  acceptChallenge, cancelChallenge, cancelRoom, createChallenge, declineChallenge, getMyRoom, joinRoom,
-  listChallenges, listRooms, openRoom, timeLeft, type Challenge, type Room,
+  acceptChallenge, cancelChallenge, cancelRoom, declineChallenge, getMyRoom, joinRoom,
+  listChallenges, listRooms, timeLeft, type Challenge, type Room,
 } from '../../lib/challenges'
 import { rememberSeries } from '../../lib/matches'
 import { onRadioKeyDown } from '../../lib/radioKeys'
 import { seriesScore, type DeckPick, type SeriesResponse } from '../../lib/series'
-import { prefersReducedMotion } from '../../lib/settings'
 import type { Deck, FactionId, PlayStatus } from '../../types/deck'
 import BattleScreen from '../battle/BattleScreen'
 import CurrencyBar from '../layout/CurrencyBar'
@@ -44,12 +43,14 @@ type Props = {
   onNavigate: (page: Page) => void
   onOpenMatches: () => void
   onChanged: () => void // rilegge mazzi, "posso giocare?" e il segnale sul menu
-  opponent?: string // arrivando dal pannello Amici («Sfidalo»): il nome è già scritto e il modulo ha il fuoco
+  onPlay: (mode: 'sfida' | 'stanza') => void // lanciare una sfida o aprire una stanza: si fa in Gioca
 }
 
 // Sfide (design: Pagina-Sfide). Il design disegna missioni giornaliere e settimanali, che il backend non ha:
 // la stessa struttura (schede, righe, riepilogo a destra) ospita ciò che esiste, sfide per nome e stanze.
-export default function ChallengesPage({ decks, playStatus, onNavigate, onOpenMatches, onChanged, opponent: initialOpponent }: Props) {
+// È la posta in arrivo: rispondere alle sfide, ritirare le proprie, entrare nelle stanze degli altri o chiudere la propria.
+// Lanciare una sfida e aprire una stanza si fa in Gioca, dove mazzi e fazione d'inizio sono già scelti.
+export default function ChallengesPage({ decks, playStatus, onNavigate, onOpenMatches, onChanged, onPlay }: Props) {
   const demo = isDemoSession()
   const me = getSession()?.username ?? ''
   const [tab, setTab] = useState<Tab>('ricevute')
@@ -61,14 +62,6 @@ export default function ChallengesPage({ decks, playStatus, onNavigate, onOpenMa
   const [error, setError] = useState('')
   const [played, setPlayed] = useState<Played | null>(null)
   const [battle, setBattle] = useState<SeriesResponse | null>(null) // la serie da animare a tutto schermo
-  const [opponent, setOpponent] = useState(initialOpponent ?? '')
-  const opponentField = useRef<HTMLInputElement>(null)
-  useEffect(() => {
-    if (!initialOpponent) return
-    opponentField.current?.scrollIntoView({ block: 'center' })
-    opponentField.current?.focus({ preventScroll: true })
-  }, [initialOpponent])
-  const [start, setStart] = useState<FactionId>('artificiali')
   const [chosen, setChosen] = useState<Partial<Record<FactionId, string>>>({})
 
   const load = useCallback(async () => {
@@ -126,32 +119,6 @@ export default function ChallengesPage({ decks, playStatus, onNavigate, onOpenMa
     }
   }
 
-  const openMyRoom = () => {
-    if (!pick) return
-    void run('stanza', async () => {
-      await openRoom(start, pick)
-      setTab('stanze')
-    })
-  }
-
-  // Dallo stato vuoto al modulo: su telefono il modulo sta più in basso, quindi ci si porta anche lì.
-  const goToChallengeForm = () => {
-    const field = document.getElementById('sfida-nome')
-    field?.scrollIntoView({ block: 'center', behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
-    field?.focus({ preventScroll: true })
-  }
-
-  const send = (e: FormEvent) => {
-    e.preventDefault()
-    const name = opponent.trim()
-    if (!name || !pick || !canAct) return
-    void run('nuova', async () => {
-      await createChallenge(name, start, pick)
-      setOpponent('')
-      setTab('inviate')
-    })
-  }
-
   const list = challenges ?? []
   const received = list.filter((c) => c.opponent.username === me)
   const sent = list.filter((c) => c.challenger.username === me)
@@ -163,7 +130,7 @@ export default function ChallengesPage({ decks, playStatus, onNavigate, onOpenMa
   return (
     <main className="page sfide-page">
       <CurrencyBar />
-      <PageTitle title={tx('SFIDE')} subtitle={tx('SFIDA I GIOCATORI E APRI UNA STANZA')} />
+      <PageTitle title={tx('SFIDE')} subtitle={tx('RISPONDI ALLE SFIDE ED ENTRA NELLE STANZE')} />
 
       <div className="sfide-corpo">
         <section className="sfide-lista" aria-label={tx('Sfide e stanze')}>
@@ -176,6 +143,9 @@ export default function ChallengesPage({ decks, playStatus, onNavigate, onOpenMa
               ))}
             </div>
             <span className="q-marker__line" />
+            <button type="button" className="sfide-link" onClick={() => onPlay(tab === 'stanze' ? 'stanza' : 'sfida')}>
+              {tab === 'stanze' ? tx('Apri una stanza in Gioca') : tx('Sfida un giocatore in Gioca')}
+            </button>
           </div>
 
           {(error || played) && (
@@ -241,23 +211,17 @@ export default function ChallengesPage({ decks, playStatus, onNavigate, onOpenMa
               ))}
               {rooms.length === 0 && !roomOpen && (
                 <div className="coll-vuoto">
-                  <p>{blocked ? tx('Nessuna stanza aperta. {0}', blocked) : tx('Nessuna stanza aperta: apri la tua e aspetta che entri qualcuno.')}</p>
-                  {blocked ? (
-                    <button type="button" className="q-btn q-btn--argento" onClick={() => onNavigate('mazzi')}>
-                      <span className="q-btn__in">{tx('Gestisci mazzi')}</span>
-                    </button>
-                  ) : (
-                    <button type="button" className="q-btn q-btn--argento" disabled={!canAct} aria-busy={busy === 'stanza'} onClick={openMyRoom}>
-                      <span className="q-btn__in">{busy === 'stanza' ? tx('Apertura…') : tx('Apri una stanza')}</span>
-                    </button>
-                  )}
+                  <p>{tx('Nessuna stanza aperta: in Gioca puoi aprire la tua e aspettare che entri qualcuno.')}</p>
+                  <button type="button" className="q-btn q-btn--argento" onClick={() => onPlay('stanza')}>
+                    <span className="q-btn__in">{tx('Apri una stanza')}</span>
+                  </button>
                 </div>
               )}
             </div>
           ) : rows.length === 0 ? (
             <div className="coll-vuoto">
               <p>{tab === 'ricevute' ? tx('Non hai ricevuto sfide. Puoi lanciarne una tu.') : tx('Non hai inviato sfide.')}</p>
-              <button type="button" className="q-btn q-btn--argento" onClick={goToChallengeForm}>
+              <button type="button" className="q-btn q-btn--argento" onClick={() => onPlay('sfida')}>
                 <span className="q-btn__in">{tx('Sfida un giocatore')}</span>
               </button>
             </div>
@@ -301,23 +265,12 @@ export default function ChallengesPage({ decks, playStatus, onNavigate, onOpenMa
           )}
         </section>
 
-        <aside className="sfide-lato" aria-label={tx('Nuova sfida')}>
-          <form className={`q-tela q-tela--arco ${pendingReceived ? 'q-braci' : ''}`} onSubmit={send}>
+        {/* I mazzi con cui si risponde: accettando una sfida o entrando in una stanza si gioca con questi */}
+        <aside className="sfide-lato" aria-labelledby="sfide-mazzi">
+          <div className={`q-tela q-tela--arco ${pendingReceived ? 'q-braci' : ''}`}>
             <div className="q-tela__in sfide-form">
-              <h2 className="q-elenco__titolo">{tx('Sfida un giocatore')}</h2>
-              <label htmlFor="sfida-nome">{tx('Nome del giocatore')}</label>
-              <input ref={opponentField} id="sfida-nome" className="sfide-campo" value={opponent} maxLength={32} autoComplete="off" onChange={(e) => setOpponent(e.target.value)} />
-              <small>{tx('Può essere offline: ha 48 ore per rispondere.')}</small>
-              <button type="submit" className="q-btn q-btn--argento" disabled={!canAct || !opponent.trim()} aria-busy={busy === 'nuova'}>
-                <span className="q-btn__in">{busy === 'nuova' ? tx('Invio…') : tx('Invia sfida')}</span>
-              </button>
-            </div>
-            <span className="q-borchia q-borchia--n" />
-          </form>
-
-          <div className="q-tela">
-            <div className="q-tela__in sfide-form">
-              <h2 className="q-elenco__titolo">{tx('I tuoi mazzi')}</h2>
+              <h2 id="sfide-mazzi" className="q-elenco__titolo">{tx('I tuoi mazzi')}</h2>
+              <small>{tx('Accettando una sfida o entrando in una stanza giochi con questi.')}</small>
               {FACTION_IDS.map((f) => (
                 <div key={f} className="sfide-mazzo">
                   <label htmlFor={`sfida-mazzo-${f}`}>{factions[f].name}</label>
@@ -329,28 +282,13 @@ export default function ChallengesPage({ decks, playStatus, onNavigate, onOpenMa
                   </select>
                 </div>
               ))}
-              <span id="sfida-inizio" className="sfide-etichetta">{tx('Prima partita con')}</span>
-              <div role="radiogroup" aria-labelledby="sfida-inizio" className="sfide-inizio" onKeyDown={onRadioKeyDown}>
-                {FACTION_IDS.map((f) => (
-                  <button key={f} type="button" role="radio" aria-checked={start === f} tabIndex={start === f ? 0 : -1} onClick={() => setStart(f)}>{factions[f].name}</button>
-                ))}
-              </div>
               {blocked && !demo && (
                 <p className="m-regola m-regola--errore">
                   {blocked} <button type="button" className="play-link" onClick={() => onNavigate('mazzi')}>{tx('Gestisci mazzi')}</button>
                 </p>
               )}
-              <button
-                type="button"
-                className="q-btn q-btn--acciaio"
-                disabled={!canAct || !!roomOpen}
-                aria-busy={busy === 'stanza'}
-                onClick={openMyRoom}
-              >
-                <span className="q-btn__in">{roomOpen ? tx('Stanza già aperta') : busy === 'stanza' ? tx('Apertura…') : tx('Apri una stanza')}</span>
-              </button>
-              <small>{tx('La stanza resta aperta 10 minuti.')}</small>
             </div>
+            <span className="q-borchia q-borchia--n" />
           </div>
         </aside>
       </div>

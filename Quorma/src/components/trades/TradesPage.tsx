@@ -4,9 +4,10 @@ import { getSession, isDemoSession } from '../../lib/auth'
 import { getCollection } from '../../lib/cards'
 import { getDeck, listDecks } from '../../lib/decks'
 import { tx } from '../../lib/i18n'
+import { useFriendsButton } from '../../lib/friendsButton'
 import {
   backendTrades, cardsIGet, cardsIGive, otherPlayer, tabOf, tradeError, when,
-  type Friend, type FriendRequests, type Player, type Trade,
+  type Friend, type Player, type Trade,
 } from '../../lib/trades'
 import type { OwnedCard } from '../../types/deck'
 import CurrencyBar from '../layout/CurrencyBar'
@@ -63,8 +64,6 @@ export default function TradesPage({ onChange, startWith }: { onChange?: () => v
   const [mine, setMine] = useState<OwnedCard[]>([])
   const [defense, setDefense] = useState<Set<string>>(new Set()) // carte dei mazzi di difesa: non si scambiano
   const [friends, setFriends] = useState<Friend[]>([])
-  const [requests, setRequests] = useState<FriendRequests>({ received: [], sent: [] })
-  const [blocked, setBlocked] = useState<Player[]>([])
   const [trades, setTrades] = useState<Trade[]>([])
   const [older, setOlder] = useState<Trade[]>([]) // patti delle pagine dopo la prima (solo se si chiedono i più vecchi)
   const [nextPage, setNextPage] = useState(1)
@@ -79,12 +78,10 @@ export default function TradesPage({ onChange, startWith }: { onChange?: () => v
   const [notice, setNotice] = useState<{ text: string; error?: boolean; open?: string } | null>(null) // open: patto da aprire dall'avviso
   const tableRef = useRef<HTMLDivElement>(null)
 
-  // Amici, richieste, bloccati e patti: si rileggono dopo ogni azione.
+  // Amici e patti: si rileggono dopo ogni azione. Richieste e bloccati stanno nel pannello Amici.
   const refresh = useCallback(async () => {
-    const [f, r, b, t] = await Promise.all([api.listFriends(), api.listFriendRequests(), api.listBlocks(), api.listTrades()])
+    const [f, t] = await Promise.all([api.listFriends(), api.listTrades()])
     setFriends(f)
-    setRequests(r)
-    setBlocked(b)
     setTrades(t)
     onChange?.()
     return t
@@ -160,6 +157,14 @@ export default function TradesPage({ onChange, startWith }: { onChange?: () => v
     }, 20_000)
     return () => window.clearInterval(timer)
   }, [demoSession, source, refresh])
+  // Chiuso il pannello Amici (nuovi amici, amici tolti o bloccati), la lista si rilegge subito.
+  const { open: friendsOpen } = useFriendsButton()
+  const wasOpen = useRef(friendsOpen)
+  useEffect(() => {
+    if (wasOpen.current && !friendsOpen && source === 'backend') void refresh().catch(() => undefined)
+    wasOpen.current = friendsOpen
+  }, [friendsOpen, source, refresh])
+
   const retry = () => {
     setSource('caricamento')
     setLoadError('')
@@ -398,24 +403,7 @@ export default function TradesPage({ onChange, startWith }: { onChange?: () => v
       )}
 
       <div className="patti">
-        <FriendsPanel
-          friends={friends}
-          requests={requests}
-          busy={busy}
-          selected={friend ?? undefined}
-          onSelect={choose}
-          pacts={openByFriend}
-          others={others}
-          onAdd={(name) => run('aggiungi', () => api.sendFriendRequest(name), tx('Richiesta di amicizia inviata a {0}.', name))}
-          onAccept={(r) => run(`rich-${r.id}`, () => api.acceptFriendRequest(r.id), tx('{0} è ora tra i tuoi amici.', r.displayName))}
-          onDecline={(r) => run(`rich-${r.id}`, () => api.declineFriendRequest(r.id))}
-          onCancel={(r) => run(`rich-${r.id}`, () => api.cancelFriendRequest(r.id))}
-          onRemove={(f) => run(`amico-${f.username}`, () => api.removeFriend(f.username), tx('{0} non è più tra i tuoi amici.', f.displayName))}
-          onBlock={(p) => run(`amico-${p.username}`, () => api.blockUser(p.username), tx('Hai bloccato {0}.', p.displayName))}
-          onUnblock={(p) => run(`blocco-${p.username}`, () => api.unblockUser(p.username), tx('Hai sbloccato {0}.', p.displayName))}
-          blocked={blocked}
-          search={api.searchUsers}
-        />
+        <FriendsPanel friends={friends} selected={friend ?? undefined} onSelect={choose} pacts={openByFriend} others={others} />
 
         <div className="patti__centro" ref={tableRef}>
           {chosen && (

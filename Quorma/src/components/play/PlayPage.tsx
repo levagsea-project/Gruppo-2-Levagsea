@@ -71,6 +71,8 @@ type Props = {
   onNavigate: (page: Page) => void
   onOpenMatches: () => void
   onDecksChanged: () => void // rilegge mazzi e "posso giocare?"
+  initialMode?: PlayModeId // dall'indirizzo (?modo=sfida): da Sfide e dal pannello Amici
+  initialOpponent?: string // dall'indirizzo (?avversario=nome): «Sfidalo» nel pannello Amici
 }
 
 // Pagina Gioca: 1) modalità in alto, 2) i mazzi al centro, 3) a destra il leggìo per avviare la modalità scelta.
@@ -80,9 +82,10 @@ type Props = {
 // Solo la Classificata dà punti (GET /ranked/me) e crediti: quanto vale la prossima lo dice GET /wallet (nextSeriesReward).
 // La serie finisce nello storico del backend (profilo); il browser ricorda turni e nomi dei mazzi (lib/matches.ts).
 // All'apertura ripropone l'ultima configurazione (lib/playPrefs.ts), così chi ha i mazzi pronti parte con un clic.
-export default function PlayPage({ decks, decksState, playStatus, playStatusFailed, onNavigate, onOpenMatches, onDecksChanged }: Props) {
+export default function PlayPage({ decks, decksState, playStatus, playStatusFailed, onNavigate, onOpenMatches, onDecksChanged, initialMode, initialOpponent }: Props) {
   const [prefs] = useState(readPlayPrefs)
-  const [modeId, setModeId] = useState<PlayModeId>(prefs.mode)
+  const [modeId, setModeId] = useState<PlayModeId>(initialMode ?? prefs.mode)
+  const askedMode = useRef(!!initialMode) // modalità chiesta dall'indirizzo: una stanza aperta non la sostituisce
   const [chosen, setChosen] = useState<Partial<Record<FactionId, string>>>(prefs.decks)
   const [start, setStart] = useState<FactionId>(prefs.start)
   const [busy, setBusy] = useState('') // azione in corso: 'avvio' o il codice della stanza
@@ -92,7 +95,11 @@ export default function PlayPage({ decks, decksState, playStatus, playStatusFail
   const [rooms, setRooms] = useState<Room[] | null>(null)
   const [myRoom, setMyRoom] = useState<Room | null>(null)
   const [roomsError, setRoomsError] = useState('')
-  const [opponent, setOpponent] = useState('')
+  const [opponent, setOpponent] = useState(initialOpponent ?? '')
+  // Arrivando da «Sfidalo» il nome è già scritto: il fuoco va sul campo, così Invio manda la sfida.
+  useEffect(() => {
+    if (initialOpponent) document.getElementById('g-avversario')?.focus()
+  }, [initialOpponent])
   const [roomTab, setRoomTab] = useState<RoomTab | null>(null) // scheda scelta in Stanza; null = la decide la situazione
   const [battle, setBattle] = useState<SeriesResponse | null>(null) // la serie da animare a tutto schermo
   const rating = useRating() // punteggio della Classificata; null = non ancora letto
@@ -116,7 +123,7 @@ export default function PlayPage({ decks, decksState, playStatus, playStatusFail
       // Tornando sulla pagina con una stanza ancora aperta si riparte da lì.
       if (firstRoomsLoad.current) {
         firstRoomsLoad.current = false
-        if (mine?.status === 'OPEN') setModeId('stanza')
+        if (mine?.status === 'OPEN' && !askedMode.current) setModeId('stanza')
         // La stanza è stata giocata mentre non ero su questa pagina: se l'esito non è ancora stato letto, lo mostro qui.
         if (mine?.status === 'MATCHED' && mine.seriesId) {
           void getSeries(mine.seriesId)

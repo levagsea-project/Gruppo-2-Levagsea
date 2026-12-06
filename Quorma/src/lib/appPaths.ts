@@ -7,10 +7,12 @@
 //   /app/mazzi/<id>/modifica      editor di un mazzo salvato
 //   /app/mazzi/<id>               Mazzo salvato
 //   /app/profilo/partite          il profilo aperto su una scheda (panoramica = /app/profilo)
-//   /app/scambi?amico=<nome>      Scambi o Sfide aperte con un amico (dal pannello Amici)
+//   /app/gioca?modo=sfida&avversario=<nome>   Gioca aperta su una modalità (Sfida con il nome già scritto)
+//   /app/scambi?amico=<nome>      Scambi aperti con un amico (dal pannello Amici)
 //   /app/regole#r-7.3.1           le Regole sul capitolo di quella regola
 import type { MouseEvent } from 'react'
 import type { Page } from '../data/navItems'
+import type { PlayModeId } from '../data/play'
 import type { Tab as ProfileTab } from '../components/profile/ProfileTabs'
 import type { FactionId } from '../types/deck'
 
@@ -43,10 +45,12 @@ const SLUGS = {
 
 const FACTIONS: FactionId[] = ['umani', 'artificiali']
 const PROFILE_TABS: ProfileTab[] = ['panoramica', 'partite', 'carte', 'impostazioni']
+const PLAY_MODES: PlayModeId[] = ['libera', 'classificata', 'stanza', 'sfida']
 
 /** Dove si trova l'app: la pagina e i parametri che l'indirizzo porta con sé. */
 export type AppRoute =
-  | { page: Exclude<Page, 'editor-mazzo' | 'mazzo-salvato' | 'profilo' | 'sfide' | 'scambi'> }
+  | { page: Exclude<Page, 'editor-mazzo' | 'mazzo-salvato' | 'profilo' | 'sfide' | 'scambi' | 'gioca'> }
+  | { page: 'gioca'; mode: PlayModeId | null; opponent: string | null } // null = l'ultima modalità usata
   | { page: 'editor-mazzo'; deckId: string | null; faction: FactionId | null } // faction null = la si legge dal mazzo
   | { page: 'mazzo-salvato'; deckId: string }
   | { page: 'profilo'; tab: ProfileTab }
@@ -67,6 +71,13 @@ export function pathFor(route: AppRoute): string {
     case 'sfide':
     case 'scambi':
       return at(route.page) + (route.friend ? `?amico=${encodeURIComponent(route.friend)}` : '')
+    case 'gioca': {
+      const q = new URLSearchParams()
+      if (route.mode) q.set('modo', route.mode)
+      if (route.opponent) q.set('avversario', route.opponent)
+      const qs = q.toString()
+      return at('gioca') + (qs ? `?${qs}` : '')
+    }
     default:
       return at(SLUGS[route.page])
   }
@@ -76,6 +87,7 @@ export function pathFor(route: AppRoute): string {
 export const pagePath = (page: Page): string => {
   if (page === 'profilo') return pathFor({ page, tab: 'panoramica' })
   if (page === 'sfide' || page === 'scambi') return pathFor({ page, friend: null })
+  if (page === 'gioca') return pathFor({ page, mode: null, opponent: null })
   if (page === 'editor-mazzo' || page === 'mazzo-salvato') return pathFor({ page: 'mazzi' })
   return pathFor({ page })
 }
@@ -105,7 +117,9 @@ export function routeOf(pathname: string, search = ''): AppRoute | null {
   const page = (Object.keys(SLUGS) as (keyof typeof SLUGS)[]).find((p) => SLUGS[p] === slug)
   if (!page) return null
   if (page === 'profilo') return { page, tab: 'panoramica' }
-  if (page === 'sfide' || page === 'scambi') return { page, friend: new URLSearchParams(search).get('amico')?.trim() || null }
+  const query = new URLSearchParams(search)
+  if (page === 'sfide' || page === 'scambi') return { page, friend: query.get('amico')?.trim() || null }
+  if (page === 'gioca') return { page, mode: PLAY_MODES.find((m) => m === query.get('modo')) ?? null, opponent: query.get('avversario')?.trim() || null }
   return { page }
 }
 
