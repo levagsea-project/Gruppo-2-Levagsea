@@ -186,7 +186,6 @@
 
 /* ---------- Negozio su desktop: tutto in una schermata, senza scorrere ----------
    Le due file si dividono l'altezza libera e l'illustrazione della busta prende quello che resta. */
-.shop-testa .q-marker__line { flex: 1; }
 /* Buste piccole a forma di bustina sigillata: bordi dentellati in alto e in basso, fascia di chiusura, dati stampati sopra.
    L'altezza segue la finestra, così le due file entrano sempre in una schermata. */
 .shop-page, .coll-page { --shop-col-gap: 18px; --busta-h: clamp(140px, calc(50vh - 190px), 200px); --dente: 4px; --sigillo: 10px; }

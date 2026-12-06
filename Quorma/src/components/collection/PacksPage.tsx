@@ -4,19 +4,20 @@ import type { FactionId } from '../../types/deck'
 import { ApiError, GENERIC } from '../../lib/api'
 import { packName, refreshUnopened, subscribeUnopened, unopenedPacks } from '../../lib/shop'
 import CurrencyBar from '../layout/CurrencyBar'
+import PageTitle from '../layout/PageTitle'
 import SealedPack from '../shop/SealedPack'
 import '../../styles/collection.css'
 import '../../styles/buste.css'
 import { tx } from '../../lib/i18n'
 
-type Props = { onOpen: (ids: string[]) => void; onShop: () => void; onCollection: () => void }
+type Props = { onOpen: (ids: string[]) => void; onShop: () => void }
 type Group = { key: string; packType: string; name: string | null; faction: FactionId; size: number; setName?: string; ids: string[] }
 
 // Buste da aprire, una alla volta come in una vetrina: a sinistra il nome della busta fra due frecce, lo stato,
 // l'azione e la descrizione; a destra la busta grande, con la successiva inclinata dietro.
 // Le buste comprate e ancora chiuse (GET /packs/unopened) sono raggruppate per tipo e fazione. Poi si passa alla pagina
 // Apertura, che le apre sul server.
-export default function PacksPage({ onOpen, onShop, onCollection }: Props) {
+export default function PacksPage({ onOpen, onShop }: Props) {
   // Le buste chiuse: all'ingresso si rileggono dal server (possono essere state comprate o aperte da un altro dispositivo).
   const packs = useSyncExternalStore(subscribeUnopened, unopenedPacks)
   const [state, setState] = useState<'loading' | 'ready' | string>('loading') // stringa = messaggio d'errore
@@ -55,12 +56,11 @@ export default function PacksPage({ onOpen, onShop, onCollection }: Props) {
   }
   const more = (d: number) => setQty(Math.min(Math.max(q + d, 1), owned))
 
-  // tastiera: frecce per scorrere le buste, + e − per quante aprirne, Esc per tornare alla Collezione
+  // tastiera: frecce per scorrere le buste, + e − per quante aprirne
   // (non mentre si scrive in un campo)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLElement && e.target.closest('input, textarea, select, dialog')) return
-      if (e.key === 'Escape') onCollection()
       if (e.key === '+' || e.key === '=') more(1)
       if (e.key === '-') more(-1)
       if (n < 2) return
@@ -71,19 +71,11 @@ export default function PacksPage({ onOpen, onShop, onCollection }: Props) {
     return () => window.removeEventListener('keydown', onKey)
   })
 
-  const back = (
-    <button type="button" className="buste-indietro" onClick={onCollection}>
-      <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2 3.5 6l4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
-      {tx('Collezione')}
-      <kbd className="buste-esc" aria-hidden="true">Esc</kbd>
-    </button>
-  )
-
   if (!sel && state !== 'ready' && !packs.length) {
     return (
       <main className="page coll-page buste-page">
         <CurrencyBar />
-        {back}
+        <PageTitle title={tx('PACCHETTI')} subtitle={tx('DA APRIRE')} />
         <div className="buste-vuoto">
           {state === 'loading' ? (
             <p role="status">{tx('Caricamento dei pacchetti…')}</p>
@@ -102,9 +94,9 @@ export default function PacksPage({ onOpen, onShop, onCollection }: Props) {
     return (
       <main className="page coll-page buste-page">
         <CurrencyBar />
-        {back}
+        <PageTitle title={tx('PACCHETTI')} subtitle={tx('DA APRIRE')} />
         <div className="buste-vuoto">
-          <h1 className="buste-nome">{tx('Nessun pacchetto')}</h1>
+          <h2 className="buste-nome">{tx('Nessun pacchetto')}</h2>
           <p>{tx('Non hai pacchetti da aprire. I pacchetti che compri nel negozio aspettano qui finché non li apri.')}</p>
           <button type="button" className="q-btn q-btn--argento q-btn--grande" onClick={onShop}><span className="q-btn__in">{tx('Vai al negozio')}</span></button>
         </div>
@@ -120,8 +112,7 @@ export default function PacksPage({ onOpen, onShop, onCollection }: Props) {
       <CurrencyBar />
       <div className="buste-corpo">
         <section className="buste-lato" aria-label={tx('Pacchetto scelto')}>
-          {back}
-
+  
           {/* lo stemma della fazione: l'illustrazione in un rombo d'argento */}
           <span className="buste-stemma" aria-hidden="true"><span style={{ backgroundImage: `url(${f.cover})`, backgroundPosition: f.coverFocus }} /></span>
 

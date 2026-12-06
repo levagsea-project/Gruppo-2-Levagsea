@@ -350,7 +350,7 @@ export default function App() {
       )}
 
       {page === 'collezione' && <CollectionPage onNavigate={open} />}
-      {page === 'buste' && <PacksPage onOpen={openPacks} onShop={() => open('negozio')} onCollection={() => open('collezione')} />}
+      {page === 'buste' && <PacksPage onOpen={openPacks} onShop={() => open('negozio')} />}
       {page === 'apertura' && (
         <PackOpeningPage
           key={packQueue.join()}

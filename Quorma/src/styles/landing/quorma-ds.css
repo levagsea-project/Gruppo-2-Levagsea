@@ -56,6 +56,9 @@
 .q-btn--argento::before{background:linear-gradient(160deg,#F2F7F8 0%,#7C9098 22%,#D5E1E5 46%,#3E5058 72%,#A8C4C8 100%)}
 .q-btn--argento .q-btn__in{color:var(--ground-950);background:linear-gradient(180deg,#F2F7F8 0%,#C3D1D6 50%,#93A7AF 100%);box-shadow:inset 0 1px 0 #fff,inset 0 -2px 0 rgba(0,0,0,.25)}
 .q-btn--argento:hover{filter:drop-shadow(0 0 10px rgba(241,246,247,.35))}
+/* Argento disattivato: niente metallo, solo il contorno spento. L'argento pieno resta il segno di «si può premere». */
+.q-btn--argento:is([disabled],[aria-disabled="true"]){opacity:1;filter:none}
+.q-btn--argento:is([disabled],[aria-disabled="true"]) .q-btn__in{color:var(--steel-300);background:rgba(10,18,23,.72);box-shadow:inset 0 0 0 1px rgba(124,144,152,.4)}
 /* Sigillo: solo per entrare in partita, una volta per schermata */
 .q-btn--sigillo{padding:1.5px;margin:0 12px}
 .q-btn--sigillo::before{background:linear-gradient(160deg,#F2F7F8 0%,#7C9098 22%,#D5E1E5 46%,#3E5058 72%,#A8C4C8 100%)}
