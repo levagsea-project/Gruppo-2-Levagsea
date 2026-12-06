@@ -32,6 +32,8 @@ npm run build      # dist/, then the lorekeeper serves it at http://127.0.0.1:80
 |---|---|
 | `src/domains.ts` | Everything that differs between the archivist and l'Arbitro (API base, tools, labels, hand-off). The loop and the UI take a `DomainConfig` |
 | `src/api.ts` | **Every** call to the lorekeeper. The login hooks in here (`setAuthProvider`) |
+| `src/base.ts` | Where the page is served (`/` or `/assistant/`, from the `<base href>` the server adds): every own URL goes through `at()` |
+| `src/session.ts` | The site's session turned into a service token; the game a link opens (`?partita=…&gioco=…`) |
 | `src/providers.ts` | Provider presets; `access` = `preflight` (CORS checked) until a request with a key works from a browser, then `works` or `broken`. Hosts must match `PROVIDER_HOSTS` in `core/http.py` (the CSP) |
 | `src/models.ts` | The player's model (AI SDK): `createModel`, `listModels`, `testConnection`, `explain` (failures in Italian) |
 | `src/settings.ts` | Settings in `localStorage`; the key in `sessionStorage`, or `localStorage` on opt-in, never both |
@@ -42,9 +44,12 @@ npm run build      # dist/, then the lorekeeper serves it at http://127.0.0.1:80
 | `src/live-rules.test.ts` | L'Arbitro's answer checks with a real model (opt-in) |
 | `src/App.tsx`, `src/components/` | Tabs (one runtime and thread per tab), thread, settings dialog, the ruleset view |
 
-## Login (later)
+## The player's games
 
-Not built yet. "Accedi con QUORMA" would log in against the backend, keep the login token in memory only, and exchange it for a 15-minute service token (a backend change, for the backend owners). The page is ready for it in two places: `setAuthProvider()` in `src/api.ts` adds `Authorization: Bearer` to every lorekeeper call, and the backend's origin goes into the CSP with `CSP_CONNECT_EXTRA`. The "Accedi" button is in the header, disabled.
+- **Served under a prefix.** Behind the site's proxy the page is at `/assistant/`. The build uses relative asset URLs (`base: "./"`), the server sends `index.html` with `<base href="{PUBLIC_PATH}/">` (`PUBLIC_PATH=/assistant` in production) and the CSP allows `base-uri 'self'`; `src/base.ts` turns routes and API paths into URLs. Before this the page was blank on the server (its assets were asked at the site's root).
+- **The login is the site's.** On the same origin the page reads the site's session (`quorma.session`, written by `Quorma/src/lib/auth.ts`; not the demo session, not an admin) and exchanges it at `POST {SITE_API}/auth/service-token` for the 15-minute token l'Arbitro needs for the player's games and cards (`setAuthProvider`). `/health` gives `player.login` (`SITE_API=/api` in production; null locally, where the button stays disabled). Logged in: the header shows the player's name and the Regole tab suggests «Com'è andata la mia ultima partita?»; a refusal of kind `login` shows «Accedi a QUORMA» (the site's `/accedi`).
+- **The game of the conversation.** Every result about a game carries `match`; the page keeps it in the answer's metadata and sends it with the next prefetch, so «E al turno 4?» stays on that game (the server picks another one when the question names it). `forModel` hides it from the model.
+- **A link that opens a game:** `?partita=<seriesId>&gioco=<n>` opens the Regole tab on it, says so under the title, and suggests «Spiegami questa partita».
 
 ## Security
 

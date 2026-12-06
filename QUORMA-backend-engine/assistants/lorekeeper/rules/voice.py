@@ -120,14 +120,15 @@ END_REASONS = {
     "TURN_50_HAND": "al turno 50, per la mano",
     "TURN_50_DRAW": "al turno 50, in parità",
 }
-GAME_HOW = ("Il blocco PARTITA è il replay verificato della partita del giocatore: ogni numero viene dal gioco. Spiega "
-            "cosa è successo con quei numeri, senza rifare calcoli e senza aggiungere eventi. Non nominare gli "
-            "strumenti né i codici della partita. Per il perché di un "
-            "passaggio cita la regola o l'abilità dei blocchi REGOLA. Nessun consiglio: non dire cosa avrebbe dovuto "
-            "fare il giocatore né quale mazzo usare.")
-SUMMARY_HOW = ("Questo è il riepilogo. Se il giocatore chiede di un turno, chiama explain_game con lo stesso "
-               "series_id, la stessa partita e `turn`. Al giocatore puoi proporre di chiederti un turno preciso, ma "
-               "non nominare mai gli strumenti, i loro parametri o i codici della partita.")
+GAME_HOW = ("Il blocco PARTITA è il replay verificato della partita del giocatore: ogni numero viene dal gioco. Apri "
+            "dicendo quale partita è (avversario, tipo di serie, numero della partita) e chi l'ha vinta, come scritto "
+            "nel blocco; se la domanda dà per scontato un altro risultato, correggila. Rispondi alla domanda con i "
+            "numeri del blocco, senza rifare calcoli, senza aggiungere eventi e senza elencare tutti i turni se non "
+            "li chiede. Per il perché di un passaggio cita la regola o l'abilità dei blocchi REGOLA, con parole tue. "
+            "Non copiare i blocchi né le loro intestazioni, non nominare strumenti, parametri o codici. Nessun "
+            "consiglio: non dire cosa avrebbe dovuto fare il giocatore né quale mazzo usare.")
+SUMMARY_HOW = ("Questo è il riepilogo della partita, un turno per riga. Per un turno nel dettaglio il giocatore può "
+               "chiedertelo («cosa è successo al turno 3?»).")
 MATCHES_HOW = ("Elenco delle ultime serie del giocatore. Per spiegarne una partita chiama explain_game con il suo "
                "series_id e il numero della partita.")
 CARDS_HOW = ("Il blocco COLLEZIONE elenca le carte del giocatore. Rispondi solo da lì; per le regole di un'abilità "

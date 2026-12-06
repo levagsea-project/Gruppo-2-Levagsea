@@ -8,6 +8,7 @@ import {
 import { createContext, type ReactNode, useContext } from "react";
 import { MarkdownTextPrimitive } from "@assistant-ui/react-markdown";
 import remarkGfm from "remark-gfm";
+import { at } from "../base";
 import { DOMAINS, type DomainConfig } from "../domains";
 import type { HandOff, TurnMeta } from "../loop";
 import { RULESET_PATH, refOfTitle, remarkRuleLinks, ruleHref } from "../ruleLinks";
@@ -15,14 +16,20 @@ import { RULESET_PATH, refOfTitle, remarkRuleLinks, ruleHref } from "../ruleLink
 /** Opens the other tab with the question filled in (set by App). */
 export const HandOffContext = createContext<(h: HandOff) => void>(() => {});
 
+/** The player (set by App): logged in through the site, the game a link opened, where the site's login is. */
+export type PlayerInfo = { loggedIn: boolean; linked: string | null; loginUrl: string | null };
+export const PlayerContext = createContext<PlayerInfo>({ loggedIn: false, linked: null, loginUrl: null });
+
 /** The thread's domain, for the parts assistant-ui renders without props. */
 const DomainContext = createContext<DomainConfig>(DOMAINS.lore);
 
 // A link of the answer: the ruleset view opens in a new browser tab, so the chat stays as it was.
 function AnswerLink({ href, children }: { href?: string; children?: ReactNode }) {
-  const internal = !!href && href.startsWith(RULESET_PATH);
+  // the server writes the ruleset view as «/regole/testo»: under a prefix it is at(«/regole/testo»)
+  const url = href && href.startsWith(`${RULESET_PATH}`) ? at(href) : href;
+  const internal = !!url && url.startsWith(at(RULESET_PATH));
   return (
-    <a href={href} target="_blank" rel={internal ? "noopener" : "noopener noreferrer nofollow"}>
+    <a href={url} target="_blank" rel={internal ? "noopener" : "noopener noreferrer nofollow"}>
       {children}
     </a>
   );
@@ -97,6 +104,7 @@ function AssistantMessage() {
   const empty = useAuiState((s) => !s.message.content.some((p) => p.type === "text" && p.text.length > 0));
   const handOff = useContext(HandOffContext);
   const domain = useContext(DomainContext);
+  const player = useContext(PlayerContext);
   const target = meta?.handOff ? DOMAINS[meta.handOff.to] : null;
   return (
     <MessagePrimitive.Root className={`msg msg-assistant${meta?.error ? " msg-error" : ""}`}>
@@ -112,6 +120,11 @@ function AssistantMessage() {
           {meta.handOff.label}
         </button>
       )}
+      {meta?.login && player.loginUrl && (
+        <a className="btn btn-small handoff" href={player.loginUrl}>
+          Accedi a QUORMA
+        </a>
+      )}
       {!running && <Unverified numbers={meta?.unverified ?? []} calculation={!!meta?.calculation} />}
       {!running && <Sources sources={meta?.sources ?? []} links={domain.rulesetLinks} />}
       <ActionBarPrimitive.Root className="actions" hideWhenRunning autohide="not-last">
@@ -126,23 +139,37 @@ function AssistantMessage() {
   );
 }
 
+const LINKED_QUESTION = "Spiegami questa partita";
+
 function Welcome({ domain, note }: { domain: DomainConfig; note?: string }) {
+  const player = useContext(PlayerContext);
+  const linked = domain.matchAware && player.linked;
+  let suggestions = domain.suggestions;
+  if (player.loggedIn && domain.playerSuggestion) suggestions = [domain.playerSuggestion, ...suggestions.slice(1)];
+  if (linked) suggestions = [LINKED_QUESTION, ...suggestions.slice(1)];
   return (
     <div className="welcome">
       <h1>{domain.title}</h1>
       <p className="subtitle">{domain.subtitle}</p>
       {note && <p className="version">{note}</p>}
       <p className="empty-text">{domain.emptyText}</p>
+      {linked && (
+        <p className="version">
+          {player.loggedIn
+            ? "Hai aperto una tua partita: chiedimi cosa è successo, anche turno per turno."
+            : "Hai aperto una tua partita: accedi a QUORMA per fartela spiegare."}
+        </p>
+      )}
       {domain.rulesetLinks && (
         <p>
-          <a href={RULESET_PATH} target="_blank" rel="noopener">
+          <a href={at(RULESET_PATH)} target="_blank" rel="noopener">
             Leggi il regolamento
           </a>
         </p>
       )}
-      {domain.suggestions.length > 0 && (
+      {suggestions.length > 0 && (
         <div className="suggestions">
-          {domain.suggestions.map((s) => (
+          {suggestions.map((s) => (
             <ThreadPrimitive.Suggestion key={s} prompt={s} send className="suggestion">
               {s}
             </ThreadPrimitive.Suggestion>

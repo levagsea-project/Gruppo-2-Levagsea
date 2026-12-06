@@ -27,7 +27,7 @@ from starlette.responses import JSONResponse
 from . import config
 from .core.guard import RateLimiter
 from .core.http import (add_json_api, client_ip, content_security_policy, context_key, current_bearer, mount_mcp,
-                        trusted_proxies, transport_security, web_dir, wrap_app)
+                        site_api, trusted_proxies, transport_security, web_dir, wrap_app)
 from .lore import persona
 from .lore.index import Engine
 from .lore.parser import format_report
@@ -222,6 +222,8 @@ def build_app(engine: Engine, host: str = "127.0.0.1", port: int = 8090, limiter
             "search": "hybrid" if engine.vectors else "keyword",
             "embeddings": {"status": engine.embed_status, **engine.embed_info},
             "rules": rules_health(rules),
+            # the page's login: where the site's API is on this origin (None: no login on this deployment)
+            "player": {"login": site_api()},
         })
 
     @mcp.custom_route("/reindex", methods=["POST"])

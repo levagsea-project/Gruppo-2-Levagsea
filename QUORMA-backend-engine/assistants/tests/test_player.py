@@ -161,7 +161,12 @@ def test_explain_game_summary_reads_the_log(rules):
     assert r.status == "notes" and r.more == ["turno 1"]
     text = r.notes[0].text
     assert text.startswith("<<<PARTITA") and text.rstrip().endswith("<<<FINE PARTITA>>>")
-    assert "Hai perso in 1 turni (un giocatore è rimasto senza creature)" in text
+    assert "Hai perso questa partita, in 1 turni (un giocatore è rimasto senza creature)" in text
+    # what the model reads names the game by its opponent, never by an id or a tool
+    assert SERIES not in text and "explain_game" not in r.instructions and "series_id" not in r.instructions
+    assert r.subject == "partita 1 della serie contro rivale"
+    # the rule of how it ended comes along (NO_CREATURES: §11.1)
+    assert [n.title for n in r.notes[1:]] == ["§11.1 Fase di Fine Turno"]
     assert "Turno 1: mani: tu Coppia, l'avversario Carta alta" in text
     assert "SEK-88 «Inquisitore» (tua, corsia 1)" in text
     assert "Sinergia Spira 3 (l'avversario): attiva in 1 turni" in text
@@ -354,3 +359,36 @@ def test_a_linked_game_holds_unless_the_question_names_another():
                                "Come funziona la classificata?"])
 def test_rules_questions_with_game_words_stay_rules(q):
     assert intent.read(q) is None
+
+
+def test_life_is_shown_as_the_site_shows_it(rules):
+    import copy
+    from lorekeeper.player import replay
+    log = copy.deepcopy(LOG)
+    log["result"]["life"]["A"] = -3639
+    log["turns"][0]["board"]["A"]["life"] = -3639
+    text = replay.GameText(log, "A", tools(rules)._names()).summary({}).text
+    assert "-3639" not in text and "Vita finale: tu 0," in text and "vita a fine turno: tu 0," in text
+
+
+def test_the_totals_say_who_destroyed_what_and_the_best_cards(rules):
+    import copy
+    from lorekeeper.player import replay
+    log = copy.deepcopy(LOG)
+    log["totals"]["cards"] = [{"side": "B", "card_id": THEIRS, "damage_dealt": 3000, "spill_damage": 500, "kills": 1}]
+    text = replay.GameText(log, "A", tools(rules)._names()).summary({}).text
+    assert "spill (danno da traboccamento alla vita) 3970" not in text   # only the log's numbers
+    assert "creature dell'avversario distrutte 0" in text and "creature tue distrutte 1" in text
+    assert "Carte che hanno inflitto più danno, dell'avversario:" in text and "3000 (spill 500" in text
+
+
+def test_the_result_a_question_takes_for_granted_picks_the_game():
+    c = select.choose(select.read("Perché ho perso contro marta?"), HISTORY)
+    assert (c.series["id"], c.game) == ("s2", 2)
+    c = select.choose(select.read("Perché ho vinto contro luca?"), HISTORY)
+    assert (c.series["id"], c.game) == ("s1", 1)
+    assert select.choose(select.read("Perché ho pareggiato contro marta?"), HISTORY).missing
+    # with a game linked, «perché ho perso?» stays on it
+    linked = ("s4", 2)
+    c = select.choose(select.read("Perché ho perso?"), HISTORY, linked)
+    assert (c.series["id"], c.game) == linked

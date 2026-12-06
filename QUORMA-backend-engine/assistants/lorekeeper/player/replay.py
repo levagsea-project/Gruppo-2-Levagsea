@@ -21,10 +21,12 @@ class Names:
     abilities: dict[str, str]
 
     def card(self, card_id: str | None) -> str:
-        """The name as the card writes it (some names carry their own «»: no second pair)."""
+        """The name in «», so a name with a comma («Lemma, Voce di Confronto») reads as one; a name that carries its own
+        «» (SEK-88 «Inquisitore») gets no second pair."""
         if not card_id:
             return "?"
-        return self.cards.get(card_id, card_id)
+        name = self.cards.get(card_id, card_id)
+        return name if "«" in name else f"«{name}»"
 
     def hand(self, code: str | None) -> str:
         if not code:
@@ -42,6 +44,11 @@ class Rendered:
     text: str
     abilities: list[str] = field(default_factory=list)      # ability ids met, in order: their rules come along
     sections: list[str] = field(default_factory=list)       # ruleset sections the text follows
+
+
+def life(v) -> str:
+    """A player's life as the site shows it: the log keeps the damage beyond zero (−3639), the result screen says 0."""
+    return str(max(0, v)) if isinstance(v, int) else "?"
 
 
 def factor(permille: int | None) -> str:
@@ -78,10 +85,13 @@ class GameText:
             head = "Pareggio"
         else:
             head = "Hai vinto" if outcome == f"{self.me}_WIN" else "Hai perso"
-        life = res.get("life", {})
+        lives = res.get("life", {})
+
+        def life_(side):
+            return life(lives.get(side))
         reason = reasons.get(res.get("reason", ""), res.get("reason", ""))
-        return (f"{head} in {res.get('turns_played', '?')} turni ({reason}). Vita finale: tu {life.get(self.me, '?')}, "
-                f"l'avversario {life.get(self.other, '?')}.")
+        return (f"{head} questa partita, in {res.get('turns_played', '?')} turni ({reason}). Vita finale: tu "
+                f"{life_(self.me)}, l'avversario {life_(self.other)}.")
 
     def totals_lines(self) -> list[str]:
         t = self.log.get("totals", {})
@@ -90,9 +100,19 @@ class GameText:
         for side in (self.me, self.other):
             v = p.get(side)
             if v:
-                out.append(f"Totali, {self.who(side)}: danno inflitto {v.get('damage_dealt')}, di cui spill "
-                           f"{v.get('spill_damage')}; creature distrutte {v.get('kills')}, creature perse "
-                           f"{v.get('creatures_lost')}.")
+                whose, other = ("tu", "dell'avversario") if side == self.me else ("l'avversario", "tue")
+                out.append(f"Totali, {whose}: danno inflitto {v.get('damage_dealt')}, di cui spill (danno da "
+                           f"traboccamento alla vita) {v.get('spill_damage')}; creature {other} distrutte "
+                           f"{v.get('kills')}; creature proprie perse {v.get('creatures_lost')}.")
+        cards = [c for c in t.get("cards", []) if c.get("damage_dealt")]
+        for side in (self.me, self.other):
+            best = sorted((c for c in cards if c.get("side") == side), key=lambda c: -c["damage_dealt"])[:3]
+            if best:
+                out.append(f"Carte che hanno inflitto più danno, {'tue' if side == self.me else 'dell avversario'}: "
+                           .replace("dell avversario", "dell'avversario")
+                           + "; ".join(f"{self.names.card(c.get('card_id'))} {c['damage_dealt']} (spill "
+                                       f"{c.get('spill_damage', 0)}, creature distrutte {c.get('kills', 0)})"
+                                       for c in best) + ".")
         syn = [s for s in t.get("synergies", []) if s.get("turns_active")]
         for s in syn:
             out.append(f"Sinergia {s['synergy_id'].replace('_', ' ').title()} ({self.who(s.get('side'))}): attiva in "
@@ -106,12 +126,12 @@ class GameText:
                 f"{self.names.hand(ev.get(self.other, {}).get('hand_type'))}"
         dead = [self.ref(e.get("creature")) for e in self._events(turn) if e.get("type") == "creature_destroyed"]
         board = turn.get("board", {})
-        life = f"vita a fine turno: tu {board.get(self.me, {}).get('life', '?')}, l'avversario " \
-               f"{board.get(self.other, {}).get('life', '?')}"
+        life_end = f"vita a fine turno: tu {life(board.get(self.me, {}).get('life'))}, l'avversario " \
+                   f"{life(board.get(self.other, {}).get('life'))}"
         parts = [hands]
         if dead:
             parts.append("distrutte: " + ", ".join(dead))
-        parts.append(life)
+        parts.append(life_end)
         return f"Turno {turn.get('turn')}: " + "; ".join(parts) + "."
 
     def summary(self, reasons: dict[str, str]) -> Rendered:
@@ -151,8 +171,8 @@ class GameText:
                 if line:
                     lines.append(line)
         board = turn.get("board", {})
-        lines.append(f"Fine turno: vita tu {board.get(self.me, {}).get('life', '?')}, l'avversario "
-                     f"{board.get(self.other, {}).get('life', '?')}.")
+        lines.append(f"Fine turno: vita tu {life(board.get(self.me, {}).get('life'))}, l'avversario "
+                     f"{life(board.get(self.other, {}).get('life'))}.")
         sections = [SECTION_EVALUATION, SECTION_COMBAT] + ([SECTION_REFILL] if turn.get("refill") else [])
         return Rendered("\n".join(lines), abilities, sections)
 

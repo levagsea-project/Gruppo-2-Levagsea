@@ -1,32 +1,39 @@
 import { AssistantRuntimeProvider, useLocalRuntime } from "@assistant-ui/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { makeAdapter } from "./adapter";
-import { fetchHealth, type Health } from "./api";
+import { fetchHealth, type Health, setAuthProvider } from "./api";
+import { at } from "./base";
 import { SettingsDialog } from "./components/SettingsDialog";
 import { RulesetView } from "./components/RulesetView";
-import { HandOffContext, Thread } from "./components/Thread";
+import { HandOffContext, PlayerContext, type PlayerInfo, Thread } from "./components/Thread";
 import { DOMAIN_LIST, DOMAINS, type DomainConfig, type DomainId, domainForPath } from "./domains";
 import type { HandOff } from "./loop";
 import { presetById } from "./providers";
 import { usePath } from "./router";
 import { RULESET_PATH } from "./ruleLinks";
+import { linkedMatch, readSiteSession, serviceTokenProvider } from "./session";
 import { loadSettings, saveSettings, type Settings } from "./settings";
+
+/** The site's login page (Quorma), at the root of the same origin. */
+const SITE_LOGIN = "/accedi";
 
 /** One runtime per tab, each with its own thread; kept mounted so switching tabs keeps the conversation. */
 function DomainChat({
   domain,
   getSettings,
+  getLinked,
   prefill,
   onPrefilled,
   note,
 }: {
   domain: DomainConfig;
   getSettings: () => Settings;
+  getLinked: () => string | null;
   prefill: string | null;
   onPrefilled: () => void;
   note?: string;
 }) {
-  const adapter = useMemo(() => makeAdapter(domain, getSettings), [domain, getSettings]);
+  const adapter = useMemo(() => makeAdapter(domain, getSettings, getLinked), [domain, getSettings, getLinked]);
   const runtime = useLocalRuntime(adapter);
   useEffect(() => {
     if (prefill === null) return;
@@ -64,6 +71,10 @@ export function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [health, setHealth] = useState<Health | null | "down">(null);
   const [prefill, setPrefill] = useState<{ to: DomainId; question: string } | null>(null);
+  // a link that opens a game (?partita=<seriesId>&gioco=<n>): l'Arbitro's conversation starts on it
+  const [linked] = useState(() => linkedMatch(window.location.search));
+  const getLinked = useMemo(() => () => linked, [linked]);
+  const [username, setUsername] = useState<string | null>(null);
   const clearPrefill = useMemo(() => () => setPrefill(null), []);
   const handOff = (h: HandOff) => {
     setPrefill({ to: h.to, question: h.question });
@@ -77,6 +88,27 @@ export function App() {
     });
     return () => ctl.abort();
   }, []);
+
+  useEffect(() => {
+    if (linked && active.id !== "rules") navigate(DOMAINS.rules.path);
+    // once, on load: a later tab switch is the player's choice
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // the player's login, from the site's session on this origin, when the server says where the site's API is
+  const loginApi = health && health !== "down" ? (health.player?.login ?? null) : null;
+  useEffect(() => {
+    if (!loginApi) return;
+    setAuthProvider(serviceTokenProvider(loginApi));
+    const refresh = () => setUsername(readSiteSession()?.username ?? null);
+    refresh();
+    window.addEventListener("focus", refresh); // logged in or out on the site in another tab
+    return () => {
+      window.removeEventListener("focus", refresh);
+      setAuthProvider(null);
+    };
+  }, [loginApi]);
+  const player: PlayerInfo = { loggedIn: !!username, linked, loginUrl: loginApi ? SITE_LOGIN : null };
 
   useEffect(() => {
     document.title = `${active.tabLabel} · QUORMA`;
@@ -106,7 +138,7 @@ export function App() {
           {DOMAIN_LIST.map((d) => (
             <a
               key={d.id}
-              href={d.path}
+              href={at(d.path)}
               className={`tab${d.id === active.id ? " tab-active" : ""}`}
               aria-current={d.id === active.id ? "page" : undefined}
               onClick={(e) => {
@@ -126,10 +158,19 @@ export function App() {
             </span>
             <span className="chip-label">{modelLabel}</span>
           </button>
-          {/* the optional login, later: api.ts setAuthProvider */}
-          <button type="button" className="btn btn-small" disabled title="Accesso con l'account QUORMA: in arrivo">
-            Accedi
-          </button>
+          {username ? (
+            <span className="chip" title="Le tue partite e le tue carte, lette con il tuo accesso a QUORMA">
+              {username}
+            </span>
+          ) : loginApi ? (
+            <a className="btn btn-small" href={SITE_LOGIN} title="Accedi a QUORMA per parlare delle tue partite">
+              Accedi
+            </a>
+          ) : (
+            <button type="button" className="btn btn-small" disabled title="L'accesso funziona sul sito di QUORMA">
+              Accedi
+            </button>
+          )}
         </div>
       </header>
 
@@ -139,6 +180,7 @@ export function App() {
         </div>
       )}
 
+      <PlayerContext.Provider value={player}>
       <HandOffContext.Provider value={handOff}>
       <main className="main">
         {path === RULESET_PATH ? (
@@ -152,6 +194,7 @@ export function App() {
                 <DomainChat
                   domain={d}
                   getSettings={getSettings}
+                  getLinked={getLinked}
                   prefill={prefill?.to === d.id ? prefill.question : null}
                   onPrefilled={clearPrefill}
                   note={d.requires === "rules" ? rulesNote : undefined}
@@ -164,6 +207,7 @@ export function App() {
         )}
       </main>
       </HandOffContext.Provider>
+      </PlayerContext.Provider>
 
       <footer className="foot">
         {active.requires === "rules" ? (

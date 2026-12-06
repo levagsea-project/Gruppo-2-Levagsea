@@ -28,10 +28,15 @@ export function metaOf(m: ThreadMessage): TurnMeta | null {
 }
 
 /** Earlier exchanges (question + final answer, failures left out) and the memory kept in their metadata. */
-export function fromThread(messages: readonly ThreadMessage[]): { history: Exchange[]; memory: Memory } {
+export function fromThread(
+  messages: readonly ThreadMessage[],
+  linked: string | null = null,
+): { history: Exchange[]; memory: Memory } {
   const history: Exchange[] = [];
   const explored: string[] = [];
   let lastSubject: string | null = null;
+  // the game a link opened is the conversation's game until an answer is about another one
+  let lastMatch: string | null = linked;
   let question = "";
   // the last message is the player's current question
   for (const m of messages.slice(0, -1)) {
@@ -44,12 +49,13 @@ export function fromThread(messages: readonly ThreadMessage[]): { history: Excha
     if (meta) {
       for (const t of meta.sources) if (!explored.includes(t)) explored.push(t);
       if (meta.subject) lastSubject = meta.subject;
+      if (meta.match) lastMatch = meta.match;
     }
     const answer = textOf(m);
     if (question && answer && !meta?.error) history.push({ question, answer });
     question = "";
   }
-  return { history, memory: { explored: explored.slice(-MAX_EXPLORED), lastSubject } };
+  return { history, memory: { explored: explored.slice(-MAX_EXPLORED), lastSubject, lastMatch } };
 }
 
 const toolsCache = new Map<string, Promise<ToolsInfo>>();
@@ -77,7 +83,11 @@ function failure(text: string): ChatModelRunResult {
   };
 }
 
-export function makeAdapter(domain: DomainConfig, getSettings: () => Settings): ChatModelAdapter {
+export function makeAdapter(
+  domain: DomainConfig,
+  getSettings: () => Settings,
+  getLinked: () => string | null = () => null,
+): ChatModelAdapter {
   return {
     async *run({ messages, abortSignal }) {
       const s = getSettings();
@@ -99,7 +109,7 @@ export function makeAdapter(domain: DomainConfig, getSettings: () => Settings): 
         yield failure(ARCHIVE_DOWN);
         return;
       }
-      const { history, memory } = fromThread(messages);
+      const { history, memory } = fromThread(messages, domain.matchAware ? getLinked() : null);
       try {
         for await (const u of runTurn(
           { domain, question, history, memory, window: s.window, prompt: s.prompt, mode, signal: abortSignal },

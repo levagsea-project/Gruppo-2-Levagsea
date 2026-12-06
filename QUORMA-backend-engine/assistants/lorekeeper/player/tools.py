@@ -29,6 +29,11 @@ MAX_RULES_PER_TURN = 3        # ability entries attached to a turn, besides noth
 MAX_COLLECTION_LINES = 60
 HISTORY = 20                  # series a question from a new chat is matched against («la partita contro Luca»)
 UUID_RE = re.compile(r"^[0-9a-fA-F-]{36}$")
+# How a game ended (the log's result.reason) -> the ruleset's rule that says it, attached to the summary so «perché ho
+# perso?» is answered with the real rule (without one, qwen2.5:7b invented «7.8 … vince chi ha più vita»). By number:
+# a renumbered ruleset loses the attachment (the id is not found), it never attaches another rule.
+END_RULES = {"NO_CREATURES": "§11.1", "LIFE_ZERO": "§11.2", "BOTH_LOST": "§11.3", "TURN_50_LIFE": "§11.4",
+             "TURN_50_HAND": "§11.4", "TURN_50_DRAW": "§11.4"}
 
 
 def _metrics(tool: str, t0: float, status: str, kind: str = "") -> None:
@@ -95,7 +100,7 @@ class PlayerTools:
                                      text=text)], voice.MATCHES_HOW)
 
     @staticmethod
-    def _series_line(s: dict, factions: dict[str, str]) -> str:
+    def _series_line(s: dict, factions: dict[str, str], with_id: bool = True) -> str:
         me = s.get("mySeat", "A")
         other = s.get("playerB" if me == "A" else "playerA") or {}
         outcome = s.get("outcome")
@@ -105,7 +110,7 @@ class PlayerTools:
             + f" (tu {factions.get(mine, mine) if (mine := g.get('factionA') if me == 'A' else g.get('factionB')) else '?'})"
             for g in s.get("games", []))
         kind = {"RANKED": "classificata", "MATCHMAKING": "partita rapida", "CHALLENGE": "sfida"}.get(s.get("kind"), "")
-        return (f"- series_id {s.get('id')}: {kind} contro {other.get('username', '?')}, serie {result}"
+        return ((f"- series_id {s.get('id')}: " if with_id else "- ") + f"{kind} contro {other.get('username', '?')}, serie {result}"
                 f" ({(s.get('finishedAt') or '')[:10]}); {games}.")
 
     def answer(self, asked: PlayerQuestion, query: str, token: str | None, match: str | None,
@@ -179,8 +184,8 @@ class PlayerTools:
             return self._error(e)
         log_ = replay.get("log", {})
         text = GameText(log_, series.get("mySeat", "A"), self._names())
-        head = f"serie {series['id']}, partita {number}"
-        context = self._series_line(series, dict(self.engine.pack.get("faction_names", {}))).split(": ", 1)[-1]
+        context = self._series_line(series, dict(self.engine.pack.get("faction_names", {})), with_id=False)[2:]
+        head = f"partita {number} della serie contro {_opponent(series)}"
         ref = f"{series['id']}:{number}"
         if turn is None and cards:
             turn = _turn_of(log_, cards)
@@ -192,7 +197,12 @@ class PlayerTools:
             view = RuleView(title=f"Riepilogo della partita {number}", kind="partita", source="replay verificato",
                             text=f"<<<PARTITA | {head} | fonte: replay verificato>>>\nSerie: {context}\n"
                                  f"Questa è la partita {number}.\n{r.text}\n<<<FINE PARTITA>>>")
-            out = self._notes([view], voice.GAME_HOW + " " + voice.SUMMARY_HOW)
+            views = [view]
+            end = END_RULES.get(replay.get("log", {}).get("result", {}).get("reason", ""))
+            idx = self.engine.index
+            if idx and end and (i := idx.by_id.get(end)) is not None:
+                views.append(doc_view(idx.docs[i]))
+            out = self._notes(views, voice.GAME_HOW + " " + voice.SUMMARY_HOW)
             out.subject = head
             out.match = ref
             out.more = [f"turno {t.get('turn')}" for t in replay.get("log", {}).get("turns", [])]
@@ -294,3 +304,8 @@ def _turn_of(log: dict, cards: list[str]) -> int | None:
             if any(test(e) for e in events(turn)):
                 return turn.get("turn")
     return None
+
+
+def _opponent(series: dict) -> str:
+    other = series.get("playerB" if series.get("mySeat") == "A" else "playerA") or {}
+    return other.get("username", "?")

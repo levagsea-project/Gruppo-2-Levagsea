@@ -2,6 +2,7 @@
 // module, so the login later ("Accedi con QUORMA") is one change here:
 // setAuthProvider() hands a function that returns the 15-minute service token, sent as Authorization: Bearer.
 // The provider calls (the player's key) never pass through here: they go from the browser to the provider.
+import { at } from "./base";
 
 export type NoteView = {
   title: string;
@@ -24,6 +25,8 @@ export type LoreResult = {
   followup: boolean;
   more: string[];
   refusal_kind: string | null;
+  /** L'Arbitro only: the player's game a result is about («<seriesId>:<game>»), sent back as `match`. */
+  match?: string | null;
   /** L'Arbitro only: the Regole d'Oro (in every result with rules) and the ruleset and data it answers from. */
   golden_rules?: string | null;
   version?: string;
@@ -54,7 +57,7 @@ export class ApiError extends Error {
 type TokenProvider = () => Promise<string | null>;
 let tokenProvider: TokenProvider | null = null;
 
-/** For the optional login (not built yet): null signs out. */
+/** The player's service token (session.ts, from the site's login): null signs out. */
 export function setAuthProvider(fn: TokenProvider | null): void {
   tokenProvider = fn;
 }
@@ -87,7 +90,7 @@ export async function fetchTools(
   signal?: AbortSignal,
 ): Promise<ToolsInfo> {
   return parse(
-    await fetch(`${apiBase}/tools`, { headers: await headers(false), signal }),
+    await fetch(at(`${apiBase}/tools`), { headers: await headers(false), signal }),
   );
 }
 
@@ -97,7 +100,7 @@ export async function callTool<T = LoreResult>(
   args: Record<string, unknown>,
   signal?: AbortSignal,
 ): Promise<T> {
-  const res = await fetch(`${apiBase}/tools/${encodeURIComponent(name)}`, {
+  const res = await fetch(at(`${apiBase}/tools/${encodeURIComponent(name)}`), {
     method: "POST",
     headers: await headers(true),
     body: JSON.stringify(args),
@@ -116,11 +119,13 @@ export type Health = {
   disclosure: string;
   documents: number;
   rules?: RulesHealth;
+  /** `login`: the site's API on this origin, to reuse the player's site session (null: no login here). */
+  player?: { login: string | null };
 };
 
 export async function fetchHealth(signal?: AbortSignal): Promise<Health> {
   return parse(
-    await fetch("/health", { headers: await headers(false), signal }),
+    await fetch(at("/health"), { headers: await headers(false), signal }),
   );
 }
 
@@ -141,7 +146,7 @@ export type Ruleset = {
 /** The ruleset as l'Arbitro has it (its rules pack), for the reading view. */
 export async function fetchRuleset(signal?: AbortSignal): Promise<Ruleset> {
   return parse(
-    await fetch("/api/rules/ruleset", {
+    await fetch(at("/api/rules/ruleset"), {
       headers: await headers(false),
       signal,
     }),

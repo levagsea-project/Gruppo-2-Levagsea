@@ -23,9 +23,9 @@ FACTIONS = [
     (re.compile(r"\b(la |le )?(resistenza|umani|umana)\b", re.I), "RESISTENZA_UMANA"),
     (re.compile(r"\b(le |la )?(potenze|macchine|artificiali|ia)\b", re.I), "POTENZE_ARTIFICIALI"),
 ]
-WON = re.compile(r"\b(che|in cui) (ho|abbiamo) vinto\b|\b(ultima|mia) vittoria\b", re.I)
-LOST = re.compile(r"\b(che|in cui) (ho|abbiamo) perso\b|\b(ultima|mia) sconfitta\b", re.I)
-DRAWN = re.compile(r"\b(che|in cui) (ho|abbiamo) pareggiato\b|\b(ultimo|mio) pareggio\b", re.I)
+WON = re.compile(r"\b(ho|abbiamo) vinto\b|\b(ultima|mia) vittoria\b", re.I)
+LOST = re.compile(r"\b(ho|abbiamo) perso\b|\b(ultima|mia) sconfitta\b", re.I)
+DRAWN = re.compile(r"\b(ho|abbiamo) pareggiato\b|\b(ultimo|mio) pareggio\b", re.I)
 ORDER = {"penultim": 1, "terzultim": 2}
 ORDER_RE = re.compile(r"\b(penultim|terzultim)[ao]\b", re.I)
 GAME_OF = re.compile(r"\b(prima|seconda|terza) (partita|gara)\b|\b(partita|gara) (?:n\.?\s*|numero\s*)?([123])\b", re.I)

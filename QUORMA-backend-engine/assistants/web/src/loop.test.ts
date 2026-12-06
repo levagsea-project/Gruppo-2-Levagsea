@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { fromThread } from "./adapter";
 import type { LoreResult, ToolsInfo } from "./api";
 import { DOMAINS } from "./domains";
-import { EmptyAnswer, forModel, modelSchema, runTurn, type TurnInput, type Update, wantsDepth } from "./loop";
+import { cleanAnswer, EmptyAnswer, forModel, modelSchema, runTurn, type TurnInput, type Update, wantsDepth } from "./loop";
 
 // The schemas exactly as GET /api/tools publishes them (FastMCP), 2026-11-27.
 const OPTIONAL_STR = { anyOf: [{ type: "string" }, { type: "null" }], default: null, title: "About" };
@@ -259,7 +259,49 @@ describe("helpers", () => {
       { question: "Chi è Sei Dita?", answer: "Una creatura." },
       { question: "Chi è Lorna?", answer: "Una voce." },
     ]);
-    expect(memory).toEqual({ explored: ["YLM-66", "Sereno", "Lorna"], lastSubject: "Lorna" });
+    expect(memory).toEqual({ explored: ["YLM-66", "Sereno", "Lorna"], lastSubject: "Lorna", lastMatch: null });
+  });
+});
+
+describe("l'Arbitro: the player's game", () => {
+  const rulesInput = (over: Partial<TurnInput> = {}) =>
+    input({ domain: DOMAINS.rules, question: "E al turno 4?", ...over });
+  const user = (text: string) => ({ role: "user", content: [{ type: "text", text }] });
+  const bot = (text: string, custom: unknown) => ({ role: "assistant", content: [{ type: "text", text }], metadata: { custom } });
+
+  it("sends the game of the conversation with the prefetch, keeps the result's game, and hides it from the model", async () => {
+    const srv = server(() => lore({ notes: [note("Turno 4")], subject: "serie s, partita 2, turno 4", match: "s:2" }));
+    const model = new MockLanguageModelV4({ doStream: [say("Al turno 4…")] });
+    const memory = { explored: [], lastSubject: null, lastMatch: "s:2" };
+    const out = await collect(runTurn(rulesInput({ memory }), { model, tools: TOOLS, callTool: srv.callTool }));
+    expect(srv.calls[0]).toEqual({ name: "search_rules", args: { query: "E al turno 4?", match: "s:2" } });
+    expect(out.at(-1)!.meta.match).toBe("s:2");
+    const result = promptOf(model)[3].content[0] as { output: { value: Record<string, unknown> } };
+    expect(result.output.value).not.toHaveProperty("match");
+  });
+
+  it("no game in the conversation: no match sent; the archivist never sends one", async () => {
+    const srv = server(() => lore({ notes: [note("x")] }));
+    await collect(runTurn(rulesInput(), { model: new MockLanguageModelV4({ doStream: [say("ok")] }), tools: TOOLS, callTool: srv.callTool }));
+    await collect(runTurn(input({ memory: { explored: [], lastSubject: null, lastMatch: "s:1" } }),
+      { model: new MockLanguageModelV4({ doStream: [say("ok")] }), tools: TOOLS, callTool: srv.callTool }));
+    expect(srv.calls.map((c) => c.args.match)).toEqual([undefined, undefined]);
+  });
+
+  it("a login refusal is shown as it is and offers the login", async () => {
+    const srv = server(() => lore({ status: "refusal", refusal: "Devi accedere.", refusal_kind: "login" }));
+    const out = await collect(runTurn(rulesInput({ question: "Perché ho perso?" }), { model: new MockLanguageModelV4(), tools: TOOLS, callTool: srv.callTool }));
+    expect(out[0]).toMatchObject({ text: "Devi accedere.", meta: { direct: true, login: true } });
+  });
+
+  it("fromThread: the linked game first, then the game of the last answer about one", () => {
+    const messages = [
+      user("Spiegami questa partita"), bot("Hai perso.", { sources: ["Riepilogo"], subject: "x", match: "s:2" }),
+      user("Come funziona lo spill?"), bot("Lo spill…", { sources: ["§9.6"], subject: "§9.6" }),
+      user("E al turno 3?"),
+    ] as unknown as ThreadMessage[];
+    expect(fromThread(messages, "s:1").memory.lastMatch).toBe("s:2");
+    expect(fromThread([user("Com'è andata?")] as unknown as ThreadMessage[], "s:1").memory.lastMatch).toBe("s:1");
   });
 });
 
@@ -356,5 +398,13 @@ describe("l'Arbitro: the number check", () => {
       model: new MockLanguageModelV4({ doStream: async () => say("Gino ha 9999 anni.") }), tools: TOOLS, callTool: srv.callTool,
     })) last = u;
     expect(last!.meta.unverified).toBeUndefined();
+  });
+});
+
+describe("what the player reads", () => {
+  it("takes copied block delimiters out of the answer", () => {
+    const copied = "La regola dello Scudo: <<<REGOLA | Scudo | fonte: parola chiave (dati di gioco)>>> Scudo: il danno…\n<<<FINE REGOLA>>>\nFine.";
+    expect(cleanAnswer(copied)).toBe("La regola dello Scudo: Scudo: il danno…\nFine.");
+    expect(cleanAnswer("ATK 3000 > DEF 2000, e 5 << 7")).toBe("ATK 3000 > DEF 2000, e 5 << 7");
   });
 });
