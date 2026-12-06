@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 # the sections a turn follows: evaluation, declaration, combat, refill (ruleset numbering, found by number in the pack)
 SECTION_EVALUATION, SECTION_COMBAT, SECTION_REFILL = "7", "9", "10"
 EVENT_LISTS = ("opening", "cycle_1", "cycle_2", "refill", "end_of_turn")
+WRITTEN = "effetto scritto sulla carta"
 
 
 @dataclass
@@ -34,9 +35,11 @@ class Names:
         return self.hands.get(code, code.replace("_", " ").lower())
 
     def ability(self, ability_id: str | None) -> str:
+        """A keyword, Evolution or synergy by its name; a card's own written effect (ids such as INLINE_1, with no
+        name in the pack) as what it is."""
         if not ability_id:
             return ""
-        return self.abilities.get(ability_id, ability_id)
+        return self.abilities.get(ability_id, WRITTEN)
 
 
 @dataclass
@@ -104,6 +107,9 @@ class GameText:
                 out.append(f"Totali, {whose}: danno inflitto {v.get('damage_dealt')}, di cui spill (danno da "
                            f"traboccamento alla vita) {v.get('spill_damage')}; creature {other} distrutte "
                            f"{v.get('kills')}; creature proprie perse {v.get('creatures_lost')}.")
+        if p.get(self.me) and p.get(self.other):
+            out.append(f"Creature distrutte in tutta la partita: tu {p[self.me].get('kills')}, l'avversario "
+                       f"{p[self.other].get('kills')}.")
         cards = [c for c in t.get("cards", []) if c.get("damage_dealt")]
         for side in (self.me, self.other):
             best = sorted((c for c in cards if c.get("side") == side), key=lambda c: -c["damage_dealt"])[:3]
@@ -155,7 +161,7 @@ class GameText:
                 abilities.append(ability_id)
             return self.names.ability(ability_id)
 
-        lines = [f"Turno {number}."]
+        lines = [f"Turno {number}.", self.in_short(turn)]
         ev = turn.get("evaluation", {})
         for side in (self.me, self.other):
             e = ev.get(side, {})
@@ -176,6 +182,27 @@ class GameText:
         sections = [SECTION_EVALUATION, SECTION_COMBAT] + ([SECTION_REFILL] if turn.get("refill") else [])
         return Rendered("\n".join(lines), abilities, sections)
 
+    def in_short(self, turn: dict) -> str:
+        """The turn in one line, first: what was destroyed, by whom, with what damage and spill, and the life at the
+        end. A small model asked «cosa è successo al turno 3?» answered with generalities when the facts were spread
+        over the detailed lines (qwen3:8b and qwen2.5:7b, 2026-12-06); everything here is read from the log."""
+        kills, killed = [], set()
+        for e in self._events(turn):
+            if e.get("type") == "attack_resolved" and e.get("killed"):
+                target = e.get("target") or {}
+                killed.add((target.get("side"), target.get("lane"), target.get("card_id")))
+                spill = f", spill alla vita {e['spill']}" if e.get("spill") else ""
+                kills.append(f"{self.ref(target)} distrutta da {self.ref(e.get('attacker'))} con {e.get('damage')} di "
+                             f"danno{spill}")
+        for e in self._events(turn):
+            c = e.get("creature") or {}
+            if e.get("type") == "creature_destroyed" and (c.get("side"), c.get("lane"), c.get("card_id")) not in killed:
+                kills.append(f"{self.ref(c)} distrutta da un effetto")
+        board = turn.get("board", {})
+        end = (f"vita a fine turno: tu {life(board.get(self.me, {}).get('life'))}, l'avversario "
+               f"{life(board.get(self.other, {}).get('life'))}")
+        return "In breve: " + ("; ".join(kills) if kills else "nessuna creatura distrutta") + f". {end.capitalize()}."
+
     def event(self, e: dict, met) -> str | None:
         t = e.get("type")
         if t == "attack_resolved":
@@ -184,7 +211,7 @@ class GameText:
             text = (f"Attacco (ciclo {e.get('cycle')}): {self.ref(e.get('attacker'))} su {self.ref(e.get('target'))}. "
                     f"ATK {e.get('atk')}, vantaggio {factor(e.get('advantage_permille'))}, ATK effettivo "
                     f"{e.get('effective_atk')}, riduzioni del danno {factor(e.get('mitigation_permille'))}: danno "
-                    f"{e.get('damage')}. DEF {e.get('def_before')} → {e.get('def_after')}"
+                    f"{e.get('damage')}. DEF {e.get('def_before')} → {life(e.get('def_after'))}"
                     + (", distrutta" if e.get("killed") else "")
                     + (" (si distruggono a vicenda)" if e.get("mutual_kill") else "") + ".")
             if e.get("spill"):
@@ -208,8 +235,10 @@ class GameText:
                                 for c in e.get("changes", []) or [] if c.get("before") != c.get("after"))
             target = e.get("target")
             on = f" su {self.ref(target)}" if isinstance(target, dict) and target.get("card_id") else ""
-            return f"Effetto di {met(e.get('ability_id'))} ({self.names.card(src.get('card_id'))}){on}" + \
-                   (f": {changes}." if changes else ".")
+            name = met(e.get("ability_id"))
+            card = self.names.card(src.get("card_id"))
+            head = f"Effetto scritto sulla carta {card}" if name == WRITTEN else f"Effetto di {name} ({card})"
+            return f"{head}{on}" + (f": {changes}." if changes else ".")
         if t == "effect_fizzled":
             return f"Effetto di {met(e.get('ability_id'))} senza effetto ({e.get('reason')})."
         if t == "spell_resolved":

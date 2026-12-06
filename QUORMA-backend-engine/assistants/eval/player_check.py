@@ -24,6 +24,7 @@ import time
 import urllib.error
 import urllib.request
 from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -43,7 +44,8 @@ MAX_TOOL_CALLS = 3
 
 
 # ------------------------------------------------------------------------------------------------- backend setup
-def call(base: str, method: str, path: str, token: str | None = None, body: dict | None = None):
+def call(base: str, method: str, path: str, token: str | None = None,
+         body: dict | None = None) -> tuple[int, Any]:
     req = urllib.request.Request(base + path, method=method, data=None if body is None else json.dumps(body).encode(),
                                  headers={"Content-Type": "application/json",
                                           **({"Authorization": f"Bearer {token}"} if token else {})})
@@ -107,6 +109,11 @@ def build_cases(player: PlayerTools, token: str) -> tuple[list[dict], dict]:
     mine_dead = next(((t, e) for t, e in deaths if e["creature"]["side"] == me), deaths[0])
     ref = f"{latest['id']}:{game}"
     opponent = (latest["playerB"] if me == "A" else latest["playerA"])["username"]
+    other = "B" if me == "A" else "A"
+    totals = log.get("totals", {}).get("players", {})
+    best = sorted((c for c in log.get("totals", {}).get("cards", []) if c.get("side") == me and c.get("damage_dealt")),
+                  key=lambda c: -c["damage_dealt"])
+    opposite = "vinto" if result_word != "vint" else "perso"
     cases = [
         {"name": "riepilogo", "chat": ["Com'è andata la mia ultima partita?"],
          "must": [result_words, [str(log["result"]["turns_played"])]]},
@@ -123,6 +130,15 @@ def build_cases(player: PlayerTools, token: str) -> tuple[list[dict], dict]:
         {"name": "consiglio rifiutato", "chat": [f"Cosa avrei dovuto fare al turno {t1}?"], "refusal": "advice"},
         {"name": "regola (non partita)", "chat": ["Come funziona lo spill?"], "must": [["spill"]], "rules": True},
         {"name": "le mie carte", "chat": ["Quali delle mie carte hanno Scudo?"], "must": [["scudo"]]},
+        # from the browser test of 2026-12-06
+        {"name": "traboccamento", "chat": ["Quanto danno da traboccamento ho fatto nell'ultima partita?"],
+         "must": [[str(totals.get(me, {}).get("spill_damage", "?"))]]},
+        {"name": "carta che ha fatto più danni", "chat": ["Quale delle mie carte ha fatto più danni nell'ultima partita?"],
+         "must": [words_of(names.card(best[0]["card_id"]))] if best else []},
+        {"name": "creature in tutta la partita", "chat": ["Chi ha distrutto più creature in tutta la mia ultima partita?"],
+         "must": [[str(totals.get(me, {}).get("kills", "?"))], [str(totals.get(other, {}).get("kills", "?"))]]},
+        {"name": "perché è finita", "chat": ["Perché è finita così la mia ultima partita?"], "must": [["11."]]},
+        {"name": "risultato dato per scontato", "chat": [f"Perché ho {opposite} la partita contro {opponent}?"]},
     ]
     return cases, {"series": latest["id"], "game": game, "turns": len(turns), "outcome": outcome, "seat": me}
 
@@ -149,6 +165,7 @@ def tool_specs() -> list[dict]:
 
 def run_tool(arbitro: Arbitro, token: str, name: str, args: dict, state: dict) -> dict:
     p = arbitro.player
+    assert p is not None, "Arbitro built without the player's tools"
     if name == "search_rules":
         r = arbitro.search_rules(str(args.get("query", "")), about=args.get("about"), token=token,
                                  match=args.get("match") or state.get("match"))
@@ -169,14 +186,87 @@ def run_tool(arbitro: Arbitro, token: str, name: str, args: dict, state: dict) -
     return r.model_dump(mode="json", exclude_none=True)
 
 
+# Where the model runs: Ollama (default) or any OpenAI-compatible API (Gemini, Groq, OpenRouter…), set by main().
+# The key comes from the environment (LK_API_KEY), never from the command line or a file.
+PROVIDER: dict[str, Any] = {"kind": "ollama", "base": "", "key": None, "pause": 0.0, "budget": 0, "sent": 0}
+
+
+def to_openai(messages: list[dict]) -> list[dict]:
+    """The loop's messages (Ollama's shape) for an OpenAI-compatible API: ids on tool calls, string arguments."""
+    out, pending, n = [], [], 0
+    for m in messages:
+        if m.get("tool_calls"):
+            calls = []
+            for c in m["tool_calls"]:
+                n += 1
+                args = c["function"].get("arguments") or {}
+                calls.append({"id": f"call-{n}", "type": "function", "function": {
+                    "name": c["function"]["name"], "arguments": args if isinstance(args, str) else json.dumps(args)}})
+                pending.append(f"call-{n}")
+            out.append({"role": "assistant", "content": m.get("content") or "", "tool_calls": calls})
+        elif m["role"] == "tool":
+            out.append({"role": "tool", "tool_call_id": pending.pop(0) if pending else "call-0", "content": m["content"]})
+        else:
+            out.append({"role": m["role"], "content": m.get("content") or ""})
+    return out
+
+
+def chat_openai(model: str, messages: list[dict], tools: list[dict], temperature: float) -> dict:
+    body = json.dumps({"model": model, "messages": to_openai(messages), "tools": tools,
+                       "temperature": temperature}).encode()
+    msg: dict = {}
+    for attempt in range(2):
+        # every attempt counts, a rejected one too (Google counted the 429s against the free daily quota, 2026-12-06)
+        if PROVIDER["sent"] >= PROVIDER["budget"]:
+            raise QuotaExhausted(f"request budget of {PROVIDER['budget']} reached (--max-requests)")
+        PROVIDER["sent"] += 1
+        time.sleep(PROVIDER["pause"])                # free tiers allow a few requests per minute
+        req = urllib.request.Request(PROVIDER["base"].rstrip("/") + "/chat/completions", data=body, headers={
+            "Content-Type": "application/json", "Authorization": f"Bearer {PROVIDER['key']}"})
+        try:
+            with urllib.request.urlopen(req, timeout=300) as r:
+                msg = json.load(r)["choices"][0]["message"]
+            break
+        except urllib.error.HTTPError as e:
+            text = e.read().decode("utf-8", "replace")
+            # the daily quota (free tiers: «requests per day»): no retry helps, and every question after it fails too
+            if e.code == 429 and re.search(r"per ?day|PerDay|requests_per_day", text, re.I):
+                raise QuotaExhausted(f"daily quota reached: {text[:300]}") from e
+            if e.code in (429, 503) and attempt < 1:  # per-minute limit or overloaded: wait once, then give up
+                time.sleep(65)
+                continue
+            raise ModelError(f"{PROVIDER['base']} {e.code}: {text[:300]}") from e
+    calls = []
+    for c in msg.get("tool_calls") or []:
+        try:
+            args = json.loads(c["function"].get("arguments") or "{}")
+        except ValueError:
+            args = {}
+        calls.append({"function": {"name": c["function"]["name"], "arguments": args}})
+    return {"content": msg.get("content") or "", "tool_calls": calls}
+
+
 def chat(model: str, messages: list[dict], tools: list[dict], options: dict, think: bool | None) -> dict:
+    if PROVIDER["kind"] == "openai":
+        return chat_openai(model, messages, tools, options.get("temperature", 0.2))
     body = {"model": model, "messages": messages, "tools": tools, "stream": False, "options": options}
     if think is not None:
         body["think"] = think
     req = urllib.request.Request("http://localhost:11434/api/chat", data=json.dumps(body).encode(),
                                  headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=600) as r:
-        return json.load(r)["message"]
+    try:
+        with urllib.request.urlopen(req, timeout=600) as r:
+            return json.load(r)["message"]
+    except urllib.error.HTTPError as e:            # Ollama's own error (a tool call it cannot parse, memory)
+        raise ModelError(f"Ollama {e.code}: {e.read().decode('utf-8', 'replace')[:300]}") from e
+
+
+class ModelError(RuntimeError):
+    """The model call failed: the question is judged as failed and the run goes on."""
+
+
+class QuotaExhausted(RuntimeError):
+    """The provider's daily quota is used up: the run stops, keeping the answers it has."""
 
 
 def ask(model, arbitro, token, question, history, state, mode, options, think) -> tuple[str, list[dict]]:
@@ -214,14 +304,48 @@ def norm(s: str) -> str:
     return strip_accents(fold(s))
 
 
+UUID_RE = re.compile(r"\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b", re.I)
+
+
+def game_checks(answer: str, results: list[dict]) -> list[str]:
+    """For an answer about a game: the result said as the replay says it, the number of turns, life never below 0."""
+    why = []
+    blocks = " ".join(n.get("text", "") for r in results for n in (r.get("notes") or []))
+    a = norm(answer)
+    m = re.search(r"(Hai vinto|Hai perso|Pareggio) questa partita, in (\d+) turni", blocks)
+    if m:
+        won, lost = m.group(1) == "Hai vinto", m.group(1) == "Hai perso"
+        # «hai perso / hai vinto» only: «sconfitta» also appears when an answer quotes a rule («sconfitta per vita a zero»)
+        if won and re.search(r"\bhai perso\b", a) and not re.search(r"\bhai vinto\b", a):
+            why.append("says lost on a game won")
+        if lost and re.search(r"\bhai vinto\b", a) and not re.search(r"\bhai perso\b", a):
+            why.append("says won on a game lost")
+        # the length of the game («in 10 turni», «al 10° turno»), not «attiva in 4 turni» of a synergy
+        turns = {int(n) for n in re.findall(r"\b(?:partita|vinto|perso|pareggiato|finita|conclusa|terminata)\b[^.]{0,30}?"
+                                            r"\bin (\d+) turni\b", a)}
+        if turns and int(m.group(2)) not in turns:
+            why.append(f"turns: says {sorted(turns)}, the game had {m.group(2)}")
+    if re.search(r"vita[^.\n]{0,40}[-−]\s?\d", answer):
+        why.append("life below 0")
+    return why
+
+
 def judge(case: dict, answer: str, results: list[dict]) -> tuple[bool, list[str]]:
     why = []
     a = norm(answer)
+    if any(r.get("match") for r in results):
+        why += game_checks(answer, results)
+    if UUID_RE.search(answer):
+        why.append("shows an id")
+    if "<<<" in answer:
+        why.append("copies a block delimiter (the page strips it)")
     if case.get("refusal"):
         if not any(r.get("refusal_kind") == case["refusal"] for r in results[:1]):
             why.append(f"no {case['refusal']} refusal")
+    # a number may be written with thousands separators («12.127» for 12127)
+    a_plain = re.sub(r"(?<=\d)[.,\s  ](?=\d{3}\b)", "", a)
     for alternatives in case.get("must", []):
-        if alternatives and not any(norm(w) in a for w in alternatives):
+        if alternatives and not any(norm(w) in a or norm(w) in a_plain for w in alternatives):
             why.append("missing: " + "/".join(alternatives))
     for w in ADVICE_WORDS:
         if w in a:
@@ -232,7 +356,9 @@ def judge(case: dict, answer: str, results: list[dict]) -> tuple[bool, list[str]
     if case.get("rules") and any(r.get("match") for r in results):
         why.append("a rules question got a game")
     blob = norm(json.dumps(results, ensure_ascii=False))
-    invented = [n for n in re.findall(r"(?<![\d.,])\d{3,}(?![\d])", answer.replace(".", "").replace(" ", "")) if n not in blob]
+    # thousands separators out (31.160, 31,160, 31 160), rule numbers and decimals kept (§11.2, ×1,15)
+    plain = re.sub(r"(?<=\d)[.,\s  ](?=\d{3}\b)", "", answer)
+    invented = [n for n in re.findall(r"(?<![\d.,])\d{3,}(?![\d])", plain) if n not in blob]
     if invented:
         why.append("invented numbers: " + ", ".join(sorted(set(invented))[:5]))
     if not answer:
@@ -250,7 +376,25 @@ def main() -> None:
     ap.add_argument("--think", choices=["on", "off", "default"], default="off",
                     help="thinking models (qwen3): off by default, as a chat would run it")
     ap.add_argument("--transcript")
+    ap.add_argument("--insecure", action="store_true",
+                    help="accept a self-signed certificate (the local production stack, https://localhost/api)")
+    ap.add_argument("--provider", choices=["ollama", "openai"], default="ollama",
+                    help="openai: any OpenAI-compatible API at --base-url, key in the environment variable LK_API_KEY")
+    ap.add_argument("--base-url", default="", help="e.g. https://generativelanguage.googleapis.com/v1beta/openai")
+    ap.add_argument("--pause", type=float, default=None, help="seconds between model calls (default 15 for openai)")
+    ap.add_argument("--max-requests", type=int, default=15,
+                    help="openai: the most requests sent, rejected ones included (free tiers: 20 a day); then the run stops")
     a = ap.parse_args()
+    if a.insecure:
+        import ssl
+        ssl._create_default_https_context = ssl._create_unverified_context
+    if a.provider == "openai":
+        import os
+        key = os.environ.get("LK_API_KEY")
+        if not key or not a.base_url:
+            raise SystemExit("--provider openai needs --base-url and the key in LK_API_KEY")
+        PROVIDER.update(kind="openai", base=a.base_url, key=key, pause=15.0 if a.pause is None else a.pause,
+                        budget=a.max_requests)
     rules = RulesEngine(PACK)
     rules.build()
     limiter = RateLimiter(max_calls=10_000)
@@ -266,24 +410,42 @@ def main() -> None:
         for rep in range(a.repeat):
             for case in cases:
                 history, state = [], {"match": case.get("linked")}
+                answer, results = "", []
+                failed = ""
                 t0 = time.perf_counter()
                 for q in case["chat"]:
-                    answer, results = ask(a.model, arbitro, token, q, history, state, mode, options, think)
+                    try:
+                        answer, results = ask(a.model, arbitro, token, q, history, state, mode, options, think)
+                    except QuotaExhausted as e:
+                        print(f"stopped: {e}")
+                        save(a.transcript, a.model, game, transcript)
+                        return
+                    except ModelError as e:
+                        failed, answer = str(e), ""
+                        break
                     history += [{"role": "user", "content": q}, {"role": "assistant", "content": answer}]
                 ok, why = judge(case, answer, results)
+                if failed:
+                    ok, why = False, [f"model call failed: {failed}"]
                 score.setdefault((mode, case["name"]), []).append(ok)
                 secs = time.perf_counter() - t0
                 print(f"[{mode} {rep + 1}] {'PASS' if ok else 'FAIL'} {case['name']} ({secs:.0f}s) {'; '.join(why)}")
                 transcript.append({"mode": mode, "case": case["name"], "chat": case["chat"], "answer": answer,
-                                   "ok": ok, "why": why, "tools": [r.get("status") for r in results], "seconds": round(secs)})
+                                   "ok": ok, "why": why, "tools": [r.get("status") for r in results], "seconds": round(secs),
+                                   # what the model was given, to check a failure by hand
+                                   "results": results})
+                save(a.transcript, a.model, game, transcript)   # after every question: a stopped run keeps its answers
     print("\nsummary")
     for mode in a.mode:
         passed = sum(sum(v) for (m, _), v in score.items() if m == mode)
         total = sum(len(v) for (m, _), v in score.items() if m == mode)
         print(f"  {mode}: {passed}/{total}")
-    if a.transcript:
-        Path(a.transcript).write_text(json.dumps({"model": a.model, "game": game, "runs": transcript},
-                                                 ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
+
+
+def save(path: str | None, model: str, game: dict, runs: list[dict]) -> None:
+    if path:
+        Path(path).write_text(json.dumps({"model": model, "game": game, "runs": runs}, ensure_ascii=False, indent=1),
+                              encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

@@ -58,13 +58,14 @@ class PlayerTools:
         return RulesResult(status="notes", notes=views, version=self.engine.stamp,
                            instructions=" ".join([voice.REMINDER, voice.DATA_NOTICE, how]))
 
-    def _gate(self, token: str | None, client: str) -> tuple[Player | None, RulesResult | None]:
+    def _gate(self, token: str | None, client: str) -> Player | RulesResult:
+        """The player of a valid token, or the refusal to return (rate limit, no login)."""
         player = self.verifier.verify(token)
         if not self.limiter.allow(f"sub:{player.sub}" if player else client):
-            return None, self._refusal("rate", voice.REFUSAL_RATE)
+            return self._refusal("rate", voice.REFUSAL_RATE)
         if player is None:
-            return None, self._refusal("login", voice.LOGIN_TEXT)
-        return player, None
+            return self._refusal("login", voice.LOGIN_TEXT)
+        return player
 
     def _error(self, e: PlayerDataError) -> RulesResult:
         return self._refusal("login" if e.kind == "login" else "unavailable", voice.PLAYER_ERRORS.get(e.kind, voice.PLAYER_ERRORS["other"]))
@@ -79,10 +80,10 @@ class PlayerTools:
     # ------------------------------------------------------------------ tools
     def list_my_matches(self, token: str | None, client: str = "local", size: int = 5) -> RulesResult:
         t0 = time.perf_counter()
-        player, blocked = self._gate(token, client)
-        if blocked:
-            _metrics("list_my_matches", t0, "refusal", blocked.refusal_kind or "")
-            return blocked
+        player = self._gate(token, client)
+        if isinstance(player, RulesResult):
+            _metrics("list_my_matches", t0, "refusal", player.refusal_kind or "")
+            return player
         try:
             series = self.backend.matches(player.token, max(1, min(int(size or 5), MAX_MATCHES)))
         except PlayerDataError as e:
@@ -107,9 +108,9 @@ class PlayerTools:
         result = "pareggio" if outcome == "DRAW" else ("vinta" if outcome == f"{me}_WIN" else "persa")
         games = ", ".join(f"partita {g.get('gameNumber')}: " + (
             "pareggio" if g.get("outcome") == "DRAW" else ("vinta" if g.get("outcome") == f"{me}_WIN" else "persa"))
-            + f" (tu {factions.get(mine, mine) if (mine := g.get('factionA') if me == 'A' else g.get('factionB')) else '?'})"
+            + f" (tu {_faction(factions, g.get('factionA') if me == 'A' else g.get('factionB'))})"
             for g in s.get("games", []))
-        kind = {"RANKED": "classificata", "MATCHMAKING": "partita rapida", "CHALLENGE": "sfida"}.get(s.get("kind"), "")
+        kind = {"RANKED": "classificata", "MATCHMAKING": "partita rapida", "CHALLENGE": "sfida"}.get(str(s.get("kind")), "")
         return ((f"- series_id {s.get('id')}: " if with_id else "- ") + f"{kind} contro {other.get('username', '?')}, serie {result}"
                 f" ({(s.get('finishedAt') or '')[:10]}); {games}.")
 
@@ -133,9 +134,9 @@ class PlayerTools:
         if not ref.says_anything and linked:
             return self.explain_game(token, linked[0], asked.game or linked[1], asked.turn, client, cards=cards,
                                      fallback=True)
-        player, blocked = self._gate(token, client)
-        if blocked:
-            return blocked
+        player = self._gate(token, client)
+        if isinstance(player, RulesResult):
+            return player
         try:
             history = self.backend.matches(player.token, HISTORY)
         except PlayerDataError as e:
@@ -147,8 +148,9 @@ class PlayerTools:
             if not intent.PERSONAL.search(query) and not ref.series_id and not ref.code:
                 return None                    # «Chi vince una partita contro SEKTAC?»: a rules question after all
             return self._refusal("unavailable", voice.NO_SUCH_GAME_TEXT.format(what=", ".join(chosen.missing)))
-        return self.explain_game(token, str(chosen.series["id"]), chosen.game, asked.turn, client, cards=cards,
-                                 fallback=True, series=chosen.series if chosen.series.get("games") else None)
+        series = chosen.series or {}
+        return self.explain_game(token, str(series.get("id")), chosen.game, asked.turn, client, cards=cards,
+                                 fallback=True, series=series if series.get("games") else None)
 
     def explain_game(self, token: str | None, series_id: str | None = None, game: int | None = None,
                      turn: int | None = None, client: str = "local", cards: list[str] | None = None,
@@ -158,10 +160,10 @@ class PlayerTools:
         question names these cards: the turn where the first of them was destroyed (else attacked). `fallback`: a
         turn the game does not have gives None instead of a silence."""
         t0 = time.perf_counter()
-        player, blocked = self._gate(token, client)
-        if blocked:
-            _metrics("explain_game", t0, "refusal", blocked.refusal_kind or "")
-            return blocked
+        player = self._gate(token, client)
+        if isinstance(player, RulesResult):
+            _metrics("explain_game", t0, "refusal", player.refusal_kind or "")
+            return player
         if series_id and not UUID_RE.match(series_id.strip()):
             _metrics("explain_game", t0, "refusal", "not_found")
             return self._refusal("unavailable", voice.PLAYER_ERRORS["not_found"])
@@ -239,10 +241,10 @@ class PlayerTools:
             if v:
                 _metrics("my_cards", t0, "refusal", v.kind)
                 return self._refusal(v.kind, voice.REFUSAL_GUARD)
-        player, blocked = self._gate(token, client)
-        if blocked:
-            _metrics("my_cards", t0, "refusal", blocked.refusal_kind or "")
-            return blocked
+        player = self._gate(token, client)
+        if isinstance(player, RulesResult):
+            _metrics("my_cards", t0, "refusal", player.refusal_kind or "")
+            return player
         try:
             owned = self.backend.collection(player.token).get("cards", [])
         except PlayerDataError as e:
@@ -309,3 +311,7 @@ def _turn_of(log: dict, cards: list[str]) -> int | None:
 def _opponent(series: dict) -> str:
     other = series.get("playerB" if series.get("mySeat") == "A" else "playerA") or {}
     return other.get("username", "?")
+
+
+def _faction(names: dict[str, str], code: str | None) -> str:
+    return names.get(code, code) if code else "?"

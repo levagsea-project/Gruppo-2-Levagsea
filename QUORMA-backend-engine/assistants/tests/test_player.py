@@ -260,6 +260,7 @@ from lorekeeper.rules.tools import Arbitro    # noqa: E402
     ("E al turno 4?", True, "game", 4, None),
     ("Quali delle mie carte hanno Scudo?", False, "collection", None, None),
     ("Quali sono le mie ultime partite?", False, "list", None, None),
+    ("Quale delle mie carte ha fatto più danni nell'ultima partita?", False, "game", None, None),
 ])
 def test_questions_about_the_players_data(q, linked, kind, turn, game):
     assert intent.read(q, linked) == intent.PlayerQuestion(kind, turn, game)
@@ -392,3 +393,26 @@ def test_the_result_a_question_takes_for_granted_picks_the_game():
     linked = ("s4", 2)
     c = select.choose(select.read("Perché ho perso?"), HISTORY, linked)
     assert (c.series["id"], c.game) == linked
+
+
+def test_a_written_effect_is_named_as_such_and_def_never_below_zero(rules):
+    import copy
+    from lorekeeper.player import replay
+    log = copy.deepcopy(LOG)
+    turn = log["turns"][0]
+    turn["cycle_1"][0]["def_after"] = -1450
+    turn["cycle_1"].append({"type": "effect_resolved", "source": {"side": "B", "lane": 1, "card_id": THEIRS},
+                            "ability_id": "INLINE_1", "target": {"side": "A", "lane": 1, "card_id": MINE},
+                            "changes": [{"stat": "atk", "before": 4300, "after": 4816}]})
+    text = replay.GameText(log, "A", tools(rules)._names()).turn(1).text
+    assert "INLINE_1" not in text and "Effetto scritto sulla carta" in text and "ATK 4300 → 4816" in text
+    assert "DEF 2500 → 0, distrutta" in text and "-1450" not in text
+    summary = replay.GameText(log, "A", tools(rules)._names()).summary({}).text
+    assert "Creature distrutte in tutta la partita: tu 0, l'avversario 1." in summary
+
+
+def test_a_turn_opens_with_what_was_destroyed(rules):
+    text = tools(rules).explain_game(token(), SERIES, 1, 1).notes[0].text
+    first = next(l for l in text.split("\n") if l.startswith("In breve:"))
+    assert "SEK-88 «Inquisitore» (tua, corsia 1) distrutta da " in first and "con 3000 di danno, spill alla vita 500" in first
+    assert first.endswith("Vita a fine turno: tu 11500, l'avversario 12000.")

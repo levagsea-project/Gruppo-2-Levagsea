@@ -49,7 +49,8 @@ class PlayerQuestion:
 def read(question: str, linked: bool = False) -> PlayerQuestion | None:
     """What the question asks of the player's own data, or None for a rules question."""
     q = question.strip()
-    if COLLECTION.search(q) and not (PAST_FIRST.search(q) or DIED.search(q) or TURN.search(q)):
+    # «Quale delle mie carte ha fatto più danni nell'ultima partita?» is about a game, not the collection
+    if COLLECTION.search(q) and not (PAST_FIRST.search(q) or DIED.search(q) or TURN.search(q) or GAME_WORD.search(q)):
         return PlayerQuestion("collection")
     if LIST.search(q) and not TURN.search(q):
         return PlayerQuestion("list")
