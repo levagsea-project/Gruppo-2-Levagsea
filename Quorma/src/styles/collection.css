@@ -80,7 +80,7 @@
 .q-retro { position: relative; display: block; width: 100%; aspect-ratio: 2 / 3; container: q-retro / inline-size; text-align: left; }
 .q-retro__cornice { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 .q-retro__testo { position: absolute; left: 7.25%; top: 30.4%; width: 85.5%; height: 63.8%; box-sizing: border-box; display: flex; flex-direction: column; padding: 5cqw 6cqw; overflow: hidden; }
-.q-retro__sopra { flex: none; font-family: var(--font-sans); font-size: 3.5cqw; font-weight: 600; line-height: 1.3; letter-spacing: .12em; text-align: center; text-transform: uppercase; color: var(--petrol-300); }
+.q-retro__sopra { flex: none; font-family: var(--font-sans); font-size: max(3.5cqw, 11px); font-weight: 600; line-height: 1.3; letter-spacing: .12em; text-align: center; text-transform: uppercase; color: var(--petrol-300); }
 .q-retro__nome { flex: none; margin-top: 2.4cqw; padding-bottom: 3cqw; border-bottom: 1px solid rgba(213,225,229,.22); font-family: var(--font-display); font-size: 5.8cqw; font-weight: 700; line-height: 1.2; text-align: center; color: #EEF4F5; }
 .q-retro__lore { margin-top: 3.6cqw; font-family: var(--font-serif); font-size: 4.7cqw; line-height: 1.48; color: var(--silver-100); }
 .coll-suggerimento { text-align: center; font-size: 12px; color: var(--steel-300); }
@@ -218,12 +218,12 @@
 .shop-busta__corpo::before { top: 0; box-shadow: 0 1px 3px rgba(0,0,0,.7); }
 .shop-busta__corpo::after { bottom: 0; box-shadow: 0 -1px 3px rgba(0,0,0,.7); }
 .shop-busta__logo { position: absolute; z-index: 1; left: 50%; top: calc(var(--sigillo) + 7px); width: 66%; transform: translateX(-50%); filter: drop-shadow(0 1px 5px rgba(0,0,0,.95)); }
-.shop-busta__tag { position: absolute; z-index: 1; left: 0; right: 0; top: calc(var(--sigillo) + 36px); font-size: 9.5px; font-style: normal; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--ember-200); text-shadow: 0 1px 4px #000; }
+.shop-busta__tag { position: absolute; z-index: 1; left: 0; right: 0; top: calc(var(--sigillo) + 36px); font-size: 11px; font-style: normal; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--ember-200); text-shadow: 0 1px 4px #000; }
 .shop-busta__info { position: absolute; z-index: 1; left: 0; right: 0; bottom: var(--sigillo); display: flex; flex-direction: column; gap: 1px; padding: 26px 4px 7px; background: linear-gradient(0deg, rgba(8,16,20,.96) 30%, rgba(8,16,20,0)); }
-.shop-busta__info b { font-size: 11.5px; font-weight: 700; letter-spacing: .03em; color: #EEF4F5; }
+.shop-busta__info b { font-size: 12px; font-weight: 700; letter-spacing: .03em; color: #EEF4F5; }
 /* "Pacchetto da" va a capo sulle bustine piccole: lì basta "8 carte". Torna sul pacchetto grande della pagina Pacchetti (buste.css) */
 .shop-busta__da { display: none; }
-.shop-busta__info small { font-size: 10px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--petrol-300); }
+.shop-busta__info small { font-size: 11px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--petrol-300); }
 .shop-busta__nome { font-family: var(--font-display); font-size: 14px; line-height: 18px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #EEF4F5; }
 .pick.shop-busta[aria-checked="true"] .shop-busta__nome { color: var(--petrol-300); }
 .shop-busta .n-prezzo { align-items: center; font-size: 13px; }
@@ -356,8 +356,8 @@
   .shop-page .shop-busta__da, .shop-page .shop-busta__tag { display: none; }
   .shop-page .shop-busta__logo { top: calc(var(--sigillo) + 4px); width: 72%; }
   .shop-page .shop-busta__info { padding: 14px 1px 3px; }
-  .shop-page .shop-busta__info b { font-size: 10.5px; }
-  .shop-page .shop-busta__info small { font-size: 8.5px; letter-spacing: .05em; }
+  .shop-page .shop-busta__info b { font-size: 12px; }
+  .shop-page .shop-busta__info small { font-size: 11px; letter-spacing: .03em; }
   .shop-page .shop-busta__nome { font-size: 11px; line-height: 15px; letter-spacing: .03em; }
   .shop-page .shop-busta .n-prezzo { gap: 2px; font-size: 11.5px; }
   .shop-page .shop-busta .n-prezzo svg { width: 9px; height: 9px; }
@@ -369,10 +369,10 @@
   .coll-page .shop-busta__da { display: none; }
   .coll-page .shop-busta__logo { top: calc(var(--sigillo) + 4px); width: 72%; }
   .coll-page .shop-busta__info { padding: 14px 1px 3px; }
-  .coll-page .shop-busta__info b { font-size: 10.5px; }
-  .coll-page .shop-busta__info small { font-size: 8.5px; letter-spacing: .05em; }
+  .coll-page .shop-busta__info b { font-size: 12px; }
+  .coll-page .shop-busta__info small { font-size: 11px; letter-spacing: .03em; }
   .coll-page .shop-busta__nome { font-size: 11px; line-height: 15px; letter-spacing: .03em; }
-  .coll-page .shop-busta__fazione { font-size: 10px; line-height: 13px; letter-spacing: 0; text-transform: none; }
+  .coll-page .shop-busta__fazione { font-size: 11px; line-height: 13px; letter-spacing: 0; text-transform: none; }
   .coll-page .shop-busta__conta { right: -6px; top: -8px; padding: 1px 5px; font-size: 11px; }
   .coll-page .shop-acquisto > .q-tela__in { gap: 8px; padding: 10px 14px 12px; }
   .coll-page .shop-acquisto .coll-totali, .coll-page .shop-acquisto .coll-nota-testo { display: none; }
@@ -384,7 +384,7 @@
   .shop-acquisto h2.q-elenco__titolo, .shop-blocco > .q-elenco__titolo { display: none; }
   .shop-nome { flex-direction: row; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 10px; }
   .shop-nome b { font-size: 16px; line-height: 21px; }
-  .shop-nome small { font-size: 10.5px; letter-spacing: .1em; }
+  .shop-nome small { font-size: 11px; letter-spacing: .1em; }
   .shop-contenuto { flex-direction: row; flex-wrap: wrap; gap: 1px 10px; font-size: 11.5px; }
   .shop-contenuto li { flex-direction: row-reverse; gap: 3px; }
   .shop-cassa { gap: 7px; }
