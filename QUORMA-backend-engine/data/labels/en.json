@@ -128,6 +128,7 @@
   "user.not_found": "Player not found",
   "auth.account_disabled": "This account has been disabled",
   "auth.unauthorized": "Your session has expired or is not valid: please sign in again",
+  "auth.audience_unknown": "Unknown service: no access can be issued for it",
   "auth.forbidden": "This account is not allowed to do this",
   "admin.not_a_player": "This only applies to player accounts",
   "admin.amount_zero": "The amount cannot be zero",
