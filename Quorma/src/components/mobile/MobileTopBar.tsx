@@ -54,7 +54,7 @@ export default function MobileTopBar({ onHome, onProfile, onFriends, friendReque
       <button type="button" className="mb-avatar" aria-label={tx('Profilo di {0}', player.name)} onClick={onProfile}>
         <span className="q-ogiva">
           <span className="q-ogiva__in">
-            <b>{player.initials}</b>
+            <img className="mb-avatar__foto" src={player.avatar.image} alt="" draggable={false} />
           </span>
         </span>
       </button>
