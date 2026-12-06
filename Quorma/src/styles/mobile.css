@@ -31,6 +31,7 @@
   .mb-logo:focus-visible { outline: 2px solid var(--petrol-300); outline-offset: 2px; }
   .mb-valute { display: flex; align-items: center; gap: 12px; margin-left: auto; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; color: #EEF4F5; }
   .mb-valute span { display: flex; align-items: center; gap: 5px; }
+  .mb-valute .mb-valute__presto { display: inline; font-size: 11px; font-weight: 500; color: var(--steel-300); }
   .mb-avatar { position: relative; display: flex; align-items: center; justify-content: center; flex: none; width: 44px; height: 44px; margin-left: auto; } /* a destra anche senza valute */
   .mb-valute + .mb-avatar { margin-left: 0; }
   .mb-amici { position: relative; display: flex; align-items: center; justify-content: center; flex: none; width: 44px; height: 44px; margin-left: auto; padding: 0; border: 0; color: var(--silver-100); background: transparent; cursor: pointer; }

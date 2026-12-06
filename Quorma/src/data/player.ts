@@ -26,8 +26,9 @@ export function useCurrentPlayer() {
   return currentPlayer()
 }
 
-// Le due valute (nomi provvisori). I crediti del backend sono la Valuta 2; la Valuta 1 non esiste ancora (null = trattino).
-export const currencies = (credits: number | null): { label: string; value: string | null }[] => [
-  { label: tx('Valuta 1'), value: null },
+// Le due valute (nomi provvisori). I crediti del backend sono la Valuta 2; la Valuta 1 non esiste ancora (soon: «in arrivo»).
+// value null = saldo non letto (trattino).
+export const currencies = (credits: number | null): { label: string; value: string | null; soon?: boolean }[] => [
+  { label: tx('Valuta 1'), value: null, soon: true },
   { label: tx('Valuta 2'), value: credits === null ? null : formatCredits(credits) },
 ]

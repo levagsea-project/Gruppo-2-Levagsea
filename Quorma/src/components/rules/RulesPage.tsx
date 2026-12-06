@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { handName } from '../../data/profile'
 import { label } from '../../lib/api'
 import { DECK_SIZE } from '../../lib/cards'
 import { locale, tx } from '../../lib/i18n'
@@ -27,6 +28,12 @@ const MAX_TURNS = 50
 const number = (n: number) => n.toLocaleString(locale())
 const factor = (permille: number) => `×${number(permille / 1000)}`
 
+// Il nome di una mano come lo dice il resto del sito (Profilo, partita): «Pokerissimo», non «Five of a kind».
+const handLabel = (h: Glossary['handTypes'][number]) => {
+  const name = handName(h.code) // un codice che il sito non conosce torna com'è: allora vale l'etichetta del backend
+  return name === h.code ? (label(h.labelKey) ?? h.code) : tx(name)
+}
+
 // Colonna di destra: mani, vantaggio e numeri della partita, tutti da GET /glossary.
 function QuickReference({ glossary }: { glossary: Glossary }) {
   // dalla più forte alla più debole; "nessuna mano" non è una mano
@@ -37,7 +44,7 @@ function QuickReference({ glossary }: { glossary: Glossary }) {
       <div className="r-gruppo">
         <span className="r-etichetta">{tx('Mani di poker')}</span>
         {hands.map((h, i) => (
-          <Row key={h.code} n={i + 1} label={label(h.labelKey) ?? h.code} value={h.multiplier} />
+          <Row key={h.code} n={i + 1} label={handLabel(h)} value={h.multiplier} />
         ))}
         <span className="r-nota-piccola">{tx('Moltiplicatore del danno da traboccamento')}</span>
       </div>

@@ -270,7 +270,7 @@ export default function TradesPage({ onChange, startWith }: { onChange?: () => v
   const head = (
     <>
       <CurrencyBar />
-      <PageTitle title={tx('SCAMBI')} subtitle={tx('PATTI DI VINCOLO TRA AMICI')} />
+      <PageTitle title={tx('SCAMBI')} subtitle={tx('PATTI DI SCAMBIO TRA AMICI')} />
     </>
   )
 
@@ -378,8 +378,8 @@ export default function TradesPage({ onChange, startWith }: { onChange?: () => v
           chosen
             ? tx('Scegli un patto concluso qui sopra per rivederlo.')
             : friends.length
-              ? tx('Tocca un amico nella lista: qui compaiono i patti con lui, e puoi offrirgliene uno nuovo.')
-              : tx('I patti si stringono solo tra amici: cerca un giocatore nella colonna Amici.')
+              ? tx('Scegli un amico nella lista: qui compaiono i patti con lui, e puoi offrirgliene uno nuovo.')
+              : tx('I patti si stringono solo tra amici: apri Amici e cerca un giocatore per nome.')
         }
         mine={{ label: tx('Tu offri'), cards: [], empty: '—' }}
         theirs={{ label: tx('Chiedi'), cards: [], empty: '—' }}

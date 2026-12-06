@@ -20,7 +20,7 @@ const HANDS: [engine: string, name: string][] = [
   ['FOUR_OF_A_KIND', 'Poker'],
   ['STRAIGHT_FLUSH', 'Scala colore'],
   ['ROYAL_FLUSH', 'Scala reale'],
-  ['FIVE_OF_A_KIND', 'Five of a kind'],
+  ['FIVE_OF_A_KIND', 'Pokerissimo'],
 ]
 export const handOrder = HANDS.map(([, name]) => name)
 const HAND_NAMES = new Map(HANDS)

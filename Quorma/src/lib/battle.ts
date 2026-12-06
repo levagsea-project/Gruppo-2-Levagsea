@@ -450,7 +450,7 @@ export function buildBattle(raw: MatchLog, me: Seat, n: number, names: BattleNam
     }
 
     readPhase(t.opening ?? [], tx('Inizio del turno'), false)
-    readPhase(t.cycle_1, tx('Ciclo 1 · colpi simultanei'), true)
+    readPhase(t.cycle_1, tx('Ciclo 1 · colpi tutti insieme'), true)
     readPhase(t.cycle_2, tx('Ciclo 2 · un colpo alla volta'), false)
     readPhase(t.refill, tx('Rifornimento'), false)
     readPhase(t.end_of_turn ?? [], tx('Fine del turno'), false)

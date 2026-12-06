@@ -401,7 +401,7 @@ export default function DeckEditorPage({ faction, deckId, defaultName, onCancel,
         <section className="q-tela editor-mazzo" aria-labelledby="e-mazzo">
           <div className="q-tela__in">
             <h2 id="e-mazzo" className="decks-etichetta">{tx('Il tuo mazzo')}</h2>
-            <p className="editor-mazzo__aiuto">{tx('Una creatura per ogni rango e seme. Premi un pezzo per toglierlo.')}</p>
+            <p className="editor-mazzo__aiuto">{tx('Una creatura per ogni rango e seme. Premi una carta per toglierla dal mazzo.')}</p>
             {deckPieces}
           </div>
         </section>
