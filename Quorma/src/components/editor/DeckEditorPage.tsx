@@ -9,6 +9,7 @@ import { EDITOR_CLEAN, type EditorStatus } from '../../hooks/useLeaveGuard'
 import CardToolbar, { type FilterGroup } from '../cards/CardToolbar'
 import CurrencyBar from '../layout/CurrencyBar'
 import PageTitle from '../layout/PageTitle'
+import CardName from '../cards/CardName'
 import EditorCard, { type CardState } from './EditorCard'
 import CardZoom from './CardZoom'
 import DeckSheet from './DeckSheet'
@@ -439,7 +440,7 @@ export default function DeckEditorPage({ faction, deckId, defaultName, onCancel,
 function Piece({ label, name, aria, onRemove }: { label: string; name: string; aria: string; onRemove: () => void }) {
   return (
     <button type="button" className="editor-pezzo" aria-label={aria} onClick={onRemove}>
-      {label} <small>{name}</small>
+      {label} <small><CardName name={name} /></small>
       <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
         <path d="M6 6l12 12M18 6 6 18" />
       </svg>

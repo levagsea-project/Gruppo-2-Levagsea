@@ -44,7 +44,7 @@ type LogEvent = {
   modifiers?: Modifier[]
   changes?: StatChange[]
 }
-type DeckCard = { id: string; kind: GameCard['kind']; rank?: number; suit?: SuitId; subfaction?: string; atk?: number; def?: number; name?: string }
+type DeckCard = { id: string; kind: GameCard['kind']; rank?: number; suit?: SuitId; subfaction?: string; atk?: number; def?: number; name?: string; abilities?: GameCard['abilities'] }
 type Totals = { damage_dealt: number; spill_damage: number; kills: number; creatures_lost: number }
 type CardTotals = { side: Seat; card_id: string; damage_dealt: number; spill_damage: number; kills: number }
 type Hand = { hand_type: string; attacker_lanes: number[]; multiplier_permille: number }
@@ -149,6 +149,7 @@ function toCard(c: DeckCard, faction: FactionId, atk = c.atk ?? null, def = c.de
     flavour: null,
     textLocale: 'it',
     sets: [],
+    abilities: c.abilities,
   }
 }
 
@@ -179,7 +180,7 @@ export function buildBattle(raw: MatchLog, me: Seat, n: number, names: BattleNam
   const log = raw as unknown as FullLog
   const them = otherSeat(me)
   const factions = { A: toFaction(log.header.players.A.faction), B: toFaction(log.header.players.B.faction) }
-  const named = (c: DeckCard): [string, DeckCard] => [c.id, { ...c, name: names.cards.get(c.id) }]
+  const named = (c: DeckCard): [string, DeckCard] => [c.id, { ...c, name: names.cards.get(c.id), abilities: names.cardAbilities.get(c.id) }]
   const decks = { A: new Map(log.header.players.A.deck.map(named)), B: new Map(log.header.players.B.deck.map(named)) }
 
   const cardName = (side: Seat, id: string): StoryPart => {

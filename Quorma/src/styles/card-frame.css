@@ -62,20 +62,21 @@
 }
 
 /* ---------- Carte piccole nelle griglie di Collezione ed editor ----------
-   Solo dentro .e-carta e .g-cella: carta ingrandita, dettaglio, battaglia e buste restano come sono.
+   Dentro .e-carta, .g-cella e .bt-carta (le carte in partita: la casella delle abilità ha il nome, non resta vuota).
+   Carta ingrandita, dettaglio e buste restano come sono.
    I testi non scendono sotto una misura leggibile anche se la carta si rimpicciolisce. */
 .q-cf__abilita, .q-cf-valori { display: none; }
 @container q-cf (max-width: 219px) {
-  :is(.e-carta, .g-cella) .q-cf__abilita { position: absolute; z-index: 2; left: 4.4%; top: 79.6%; width: 91.2%; height: 9.7%; display: flex; align-items: center; justify-content: center; gap: 3px;
+  :is(.e-carta, .g-cella, .bt-carta) .q-cf__abilita { position: absolute; z-index: 2; left: 4.4%; top: 79.6%; width: 91.2%; height: 9.7%; display: flex; align-items: center; justify-content: center; gap: 3px;
     box-sizing: border-box; padding: 0 1.5cqw; font-family: var(--font-sans); font-size: max(3.9cqw, 11px); line-height: 1.1; font-weight: 600; color: #DCE7EA; }
-  :is(.e-carta, .g-cella) .q-cf__abilita span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-  :is(.e-carta, .g-cella) .q-cf__abilita b { flex: none; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--petrol-300); }
+  :is(.e-carta, .g-cella, .bt-carta) .q-cf__abilita span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  :is(.e-carta, .g-cella, .bt-carta) .q-cf__abilita b { flex: none; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--petrol-300); }
   /* nessun testo sotto gli 11px; i numeri di ATK e DEF un gradino sopra la loro etichetta */
-  :is(.e-carta, .g-cella) .q-cf__rango { font-size: max(7.4cqw, 12px); }
-  :is(.e-carta, .g-cella) .q-cf__nome { font-size: max(5.4cqw, 11px); letter-spacing: .02em; }
-  :is(.e-carta, .g-cella) .q-cf__tipo { font-size: max(3.6cqw, 11px); line-height: 1; letter-spacing: .06em; }
-  :is(.e-carta, .g-cella) .q-cf__valore { gap: 4px; font-size: max(6cqw, 13px); }
-  :is(.e-carta, .g-cella) .q-cf__valore small { font-size: max(3.2cqw, 11px); letter-spacing: .04em; }
+  :is(.e-carta, .g-cella, .bt-carta) .q-cf__rango { font-size: max(7.4cqw, 12px); }
+  :is(.e-carta, .g-cella, .bt-carta) .q-cf__nome { font-size: max(5.4cqw, 11px); letter-spacing: .02em; }
+  :is(.e-carta, .g-cella, .bt-carta) .q-cf__tipo { font-size: max(3.6cqw, 11px); line-height: 1; letter-spacing: .06em; }
+  :is(.e-carta, .g-cella, .bt-carta) .q-cf__valore { gap: 4px; font-size: max(6cqw, 13px); }
+  :is(.e-carta, .g-cella, .bt-carta) .q-cf__valore small { font-size: max(3.2cqw, 11px); letter-spacing: .04em; }
 }
 /* sotto i 140px ATK e DEF escono dalla cornice (.q-cf-valori); la sottofazione resta nei dettagli della carta */
 @container q-cf (max-width: 139px) {
@@ -181,3 +182,8 @@
   .q-cs__nome, .q-cs__barra > span { display: none; }
   :is(.e-carta, .g-cella) .q-cs__abilita { display: none; }
 }
+
+/* ---------- Nome: soprannome davanti, sigla dopo (CardName.tsx) ---------- */
+.q-nome__sigla { font-size: max(.8em, 11px); font-weight: 600; letter-spacing: .02em; color: var(--steel-300); }
+/* nello zoom la sigla va sotto il soprannome, intera */
+.q-nome__sigla--sotto { display: block; margin-top: 4px; font-family: var(--font-sans); font-size: 12px; letter-spacing: .12em; }

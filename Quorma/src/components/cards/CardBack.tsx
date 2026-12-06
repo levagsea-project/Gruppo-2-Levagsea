@@ -2,6 +2,7 @@ import { cardBackFrame, supportBack } from '../../data/cardArt'
 import { SUIT_NAMES, creatureTier } from '../../lib/cards'
 import type { GameCard } from '../../types/deck'
 import { tx } from '../../lib/i18n'
+import CardName from './CardName'
 
 // Il retro di una carta. Creature: la cornice del loro Tier con seme, nome e lore nel riquadro; le misure sono in
 // percentuale della carta, i testi in cqw: funziona a qualsiasi larghezza.
@@ -23,7 +24,7 @@ export default function CardBack({ card, sizes = '300px' }: { card: GameCard; si
       <img className="q-retro__cornice" src={frame.src} srcSet={frame.srcSet} sizes={sizes} alt="" draggable={false} decoding="async" loading="lazy" />
       <span className="q-retro__testo">
         <span className="q-retro__sopra">{line}</span>
-        <span className="q-retro__nome" lang={card.textLocale}>{card.name}</span>
+        <span className="q-retro__nome" lang={card.textLocale}><CardName name={card.name} /></span>
         <span className="q-retro__lore" lang={card.textLocale}>{card.flavour ?? tx('Questa carta non ha ancora un testo.')}</span>
       </span>
     </span>
