@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { useCurrentPlayer } from '../../data/player'
 import type { Page } from '../../data/navItems'
 import { useProfile } from '../../hooks/useProfile'
@@ -16,10 +15,10 @@ import { tx } from '../../lib/i18n'
 
 // Pagina Profilo: quattro schede (Panoramica, Partite, Carte, Impostazioni). Si apre dal riquadro del giocatore.
 // Storico e statistiche vengono dal backend (GET /matches) a ogni apertura (hooks/useProfile.ts).
-type Props = { initialTab?: Tab; onNavigate: (page: Page) => void }
+// La scheda aperta sta nell'indirizzo (/app/profilo/partite): la sceglie App, qui si chiede di cambiarla.
+type Props = { tab: Tab; onTabChange: (tab: Tab) => void; onNavigate: (page: Page) => void }
 
-export default function ProfilePage({ initialTab = 'panoramica', onNavigate }: Props) {
-  const [tab, setTab] = useState<Tab>(initialTab)
+export default function ProfilePage({ tab, onTabChange: setTab, onNavigate }: Props) {
   const { state, error, complete, series, overview, reload, loadDetail } = useProfile()
   const player = useCurrentPlayer()
   const subtitle = tabs.find((t) => t.id === tab)?.subtitle || player.name.toUpperCase()

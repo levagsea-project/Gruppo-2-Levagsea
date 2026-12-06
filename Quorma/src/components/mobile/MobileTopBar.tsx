@@ -1,3 +1,4 @@
+import { APP_BASE, followLink } from '../../lib/appPaths'
 import { currencies, useCurrentPlayer } from '../../data/player'
 import { useBalance } from '../../lib/balance'
 import { tx } from '../../lib/i18n'
@@ -23,12 +24,9 @@ export default function MobileTopBar({ onHome, onProfile, onFriends, friendReque
     <header className="mb-top">
       <a
         className="mb-logo"
-        href="#"
+        href={APP_BASE}
         aria-label="Quorma – Home"
-        onClick={(e) => {
-          e.preventDefault()
-          onHome()
-        }}
+        onClick={(e) => followLink(e, onHome)}
       >
         <img src="/images/ui/logo-quorma.png" alt="Quorma" />
       </a>

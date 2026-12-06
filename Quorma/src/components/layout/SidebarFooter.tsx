@@ -1,15 +1,13 @@
 import type { InfoLink, Page } from '../../data/navItems'
 import { footerLinks } from '../../data/navItems'
+import { followLink, pagePath } from '../../lib/appPaths'
 
 // Un link del footer: porta alla sua pagina.
 function FooterLink({ link, onNavigate }: { link: InfoLink; onNavigate: (page: Page) => void }) {
   return (
     <a
-      href="#"
-      onClick={(e) => {
-        e.preventDefault()
-        onNavigate(link.page)
-      }}
+      href={pagePath(link.page)}
+      onClick={(e) => followLink(e, () => onNavigate(link.page))}
     >
       {link.label}
     </a>
