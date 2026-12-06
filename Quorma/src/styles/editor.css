@@ -29,6 +29,20 @@
 .page.editor-page { gap: 18px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(213,225,229,.3) transparent; }
 .editor-testa { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 24px; }
 .editor-nome { display: flex; flex-direction: column; gap: 6px; width: 320px; max-width: 100%; }
+/* Da 768px la testata è una griglia con un posto per lo stendardo Amici, che nelle altre pagine sta sopra la pagina
+   in alto a destra e qui coprirebbe il nome del mazzo. Da 1280px titolo, nome e stendardo stanno su una riga;
+   sotto, il nome va a capo sotto il titolo. Lo stendardo sale di 4px per restare all'altezza delle altre pagine
+   (lì top: 24px, qui la pagina parte a 28px). Su telefono lo stendardo non c'è (mobile.css). */
+@media (min-width: 768px) {
+  .editor-testa { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "titolo amici" "nome nome"; gap: 16px 24px; }
+  .editor-testa > .page-title { grid-area: titolo; min-width: 0; }
+  .editor-testa > .editor-nome { grid-area: nome; justify-self: start; }
+  .page.editor-page .editor-testa > .currency-bar { position: relative; top: auto; right: auto; grid-area: amici; align-self: start; margin-top: -4px; }
+}
+@media (min-width: 1280px) {
+  .editor-testa { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "titolo nome amici"; column-gap: 20px; }
+  .editor-testa > .editor-nome { align-self: end; }
+}
 .editor-nome__input { width: 100%; height: 40px; box-sizing: border-box; padding: 0 12px; border: 0; outline: 0; font-family: var(--font-display); font-size: 16px; font-weight: 700;
   letter-spacing: .1em; text-transform: uppercase; color: #EEF4F5; background: linear-gradient(180deg, #0E1B21, #0A1418);
   box-shadow: inset 0 0 0 1px rgba(213,225,229,.35), inset 0 1px 0 rgba(213,225,229,.12); }

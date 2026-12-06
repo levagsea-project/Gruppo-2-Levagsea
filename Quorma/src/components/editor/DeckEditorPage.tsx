@@ -269,8 +269,9 @@ export default function DeckEditorPage({ faction, deckId, defaultName, onCancel,
 
   return (
     <main className="page editor-page">
-      <CurrencyBar money={false} />
+      {/* Lo stendardo Amici sta nella testata, in un posto suo (editor.css): sopra la pagina copriva il nome del mazzo */}
       <header className="editor-testa">
+        <CurrencyBar money={false} />
         <PageTitle title={deckId ? tx('MODIFICA MAZZO') : tx('NUOVO MAZZO')} subtitle={factions[faction].name.toUpperCase()} />
         {/* su telefono la barra di stato lascia il posto alla barra fissa: Annulla sta qui */}
         <button type="button" className="editor-annulla" onClick={onCancel}>{tx('Annulla')}</button>
