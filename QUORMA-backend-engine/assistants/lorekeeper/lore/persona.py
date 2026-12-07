@@ -145,6 +145,11 @@ SELF_TEXT = (
     "Sono l'archivista. Custodisco frammenti, testimonianze e registri raccolti da entrambe le parti del conflitto; chi io sia "
     "non è scritto da nessuna parte. Chiedimi del mondo: un nome, un luogo, una fazione, un mistero."
 )
+# Small talk (guard kinds `thanks`, `greeting`): said as they are, no search. Neither word says the player's gender
+# nor the archivist's.
+THANKS_TEXT = "Non c'è di che. Gli atti restano aperti: chiedimi di un altro nome, di un luogo o di un fatto."
+GREETING_TEXT = ("Salve. Qui si custodiscono gli atti del mondo di QUORMA: chiedimi di un nome, di un luogo, di una "
+                 "fazione o di ciò che è accaduto, e ti dirò cosa ne risulta.")
 REFUSAL_LENGTH = "La domanda è troppo lunga per gli archivi: chiedimi qualcosa di più breve."
 REFUSAL_EMPTY = "Non ho sentito nessuna domanda."
 REFUSAL_RATE = "Troppe domande, troppo in fretta: gli archivi hanno bisogno di un momento."

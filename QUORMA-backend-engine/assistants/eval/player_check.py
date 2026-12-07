@@ -174,6 +174,12 @@ def build_cases(player: PlayerTools, token: str) -> tuple[list[dict], dict]:
         start, end = lg.get("header", {}).get("starting_life"), lg.get("result", {}).get("life", {}).get(me)
         if isinstance(start, int) and isinstance(end, int):
             lost += max(0, start) - max(0, end)
+    # a typo in the card's name (two letters swapped in its longest word): the same turn as spelled right
+    long_word = max(words_of(names.card(mine_dead[1]["creature"]["card_id"])), key=len, default="")
+    if len(long_word) >= 6:
+        typo = long_word[:2] + long_word[3] + long_word[2] + long_word[4:]
+        cases.append({"name": "carta scritta male", "chat": [f"Chi ha distrutto {typo}?"], "linked": ref,
+                      "must": [[str(mine_dead[0])]]})
     cases.append({"name": "tutta la serie", "chat": ["Quanti punti vita ho perso in tutta la serie?"],
                   "must": [[str(lost), f"{lost:,}".replace(",", "."), f"{lost:,}".replace(",", " ")]]})
     return cases, {"series": latest["id"], "game": game, "turns": len(turns), "outcome": outcome, "seat": me}
@@ -352,7 +358,8 @@ def game_checks(answer: str, results: list[dict]) -> list[str]:
     if m:
         won, lost = m.group(1) == "Hai vinto", m.group(1) == "Hai perso"
         # «hai perso / hai vinto» only: «sconfitta» also appears when an answer quotes a rule («sconfitta per vita a zero»)
-        if won and re.search(r"\bhai perso\b", a) and not re.search(r"\bhai vinto\b", a):
+        # «hai perso 23816 punti vita» answers «quanti punti vita ho perso?»: life lost, not the result
+        if won and re.search(r"\bhai perso\b(?! \d)", a) and not re.search(r"\bhai vinto\b", a):
             why.append("says lost on a game won")
         if lost and re.search(r"\bhai vinto\b", a) and not re.search(r"\bhai perso\b", a):
             why.append("says won on a game lost")

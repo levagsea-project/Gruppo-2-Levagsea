@@ -263,6 +263,7 @@ from lorekeeper.rules.tools import Arbitro    # noqa: E402
     ("Quali sono le mie ultime partite?", False, "list", None, None),
     ("Quale delle mie carte ha fatto più danni nell'ultima partita?", False, "game", None, None),
     ("Quali creature dell'avversario hanno attaccato al turno 1?", False, "game", 1, None),
+    ("il mio asso non ha fatto niente?", False, "game", None, None),
 ])
 def test_questions_about_the_players_data(q, linked, kind, turn, game):
     assert intent.read(q, linked) == intent.PlayerQuestion(kind, turn, game)
@@ -274,6 +275,7 @@ def test_questions_about_the_players_data(q, linked, kind, turn, game):
     ("Ho una carta con Scudo: come funziona?", False), ("Quanti turni dura una partita?", True),
     ("Cosa succede al turno 50?", False), ("cosa succede se al turno 3 ho una scala?", False),
     ("Una creatura che ha attaccato al turno 1 può attaccare di nuovo?", False),
+    ("Se un asso non ha fatto danni, conta per la mano?", False),
 ])
 def test_rules_questions_stay_rules(q, linked):
     assert intent.read(q, linked) is None
@@ -293,6 +295,8 @@ def test_search_rules_answers_a_game_question_with_the_replay(rules):
     # the card named, no turn: the turn where it was destroyed
     r = a.search_rules("Chi ha distrutto SEK-88?", token=token(), match=f"{SERIES}:1")
     assert r.subject.endswith("turno 1")
+    # a typo in the card's name: the same turn
+    assert a.search_rules("Chi ha distrutto l'Inqusitore?", token=token(), match=f"{SERIES}:1").subject.endswith("turno 1")
     assert a.search_rules("E al turno 1?", token=token(), match=r.match).match == f"{SERIES}:1"
     # no token: log in; a turn the game does not have: the rules
     assert a.search_rules("Perché ho perso?").refusal_kind == "login"
@@ -427,6 +431,14 @@ def test_a_turn_opens_with_what_was_destroyed(rules):
     attacks = text.split("\n")[text.split("\n").index(first) + 1]
     assert attacks.startswith("I tuoi attacchi (0): nessuno. Attacchi dell'avversario (1): ")
     assert "su SEK-88 «Inquisitore» (tua, corsia 1), danno 3000, spill 500, distrutta." in attacks
+
+
+def test_the_side_that_lost_creatures_comes_first(rules):
+    # seen from B, only the other side lost a creature: that line opens «In breve», the empty count follows
+    from lorekeeper.player import replay
+    first = replay.GameText(LOG, "B", tools(rules)._names()).turn(1).text.split("\n")[1]
+    assert first.startswith("In breve: Creature dell'avversario distrutte (1): SEK-88 «Inquisitore»")
+    assert "Le tue creature distrutte (0): nessuna." in first
 
 
 def test_a_question_about_the_whole_series_adds_every_game_up(rules):

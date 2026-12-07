@@ -7,7 +7,8 @@ from __future__ import annotations
 
 import re
 
-from ..core.guard import EXTRACTION, INJECTION, MAX_QUERY_CHARS, MAX_TITLE_CHARS, SELF_COMMON, RateLimiter, Verdict
+from ..core.guard import (EXTRACTION, INJECTION, MAX_QUERY_CHARS, MAX_TITLE_CHARS, SELF_COMMON, THANKS, RateLimiter,
+                          Verdict, greeting)
 from ..core.guard import check as _check
 from ..core.text import fold
 
@@ -64,7 +65,9 @@ SELF = SELF_COMMON + [re.compile(p, _I) for p in (
 
 
 
-_LORE = (("rules", RULES), ("self", SELF))
+# Small talk alone (core/guard.py): «grazie» searched found the card «Quelli del Grazie»; «ciao» found noise.
+GREETING = greeting("archivista")
+_LORE = (("thanks", THANKS), ("greeting", GREETING), ("rules", RULES), ("self", SELF))
 
 
 # a game word, then «carta» and a card's name: «Che effetto ha la carta Calce?», «statistiche della carta ARACNO»

@@ -212,3 +212,15 @@ def test_human_names_of_the_ai_subfactions_find_the_ruleset_name(arbitro):
         assert {"§3.4 Fazioni, sottofazioni e semi", "Vantaggio di sottofazione"} <= {n.title for n in r.notes}
     assert voice.HUMAN_NAME_NOTE.format(human="Senzaeco", ai="SEKTAC") in human.instructions
     assert "nome che gli umani danno" not in plain.instructions
+
+
+def test_a_silence_suggests_the_names_close_to_a_typo(arbitro):
+    # too far to correct on its own, close enough to suggest
+    r = arbitro.search_rules("Cosa fa Scuddu?")
+    assert r.status == "silence" and r.silence.endswith("Forse intendevi «Scudo» o «Scudo di comunità»?")
+    # a card's name with its own quotes is not quoted again
+    assert arbitro.get_card("Inqusitor").silence.endswith("Forse intendevi SEK-88 «Inquisitore»?")
+    # nothing close: the plain silence («vento» is two edits from «verso», too many for five letters)
+    for q in ("Come funzionano i draghi volanti?", "cosa fa il potere del vento"):
+        assert arbitro.search_rules(q).silence == voice.SILENCE_TEXT, q
+    assert voice.did_you_mean(["A", "B", "C"]) == "Forse intendevi «A», «B» o «C»?"

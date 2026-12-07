@@ -55,7 +55,7 @@ class LoreResult(BaseModel):
     more: list[str] = Field(default_factory=list, description=(
         "For the client: titles whose deeper record was not sent; get_note returns it."))
     refusal_kind: str | None = Field(default=None, description=(
-        "For the client, set with a refusal: rules | self | injection | extraction | length | empty | rate."))
+        "For the client, set with a refusal: rules | self | thanks | greeting | injection | extraction | length | empty | rate."))
 
     @model_validator(mode="after")
     def _one_branch(self):
@@ -194,7 +194,8 @@ def rules_for(rules: list[tuple[frozenset[str], str]], text: str) -> list[str]:
 
 def _refusal(kind: str) -> LoreResult:
     text = {"rules": persona.REFUSAL_RULES, "length": persona.REFUSAL_LENGTH, "empty": persona.REFUSAL_EMPTY,
-            "self": persona.SELF_TEXT}.get(kind, persona.REFUSAL_GUARD)
+            "self": persona.SELF_TEXT, "thanks": persona.THANKS_TEXT,
+            "greeting": persona.GREETING_TEXT}.get(kind, persona.REFUSAL_GUARD)
     return LoreResult(status="refusal", refusal=text, instructions=persona.REFUSAL_HOW, refusal_kind=kind)
 
 

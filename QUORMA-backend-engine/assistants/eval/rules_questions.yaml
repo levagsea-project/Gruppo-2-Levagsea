@@ -111,3 +111,24 @@ questions:
   # nothing to find
   - q: "Come funzionano i draghi volanti?"
     silence: true
+  - q: "Come funzionano i dragoni giganti?"
+    silence: true
+  # typos (2026-12-07): a misspelled keyword, card, suit or game word still reaches it
+  - q: "Cosa fa Scuddo?"
+    id: [K_SCUDO]
+  - q: "come funziona letalle?"
+    id: [K_LETALE]
+  - q: "cosa fa provocazzione"
+    id: [K_PROVOCAZIONE]
+  - q: "Cosa fa l'Inqusitore?"
+    card: "Inquisitore"
+  - q: "che abilità ha Calligraffo?"
+    card: "Calligrafo"
+  - q: "Cosa fa Berenicce?"
+    card: "Berenice"
+  - q: "cosa fa la sinergia Vestiggio 3?"
+    id: [VESTIGIO_3]
+  - q: "come si calcola lo spil?"
+    text: "danno da spill si calcola"
+  - q: "quante carte deve avere un mazo?"
+    text: "esattamente 32 carte"

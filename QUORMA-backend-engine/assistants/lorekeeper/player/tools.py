@@ -219,7 +219,8 @@ class PlayerTools:
         ref = select.read(query)
         cards = []
         if asked.turn is None and self.engine.index:
-            cards = [c.id for c in self.engine.index.cards.named_in(query)]
+            # a typo in the card's name is corrected as in the rules search («chi ha distrutto Inqusitore?»)
+            cards = [c.id for c in self.engine.index.cards.named_in(self.engine.index.correct(query))]
         player = self._gate(token, client)
         if isinstance(player, RulesResult):
             return player
@@ -339,7 +340,7 @@ class PlayerTools:
                 i = idx.by_id.get(ability)
                 if i is not None:
                     views.append(doc_view(idx.docs[i]))
-        out = self._notes(views, voice.GAME_HOW)
+        out = self._notes(views, voice.GAME_HOW + " " + voice.TURN_HOW)
         out.subject = f"{head}, turno {turn}"
         out.match = ref
         _metrics("explain_game", t0, "notes")

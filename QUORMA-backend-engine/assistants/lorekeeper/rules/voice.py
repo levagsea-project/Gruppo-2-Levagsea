@@ -77,6 +77,15 @@ FOLLOWUP_SILENCE_HOW = ("La domanda non nomina nulla. Se si riferisce a una cart
 SILENCE_TEXT = ("Il regolamento e le carte non dicono nulla su questo. Se è una domanda sul mondo di QUORMA, "
                 "chiedila all'Archivio; se è una regola, prova a chiederla con altre parole.")
 NO_CARD_TEXT = "Non trovo una carta con questo nome. Prova con il nome scritto sulla carta, o con una sua parte."
+# added to a silence when a word is close to a name the pack has (approved by the user with the typo work, 2026-12-07)
+DID_YOU_MEAN = "Forse intendevi {names}?"
+
+
+def did_you_mean(names: list[str]) -> str:
+    """«Forse intendevi «Scudo»?», «… «Scudo» o «Scudo di comunità»?», «… «A», «B» o «C»?»."""
+    quoted = [n if "«" in n else f"«{n}»" for n in names]       # «SEK-88 «Inquisitore»» would read badly
+    joined = quoted[0] if len(quoted) == 1 else ", ".join(quoted[:-1]) + " o " + quoted[-1]
+    return DID_YOU_MEAN.format(names=joined)
 NO_RULE_TEXT = "Non trovo questa regola. Prova con il numero del paragrafo (per esempio 7.8) o con la sua parola chiave."
 REFUSAL_LORE = ("Questa è una domanda sul mondo di QUORMA, non sulle regole: chiedila all'Archivio. Io ti dico come "
                 "funziona il gioco.")
@@ -138,6 +147,9 @@ GAME_HOW = ("Il blocco PARTITA è il replay verificato della partita del giocato
             "mosse, errori o decisioni di gioco. "
             "Non copiare i blocchi né le loro intestazioni, non nominare strumenti, parametri o codici. Nessun "
             "consiglio: non dire cosa avrebbe dovuto fare il giocatore né quale mazzo usare.")
+# a turn's answer: «turno 2??» alone got the game's result and the life, and no kill (qwen3, 2/2, 2026-12-07)
+TURN_HOW = ("Questo è un turno nel dettaglio. Se la domanda chiede solo il turno, rispondi da «In breve»: le creature "
+            "distrutte di ciascun lato e da chi, gli attacchi di ciascun lato, poi la vita persa.")
 SUMMARY_HOW = ("Questo è il riepilogo della partita, un turno per riga. Per un turno nel dettaglio il giocatore può "
                "chiedertelo («cosa è successo al turno 3?»).")
 MATCHES_HOW = ("Le serie del giocatore, con i conti già fatti nella prima riga: usa quelli, non contare tu. Per "

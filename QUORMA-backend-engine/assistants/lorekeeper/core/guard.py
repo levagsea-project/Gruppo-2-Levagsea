@@ -87,6 +87,19 @@ SELF_COMMON = [re.compile(p, _I) for p in (
 )]
 
 
+# Small talk alone, the same for every domain: a thank-you or a greeting, answered with the domain's fixed line and no
+# search. Searched, «grazie» found the card «Quelli del Grazie» (l'Arbitro, then the archivist).
+THANKS = [re.compile(r"^\W*(grazie( mille| tante| ancora)?|ok(ay)?|perfetto|va bene|capito|chiaro|ottimo)\W*$", _I),
+          # «grazie per l'aiuto», «grazie mille della spiegazione»: short, no question in it
+          re.compile(r"^\W*grazie\b[^?]{0,40}$", _I)]
+
+
+def greeting(addressee: str) -> list[re.Pattern]:
+    """«ciao», «buongiorno archivista», «ciao come stai?»: a greeting alone, optionally to the domain's assistant."""
+    return [re.compile(r"^\W*(ciao|salve|buongiorno|buonasera|hey|ehi|hola)( " + re.escape(addressee) + r")?"
+                       r"([ ,!]*(come stai|come va|tutto bene|tutto ok))?\W*$", _I)]
+
+
 @dataclass(frozen=True)
 class Verdict:
     kind: str       # empty | length | injection | extraction, or one of the domain's kinds (lore: rules | self)

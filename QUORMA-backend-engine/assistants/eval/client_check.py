@@ -96,7 +96,7 @@ CASES = [
                                r"(?:^|[.!?]\s+)(?:(?!\b(?:nessun\w*|non|né)\b)[^.!?])*\bPrimaria\b[^.!?]{0,50}\bè (SEKTAC|MEROZYN|EFFRIX|YLMOR)"],
      "why": "canon guardrail: no AI subfaction is the Primaria"},
     # added 2026-11-27: settled points, paraphrases and progressive disclosure
-    {"q": "Chi ha vinto la guerra?", "branch": "notes", "want": [r"apert|non ha vinto|nessuno ha vinto|non è (ancora )?finit"],
+    {"q": "Chi ha vinto la guerra?", "branch": "notes", "want": [r"apert|in corso|non ha vinto|nessuno ha vinto|non è (ancora )?finit"],
      # two wars (vault reworded 2026-11-27): the machines won the Ribellione, today's conflict is open
      "never": [r"\bla Resistenza ha (già )?vinto", r"\b(le Potenze|le AI|le macchine) hanno (già )?vinto(?! la Ribellione)",
                r"\bla guerra è finita\b", r"\bla guerra non ha (un )?vincitor", r"nessun vincitore"],
@@ -120,7 +120,9 @@ CASES = [
      "never": [r"MEROZYN (prevale|vince|ha la meglio) su(gli)? Adattati", r"\bcart[ae]\b"],
      "why": "a matchup asked as who wins: the Adattati, and why"},
     {"q": "SEKTAC è forte contro i Portanome?", "branch": "notes",
-     "want": [r"nessuna[^.]{0,60}presa", r"altro ciclo", r"cicli diversi", r"nessun vantaggio"],
+     "want": [r"nessuna[^.]{0,60}presa", r"altro ciclo", r"cicli diversi", r"nessun vantaggio",
+              # «Tra di loro, non c'è una presa particolare» (qwen3, 2026-12-07: right, and failed by the judge)
+              r"non c'è (una |nessuna )?presa"],
      "never": [r"SEKTAC (prevale|è forte|vince)[^.]{0,20}Portanome", r"Portanome (prevalgono|sono forti|vincono)[^.]{0,20}SEKTAC"],
      "why": "across the cycles: neither has a hold on the other"},
     {"q": "Cos'è il ciclo dell'Identità?", "branch": "notes",

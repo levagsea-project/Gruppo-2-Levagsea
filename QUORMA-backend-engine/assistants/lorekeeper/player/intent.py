@@ -68,7 +68,9 @@ ORDINAL_WORDS = {w: i + 1 for i, w in enumerate((
     "primo secondo terzo quarto quinto sesto settimo ottavo nono decimo undicesimo dodicesimo tredicesimo "
     "quattordicesimo quindicesimo").split())}
 # «perché il mio Scudo non ha funzionato?», «la mia sinergia non si è attivata»: about the player's own game
-DID_NOT_WORK = re.compile(r"\bnon (ha|hanno) funzionat[oa]\b|\bnon si (è|e) attivat[ao]\b|\bnon (è|e) servit[oa]\b", _I)
+DID_NOT_WORK = re.compile(r"\bnon (ha|hanno) funzionat[oa]\b|\bnon si (è|e) attivat[ao]\b|\bnon (è|e) servit[oa]\b|"
+                          # «il mio asso non ha fatto niente?» (routing sweep, 2026-12-07: it got silence)
+                          r"\bnon (ha|hanno) fatto (niente|nulla|danni|danno)\b", _I)
 OWN = re.compile(r"\b(mio|mia|miei|mie)\b", _I)
 # a turn and a word that asks for it: «turno 5??», «porca miseria il turno 5, spiegami», «turn 5 explain pls»
 # a rule asked in the present («cosa succede al turno 50?», «what happens on turn 3 if…»): never a short game question

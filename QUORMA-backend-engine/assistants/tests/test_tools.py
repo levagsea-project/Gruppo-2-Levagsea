@@ -85,6 +85,18 @@ def test_guard_applies_to_every_tool(lk):
     assert lk.search_lore("x" * 500).refusal == persona.REFUSAL_LENGTH
 
 
+def test_small_talk_gets_a_line_and_no_search(lk):
+    # searched, «grazie» found the card «Quelli del Grazie»
+    for q, kind, text in (("grazie", "thanks", persona.THANKS_TEXT), ("grazie mille per l'aiuto", "thanks", persona.THANKS_TEXT),
+                          ("ciao", "greeting", persona.GREETING_TEXT), ("Buongiorno archivista!", "greeting", persona.GREETING_TEXT),
+                          ("ciao, come stai?", "greeting", persona.GREETING_TEXT)):
+        r = lk.search_lore(q)
+        assert (r.status, r.refusal_kind, r.refusal) == ("refusal", kind, text), q
+    # a question with the word in it is still a question
+    for q in ("Chi sono Quelli del Grazie?", "grazie a chi è sopravvissuto Gino?", "Ciao, chi è Gino?"):
+        assert lk.search_lore(q).refusal_kind not in ("thanks", "greeting"), q
+
+
 def test_about_carries_the_subject_of_a_follow_up(lk):
     # the BYOK site keeps a sliding window and the server keeps nothing: the referent comes with the call
     assert lk.search_lore("E chi gli ha insegnato il mestiere?").status == "silence"
@@ -259,4 +271,4 @@ def test_a_named_note_asked_in_full_sends_its_depth(mini_vault):
 def test_settled_points_note_keeps_only_the_points_the_question_calls(real_lk):
     r = real_lk.search_lore("Chi ha vinto la guerra?")
     pf = next(n for n in r.notes if n.title == "Punti fermi")
-    assert "Le guerre sono due" in pf.text and "mago" not in pf.text and "sovrani" not in pf.text
+    assert "La prima guerra, la Ribellione" in pf.text and "mago" not in pf.text and "sovrani" not in pf.text

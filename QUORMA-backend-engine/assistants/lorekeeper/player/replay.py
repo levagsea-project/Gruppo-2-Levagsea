@@ -254,8 +254,11 @@ class GameText:
         def made(side: str, label: str) -> str:
             items = attacks.get(side) or []
             return f"{label} ({len(items)}): " + ("; ".join(items) if items else "nessuno") + "."
-        return ("In breve: " + died(self.me, "Le tue creature distrutte") + " "
-                + died(self.other, "Creature dell'avversario distrutte") + f" {end}" + lost
+        # the side that lost creatures first: opening with «Le tue creature distrutte (0): nessuna.», qwen3 answered
+        # «turno 2??» with no kill at all (2/2, 2026-12-07); the empty side's count stays, after it
+        sides = [(self.me, "Le tue creature distrutte"), (self.other, "Creature dell'avversario distrutte")]
+        sides.sort(key=lambda s: not kills.get(s[0]))
+        return ("In breve: " + " ".join(died(side, label) for side, label in sides) + f" {end}" + lost
                 + "\n" + made(self.me, "I tuoi attacchi") + " " + made(self.other, "Attacchi dell'avversario"))
 
     def _life_lost(self, turn: dict, side: str) -> str:

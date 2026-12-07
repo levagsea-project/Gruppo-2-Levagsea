@@ -206,7 +206,9 @@ class Arbitro:
                     and bool(FOLLOWUP_MARKERS.search(query)))
         if not docs and not cards:
             _metrics("search_rules", t0, "silence", 0)
-            return self._silence(followup=followup)
+            close = self.engine.index.suggest(query) if self.engine.index else []
+            text = voice.SILENCE_TEXT + (" " + voice.did_you_mean(close) if close else "")
+            return self._silence(text, followup=followup)
         out = self._notes(docs, cards)
         out.subject = subject
         if followup:
@@ -246,7 +248,8 @@ class Arbitro:
         cards = self.engine.card(name) or (self.engine.index.cards.named_in(name) if self.engine.index else [])
         if not cards:
             _metrics("get_card", t0, "silence", 0)
-            return self._silence(voice.NO_CARD_TEXT)
+            close = self.engine.index.suggest(name) if self.engine.index else []
+            return self._silence(voice.NO_CARD_TEXT + (" " + voice.did_you_mean(close) if close else ""))
         cards = cards[:3]
         out = self._notes([], cards)
         out.subject = cards[0].name if len(cards) == 1 else None

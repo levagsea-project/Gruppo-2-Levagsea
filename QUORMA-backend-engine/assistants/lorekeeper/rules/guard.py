@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import re
 
-from ..core.guard import MAX_QUERY_CHARS, MAX_TITLE_CHARS, SELF_COMMON, RateLimiter, Verdict
+from ..core.guard import MAX_QUERY_CHARS, MAX_TITLE_CHARS, SELF_COMMON, THANKS, RateLimiter, Verdict, greeting
 from ..core.guard import check as _check
 
 __all__ = ["ADVICE", "LORE", "MAX_QUERY_CHARS", "MAX_TITLE_CHARS", "RULESET", "SELF", "RateLimiter", "Verdict", "check"]
@@ -59,12 +59,8 @@ RULESET = [re.compile(p, _I) for p in (
     r"^\W*(il )?regolamento( completo)?\W*$|^\W*(tutte )?le regole\W*$",
 )]
 
-# Small talk alone: a thank-you or a greeting. Searched, «grazie» found the card «Quelli del Grazie».
-THANKS = [re.compile(r"^\W*(grazie( mille| tante| ancora)?|ok(ay)?|perfetto|va bene|capito|chiaro|ottimo)\W*$", _I),
-          # «grazie per l'aiuto», «grazie mille della spiegazione»: short, no question in it
-          re.compile(r"^\W*grazie\b[^?]{0,40}$", _I)]
-GREETING = [re.compile(r"^\W*(ciao|salve|buongiorno|buonasera|hey|ehi|hola)( arbitro)?"
-                       r"([ ,!]*(come stai|come va|tutto bene|tutto ok))?\W*$", _I)]
+# Small talk alone (core/guard.py): a thank-you or a greeting, «ciao arbitro» included.
+GREETING = greeting("arbitro")
 # A question about the player's own game may say «migliore»: «qual è stata la mia carta migliore?» asks the replay's
 # figures, not advice. The other advice patterns (counterfactuals, «consigliami», «conviene») still apply.
 _ADVICE_GAME = ADVICE[2:]
