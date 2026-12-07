@@ -12,8 +12,9 @@ export default function GameSection() {
           {tx('In QUORMA non si gioca mossa per mossa: costruisci il mazzo, poi la partita si svolge da sola, sempre allo stesso modo a parità di mazzi. Vince chi ha preparato meglio.')}
         </p>
         <div className="l-griglia-3">
-          {features.map((f) => (
-            <article key={f.title} className="q-tela q-tela--arco l-feat l-rivela">
+          {features.map((f, i) => (
+            // chiave per posizione: il titolo cambia con la lingua, e una chiave nuova ricreerebbe la scheda
+            <article key={i} className="q-tela q-tela--arco l-feat l-rivela">
               <div className="q-tela__in">
                 <h3 className="l-h3">{f.title}</h3>
                 <p className="l-testo">{f.text}</p>

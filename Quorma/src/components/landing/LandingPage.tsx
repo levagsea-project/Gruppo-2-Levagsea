@@ -47,11 +47,25 @@ function useReveal() {
       { threshold: 0.12, rootMargin: '0px 0px -40px 0px' },
     )
     el.querySelectorAll('.l-rivela').forEach((r) => io.observe(r))
+    // Un elemento ricreato dopo (es. al cambio di lingua subito dopo il caricamento) non è tra quelli osservati e
+    // resterebbe invisibile: si osservano anche quelli che arrivano dopo.
+    const mo = new MutationObserver((records) => {
+      for (const rec of records)
+        rec.addedNodes.forEach((n) => {
+          if (!(n instanceof Element)) return
+          const found = n.matches('.l-rivela') ? [n] : [...n.querySelectorAll('.l-rivela')]
+          found.forEach((r) => !r.classList.contains('l-visto') && io.observe(r))
+        })
+    })
+    mo.observe(el, { childList: true, subtree: true })
     // si nascondono di colpo, senza la dissolvenza all'indietro: poi la comparsa parte da zero come nel design
     el.classList.add('l-js', 'l-js-avvio')
     void el.offsetHeight
     el.classList.remove('l-js-avvio')
-    return () => io.disconnect()
+    return () => {
+      mo.disconnect()
+      io.disconnect()
+    }
   }, [])
   return root
 }

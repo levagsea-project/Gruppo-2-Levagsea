@@ -93,7 +93,7 @@ export default function HowToPlaySection() {
           <p className="l-lead l-come__lead l-rivela">{tx('Premi un passo per vederlo sul tavolo, oppure lascia scorrere la dimostrazione.')}</p>
           <ol className={`l-passi ${playing ? 'l-auto' : ''}`} aria-label={tx('Passi della partita')}>
             {steps.map((s, i) => (
-              <li key={s.title} className="l-rivela">
+              <li key={i} className="l-rivela">
                 <button type="button" className="l-passo-btn" aria-pressed={step === i} aria-controls="l-tavolo" onClick={() => go(i)}>
                   <span className="q-marker__num" aria-hidden="true"><span>{i + 1}</span></span>
                   <span className="l-passo-btn__titolo">{s.title}</span>
