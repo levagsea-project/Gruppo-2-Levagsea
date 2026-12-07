@@ -24,9 +24,9 @@ export const USERNAME_MIN = 3
 export const USERNAME_MAX = 32
 const USERNAME_RE = /^[A-Za-z0-9_.-]{3,32}$/
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s.]{2,}$/
-const EMAIL_MAX = 254
-const PASSWORD_MIN = 8
-const PASSWORD_MAX = 72 // caratteri e anche byte UTF-8: BCrypt legge solo i primi 72 byte
+export const EMAIL_MAX = 254
+export const PASSWORD_MIN = 8
+export const PASSWORD_MAX = 72 // caratteri e anche byte UTF-8: BCrypt legge solo i primi 72 byte
 
 const blank = (s: string) => s.trim() === ''
 

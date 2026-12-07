@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react'
 import { tx } from '../../lib/i18n'
 type Props = {
   onPlay: () => void
@@ -10,6 +11,7 @@ type Props = {
   duplicating: boolean
   busy: boolean // un'altra azione sul mazzo è in corso
   deleteHint?: string
+  deleteQuestion: string // la domanda di conferma, con il nome del mazzo
 }
 
 const Star = () => (
@@ -20,7 +22,21 @@ const Star = () => (
 
 // I pulsanti in fondo al pannello, come nel design: sigillo GIOCA (solo se il mazzo è usabile),
 // Modifica (argento, apre l'editor), poi Duplica ed Elimina come semplici voci di testo.
-export default function DeckActions({ onPlay, onEdit, onDuplicate, onDelete, canPlay, canDelete, editLabel, duplicating, busy, deleteHint }: Props) {
+// Elimina chiede conferma qui, al posto delle due voci: non con confirm() del browser, che ha un altro aspetto e che
+// alcuni browser integrati respingono senza mostrarlo.
+export default function DeckActions({ onPlay, onEdit, onDuplicate, onDelete, canPlay, canDelete, editLabel, duplicating, busy, deleteHint, deleteQuestion }: Props) {
+  const [asking, setAsking] = useState(false)
+  const cancel = useRef<HTMLButtonElement>(null)
+  const del = useRef<HTMLButtonElement>(null)
+  const wasAsking = useRef(false)
+  // il fuoco va su «Annulla» quando compare la domanda, e torna su «Elimina» quando si annulla
+  useEffect(() => {
+    if (asking) cancel.current?.focus()
+    else if (wasAsking.current) del.current?.focus()
+    wasAsking.current = asking
+  }, [asking])
+  if (asking && !canDelete) setAsking(false) // cambiato mazzo o azione in corso: la domanda non vale più
+
   return (
     <div className="deck-actions">
       {canPlay && (
@@ -36,14 +52,24 @@ export default function DeckActions({ onPlay, onEdit, onDuplicate, onDelete, can
       <button type="button" className="q-btn q-btn--argento" onClick={onEdit}>
         <span className="q-btn__in">{editLabel}</span>
       </button>
-      <div className="d-azioni">
-        <button type="button" onClick={onDuplicate} disabled={busy} aria-busy={duplicating}>
-          {duplicating ? tx('Copia…') : tx('Duplica')}
-        </button>
-        <button type="button" onClick={onDelete} disabled={!canDelete} aria-describedby={deleteHint ? 'deck-elimina-motivo' : undefined}>
-          {tx('Elimina')}
-        </button>
-      </div>
+      {asking ? (
+        <div className="d-conferma" role="group" aria-labelledby="deck-elimina-domanda" onKeyDown={(e) => e.key === 'Escape' && setAsking(false)}>
+          <p id="deck-elimina-domanda">{deleteQuestion}</p>
+          <div className="d-azioni">
+            <button ref={cancel} type="button" onClick={() => setAsking(false)}>{tx('Annulla')}</button>
+            <button type="button" className="d-azioni__pericolo" onClick={() => { setAsking(false); onDelete() }}>{tx('Elimina')}</button>
+          </div>
+        </div>
+      ) : (
+        <div className="d-azioni">
+          <button type="button" onClick={onDuplicate} disabled={busy} aria-busy={duplicating}>
+            {duplicating ? tx('Copia…') : tx('Duplica')}
+          </button>
+          <button ref={del} type="button" onClick={() => setAsking(true)} disabled={!canDelete} aria-describedby={deleteHint ? 'deck-elimina-motivo' : undefined}>
+            {tx('Elimina')}
+          </button>
+        </div>
+      )}
       {/* scritto per esteso: un title non si vede al tocco */}
       {deleteHint && <p id="deck-elimina-motivo" className="deck-actions__motivo">{deleteHint}</p>}
     </div>

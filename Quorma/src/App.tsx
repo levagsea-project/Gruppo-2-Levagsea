@@ -72,6 +72,15 @@ const PAGE_TITLES: Record<Page, string | null> = {
 // Tutta l'app: sidebar a sinistra + la pagina scelta a destra.
 // Su telefono la sidebar sparisce e al suo posto ci sono la barra in alto e le schede in basso.
 // La pagina aperta è quella dell'indirizzo (lib/appPaths.ts): Indietro, Avanti, ricaricare e i link funzionano.
+// Ogni pagina ha il suo <main>: il collegamento ci sposta il fuoco senza toccare l'indirizzo.
+function skipToMain() {
+  const main = document.querySelector<HTMLElement>('.app main')
+  if (!main) return
+  if (!main.hasAttribute('tabindex')) main.setAttribute('tabindex', '-1')
+  main.focus()
+  main.scrollIntoView({ block: 'start' })
+}
+
 export default function App() {
   useLang() // tutto il gioco si ridisegna quando cambia la lingua, senza perdere la pagina aperta
   const location = useLocation()
@@ -253,6 +262,8 @@ export default function App() {
 
   return (
     <div className="app">
+      {/* Primo elemento della pagina per chi usa la tastiera: salta menu e barra e porta al <main> della pagina aperta */}
+      <button type="button" className="app-skip" onClick={skipToMain}>{tx('Vai al contenuto')}</button>
       <Sidebar current={page} onNavigate={open} challengeAlert={challengeAlert} packAlert={packAlert} tradeAlert={tradeAlert} />
       <MobileTopBar onHome={() => open('home')} onProfile={() => open('profilo')} onFriends={() => setFriendsOpen(true)} friendRequests={friendRequests} balanceMode={page === 'negozio' ? 'always' : page === 'home' ? 'never' : 'known'} />
 

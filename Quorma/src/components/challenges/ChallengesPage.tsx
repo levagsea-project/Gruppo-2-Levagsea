@@ -122,10 +122,13 @@ export default function ChallengesPage({ decks, playStatus, onNavigate, onOpenMa
   const list = challenges ?? []
   const received = list.filter((c) => c.opponent.username === me)
   const sent = list.filter((c) => c.challenger.username === me)
-  const pendingReceived = received.filter((c) => c.status === 'PENDING').length
+  // In attesa davvero: «PENDING» e non ancora scaduta. Il server segna le scadute più tardi; contarle darebbe un numero
+  // sulla scheda senza nessuna sfida a cui rispondere. Conteggi ed elenco usano la stessa regola.
+  const live = (c: Challenge) => c.status === 'PENDING' && Date.parse(c.expiresAt) > Date.now()
+  const pendingReceived = received.filter(live).length
   const roomOpen = myRoom?.status === 'OPEN' ? myRoom : null
   const rows = tab === 'ricevute' ? received : sent
-  const TABS: [Tab, string, number][] = [['ricevute', tx('Ricevute'), pendingReceived], ['inviate', tx('Inviate'), sent.filter((c) => c.status === 'PENDING').length], ['stanze', tx('Stanze'), rooms.length]]
+  const TABS: [Tab, string, number][] = [['ricevute', tx('Ricevute'), pendingReceived], ['inviate', tx('Inviate'), sent.filter(live).length], ['stanze', tx('Stanze'), rooms.length]]
 
   return (
     <main className="page sfide-page">
@@ -137,7 +140,7 @@ export default function ChallengesPage({ decks, playStatus, onNavigate, onOpenMa
           <div className="sfide-schede">
             <div className="coll-chips" role="radiogroup" aria-label={tx('Tipo di sfida')} onKeyDown={onRadioKeyDown}>
               {TABS.map(([id, label, n]) => (
-                <button key={id} type="button" role="radio" className="m-chip" aria-checked={tab === id} tabIndex={tab === id ? 0 : -1} onClick={() => setTab(id)}>
+                <button key={id} type="button" role="radio" className="m-chip" aria-checked={tab === id} tabIndex={tab === id ? 0 : -1} onClick={() => { setTab(id); setError('') }}>
                   {label} <span className="m-chip__n">{n}</span>
                 </button>
               ))}
@@ -230,7 +233,7 @@ export default function ChallengesPage({ decks, playStatus, onNavigate, onOpenMa
               {rows.map((c) => {
                 const incoming = tab === 'ricevute'
                 const other = incoming ? c.challenger.username : c.opponent.username
-                const pending = c.status === 'PENDING'
+                const pending = live(c)
                 const theirFaction = incoming ? toFaction(c.challengerFaction) : toFaction(c.challengerFaction) === 'umani' ? 'artificiali' : 'umani'
                 return (
                   <article key={c.id} className={`q-tela ${pending && incoming ? 'q-acceso' : ''} ${pending ? '' : 'x-riscossa-card'}`}>
@@ -239,7 +242,7 @@ export default function ChallengesPage({ decks, playStatus, onNavigate, onOpenMa
                       <div>
                         <h3 className="x-nome">{other}</h3>
                         <p>{tx('{0} inizia con {1} · al meglio delle 3', other, factions[theirFaction].name)}</p>
-                        <span className="sfide-stato">{pending ? tx('Scade tra {0}', timeLeft(c.expiresAt)) : STATUS[c.status]}</span>
+                        <span className="sfide-stato">{pending ? tx('Scade tra {0}', timeLeft(c.expiresAt)) : STATUS[c.status === 'PENDING' ? 'EXPIRED' : c.status]}</span>
                       </div>
                       <div className="x-premio">
                         {pending && incoming && (

@@ -5,7 +5,8 @@ import { tx } from '../../lib/i18n'
 
 // Barra fissa in alto: logo, sezioni della pagina, accesso e registrazione.
 // Il link della sezione che si sta leggendo resta acceso, con la riga azzurra sotto (design: Landing-Quorma).
-export default function LandingHeader() {
+// Fuori dalla landing (pagine legali, home={false}) logo e sezioni riportano alla landing.
+export default function LandingHeader({ home = true }: { home?: boolean }) {
   const [current, setCurrent] = useState('')
 
   useEffect(() => {
@@ -29,12 +30,12 @@ export default function LandingHeader() {
   return (
     <header className="l-bar">
       <div className="l-wrap">
-        <a href="#top" className="l-bar__logo" aria-label={tx('QUORMA, torna all\'inizio')}>
+        <a href={home ? '#top' : '/'} className="l-bar__logo" aria-label={home ? tx('QUORMA, torna all\'inizio') : tx('QUORMA, vai alla pagina iniziale')}>
           <img src="/images/ui/logo-quorma.png" alt="" width={640} height={179} />
         </a>
         <nav aria-label={tx('Sezioni')}>
           {sections.map((s) => (
-            <a key={s.id} href={`#${s.id}`} className="l-link" aria-current={current === s.id ? 'location' : undefined}>{s.label}</a>
+            <a key={s.id} href={`${home ? '' : '/'}#${s.id}`} className="l-link" aria-current={current === s.id ? 'location' : undefined}>{s.label}</a>
           ))}
         </nav>
         <div className="l-bar__azioni">

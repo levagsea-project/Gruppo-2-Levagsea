@@ -50,7 +50,6 @@ export default function DeckDetails({ deck, decks, onPlay, onEdit, onDuplicate, 
   }
 
   async function remove(d: Deck) {
-    if (!window.confirm(tx('Eliminare "{0}"? Non si può annullare.', d.name))) return
     setDeleting(true)
     setError('')
     try {
@@ -109,6 +108,7 @@ export default function DeckDetails({ deck, decks, onPlay, onEdit, onDuplicate, 
           // Il mazzo di difesa non si può eliminare (il backend risponde deck.defense_undeletable).
           canDelete={!deck.defense && !deleting && !duplicating}
           deleteHint={deck.defense ? tx('Il mazzo di difesa non può essere eliminato') : undefined}
+          deleteQuestion={tx('Eliminare "{0}"? Non si può annullare.', deck.name)}
         />
       </div>
     </section>

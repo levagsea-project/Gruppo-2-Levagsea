@@ -55,15 +55,22 @@ export default function CurrencyBar({ always = false, money = true }: { always?:
   )
 }
 
-// Il telo si srotola solo la prima volta dopo l'accesso: il token della sessione per cui l'ha già fatto resta in localStorage.
+// Il telo si srotola solo la prima volta dopo l'accesso: in localStorage resta un'impronta della sessione per cui
+// l'ha già fatto. Un'impronta e non il token: una seconda copia del token sarebbe solo un rischio in più.
 const UNROLLED_KEY = 'quorma.amici.srotolato'
 let unrolledThisLoad = false
+
+function sessionMark(token: string) {
+  let h = 0x811c9dc5 // FNV-1a a 32 bit: basta a distinguere una sessione dall'altra
+  for (let i = 0; i < token.length; i++) h = Math.imul(h ^ token.charCodeAt(i), 0x01000193)
+  return (h >>> 0).toString(36)
+}
 
 function firstUnroll() {
   const token = getSession()?.token
   if (!token || unrolledThisLoad) return false
   try {
-    return localStorage.getItem(UNROLLED_KEY) !== token
+    return localStorage.getItem(UNROLLED_KEY) !== sessionMark(token)
   } catch {
     return false
   }
@@ -76,7 +83,8 @@ function FriendsButton() {
     if (!unroll) return
     unrolledThisLoad = true
     try {
-      localStorage.setItem(UNROLLED_KEY, getSession()?.token ?? '')
+      const token = getSession()?.token
+      if (token) localStorage.setItem(UNROLLED_KEY, sessionMark(token))
     } catch {
       // senza localStorage si srotola a ogni caricamento: nessun danno
     }

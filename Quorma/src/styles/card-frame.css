@@ -167,20 +167,20 @@
   .q-cs__effetto { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; }
 }
 
-/* sotto i 220px, nelle griglie di Collezione ed editor: nome dell'abilità leggibile nella casella dell'effetto */
+/* sotto i 220px, nelle griglie di Collezione ed editor e nell'apertura dei pacchetti: nome dell'abilità leggibile nella casella dell'effetto */
 .q-cs__abilita { display: none; }
 @container q-cs (max-width: 219px) {
-  :is(.e-carta, .g-cella) .q-cs__abilita { display: flex; align-items: center; justify-content: center; gap: 3px; padding: 0 2cqw;
+  :is(.e-carta, .g-cella, .open-carta) .q-cs__abilita { display: flex; align-items: center; justify-content: center; gap: 3px; padding: 0 2cqw;
     font-family: var(--font-sans); font-size: max(3.4cqw, 10px); line-height: 1.1; font-weight: 600; color: #DCE7EA; }
-  :is(.e-carta, .g-cella) .q-cs__abilita span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-  :is(.e-carta, .g-cella) .q-cs__abilita b { flex: none; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--petrol-300); }
-  :is(.e-carta, .g-cella) .q-cs__nome { font-size: max(4.4cqw, 10px); letter-spacing: .02em; }
-  :is(.e-carta, .g-cella) .q-cs__barra { font-size: max(2.5cqw, 8px); letter-spacing: .04em; }
+  :is(.e-carta, .g-cella, .open-carta) .q-cs__abilita span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  :is(.e-carta, .g-cella, .open-carta) .q-cs__abilita b { flex: none; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--petrol-300); }
+  :is(.e-carta, .g-cella, .open-carta) .q-cs__nome { font-size: max(4.4cqw, 10px); letter-spacing: .02em; }
+  :is(.e-carta, .g-cella, .open-carta) .q-cs__barra { font-size: max(2.5cqw, 8px); letter-spacing: .04em; }
 }
 /* carta piccola: il nome sarebbe illeggibile, lo scrive sotto chi mostra la carta; la fascia resta solo col disegno */
 @container q-cs (max-width: 139px) {
   .q-cs__nome, .q-cs__barra > span { display: none; }
-  :is(.e-carta, .g-cella) .q-cs__abilita { display: none; }
+  :is(.e-carta, .g-cella, .open-carta) .q-cs__abilita { display: none; }
 }
 
 /* ---------- Nome: soprannome davanti, sigla dopo (CardName.tsx) ---------- */

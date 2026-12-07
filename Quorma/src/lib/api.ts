@@ -84,8 +84,12 @@ export async function request<T>(method: string, path: string, { body, token, he
   const code: string | null = typeof data?.code === 'string' ? data.code : null
   const fieldErrors: Record<string, FieldError> = data?.fieldErrors ?? {}
   const errors: FieldError[] = Array.isArray(data?.errors) ? data.errors : []
+  // «Dati non validi» non dice cosa correggere: se il backend ha indicato il campo, il messaggio è la sua regola
+  // (es. «al massimo 64 caratteri»). I moduli che mostrano l'errore accanto al campo leggono comunque fieldErrors.
+  const firstField = Object.values(fieldErrors).find((e) => e && label(e.code))
   let message: string
-  if (code && label(code)) message = translate(code)
+  if (code === 'validation.failed' && firstField) message = translate(firstField.code, firstField.params)
+  else if (code && label(code)) message = translate(code)
   else if (res.status >= 500 || !data) message = UNREACHABLE
   else message = GENERIC
   throw new ApiError(res.status, code, message, fieldErrors, errors, data ?? {})

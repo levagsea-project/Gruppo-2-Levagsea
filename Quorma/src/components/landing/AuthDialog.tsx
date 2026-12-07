@@ -2,7 +2,12 @@ import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from 're
 import { Link, useNavigate } from 'react-router'
 import {
   DEMO_AUTH,
+  EMAIL_MAX,
   PASSWORD_HINT,
+  PASSWORD_MAX,
+  PASSWORD_MIN,
+  USERNAME_MAX,
+  USERNAME_MIN,
   USERNAME_HINT,
   formErrors,
   login,
@@ -121,9 +126,10 @@ export default function AuthDialog({ mode }: { mode: AuthMode }) {
               autoComplete="username"
               autoFocus
               hint={signup ? USERNAME_HINT : undefined}
+              limits={signup ? [USERNAME_MIN, USERNAME_MAX] : undefined}
             />
             {signup && (
-              <Field label="Email" name="email" type="email" value={email} onChange={edit('email', setEmail)} error={errors.email} autoComplete="email" />
+              <Field label="Email" name="email" type="email" value={email} onChange={edit('email', setEmail)} error={errors.email} autoComplete="email" limits={[0, EMAIL_MAX]} />
             )}
             <Field
               label="Password"
@@ -134,6 +140,7 @@ export default function AuthDialog({ mode }: { mode: AuthMode }) {
               error={errors.password}
               autoComplete={signup ? 'new-password' : 'current-password'}
               hint={signup ? PASSWORD_HINT : undefined}
+              limits={signup ? [PASSWORD_MIN, PASSWORD_MAX] : undefined}
             />
 
             <label className="l-spunta">
@@ -152,10 +159,16 @@ export default function AuthDialog({ mode }: { mode: AuthMode }) {
                       setTerms(e.target.checked)
                       if (errors.terms) setErrors((prev) => ({ ...prev, terms: undefined }))
                     }}
+                    required
                     aria-invalid={errors.terms ? true : undefined}
                     aria-describedby={errors.terms ? 'terms-err' : undefined}
                   />
-                  <span>{tx('Accetto i Termini e l\'informativa sulla privacy.')}</span>
+                  {/* le pagine si aprono in un'altra scheda: il modulo resta com'è */}
+                  <span>
+                    {tx('Accetto i')}{' '}
+                    <a href="/termini" target="_blank" rel="noopener">{tx('Termini')}</a>{' '}
+                    {tx('e l\'')}<a href="/privacy" target="_blank" rel="noopener">{tx('informativa sulla privacy')}</a>.
+                  </span>
                 </label>
                 {errors.terms && <p id="terms-err" className="l-errore" style={{ marginTop: 6 }}>{errors.terms}</p>}
               </div>
@@ -193,10 +206,13 @@ type FieldProps = {
   type?: string
   autoComplete?: string
   autoFocus?: boolean
+  limits?: [number, number] // lunghezza minima e massima, le stesse del backend
 }
 
 // Un campo del modulo con etichetta, suggerimento ed eventuale errore collegati all'input.
-function Field({ label, name, value, onChange, error, hint, type = 'text', autoComplete, autoFocus }: FieldProps) {
+// required e le lunghezze sono anche sull'input: il modulo valida in JavaScript (noValidate, per avere i messaggi del
+// backend), ma così i vincoli li leggono anche le tecnologie assistive e il browser.
+function Field({ label, name, value, onChange, error, hint, type = 'text', autoComplete, autoFocus, limits }: FieldProps) {
   const msgId = `${name}-msg`
   return (
     <label className="l-campo">
@@ -209,6 +225,9 @@ function Field({ label, name, value, onChange, error, hint, type = 'text', autoC
         onChange={(e) => onChange(e.target.value)}
         autoComplete={autoComplete}
         autoFocus={autoFocus}
+        required
+        minLength={limits?.[0] || undefined}
+        maxLength={limits?.[1]}
         aria-invalid={error ? true : undefined}
         aria-describedby={error || hint ? msgId : undefined}
       />

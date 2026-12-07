@@ -47,8 +47,8 @@ export const factions: Record<FactionId, Faction> = txAll({
     subfactions: [
       { name: 'SEKTAC', short: 'SK', color: '#4a7be0' },
       { name: 'MEROZYN', short: 'MZ', color: '#d95aa8' },
-      { name: 'EFFRIK', short: 'EF', color: '#e0933a' },
-      { name: 'VLMOR', short: 'VL', color: '#3fb89a' },
+      { name: 'EFFRIX', short: 'EF', color: '#e0933a' },
+      { name: 'YLMOR', short: 'YL', color: '#3fb89a' },
     ],
   },
 })

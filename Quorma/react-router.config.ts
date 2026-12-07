@@ -5,7 +5,7 @@ import { loadEnv } from 'vite'
 
 // Pagine pubbliche: diventano file HTML già pronti durante la build (buone per la SEO).
 // Il resto (l'area di gioco su /app) resta un'app che si carica nel browser.
-const PUBLIC_PAGES = ['/']
+const PUBLIC_PAGES = ['/', '/termini', '/privacy', '/cookie']
 // Accesso e registrazione: anche loro HTML statico, ma fuori dalla sitemap (sono noindex).
 const AUTH_PAGES = ['/accedi', '/registrati']
 
@@ -20,8 +20,9 @@ export default {
   // quindi viene creata solo quando VITE_SITE_URL è impostato (vedi .env.example).
   buildEnd({ reactRouterConfig }) {
     const out = join(reactRouterConfig.buildDirectory, 'client')
-    // /accedi e /registrati restano visitabili: è il loro meta "noindex" a tenerle fuori da Google.
-    const robots = ['User-agent: *', 'Allow: /', 'Disallow: /app', 'Disallow: /backoffice']
+    // /accedi e /registrati restano visitabili: è il loro meta "noindex" a tenerle fuori da Google. Lo stesso vale per il
+    // backoffice: elencarlo qui lo annuncerebbe a chiunque legga robots.txt, e a proteggerlo è l'accesso, non il nome.
+    const robots = ['User-agent: *', 'Allow: /', 'Disallow: /app']
 
     if (SITE_URL) {
       const urls = PUBLIC_PAGES.map((p) => `  <url><loc>${SITE_URL}${p}</loc></url>`).join('\n')

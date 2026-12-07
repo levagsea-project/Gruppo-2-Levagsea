@@ -235,6 +235,10 @@ html { scroll-behavior: smooth; }
 .l-foot nav { display: flex; flex-wrap: wrap; gap: 8px 22px; }
 .l-foot nav a { font-size: 13px; color: var(--steel-300); }
 .l-foot nav a:hover { color: var(--petrol-300); }
+/* due righe a destra: le sezioni della pagina, sotto le pagine legali */
+.l-foot__link { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+.l-foot__link nav + nav a { font-size: 12px; }
+@media (max-width: 599px) { .l-foot__link { align-items: flex-start; } }
 
 /* ---------- Finestra di accesso e registrazione ---------- */
 .l-dialog { margin: auto; /* index.css azzera i margini: serve per centrarla */ width: 440px;max-width: calc(100% - 32px); max-height: calc(100% - 32px); padding: 14px 0 0; overflow: visible; color: var(--silver-100); background: transparent; border: 0; }
@@ -264,6 +268,7 @@ html { scroll-behavior: smooth; }
 .l-errore { font-size: 12px; color: #E8B49A; }
 .l-errore--box { padding: 10px 12px; font-size: 13px; background: rgba(201,120,90,.12); box-shadow: inset 0 0 0 1px rgba(201,120,90,.5); }
 .l-spunta { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; line-height: 20px; color: var(--silver-100); cursor: pointer; }
+.l-spunta a { color: var(--petrol-300); text-decoration: underline; text-underline-offset: 3px; }
 .l-spunta input { flex: none; width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--petrol-500); cursor: pointer; }
 .l-campo__hint { font-size: 12px; color: var(--steel-300); }
 .l-form .q-btn { display: flex; width: 100%; margin-top: 4px; border: 0; background: none; font: inherit; }

@@ -121,6 +121,11 @@ button.k-mazzo:not([aria-disabled="true"]):active .k-scatola { transform: transl
 .d-azioni button:hover:not(:disabled) { color: #EEF4F5; }
 .d-azioni button:focus-visible { outline: 2px solid var(--petrol-300); outline-offset: 2px; }
 .d-azioni button:disabled { opacity: .45; cursor: default; }
+/* conferma di Elimina, al posto delle due voci */
+.d-conferma { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px 2px; background: rgba(168,80,42,.1); box-shadow: inset 0 0 0 1px rgba(224,135,74,.4); }
+.d-conferma p { margin: 0; font-size: 14px; line-height: 20px; text-align: center; color: #F4CDB8; text-wrap: pretty; }
+.d-azioni .d-azioni__pericolo { color: var(--ember-200); }
+.d-azioni .d-azioni__pericolo:hover { color: #F4CDB8; }
 .deck-actions__motivo { margin: -4px 0 0; font-size: 13px; line-height: 18px; text-align: right; color: var(--q-testo-tenue, #A9BCC3); text-wrap: pretty; }
 
 /* Schermi abbastanza alti: il pannello resta fermo mentre l'elenco scorre */
