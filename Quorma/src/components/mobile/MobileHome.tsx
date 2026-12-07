@@ -1,5 +1,8 @@
 import type { CSSProperties } from 'react'
 import { factions } from '../../data/factions'
+import { formatNewsDate, news } from '../../data/news'
+import { DefenseList } from '../home/DefenseCard'
+import { defenseMeta, defenseRows } from '../../lib/defense'
 import type { Page } from '../../data/navItems'
 import { useCurrentPlayer } from '../../data/player'
 import type { LoadState } from '../../hooks/useDecks'
@@ -26,6 +29,7 @@ function Marker({ id, title }: { id: string; title: string }) {
 }
 
 type Props = {
+  decks: Deck[]
   lastDeck: Deck | null
   decksState: LoadState // caricamento dei mazzi: finché non è "ready" non sappiamo se ne hai
   onRetry: () => void
@@ -38,12 +42,15 @@ type Props = {
 
 const ACTION_LABEL: Record<NonNullable<PlayNotice['action']>, string> = txAll({ mazzi: 'Vai ai mazzi', riprova: 'Riprova' })
 
-// Home su telefono: riprendi a giocare, partite, scorciatoie.
-export default function MobileHome({ lastDeck, decksState, onRetry, notice, onNoticeAction, onNavigate, latestSeries, onOpenMatches }: Props) {
+// Home su telefono: lo stesso contenuto della Home su desktop (mazzo e GIOCA, mazzi di difesa, ultima serie, news),
+// in colonna, con in fondo le scorciatoie che su desktop stanno nella barra laterale.
+export default function MobileHome({ decks, lastDeck, decksState, onRetry, notice, onNoticeAction, onNavigate, latestSeries, onOpenMatches }: Props) {
   const action = notice.action
   const player = useCurrentPlayer()
   const faction = lastDeck ? factions[lastDeck.faction] : factions.artificiali
   const ready = decksState === 'ready'
+  const defense = defenseRows(decks)
+  const defenseReady = defense.filter((r) => r.tone === 'ok').length
 
   // Testi della card in alto: caricamento, errore, mazzo scelto oppure nessun mazzo.
   const label = !ready ? tx('Mazzi') : lastDeck ? tx('Mazzo selezionato') : tx('Nessun mazzo')
@@ -110,8 +117,29 @@ export default function MobileHome({ lastDeck, decksState, onRetry, notice, onNo
         <span className="q-borchia q-borchia--n" aria-hidden="true" />
       </section>
 
+      <section className="mbh-sezione" aria-labelledby="h-difesa">
+        <Marker id="h-difesa" title={tx('Mazzi di difesa')} />
+        <div className="q-tela">
+          <div className="q-tela__in mbh-difesa">
+            <span className={`mbh-difesa__meta${ready && defenseReady < 2 ? ' mbh-difesa__meta--brace' : ''}`}>{defenseMeta(defense, decksState)}</span>
+            {ready ? (
+              <DefenseList rows={defense} />
+            ) : (
+              <p className="mbh-difesa__testo">{decksState === 'loading' ? tx('Sto leggendo i tuoi mazzi.') : tx('Non riesco a caricare i tuoi mazzi.')}</p>
+            )}
+            <button type="button" className="play-hint__azione mbh-difesa__azione" onClick={() => onNavigate('mazzi')}>
+              {tx('Gestisci mazzi')}
+              <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M5 12h14" />
+                <path d="m13 6 6 6-6 6" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
       <section className="mbh-sezione" aria-labelledby="h-partite">
-        <Marker id="h-partite" title={tx('Partite')} />
+        <Marker id="h-partite" title={tx('Ultima serie')} />
         <div className="q-tela">
           {latestSeries ? (
             // L'ultima serie: tocca per vederla nel profilo
@@ -135,6 +163,22 @@ export default function MobileHome({ lastDeck, decksState, onRetry, notice, onNo
           )}
         </div>
       </section>
+
+      {news.length > 0 && (
+        <section className="mbh-sezione" aria-labelledby="h-news">
+          <Marker id="h-news" title={tx('News')} />
+          <div className="q-tela">
+            <ul className="q-tela__in news mbh-news">
+              {[...news].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3).map((n) => (
+                <li key={n.id} className="news__voce">
+                  <time className="news__data" dateTime={n.date}>{formatNewsDate(n.date)}</time>
+                  <span className="news__titolo">{n.title}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
 
       <section className="mbh-scorciatoie" aria-label={tx('Scorciatoie')}>
         <button type="button" className="q-btn q-btn--acciaio" onClick={() => onNavigate('negozio')}>

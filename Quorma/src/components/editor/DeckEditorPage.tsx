@@ -9,6 +9,7 @@ import { EDITOR_CLEAN, type EditorStatus } from '../../hooks/useLeaveGuard'
 import CardToolbar, { type FilterGroup } from '../cards/CardToolbar'
 import CurrencyBar from '../layout/CurrencyBar'
 import PageTitle from '../layout/PageTitle'
+import CardName from '../cards/CardName'
 import EditorCard, { type CardState } from './EditorCard'
 import CardZoom from './CardZoom'
 import DeckSheet from './DeckSheet'
@@ -269,8 +270,9 @@ export default function DeckEditorPage({ faction, deckId, defaultName, onCancel,
 
   return (
     <main className="page editor-page">
-      <CurrencyBar money={false} />
+      {/* Lo stendardo Amici sta nella testata, in un posto suo (editor.css): sopra la pagina copriva il nome del mazzo */}
       <header className="editor-testa">
+        <CurrencyBar money={false} />
         <PageTitle title={deckId ? tx('MODIFICA MAZZO') : tx('NUOVO MAZZO')} subtitle={factions[faction].name.toUpperCase()} />
         {/* su telefono la barra di stato lascia il posto alla barra fissa: Annulla sta qui */}
         <button type="button" className="editor-annulla" onClick={onCancel}>{tx('Annulla')}</button>
@@ -399,7 +401,7 @@ export default function DeckEditorPage({ faction, deckId, defaultName, onCancel,
         <section className="q-tela editor-mazzo" aria-labelledby="e-mazzo">
           <div className="q-tela__in">
             <h2 id="e-mazzo" className="decks-etichetta">{tx('Il tuo mazzo')}</h2>
-            <p className="editor-mazzo__aiuto">{tx('Una creatura per ogni rango e seme. Premi un pezzo per toglierlo.')}</p>
+            <p className="editor-mazzo__aiuto">{tx('Una creatura per ogni rango e seme. Premi una carta per toglierla dal mazzo.')}</p>
             {deckPieces}
           </div>
         </section>
@@ -438,7 +440,7 @@ export default function DeckEditorPage({ faction, deckId, defaultName, onCancel,
 function Piece({ label, name, aria, onRemove }: { label: string; name: string; aria: string; onRemove: () => void }) {
   return (
     <button type="button" className="editor-pezzo" aria-label={aria} onClick={onRemove}>
-      {label} <small>{name}</small>
+      {label} <small><CardName name={name} /></small>
       <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
         <path d="M6 6l12 12M18 6 6 18" />
       </svg>

@@ -71,6 +71,8 @@ type Props = {
   onNavigate: (page: Page) => void
   onOpenMatches: () => void
   onDecksChanged: () => void // rilegge mazzi e "posso giocare?"
+  initialMode?: PlayModeId // dall'indirizzo (?modo=sfida): da Sfide e dal pannello Amici
+  initialOpponent?: string // dall'indirizzo (?avversario=nome): «Sfidalo» nel pannello Amici
 }
 
 // Pagina Gioca: 1) modalità in alto, 2) i mazzi al centro, 3) a destra il leggìo per avviare la modalità scelta.
@@ -80,9 +82,10 @@ type Props = {
 // Solo la Classificata dà punti (GET /ranked/me) e crediti: quanto vale la prossima lo dice GET /wallet (nextSeriesReward).
 // La serie finisce nello storico del backend (profilo); il browser ricorda turni e nomi dei mazzi (lib/matches.ts).
 // All'apertura ripropone l'ultima configurazione (lib/playPrefs.ts), così chi ha i mazzi pronti parte con un clic.
-export default function PlayPage({ decks, decksState, playStatus, playStatusFailed, onNavigate, onOpenMatches, onDecksChanged }: Props) {
+export default function PlayPage({ decks, decksState, playStatus, playStatusFailed, onNavigate, onOpenMatches, onDecksChanged, initialMode, initialOpponent }: Props) {
   const [prefs] = useState(readPlayPrefs)
-  const [modeId, setModeId] = useState<PlayModeId>(prefs.mode)
+  const [modeId, setModeId] = useState<PlayModeId>(initialMode ?? prefs.mode)
+  const askedMode = useRef(!!initialMode) // modalità chiesta dall'indirizzo: una stanza aperta non la sostituisce
   const [chosen, setChosen] = useState<Partial<Record<FactionId, string>>>(prefs.decks)
   const [start, setStart] = useState<FactionId>(prefs.start)
   const [busy, setBusy] = useState('') // azione in corso: 'avvio' o il codice della stanza
@@ -92,7 +95,11 @@ export default function PlayPage({ decks, decksState, playStatus, playStatusFail
   const [rooms, setRooms] = useState<Room[] | null>(null)
   const [myRoom, setMyRoom] = useState<Room | null>(null)
   const [roomsError, setRoomsError] = useState('')
-  const [opponent, setOpponent] = useState('')
+  const [opponent, setOpponent] = useState(initialOpponent ?? '')
+  // Arrivando da «Sfidalo» il nome è già scritto: il fuoco va sul campo, così Invio manda la sfida.
+  useEffect(() => {
+    if (initialOpponent) document.getElementById('g-avversario')?.focus()
+  }, [initialOpponent])
   const [roomTab, setRoomTab] = useState<RoomTab | null>(null) // scheda scelta in Stanza; null = la decide la situazione
   const [battle, setBattle] = useState<SeriesResponse | null>(null) // la serie da animare a tutto schermo
   const rating = useRating() // punteggio della Classificata; null = non ancora letto
@@ -116,7 +123,7 @@ export default function PlayPage({ decks, decksState, playStatus, playStatusFail
       // Tornando sulla pagina con una stanza ancora aperta si riparte da lì.
       if (firstRoomsLoad.current) {
         firstRoomsLoad.current = false
-        if (mine?.status === 'OPEN') setModeId('stanza')
+        if (mine?.status === 'OPEN' && !askedMode.current) setModeId('stanza')
         // La stanza è stata giocata mentre non ero su questa pagina: se l'esito non è ancora stato letto, lo mostro qui.
         if (mine?.status === 'MATCHED' && mine.seriesId) {
           void getSeries(mine.seriesId)
@@ -242,7 +249,7 @@ export default function PlayPage({ decks, decksState, playStatus, playStatusFail
             ? tx('Entrando giochi subito con {0} e {1}.', picked.artificiali?.name, picked.umani?.name)
             : modeId === 'sfida' && !name
               ? tx('Scrivi il nome del giocatore che vuoi sfidare.')
-              : tx('{0} e {1}, inizi con {2}.', picked[start]?.name, picked[otherFaction]?.name, factions[start].name)
+              : '' // pronto: mazzi e fazione d'inizio sono già sulla pagina
 
   const canAct = !demo && !decksLoading && !fix && !busy
   const instant = modeId === 'libera' || modeId === 'classificata' // la serie si gioca subito, senza aspettare nessuno
@@ -515,8 +522,6 @@ export default function PlayPage({ decks, decksState, playStatus, playStatusFail
           </div>
         )}
 
-        {/* su telefono e su schermi grandi la spiegazione sta nel leggìo */}
-        {!phone && <div className="play-serie play-serie--mazzi">{seriesNote}</div>}
       </section>
       </div>
 
@@ -564,7 +569,7 @@ export default function PlayPage({ decks, decksState, playStatus, playStatusFail
                     {waiting && roomOpen && (
                       <article className="play-stanza play-stanza--mia">
                         <div>
-                          <h3>{roomOpen.code}</h3>
+                          <h3 className="x-codice">{roomOpen.code}</h3>
                           <p>{tx('Inizi con {0} · scade tra {1}', factions[toFaction(roomOpen.creatorFaction)].name, timeLeft(roomOpen.expiresAt))}</p>
                         </div>
                         <button type="button" className="q-btn q-btn--acciaio sfide-btn" disabled={!!busy} aria-busy={busy === roomOpen.code} onClick={() => closeRoom(roomOpen)}>
@@ -578,7 +583,7 @@ export default function PlayPage({ decks, decksState, playStatus, playStatusFail
                       return (
                         <article key={r.id} className="play-stanza">
                           <div>
-                            <h3>{r.creator.username}</h3>
+                            <h3 className="x-nome">{r.creator.username}</h3>
                             <p>{tx('Inizi con {0} · scade tra {1}', factions[mine].name, timeLeft(r.expiresAt))}</p>
                           </div>
                           <button type="button" className="q-btn q-btn--argento sfide-btn" disabled={!canAct} aria-busy={busy === r.code} onClick={() => join(r)}>
@@ -613,39 +618,20 @@ export default function PlayPage({ decks, decksState, playStatus, playStatusFail
                 </div>
               )}
 
-              {/* Schermi grandi: i mazzi con cui si parte e come funziona la serie riempiono il leggìo */}
-              {!phone && !waiting && (
-                <dl className="play-scelta">
-                  {FACTION_IDS.map((f) => (
-                    <div key={f}>
-                      <dt>{factions[f].name}</dt>
-                      <dd>{picked[f]?.name.replace(` (${factions[f].name})`, '') ?? tx('Nessun mazzo valido')}</dd>
-                    </div>
-                  ))}
-                </dl>
-              )}
-              {!phone && <div className="play-serie play-serie--leggio">{seriesNote}</div>}
-
-              {/* Fazione della prima partita: nella seconda le fazioni si scambiano */}
+              {/* Fazione della prima partita (nella seconda le fazioni si scambiano): una scelta già fatta, che si cambia */}
               {!joining && !waiting && (
-              <div className="play-inizio">
-                <span id="g-start" className="play-inizio__etichetta">{tx('Prima partita con')}</span>
-                {/* Bilancia: i due nomi ai lati di un filo, il rombo scivola verso la fazione scelta */}
-                <div role="radiogroup" aria-labelledby="g-start" className="play-bilancia" data-lato={start === FACTION_IDS[0] ? 'sinistra' : 'destra'} onKeyDown={onRadioKeyDown}>
-                  {FACTION_IDS.map((f) => (
-                    <button key={f} type="button" role="radio" aria-checked={start === f} tabIndex={start === f ? 0 : -1} className="play-bilancia__lato" onClick={() => setStart(f)}>
-                      {factions[f].name}
-                    </button>
-                  ))}
-                  <span className="play-bilancia__asta" aria-hidden="true">
-                    <span className="play-bilancia__rombo" />
+                <p className="play-inizio">
+                  <span aria-live="polite">
+                    {tx('Prima partita con')} <b>{factions[start].name}</b>
                   </span>
-                </div>
-              </div>
+                  <button type="button" className="play-link" aria-label={tx('Cambia: inizia con {0}', factions[otherFaction].name)} onClick={() => setStart(otherFaction)}>
+                    {tx('Cambia')}
+                  </button>
+                </p>
               )}
 
-              {phone && (
-                <details className="play-guida">
+              {/* Serie, fazioni che si scambiano e Difesa: chiuso, per chi lo vuole rileggere */}
+              <details className="play-guida">
                   <summary>
                     {tx('Come funziona la serie')}
                     <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -653,8 +639,7 @@ export default function PlayPage({ decks, decksState, playStatus, playStatusFail
                     </svg>
                   </summary>
                   <div className="play-serie">{seriesNote}</div>
-                </details>
-              )}
+              </details>
             </div>
             <span className="q-borchia q-borchia--n" />
           </div>

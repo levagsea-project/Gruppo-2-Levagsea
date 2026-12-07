@@ -31,13 +31,11 @@
 .play-corpo { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 36px; }
 .play-sinistra { display: flex; flex-direction: column; gap: clamp(20px, 3.4vh, 36px); min-width: 0; min-height: 0; }
 .play-step--mazzi { flex: 1; min-width: 0; min-height: 0; }
-/* come funziona la serie: in fondo alla colonna dei mazzi, allineata al pulsante di avvio */
-.play-serie { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: start; gap: 8px 28px; margin-top: auto; padding-top: 12px; border-top: 1px solid rgba(124,144,152,.25); }
+/* come funziona la serie: il testo dentro «Come funziona la serie» (.play-guida) */
 .play-serie p { margin: 0; font-size: 13px; line-height: 19px; color: var(--q-testo-tenue, #C4D2D7); text-wrap: pretty; }
 .play-serie b { font-weight: 600; color: #EEF4F5; }
 .play-serie .play-link { min-height: 24px; font-size: 13px; line-height: 19px; font-weight: 600; white-space: nowrap; }
-@media (max-width: 1279px) { .play-serie { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .play-serie .play-link { grid-column: 1 / -1; justify-self: start; } }
-@media (max-width: 767px) { .play-serie { grid-template-columns: minmax(0, 1fr); margin-top: 4px; } .play-serie .play-link { min-height: 44px; } }
+@media (max-width: 767px) { .play-serie .play-link { min-height: 44px; } }
 .play-lato { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .play-step--lato { flex: 1; }
 
@@ -60,7 +58,9 @@
 .play-page { --mazzo-k-w: clamp(132px, min(19vh, 10.5vw), 205px); } /* due scatole per fazione stanno intere nella colonna */
 .play-mazzi > .play-k { flex: none; width: var(--mazzo-k-w); gap: 14px; }
 .play-k .k-targa { width: 100%; gap: 2px; padding-bottom: 8px; }
-.play-k .k-nome { display: block; white-space: nowrap; text-overflow: ellipsis; font-size: 15px; line-height: 20px; letter-spacing: .08em; }
+/* il nome intero, su due righe al massimo: «Iniziale Potenze» non diventa «Iniziale Pote…» */
+.play-k .k-nome { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
+  white-space: normal; text-wrap: balance; overflow-wrap: anywhere; font-size: 15px; line-height: 20px; letter-spacing: .08em; }
 .play-k[aria-disabled="true"] { opacity: .5; filter: grayscale(.6); }
 .play-fazioni--ferme .play-k[aria-disabled="true"] { opacity: .62; filter: saturate(.55); }
 /* il mazzo scelto si stacca anche per luce: gli altri restano un filo più spenti */
@@ -73,11 +73,8 @@
    Il padding sinistro della fila (proporzionale alla scatola) basta per il dorso a riposo, a -6° */
 .play-mazzi .play-k:hover .k-scatola::after { transform: rotate(-6deg); }
 /* la firma del mazzo: creature per seme e composizione; lo spazio è riservato mentre i conteggi arrivano */
-.play-firma { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; min-height: 42px; margin-top: 7px; }
-.play-firma__semi { display: flex; justify-content: center; gap: 8px; }
-.play-firma__seme { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; line-height: 20px; font-weight: 600; font-variant-numeric: tabular-nums; color: #EEF4F5; }
-.play-firma__seme .deck-seme { flex: none; width: 18px; height: 18px; background: #BFE4E7; }
-.play-firma__tipi { font-size: 12px; line-height: 18px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--q-testo-tenue, #A9BCC3); white-space: nowrap; }
+.play-firma { display: block; width: 100%; min-height: 18px; margin-top: 4px; font-size: 12.5px; line-height: 18px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--q-testo-tenue, #A9BCC3); text-wrap: balance; }
+.play-firma__voce { white-space: nowrap; }
 .play-conta { min-height: 18px; margin-top: 2px; font-size: 12px; line-height: 18px; font-weight: 500; color: var(--petrol-300); }
 .play-conta--off { color: var(--steel-300); }
 
@@ -100,6 +97,8 @@
 .play-stanze { flex: 1 1 auto; height: 0; min-height: 76px; margin-right: -8px; padding-right: 8px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(213,225,229,.3) transparent; }
 .play-stanza { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid rgba(124,144,152,.25); }
 .play-stanza h3 { margin: 0; font-family: var(--font-display); font-size: 14px; line-height: 19px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #EEF4F5; overflow-wrap: anywhere; }
+.play-stanza h3.x-nome { font-family: var(--font-sans); font-size: 15px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.play-stanza h3.x-codice { font-family: var(--font-sans); font-size: 16px; font-weight: 600; letter-spacing: .14em; font-variant-numeric: tabular-nums; }
 .play-stanza p { margin: 2px 0 0; font-size: 12px; line-height: 17px; color: var(--q-testo-tenue, #A9BCC3); }
 .play-stanza--mia h3 { color: var(--petrol-300); }
 /* Stanza: le due strade (entrare o aprire) e i mazzi fermi mentre la propria stanza è aperta */
@@ -107,9 +106,22 @@
 .play-leggio .play-strade .m-chip { justify-content: center; min-height: 44px; padding: 0 8px; }
 .play-stanza .sfide-btn .q-btn__in { padding: 0 14px; }
 
-/* fazione della prima partita: due scelte unite, come un interruttore */
-.play-inizio { flex: none; display: flex; flex-direction: column; gap: 6px; margin-top: auto; }
-.play-inizio__etichetta { font-size: 12px; color: var(--steel-300); }
+/* fazione della prima partita: la scelta fatta, e Cambia per passare all'altra */
+.play-inizio { flex: none; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; margin: auto 0 0; padding-top: 12px;
+  border-top: 1px solid rgba(124,144,152,.25); font-size: 13px; line-height: 19px; color: var(--q-testo-tenue, #C4D2D7); }
+.play-inizio b { font-weight: 600; color: #EEF4F5; }
+.play-inizio .play-link { min-height: 32px; font-size: 13px; font-weight: 600; }
+
+/* «Come funziona la serie»: chiuso, sotto la fazione d'inizio */
+.play-guida { flex: none; border-top: 1px solid rgba(124,144,152,.25); }
+.play-guida summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; cursor: pointer; list-style: none; font-size: 13px; font-weight: 600; color: #EEF4F5; }
+.play-guida summary::-webkit-details-marker { display: none; }
+.play-guida summary:hover { color: var(--silver-50); }
+.play-guida summary svg { flex: none; color: var(--petrol-300); transition: transform .18s ease; }
+.play-guida[open] summary svg { transform: rotate(180deg); }
+.play-guida summary:focus-visible { outline: 2px solid var(--petrol-300); outline-offset: 2px; }
+.play-guida .play-serie { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin: 0; padding: 0 0 6px; border: 0; }
+@media (prefers-reduced-motion: reduce) { .play-guida summary svg { transition: none; } }
 /* bilancia: ogni metà è un pulsante che comprende anche il suo tratto di filo, così si può cliccare ovunque.
    Il rombo scivola verso la fazione scelta e il filo si accende dal fulcro fino a lui */
 .play-bilancia { --punto: 10%; position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
@@ -162,18 +174,10 @@
 .play-stendardo__n { position: absolute; z-index: 2; top: 18px; right: 18px; min-width: 22px; padding: 0 5px; box-sizing: border-box; font-family: var(--font-sans); font-size: 13px; line-height: 22px; font-weight: 700;
   font-variant-numeric: tabular-nums; text-align: center; color: var(--ground-950); background: var(--petrol-300); }
 
-/* mazzi scelti e spiegazione nel leggìo: compaiono solo dove c'è spazio */
-.play-scelta, .play-serie--leggio { display: none; }
+/* schermi grandi: scatole più grandi e più aria nel leggìo */
 @media (min-width: 1600px) and (min-height: 900px) {
   .play-page { --mazzo-k-w: clamp(180px, min(11vw, 22vh), 240px); }
-  .play-serie--mazzi { display: none; }
   .play-leggio__desc { font-size: 15px; line-height: 23px; }
-  .play-scelta { display: flex; flex-direction: column; flex: none; margin: auto 0 0; border-top: 1px solid rgba(124,144,152,.25); }
-  .play-scelta > div { display: flex; flex-direction: column; gap: 2px; padding: 10px 0; border-bottom: 1px solid rgba(124,144,152,.25); }
-  .play-scelta dt { font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--steel-300); }
-  .play-scelta dd { margin: 0; font-family: var(--font-display); font-size: 15px; line-height: 20px; font-weight: 700; letter-spacing: .06em; color: #EEF4F5; overflow-wrap: anywhere; }
-  .play-serie--leggio { flex: none; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin: 0; padding: 0; border: 0; }
-  .play-inizio { margin-top: 0; }
   .play-stanze { min-height: 150px; }
 }
 
@@ -197,7 +201,6 @@
   .play-mazzi::-webkit-scrollbar { display: none; }
   .play-mazzi > .play-k { width: 150px; scroll-snap-align: start; }
   .play-k .k-nome { font-size: 13px; letter-spacing: .06em; }
-  .play-firma__semi { gap: 5px; }
 
   /* esito + avvio attaccati sopra le schede */
   .play-azione { position: sticky; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 15; gap: 6px; margin: auto -16px -36px; padding: 8px 16px 10px;
@@ -240,13 +243,9 @@
   .play-leggio__meta { margin-top: -4px; }
   .play-bilancia__lato { min-height: 52px; padding: 2px 0 22px; font-size: 11px; line-height: 14px; }
   .play-stanza { padding: 6px 0; }
-  .play-guida { border-top: 1px solid rgba(124,144,152,.25); }
-  .play-guida summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; cursor: pointer; list-style: none; font-size: 13.5px; font-weight: 600; color: #EEF4F5; }
-  .play-guida summary::-webkit-details-marker { display: none; }
-  .play-guida summary svg { flex: none; color: var(--petrol-300); transition: transform .18s ease; }
-  .play-guida[open] summary svg { transform: rotate(180deg); }
-  .play-guida summary:focus-visible { outline: 2px solid var(--petrol-300); outline-offset: 2px; }
-  .play-guida .play-serie { margin: 0; padding: 0 0 4px; border: 0; }
+  .play-guida summary { min-height: 44px; font-size: 13.5px; }
+  .play-inizio { padding-top: 6px; }
+  .play-inizio .play-link { min-height: 44px; }
 }
 /* telefoni molto stretti: il nome della fazione va a capo invece di uscire dalla colonna */
 @media (max-width: 359px) {

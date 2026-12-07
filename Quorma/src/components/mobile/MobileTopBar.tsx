@@ -1,11 +1,12 @@
+import { APP_BASE, followLink } from '../../lib/appPaths'
 import { currencies, useCurrentPlayer } from '../../data/player'
 import { useBalance } from '../../lib/balance'
 import { tx } from '../../lib/i18n'
 import { FriendsIcon } from '../layout/FriendsDrawer'
 
 // Saldo di una valuta: un trattino finché non è noto.
-const show = (value: string | null) => value ?? '—'
-const speak = (label: string, value: string | null) => `${label}: ${value ?? tx('saldo non disponibile')}`
+const show = (c: { value: string | null; soon?: boolean }) => (c.soon ? tx('in arrivo') : c.value ?? '—')
+const speak = (c: { label: string; value: string | null; soon?: boolean }) => `${c.label}: ${c.soon ? tx('in arrivo') : c.value ?? tx('saldo non disponibile')}`
 
 // always = Negozio, known = solo se il saldo è noto, never = Home
 export type BalanceMode = 'always' | 'known' | 'never'
@@ -23,29 +24,26 @@ export default function MobileTopBar({ onHome, onProfile, onFriends, friendReque
     <header className="mb-top">
       <a
         className="mb-logo"
-        href="#"
+        href={APP_BASE}
         aria-label="Quorma – Home"
-        onClick={(e) => {
-          e.preventDefault()
-          onHome()
-        }}
+        onClick={(e) => followLink(e, onHome)}
       >
         <img src="/images/ui/logo-quorma.png" alt="Quorma" />
       </a>
       {showBalance && (
-        <div className="mb-valute" role="group" aria-label={`${speak(v1.label, v1.value)} · ${speak(v2.label, v2.value)}`}>
+        <div className="mb-valute" role="group" aria-label={`${speak(v1)} · ${speak(v2)}`}>
           <span aria-hidden="true">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--silver-100)" strokeWidth="1.8">
               <circle cx="12" cy="12" r="9" />
               <circle cx="12" cy="12" r="4.5" />
             </svg>
-            {show(v1.value)}
+            <span className={v1.soon ? 'mb-valute__presto' : undefined}>{show(v1)}</span>
           </span>
           <span aria-hidden="true">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="rgba(74,166,173,0.25)" stroke="var(--petrol-500)" strokeWidth="1.8" strokeLinejoin="round">
               <path d="M12 2 21 12l-9 10-9-10z" />
             </svg>
-            {show(v2.value)}
+            {show(v2)}
           </span>
         </div>
       )}
@@ -56,7 +54,7 @@ export default function MobileTopBar({ onHome, onProfile, onFriends, friendReque
       <button type="button" className="mb-avatar" aria-label={tx('Profilo di {0}', player.name)} onClick={onProfile}>
         <span className="q-ogiva">
           <span className="q-ogiva__in">
-            <b>{player.initials}</b>
+            <img className="mb-avatar__foto" src={player.avatar.image} alt="" draggable={false} />
           </span>
         </span>
       </button>

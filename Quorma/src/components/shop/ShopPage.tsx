@@ -116,13 +116,7 @@ export default function ShopPage({ onOpenPacks }: Props) {
 
       <div className="shop-corpo">
         <section aria-label={tx('Articoli')} className="shop-articoli">
-          <div className="q-marker shop-testa">
-            <h2 className="sr-only">{tx('Pacchetti')}</h2>
-            <div className="coll-chips" role="group" aria-label={tx('Sezione del negozio')}>
-              <span className="m-chip" data-on="true">{tx('Pacchetti')}</span>
-            </div>
-            <span className="q-marker__line" />
-          </div>
+          <h2 className="sr-only">{tx('Pacchetti')}</h2>
 
           {demo ? (
             <p className="coll-vuoto">{tx('In modalità demo il negozio non è disponibile: serve il backend.')}</p>

@@ -21,10 +21,21 @@
        import relativi (es. "../landing.js") trovano i file veri in src/ */
     "rootDirs": [".", "./.react-router/types"],
 
+    /* La chat dell'Arbitro importa il bot da QUORMA-backend-engine/assistants/web/src: le sue librerie
+       si trovano nei node_modules di Quorma (come fa resolve.dedupe in vite.config.ts) */
+    "paths": {
+      "ai": ["./node_modules/ai"],
+      "@ai-sdk/*": ["./node_modules/@ai-sdk/*"],
+      "@assistant-ui/*": ["./node_modules/@assistant-ui/*"],
+      "remark-gfm": ["./node_modules/remark-gfm"]
+    },
+
     /* Linting */
     "noUnusedLocals": true,
     "noUnusedParameters": true,
-    "erasableSyntaxOnly": true,
+    /* Spenta per la chat dell'Arbitro: il bot del servizio degli assistenti (assistants/web/src/api.ts e loop.ts)
+       usa i parametri-proprietà nei costruttori, che questa opzione vieta. Il codice di Quorma resta senza. */
+    "erasableSyntaxOnly": false,
     "noFallthroughCasesInSwitch": true
   },
   "include": ["src", ".react-router/types/**/*"]

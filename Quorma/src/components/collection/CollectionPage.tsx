@@ -16,6 +16,7 @@ import ZoomDialog from '../cards/ZoomDialog'
 import PageTitle from '../layout/PageTitle'
 import '../../styles/collection.css'
 import { tx, txAll, locale } from '../../lib/i18n'
+import CardName from '../cards/CardName'
 
 type Entry = { card: OwnedCard; copies: number }
 type View = 'tutte' | 'doppioni' | 'singole'
@@ -240,7 +241,7 @@ export default function CollectionPage({ onNavigate }: Props) {
                         <CardFace card={e.card} sizes="(max-width: 767px) 33vw, 180px" />
                         {e.copies > 1 && <span className="g-copie">×{e.copies}</span>}
                       </span>
-                      {e.card.kind === 'CREATURE' && <span className="g-nome" aria-hidden="true" lang={e.card.textLocale}>{e.card.name}</span>}
+                      {e.card.kind === 'CREATURE' && <span className="g-nome" aria-hidden="true" lang={e.card.textLocale}><CardName name={e.card.name} /></span>}
                       <CardStats card={e.card} />
                     </button>
                   )
