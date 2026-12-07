@@ -37,7 +37,9 @@ serve servono quante quanta posso devo dovrei avere metto mettere esattamente re
 """.split())
 # A count written as a digit also searches the word the ruleset uses: «un 4 dello stesso seme» is the hand «Quattro
 # dello stesso seme», «le 2 coppie» the «Doppia coppia».
-NUMBER_WORDS = {"1": "uno", "2": "due", "3": "tre", "4": "quattro", "5": "cinque"}
+NUMBER_WORDS = {"1": "uno", "2": "due", "3": "tre", "4": "quattro", "5": "cinque",
+                # and the other way: the ruleset writes «la vita a 0», players write «sotto zero»
+                "zero": "0"}
 
 
 def _table_headers(text: str) -> str:

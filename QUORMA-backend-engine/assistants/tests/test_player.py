@@ -152,8 +152,9 @@ def test_list_my_matches(rules):
     r = tools(rules).list_my_matches(token())
     assert r.status == "notes"
     text = r.notes[0].text
-    assert SERIES in text and "rivale" in text and "persa" in text and "classificata" in text
-    assert "(tu Potenze Artificiali)" in text
+    assert SERIES not in text and "rivale" in text and "persa" in text and "classificata" in text
+    assert "(tu Potenze Artificiali)" in text and "(06/12/2026)" in text
+    assert "In tutto (le tue ultime serie): 1 serie (1 partite): 0 vinte, 1 perse, 0 pari." in text
 
 
 def test_explain_game_summary_reads_the_log(rules):
@@ -270,7 +271,7 @@ def test_questions_about_the_players_data(q, linked, kind, turn, game):
     ("Come si vince una partita?", False), ("Come si vince una partita?", True), ("Cosa succede al turno 50?", False),
     ("Quante partite ha una serie?", False), ("Cosa fa Scudo?", True), ("Come funziona lo spill?", True),
     ("Ho una carta con Scudo: come funziona?", False), ("Quanti turni dura una partita?", True),
-    ("Chi ha distrutto Nono?", False), ("E al turno 4?", False),
+    ("Cosa succede al turno 50?", False), ("cosa succede se al turno 3 ho una scala?", False),
 ])
 def test_rules_questions_stay_rules(q, linked):
     assert intent.read(q, linked) is None
@@ -415,4 +416,173 @@ def test_a_turn_opens_with_what_was_destroyed(rules):
     text = tools(rules).explain_game(token(), SERIES, 1, 1).notes[0].text
     first = next(l for l in text.split("\n") if l.startswith("In breve:"))
     assert "SEK-88 «Inquisitore» (tua, corsia 1) distrutta da " in first and "con 3000 di danno, spill alla vita 500" in first
-    assert first.endswith("Vita a fine turno: tu 11500, l'avversario 12000.")
+    assert "Vita a fine turno: tu 11500, l'avversario 12000." in first
+    # the turn's total is done on the server (the log has no starting life here: «?»)
+    assert "Vita persa in questo turno: tu ?, l'avversario ?." in first
+    assert "Creature distrutte in questo turno: tue 1, dell'avversario 0." in first
+
+
+def test_life_lost_in_a_turn_and_an_ability_the_player_names(rules):
+    import copy
+    from lorekeeper.player import replay
+    log = copy.deepcopy(LOG)
+    log["header"]["starting_life"] = 12000
+    text = replay.GameText(log, "A", tools(rules)._names()).turn(1, ["K_SCUDO", "K_MURO"]).text
+    assert "Vita persa in questo turno: tu 500, l'avversario 0." in text
+    assert "Scudo in questo turno: sulle tue creature SEK-88 «Inquisitore» (corsia 1), nell'attacco di" in text
+    assert "(valore 25); su quelle dell'avversario non ha contato." in text
+    assert "Muro in questo turno: sulle tue creature non ha contato; su quelle dell'avversario non ha contato." in text
+    summary = replay.GameText(log, "A", tools(rules)._names()).summary({}, ["K_SCUDO"]).text
+    assert "Scudo nella partita: ha contato nei turni 1." in summary
+
+
+def test_the_abilities_a_question_names(rules):
+    t = tools(rules)
+    assert t._asked_abilities("ma perchè ho subito danni al turno 5 anche se avevo Scudo attivo?") == ["K_SCUDO"]
+    assert t._asked_abilities("la mia sinergia Spira non si è attivata") == ["SPIRA_3", "SPIRA_4", "SPIRA_5"]
+    assert t._asked_abilities("cosa è successo al turno 5?") == []
+    r = Arbitro(rules, RateLimiter(max_calls=1000), t).search_rules("perché al turno 1 ho perso creature anche se avevo Scudo?",
+                                                                    token=token())
+    assert "Scudo in questo turno:" in r.notes[0].text and [n.title for n in r.notes[1:]][:1] == ["Scudo"]
+
+
+# ------------------------------------------------------------------------------------------------- how players ask
+@pytest.mark.parametrize("q,linked,kind", [
+    ("com e andata l ultima partita", False, "game"), ("ho vinto?", False, "game"),
+    ("chi ha vinto l'ultima?", False, "game"), ("spiegami cosa è successo", False, "game"),
+    ("com'è andata ieri sera", False, "game"), ("che sinergie ho attivato?", False, "game"),
+    ("qual è stata la mia carta migliore", False, "game"), ("che mano avevo?", True, "game"),
+    ("chi ha fatto più danni?", True, "game"),
+    ("quante partite ho giocato oggi?", False, "list"), ("le mie ultime 3 partite", False, "list"),
+    ("quante classificate ho vinto?", False, "list"), ("ho mai battuto luca?", False, "list"),
+])
+def test_how_players_ask_about_their_games(q, linked, kind):
+    assert intent.read(q, linked).kind == kind
+
+
+@pytest.mark.parametrize("q", ["Chi vince una partita?", "Cosa è successo nella Ribellione?", "Quante partite ha una serie?",
+                               "che mano batte un tris?", "Chi ha più vita alla fine del turno 50?"])
+def test_and_what_stays_rules(q):
+    assert intent.read(q) is None
+
+
+def test_ho_vinto_asks_the_result_it_does_not_take_it_for_granted():
+    assert select.read("ho vinto?").outcome is None
+    assert select.read("perché ho vinto?").outcome == "won"
+    assert select.read("la partita che ho perso").outcome == "lost"
+
+
+def test_days_and_counts():
+    from datetime import date
+    s = [dict(x, finishedAt=f) for x, f in zip(HISTORY, ("2026-12-06T21:00:00Z", "2026-12-05T23:30:00Z",
+                                                         "2026-12-05T10:00:00Z", "2026-12-01T10:00:00Z"))]
+    today = date(2026, 12, 6)
+    # 23:30 UTC on the 5th (s3) is already the 6th in Rome
+    assert [x["id"] for x in select.on_day(s, "today", today)] == ["s4", "s3"]
+    assert [x["id"] for x in select.on_day(s, "yesterday", today)] == ["s2"]
+    assert select.choose(select.read("com'è andata ieri?"), s, today=today).series["id"] == "s2"
+    assert select.filter_series(select.read("ho mai battuto luca?"), s, today)[0]["id"] == "s1"
+
+
+def test_the_list_does_the_counting(rules):
+    r = tools(rules).list_my_matches(token(), query="quante classificate ho vinto?")
+    assert "In tutto (classificate): 1 serie (1 partite): 0 vinte, 1 perse, 0 pari." in r.notes[0].text
+
+
+@pytest.mark.parametrize("q,kind", [("grazie", "thanks"), ("ok!", "thanks"), ("Grazie mille", "thanks"),
+                                    ("ciao", "greeting"), ("Buongiorno arbitro", "greeting")])
+def test_small_talk_gets_a_line_not_a_search(q, kind):
+    assert rules_guard.check(q).kind == kind
+    assert rules_guard.check("grazie per la spiegazione sullo spill, e lo scudo?") is None
+
+
+@pytest.mark.parametrize("q", [
+    # short, with no game in the conversation: the rulebook cannot answer them, the last game can
+    "chi ha vinto?", "E al turno 4?", "Chi ha distrutto Nono?", "turno 5??",
+    # the same question, different people
+    "Cosa è successo al turno 5?", "Mi spieghi cosa è accaduto nel quinto turno?", "cosa è successo al 5° turno",
+    "ma perchè ho subito danni al turno 5 anche se avevo Scudo attivo?", "che cazzo è successo al turno 5",
+    "porca miseria il turno 5, spiegami", "al quinto turno che è successo",
+    "ma come ho fatto a perdere?!", "non capisco perché ho perso, avevo una scala",
+    "sono stato sfortunato?", "la mia sinergia Spira non si è attivata, perché?", "perché il mio Scudo non ha funzionato?",
+])
+def test_the_same_question_from_different_people(q):
+    assert intent.read(q).kind == "game"
+
+
+@pytest.mark.parametrize("q,turn", [("Cosa è successo al turno 5?", 5), ("nel quinto turno?", 5),
+                                    ("al 5° turno", 5), ("turno n. 12", 12), ("il dodicesimo turno", 12)])
+def test_turns_written_in_many_ways(q, turn):
+    assert intent.turn_of(q) == turn
+
+
+# ------------------------------------------------------------------------------------------------- agent test, day 2
+def test_the_series_line_carries_its_score(rules):
+    from lorekeeper.player.tools import PlayerTools as T
+    s = dict(SERIES_BODY, games=[{"gameNumber": 1, "outcome": "B_WIN"}, {"gameNumber": 2, "outcome": "A_WIN"},
+                                 {"gameNumber": 3, "outcome": "B_WIN"}])
+    assert "serie persa 1-2" in T._series_line(s, {})
+    s = dict(SERIES_BODY, outcome="A_WIN", games=[{"gameNumber": 1, "outcome": "DRAW"}, {"gameNumber": 2, "outcome": "A_WIN"}])
+    assert "serie vinta 1½-½" in T._series_line(s, {})
+
+
+def test_an_opponent_named_without_contro():
+    assert select.opponent_named("no, dico Marta partita 2: chi aveva Tris?", HISTORY) == "Marta"
+    assert select.opponent_named("cosa fa Scudo?", HISTORY) is None
+
+
+@pytest.mark.parametrize("q", ["tot turni? mano migliore?", "quanto gli è rimasto alla fine??",
+                               "e quei danni 80534 sono veri o inventati?"])
+def test_short_follow_ups_about_the_game_in_the_conversation(q):
+    assert intent.read(q, linked=True).kind == "game"
+    assert intent.read("Quanti turni dura una partita?", linked=True) is None
+
+
+def test_ultima_classifica_is_the_ranked_game():
+    assert select.read("tornando alla mia ultima classifica: avversario e risultato?").kind == "RANKED"
+    assert intent.read("tornando alla mia ultima classifica: avversario e risultato?").kind == "game"
+
+
+def test_the_players_aces_in_the_game(rules):
+    import copy
+    from lorekeeper.player import replay
+    log = copy.deepcopy(LOG)
+    log["header"]["players"] = {"A": {"deck": [{"id": MINE, "kind": "CREATURE", "rank": 10},
+                                               {"id": THEIRS, "kind": "CREATURE", "rank": 1}]}}
+    log["setup"] = {"events": [{"type": "card_drawn", "side": "A", "lane": 1, "card_id": MINE}]}
+    text = replay.GameText(log, "A", tools(rules)._names()).summary({}, None, [10, 1, 13]).text
+    assert "SEK-88 «Inquisitore»: pescato all'inizio, distrutto al turno 1, danno inflitto 0" in text
+    assert "nel mazzo, mai pescato" in text and "I tuoi Re in questa partita: nessuno nel mazzo." in text
+    from lorekeeper.player.tools import _asked_ranks
+    assert _asked_ranks("il mio asso non ha fatto un cazzo") == [1] and _asked_ranks("il re e la regina") == [13, 12]
+    assert _asked_ranks("Cosa fa Scudo?") == []
+
+
+def test_a_hand_the_question_names(rules):
+    from lorekeeper.player import replay
+    t = tools(rules)
+    assert t._asked_hands("no, dico pc_b partita 2: chi aveva Tris?") == ["THREE_OF_A_KIND"]
+    assert t._asked_hands("ho fatto una doppia coppia?") == ["TWO_PAIR"]
+    assert t._asked_hands("cosa fa Scudo?") == []
+    text = replay.GameText(LOG, "A", t._names()).summary({}, hands=["PAIR", "THREE_OF_A_KIND"]).text
+    assert "Coppia nella partita: tu ai turni 1; l'avversario mai." in text
+    assert "Tris nella partita: tu mai; l'avversario mai." in text
+
+
+# ------------------------------------------------------------------------------------------------- Mistral's test
+@pytest.mark.parametrize("q", ["chi aveva Tris nella partita 2?", "chi ha avuto Tris nella partita 2 della serie contro Marta?"])
+def test_who_had_a_hand_in_a_named_game(q):
+    assert intent.read(q).kind == "game"
+
+
+@pytest.mark.parametrize("q,kind", [("grazie per l'aiuto", "thanks"), ("grazie mille della spiegazione", "thanks"),
+                                    ("ciao come stai?", "greeting"), ("ciao, tutto bene?", "greeting")])
+def test_small_talk_with_a_few_more_words(q, kind):
+    assert rules_guard.check(q).kind == kind
+
+
+def test_a_personal_question_about_a_turn_the_game_does_not_have(rules):
+    a = Arbitro(rules, RateLimiter(max_calls=1000), tools(rules))
+    r = a.search_rules("il mio asso ha fatto 50000 danni al turno 10 della partita 1", token=token())
+    assert r.status == "silence" and "è durata 1 turni: non ha un turno 10" in r.silence
+    assert a.search_rules("Cosa succede al turno 50?", token=token(), match=SERIES).match is None

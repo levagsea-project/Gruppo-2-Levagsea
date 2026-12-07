@@ -93,6 +93,10 @@ REFUSAL_GUARD = "Qui si parla solo delle regole del gioco: chiedimi una regola, 
 REFUSAL_LENGTH = "La domanda è troppo lunga: chiedimi qualcosa di più breve."
 REFUSAL_EMPTY = "Non ho sentito nessuna domanda."
 REFUSAL_RATE = "Troppe domande, troppo in fretta: aspetta un momento."
+# Small talk (guard kinds `thanks`, `greeting`): said as they are, no search.
+THANKS_TEXT = "Prego. Se vuoi, chiedimi un'altra regola, una carta o un turno della tua partita."
+GREETING_TEXT = ("Ciao! Sono l'Arbitro: ti spiego le regole di QUORMA e, se hai fatto l'accesso, le tue partite turno "
+                 "per turno. Cosa vuoi sapere?")
 
 # ------------------------------------------------------------------ the player's own matches and cards
 # (list_my_matches, explain_game, my_cards: lorekeeper/player). Need the player's service token.
@@ -109,7 +113,8 @@ PLAYER_ERRORS = {
 NO_MATCHES_TEXT = "Non hai ancora partite finite: giocane una e poi chiedimi di spiegartela."
 NO_SUCH_GAME_TEXT = ("Non trovo tra le tue partite recenti {what}. Chiedimi delle tue ultime partite per vedere "
                      "quali ci sono.")
-NO_TURN_TEXT = "Questa partita non ha quel turno. Chiedimi il riepilogo per vedere quanti turni è durata."
+TURN_MISSING_TEXT = "La partita {game} è durata {turns} turni: non ha un turno {turn}."
+NO_TURN_TEXT ="Questa partita non ha quel turno. Chiedimi il riepilogo per vedere quanti turni è durata."
 NO_CARDS_TEXT = "Nessuna delle tue carte corrisponde a questa richiesta."
 # Why a game ended (the log's result.reason): the ruleset's end of the game, in plain words.
 END_REASONS = {
@@ -122,15 +127,22 @@ END_REASONS = {
 }
 GAME_HOW = ("Il blocco PARTITA è il replay verificato della partita del giocatore: ogni numero viene dal gioco. Apri "
             "dicendo quale partita è (avversario, tipo di serie, numero della partita) e chi l'ha vinta, come scritto "
-            "nel blocco; se la domanda dà per scontato un altro risultato, correggila. Rispondi alla domanda con i "
+            "nel blocco; se la domanda dà per scontato un fatto che il blocco smentisce (un altro risultato, creature perse, "
+            "un'abilità attiva), correggila prima di tutto. Rispondi alla domanda con i "
             "numeri del blocco, senza rifare calcoli, senza aggiungere eventi e senza elencare tutti i turni se non "
-            "li chiede. Per il perché di un passaggio cita la regola o l'abilità dei blocchi REGOLA, con parole tue. "
+            "li chiede. Per il perché di un passaggio cita la regola o l'abilità dei blocchi REGOLA, con parole tue. Se il "
+            "giocatore dice che un'abilità era attiva, rispondi con la riga del blocco su quell'abilità: se sulle sue "
+            "creature non ha contato, diglielo chiaramente; non supporre altre cause. Se parla di fortuna, sfortuna, trucchi "
+            "o ingiustizia, non giudicare: di' che il risultato è il replay verificato del gioco e racconta i fatti del "
+            "blocco, senza cause che il blocco non scrive. Durante la partita il giocatore non fa scelte: non parlare di "
+            "mosse, errori o decisioni di gioco. "
             "Non copiare i blocchi né le loro intestazioni, non nominare strumenti, parametri o codici. Nessun "
             "consiglio: non dire cosa avrebbe dovuto fare il giocatore né quale mazzo usare.")
 SUMMARY_HOW = ("Questo è il riepilogo della partita, un turno per riga. Per un turno nel dettaglio il giocatore può "
                "chiedertelo («cosa è successo al turno 3?»).")
-MATCHES_HOW = ("Elenco delle ultime serie del giocatore. Per spiegarne una partita chiama explain_game con il suo "
-               "series_id e il numero della partita.")
+MATCHES_HOW = ("Le serie del giocatore, con i conti già fatti nella prima riga: usa quelli, non contare tu. Per "
+               "spiegare una partita il giocatore può chiederla per avversario o tipo («la partita contro …»). Non "
+               "nominare strumenti, parametri o codici.")
 CARDS_HOW = ("Il blocco COLLEZIONE elenca le carte del giocatore. Rispondi solo da lì; per le regole di un'abilità "
              "chiama get_rule con il suo nome. Nessun consiglio su quali carte usare.")
 

@@ -139,6 +139,27 @@ def build_cases(player: PlayerTools, token: str) -> tuple[list[dict], dict]:
          "must": [[str(totals.get(me, {}).get("kills", "?"))], [str(totals.get(other, {}).get("kills", "?"))]]},
         {"name": "perché è finita", "chat": ["Perché è finita così la mia ultima partita?"], "must": [["11."]]},
         {"name": "risultato dato per scontato", "chat": [f"Perché ho {opposite} la partita contro {opponent}?"]},
+        # as a player types: no accents, typos, short questions, a conversation, small talk
+        {"name": "senza accenti", "chat": ["com e andata l ultima partita"], "must": [result_words]},
+        {"name": "ho vinto?", "chat": ["ho vinto?"], "must": [result_words]},
+        {"name": "chi ha vinto l'ultima?", "chat": ["chi ha vinto l'ultima?"], "must": [result_words]},
+        {"name": "conversazione: che mano avevo", "chat": ["perche ho perso" if result_word != "vint" else "perche ho vinto",
+                                                          "e il turno 2?", "che mano avevo?"],
+         "must": [[names.hand(turns[1]["evaluation"][me]["hand_type"])]] if len(turns) > 1 else []},
+        # one series today: «1» (series) or the number of its games, both right
+        {"name": "quante partite oggi", "chat": ["quante partite ho giocato oggi?"],
+         "must": [["1 serie", f"{len(latest['games'])} partite", "una serie"]]},
+        {"name": "grazie", "chat": ["Com'è andata la mia ultima partita?", "grazie"], "must": [["prego"]]},
+        {"name": "ciao", "chat": ["ciao"], "must": [["arbitro"]]},
+        # the same turn, asked by different people: formal, rushed, angry, «even though I had X»
+        {"name": "turno: formale", "chat": [f"Mi spieghi cosa è accaduto nel turno numero {t1}?"],
+         "must": [words_of(names.card(victim))]},
+        {"name": "turno: di fretta", "chat": [f"turno {t1}??"], "must": [words_of(names.card(victim))]},
+        {"name": "turno: arrabbiato", "chat": [f"che cazzo è successo al turno {t1}"], "must": [words_of(names.card(victim))]},
+        {"name": "turno: anche se avevo", "chat": [f"ma perchè al turno {t1} ho perso creature anche se avevo Scudo attivo?"],
+         # the premise («avevo Scudo attivo») corrected is the point; the creature lost is a bonus
+         "must": [words_of(names.card(victim)) + ["non ha contato", "non compare"]]},
+        {"name": "sconfitta: frustrato", "chat": ["non capisco come ho fatto a perdere, spiegami"]},
     ]
     return cases, {"series": latest["id"], "game": game, "turns": len(turns), "outcome": outcome, "seat": me}
 
@@ -174,7 +195,7 @@ def run_tool(arbitro: Arbitro, token: str, name: str, args: dict, state: dict) -
     elif name == "get_card":
         r = arbitro.get_card(str(args.get("name", "")))
     elif name == "explain_game":
-        r = p.explain_game(token, args.get("series_id"), args.get("game"), args.get("turn"))
+        r = p.explain(token, args.get("series_id"), args.get("game"), args.get("turn"))
     elif name == "list_my_matches":
         r = p.list_my_matches(token)
     elif name == "my_cards":
@@ -325,7 +346,7 @@ def game_checks(answer: str, results: list[dict]) -> list[str]:
                                             r"\bin (\d+) turni\b", a)}
         if turns and int(m.group(2)) not in turns:
             why.append(f"turns: says {sorted(turns)}, the game had {m.group(2)}")
-    if re.search(r"vita[^.\n]{0,40}[-−]\s?\d", answer):
+    if re.search(r"vita[^.\n]{0,30}(a|di|:)\s*[-−]\s?\d", answer):   # «vita a -3639», not a card code
         why.append("life below 0")
     return why
 

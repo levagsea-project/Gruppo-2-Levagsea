@@ -13,6 +13,7 @@ dependencies = [
     "pyjwt[crypto]>=2.8",
     "pyyaml>=6",
     "snowballstemmer>=2.2",
+    "tzdata>=2024.1",            # Europe/Rome for «la partita di ieri» where the OS has no time zone database
 ]
 
 [project.optional-dependencies]

@@ -128,7 +128,8 @@ class Arbitro:
         text = {"lore": voice.REFUSAL_LORE, "advice": voice.REFUSAL_ADVICE, "self": voice.SELF_TEXT,
                 "ruleset": voice.RULESET_TEXT,
                 "length": voice.REFUSAL_LENGTH, "empty": voice.REFUSAL_EMPTY,
-                "rate": voice.REFUSAL_RATE}.get(kind, voice.REFUSAL_GUARD)
+                "rate": voice.REFUSAL_RATE, "thanks": voice.THANKS_TEXT,
+                "greeting": voice.GREETING_TEXT}.get(kind, voice.REFUSAL_GUARD)
         return RulesResult(status="refusal", refusal=text, instructions=voice.REFUSAL_HOW, refusal_kind=kind,
                            version=self.engine.stamp)
 
@@ -168,7 +169,7 @@ class Arbitro:
         if self.player is not None:
             from ..player import intent
             asked = intent.read(query, linked=bool(match))
-        if asked is not None:
+        if asked is not None and self.player is not None:
             v = core_guard.check(query, limit=guard.MAX_QUERY_CHARS) or guard.check(query, game=True)
             if v or not self.limiter.allow(client):
                 kind = v.kind if v else "rate"

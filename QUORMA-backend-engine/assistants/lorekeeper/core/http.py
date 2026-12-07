@@ -210,7 +210,7 @@ class _PageFiles(StaticFiles):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         # index.html with <base href>: the build's relative URLs resolve under PUBLIC_PATH from any route
-        html = (Path(self.directory) / "index.html").read_text(encoding="utf-8")
+        html = (Path(str(self.directory)) / "index.html").read_text(encoding="utf-8")
         self.index = html.replace("<head>", f'<head><base href="{public_path()}/">', 1)
 
     def _page(self) -> HTMLResponse:

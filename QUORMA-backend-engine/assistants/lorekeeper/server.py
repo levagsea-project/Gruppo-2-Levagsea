@@ -151,7 +151,7 @@ def build_rules_app(rules: RulesEngine, limiter: RateLimiter, nets: list, host: 
         """A game the player played, from its verified replay (needs the player logged in). Without `turn`: the
         result and one line per turn. With `turn`: that turn in full (hands, attacks, damage, abilities) with the
         rules it follows. No `series_id`: the latest series; no `game`: its last game. Explain, never advise."""
-        return player.explain_game(current_bearer(ctx), series_id, game, turn, client=_client_key(ctx))
+        return player.explain(current_bearer(ctx), series_id, game, turn, client=_client_key(ctx))
 
     @mcp.tool(structured_output=True)
     def my_cards(query: str | None = None, ctx: Context | None = None) -> RulesResult:
@@ -260,7 +260,7 @@ def build_app(engine: Engine, host: str = "127.0.0.1", port: int = 8090, limiter
             "get_card": (_CardArgs, lambda a, c: arbitro.get_card(a.name, client=c)),
             "list_my_matches": (_MatchesArgs, lambda a, c: player.list_my_matches(current_bearer(), client=c,
                                                                                    size=a.size or 5)),
-            "explain_game": (_GameArgs, lambda a, c: player.explain_game(current_bearer(), a.series_id, a.game,
+            "explain_game": (_GameArgs, lambda a, c: player.explain(current_bearer(), a.series_id, a.game,
                                                                          a.turn, client=c)),
             "my_cards": (_MyCardsArgs, lambda a, c: player.my_cards(current_bearer(), a.query, client=c)),
         }

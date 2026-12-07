@@ -70,6 +70,30 @@ class PlayerTools:
     def _error(self, e: PlayerDataError) -> RulesResult:
         return self._refusal("login" if e.kind == "login" else "unavailable", voice.PLAYER_ERRORS.get(e.kind, voice.PLAYER_ERRORS["other"]))
 
+    def _asked_abilities(self, query: str) -> list[str]:
+        """The keywords, Evolutions and synergies the question names («anche se avevo Scudo attivo», «la mia sinergia
+        Spira»), by their names in the pack; at most three."""
+        idx = self.engine.index
+        if not idx:
+            return []
+        q = fold(query)
+        found = [d.id for d in idx.docs if d.kind in ("parola_chiave", "evoluzione")
+                 and re.search(r"\b" + re.escape(fold(d.title)) + r"\b", q)]
+        if "sinergi" in q:
+            for suit in ("vincolo", "frattura", "spira", "vestigio"):
+                if suit in q:
+                    found += [d.id for d in idx.docs if d.kind == "sinergia" and d.id.lower().startswith(suit + "_")]
+        return list(dict.fromkeys(found))[:3]
+
+    def _asked_hands(self, query: str) -> list[str]:
+        """The poker hands the question names («Tris», «doppia coppia»), by their names in the pack."""
+        q = fold(query)
+        names = dict(self.engine.pack.get("hand_names", {}))
+        found = [code for code, name in sorted(names.items(), key=lambda kv: -len(kv[1]))
+                 if code != "NONE" and re.search(r"(?<![a-z])" + re.escape(fold(name)) + r"(?![a-z])", q)]
+        # «doppia coppia» also contains «coppia»: keep the longest names only
+        return [c for c in found if not any(fold(names[c]) in fold(names[o]) and c != o for o in found)][:2]
+
     def _names(self) -> Names:
         idx = self.engine.index
         cards = {c.id: c.name for c in idx.cards.by_id.values()} if idx else {}
@@ -78,41 +102,104 @@ class PlayerTools:
         return Names(cards=cards, hands=dict(self.engine.pack.get("hand_names", {})), abilities=abilities)
 
     # ------------------------------------------------------------------ tools
-    def list_my_matches(self, token: str | None, client: str = "local", size: int = 5) -> RulesResult:
+    def list_my_matches(self, token: str | None, client: str = "local", size: int = 5,
+                        query: str | None = None) -> RulesResult:
+        """The player's latest series. With the player's question: only those it names (opponent, kind, day) and the
+        counts already done («quante classificate ho vinto?», «ho mai battuto Luca?»), since a small model counts
+        lines badly."""
         t0 = time.perf_counter()
         player = self._gate(token, client)
         if isinstance(player, RulesResult):
             _metrics("list_my_matches", t0, "refusal", player.refusal_kind or "")
             return player
+        ref = select.read(query) if query else select.Reference()
+        ref.outcome = None                   # a count shows wins and losses: «ho mai battuto Luca?» is answered by it
+        want = re.search(r"\bultim[ei] (\d{1,2})\b", query or "")
+        shown = max(1, min(int(want.group(1)) if want else (MAX_MATCHES if ref.names_a_series else size or 5),
+                           MAX_MATCHES))
         try:
-            series = self.backend.matches(player.token, max(1, min(int(size or 5), MAX_MATCHES)))
+            history = self.backend.matches(player.token, HISTORY if (ref.names_a_series or query) else shown)
         except PlayerDataError as e:
             _metrics("list_my_matches", t0, "refusal", e.kind)
             return self._error(e)
-        if not series:
+        if not history:
             _metrics("list_my_matches", t0, "silence")
             return self._silence(voice.NO_MATCHES_TEXT)
+        series = select.filter_series(ref, history)
+        if want:                             # «le mie ultime 3 partite»: the counts are of the series shown
+            series = series[:shown]
+        what = self._what(ref)
+        if not series:
+            _metrics("list_my_matches", t0, "silence")
+            return self._silence(voice.NO_SUCH_GAME_TEXT.format(what=f"una serie {what}".strip()))
         factions = dict(self.engine.pack.get("faction_names", {}))
-        lines = [self._series_line(s, factions) for s in series]
-        text = "<<<PARTITA | le tue ultime serie | fonte: storico delle partite>>>\n" + "\n".join(lines) + \
-               "\n<<<FINE PARTITA>>>"
+        lines = [self._totals(series, ref, what)] + [self._series_line(s, factions) for s in series[:shown]]
+        if len(series) > shown:
+            lines.append(f"(e altre {len(series) - shown} serie)")
+        text = ("<<<PARTITA | le tue serie | fonte: storico delle partite>>>\n" + "\n".join(lines)
+                + "\n<<<FINE PARTITA>>>")
         _metrics("list_my_matches", t0, "notes")
-        return self._notes([RuleView(title="Le tue ultime serie", kind="partita", source="storico delle partite",
+        return self._notes([RuleView(title="Le tue serie", kind="partita", source="storico delle partite",
                                      text=text)], voice.MATCHES_HOW)
 
     @staticmethod
-    def _series_line(s: dict, factions: dict[str, str], with_id: bool = True) -> str:
+    def _what(ref) -> str:
+        kind = {"RANKED": "classificate", "CHALLENGE": "sfide", "MATCHMAKING": "partite rapide"}.get(ref.kind or "", "")
+        parts = [kind] if kind else []
+        if ref.opponent:
+            parts.append(f"contro {ref.opponent}")
+        if ref.day:
+            parts.append({"today": "di oggi", "yesterday": "di ieri"}[ref.day])
+        return " ".join(parts)
+
+    @staticmethod
+    def _totals(series: list[dict], ref, what: str) -> str:
+        """The counts, done here: series, won, lost, drawn, by kind when the question names none, rating points."""
+        def count(items):
+            o = [select.series_outcome(s) for s in items]
+            games = sum(len(s.get("games") or []) for s in items)
+            return (f"{len(items)} serie ({games} partite): {o.count('won')} vinte, {o.count('lost')} perse, "
+                    f"{o.count('draw')} pari")
+        out = f"In tutto ({what or 'le tue ultime serie'}): {count(series)}."
+        if not ref.kind:
+            names = {"RANKED": "classificate", "CHALLENGE": "sfide", "MATCHMAKING": "partite rapide"}
+            by = [f"{names[k]} {count(group)}" for k in names if (group := [s for s in series if s.get("kind") == k])]
+            if len(by) > 1:
+                out += " Per tipo: " + "; ".join(by) + "."
+        points = [s["ratingChange"] for s in series if isinstance(s.get("ratingChange"), int)]
+        if points:
+            out += f" Punti di classifica in tutto: {sum(points):+d}."
+        credits = sum(s.get("creditsEarned") or 0 for s in series)
+        if credits:
+            out += f" Crediti guadagnati in tutto: {credits}."
+        return out
+
+    @staticmethod
+    def _series_line(s: dict, factions: dict[str, str]) -> str:
         me = s.get("mySeat", "A")
         other = s.get("playerB" if me == "A" else "playerA") or {}
         outcome = s.get("outcome")
         result = "pareggio" if outcome == "DRAW" else ("vinta" if outcome == f"{me}_WIN" else "persa")
+        # the score, counted here (a model wrote «persa 0-2» next to a game won): a win 1, a draw ½ each
+        won = sum(1.0 if g.get("outcome") == f"{me}_WIN" else 0.5 if g.get("outcome") == "DRAW" else 0.0
+                  for g in s.get("games", []))
+        lost = sum(1.0 for g in s.get("games", []) if g.get("outcome") not in (f"{me}_WIN", "DRAW")) + \
+            sum(0.5 for g in s.get("games", []) if g.get("outcome") == "DRAW")
+        result += f" {_points(won)}-{_points(lost)}"
         games = ", ".join(f"partita {g.get('gameNumber')}: " + (
             "pareggio" if g.get("outcome") == "DRAW" else ("vinta" if g.get("outcome") == f"{me}_WIN" else "persa"))
             + f" (tu {_faction(factions, g.get('factionA') if me == 'A' else g.get('factionB'))})"
             for g in s.get("games", []))
         kind = {"RANKED": "classificata", "MATCHMAKING": "partita rapida", "CHALLENGE": "sfida"}.get(str(s.get("kind")), "")
-        return ((f"- series_id {s.get('id')}: " if with_id else "- ") + f"{kind} contro {other.get('username', '?')}, serie {result}"
-                f" ({(s.get('finishedAt') or '')[:10]}); {games}.")
+        day = select.local_day(s.get("finishedAt"))
+        extra = ""
+        if isinstance(s.get("ratingChange"), int):
+            extra += f"; punti di classifica {s['ratingChange']:+d}"
+        if s.get("creditsEarned"):
+            extra += f"; crediti guadagnati {s['creditsEarned']}"
+        # no series id: the model names a game by its opponent, the client keeps the id in `match`
+        return (f"- {kind} contro {other.get('username', '?')}, serie {result}"
+                f" ({day.strftime('%d/%m/%Y') if day else '?'}); {games}{extra}.")
 
     def answer(self, asked: PlayerQuestion, query: str, token: str | None, match: str | None,
                client: str = "local") -> RulesResult | None:
@@ -121,7 +208,7 @@ class PlayerTools:
         if asked.kind == "collection":
             return self.my_cards(token, query, client)
         if asked.kind == "list":
-            return self.list_my_matches(token, client)
+            return self.list_my_matches(token, client, query=query)
         linked = None
         if match:
             sid, _, n = match.strip().partition(":")
@@ -131,9 +218,6 @@ class PlayerTools:
         cards = []
         if asked.turn is None and self.engine.index:
             cards = [c.id for c in self.engine.index.cards.named_in(query)]
-        if not ref.says_anything and linked:
-            return self.explain_game(token, linked[0], asked.game or linked[1], asked.turn, client, cards=cards,
-                                     fallback=True)
         player = self._gate(token, client)
         if isinstance(player, RulesResult):
             return player
@@ -143,6 +227,13 @@ class PlayerTools:
             return self._error(e)
         if not history:
             return self._silence(voice.NO_MATCHES_TEXT)
+        if not ref.opponent:
+            # an opponent named without «contro»: «no, dico pc_b78799883 partita 2» (the agent's correction was ignored)
+            ref.opponent = select.opponent_named(query, history)
+        if not ref.says_anything and linked:
+            return self.explain_game(token, linked[0], asked.game or linked[1], asked.turn, client, cards=cards,
+                                     fallback=True, abilities=self._asked_abilities(query), ranks=_asked_ranks(query),
+                                 query=query)
         chosen = select.choose(ref, history, linked)
         if chosen.missing:
             if not intent.PERSONAL.search(query) and not ref.series_id and not ref.code:
@@ -150,11 +241,21 @@ class PlayerTools:
             return self._refusal("unavailable", voice.NO_SUCH_GAME_TEXT.format(what=", ".join(chosen.missing)))
         series = chosen.series or {}
         return self.explain_game(token, str(series.get("id")), chosen.game, asked.turn, client, cards=cards,
-                                 fallback=True, series=series if series.get("games") else None)
+                                 fallback=True, series=series if series.get("games") else None,
+                                 abilities=self._asked_abilities(query), ranks=_asked_ranks(query),
+                                 query=query)
+
+    def explain(self, token: str | None, series_id: str | None = None, game: int | None = None,
+                turn: int | None = None, client: str = "local") -> RulesResult:
+        """explain_game as the tool: always a result (a turn the game does not have is a silence)."""
+        r = self.explain_game(token, series_id, game, turn, client)
+        return r if r is not None else self._silence(voice.NO_TURN_TEXT)
 
     def explain_game(self, token: str | None, series_id: str | None = None, game: int | None = None,
                      turn: int | None = None, client: str = "local", cards: list[str] | None = None,
-                     fallback: bool = False, series: dict | None = None) -> RulesResult | None:
+                     fallback: bool = False, series: dict | None = None,
+                     abilities: list[str] | None = None, ranks: list[int] | None = None,
+                     query: str | None = None) -> RulesResult | None:
         """A game of the player's: the summary (one line per turn), or one turn in full with the rules it follows.
         No series_id: the latest series. No game: the last game of the series. `cards`: no turn asked, but the
         question names these cards: the turn where the first of them was destroyed (else attacked). `fallback`: a
@@ -186,31 +287,38 @@ class PlayerTools:
             return self._error(e)
         log_ = replay.get("log", {})
         text = GameText(log_, series.get("mySeat", "A"), self._names())
-        context = self._series_line(series, dict(self.engine.pack.get("faction_names", {})), with_id=False)[2:]
+        context = self._series_line(series, dict(self.engine.pack.get("faction_names", {})))[2:]
         head = f"partita {number} della serie contro {_opponent(series)}"
         ref = f"{series['id']}:{number}"
         if turn is None and cards:
             turn = _turn_of(log_, cards)
         if turn is not None and fallback and not any(t.get("turn") == int(turn) for t in log_.get("turns", [])):
+            # a personal question about a turn the game does not have («il mio asso al turno 10 della partita 1», six
+            # turns): say how long it lasted. Otherwise it is a rule («cosa succede al turno 50?»): the rules answer.
+            if query and (intent.PERSONAL.search(query) or intent.PAST_FIRST.search(query) or intent.OWN.search(query)):
+                _metrics("explain_game", t0, "silence")
+                return self._silence(voice.TURN_MISSING_TEXT.format(game=number, turns=len(log_.get("turns", [])),
+                                                                    turn=turn))
             _metrics("explain_game", t0, "fallback")
             return None
         if turn is None:
-            r = text.summary(voice.END_REASONS)
+            r = text.summary(voice.END_REASONS, abilities, ranks, self._asked_hands(query or ""))
             view = RuleView(title=f"Riepilogo della partita {number}", kind="partita", source="replay verificato",
                             text=f"<<<PARTITA | {head} | fonte: replay verificato>>>\nSerie: {context}\n"
                                  f"Questa è la partita {number}.\n{r.text}\n<<<FINE PARTITA>>>")
             views = [view]
             end = END_RULES.get(replay.get("log", {}).get("result", {}).get("reason", ""))
             idx = self.engine.index
-            if idx and end and (i := idx.by_id.get(end)) is not None:
-                views.append(doc_view(idx.docs[i]))
+            for doc_id in ([end] if end else []) + r.abilities[:MAX_RULES_PER_TURN]:
+                if idx and (i := idx.by_id.get(doc_id)) is not None:
+                    views.append(doc_view(idx.docs[i]))
             out = self._notes(views, voice.GAME_HOW + " " + voice.SUMMARY_HOW)
             out.subject = head
             out.match = ref
             out.more = [f"turno {t.get('turn')}" for t in replay.get("log", {}).get("turns", [])]
             _metrics("explain_game", t0, "notes")
             return out
-        r = text.turn(int(turn))
+        r = text.turn(int(turn), abilities, ranks)
         if r is None:
             _metrics("explain_game", t0, "silence")
             return self._silence(voice.NO_TURN_TEXT)
@@ -315,3 +423,21 @@ def _opponent(series: dict) -> str:
 
 def _faction(names: dict[str, str], code: str | None) -> str:
     return names.get(code, code) if code else "?"
+
+
+def _points(x: float) -> str:
+    """A series score as people write it: 2, 1½ (a draw is half a point each)."""
+    if x == int(x):
+        return str(int(x))
+    return f"{int(x)}½" if int(x) else "½"
+
+
+# «il mio asso», «la regina», «i fanti», «il re»: the ranks of the player's creatures the question asks about
+_RANKS = {"asso": 1, "assi": 1, "fante": 11, "fanti": 11, "regina": 12, "regine": 12, "re": 13}
+_RANK_RE = re.compile(r"\b(?:mio|mia|miei|mie|il|la|l'|i|le|un|una)\s*(asso|assi|fante|fanti|regina|regine|re)\b|"
+                      r"\b(asso|assi|regina|regine|fante|fanti)\b", re.I)
+
+
+def _asked_ranks(query: str) -> list[int]:
+    found = [_RANKS[(m.group(1) or m.group(2)).lower()] for m in _RANK_RE.finditer(query)]
+    return list(dict.fromkeys(found))

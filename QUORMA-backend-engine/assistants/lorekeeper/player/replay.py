@@ -140,28 +140,31 @@ class GameText:
         parts.append(life_end)
         return f"Turno {turn.get('turn')}: " + "; ".join(parts) + "."
 
-    def summary(self, reasons: dict[str, str]) -> Rendered:
-        lines = [self.outcome_line(reasons), *self.totals_lines(), "", "Turno per turno:"]
+    def summary(self, reasons: dict[str, str], asked: list[str] | None = None,
+                ranks: list[int] | None = None, hands: list[str] | None = None) -> Rendered:
+        lines = [self.outcome_line(reasons), *self.totals_lines(), *self.ability_lines(list(asked or [])),
+                 *self.rank_lines(list(ranks or [])), *self.hand_lines(list(hands or [])), "", "Turno per turno:"]
         lines += [self.turn_line(t) for t in self.log.get("turns", [])]
-        return Rendered("\n".join(lines))
+        return Rendered("\n".join(lines), list(asked or []))
 
     # ------------------------------------------------------------------ one turn
     @staticmethod
     def _events(turn: dict) -> list[dict]:
         return [e for k in EVENT_LISTS for e in (turn.get(k) or []) if isinstance(e, dict)]
 
-    def turn(self, number: int) -> Rendered | None:
+    def turn(self, number: int, asked: list[str] | None = None, ranks: list[int] | None = None) -> Rendered | None:
         turn = next((t for t in self.log.get("turns", []) if t.get("turn") == number), None)
         if turn is None:
             return None
-        abilities: list[str] = []
+        abilities: list[str] = list(asked or [])      # the abilities the player named come first, with their rule
 
         def met(ability_id: str | None) -> str:
             if ability_id and ability_id not in abilities:
                 abilities.append(ability_id)
             return self.names.ability(ability_id)
 
-        lines = [f"Turno {number}.", self.in_short(turn)]
+        lines = [f"Turno {number}.", self.in_short(turn), *self.ability_lines(list(asked or []), turn),
+                 *self.rank_lines(list(ranks or []))]
         ev = turn.get("evaluation", {})
         for side in (self.me, self.other):
             e = ev.get(side, {})
@@ -201,7 +204,117 @@ class GameText:
         board = turn.get("board", {})
         end = (f"vita a fine turno: tu {life(board.get(self.me, {}).get('life'))}, l'avversario "
                f"{life(board.get(self.other, {}).get('life'))}")
-        return "In breve: " + ("; ".join(kills) if kills else "nessuna creatura distrutta") + f". {end.capitalize()}."
+        # the turn's total, done here: a model asked «E al turno 4?» added the attacks up itself and got it wrong
+        lost = (f" Vita persa in questo turno: tu {self._life_lost(turn, self.me)}, l'avversario "
+                f"{self._life_lost(turn, self.other)}.")
+        # whose creatures, counted: «perché ho perso creature al turno 2?» when the player lost none (qwen3 agreed)
+        dead = [(e.get("creature") or {}).get("side") for e in self._events(turn) if e.get("type") == "creature_destroyed"]
+        lost += (f" Creature distrutte in questo turno: tue {dead.count(self.me)}, dell'avversario "
+                 f"{dead.count(self.other)}.")
+        return ("In breve: " + ("; ".join(kills) if kills else "nessuna creatura distrutta") + f". {end.capitalize()}."
+                + lost)
+
+    def _life_lost(self, turn: dict, side: str) -> str:
+        """Life at the start of the turn (the previous turn's end, or the starting life) minus life at its end, as the
+        site shows life (never below 0)."""
+        turns = self.log.get("turns", [])
+        i = next((n for n, t in enumerate(turns) if t is turn), None)
+        if i:
+            before = (turns[i - 1].get("board", {}).get(side, {}) or {}).get("life")
+        else:
+            before = self.log.get("header", {}).get("starting_life")
+        after = (turn.get("board", {}).get(side, {}) or {}).get("life")
+        if not isinstance(before, int) or not isinstance(after, int):
+            return "?"
+        return str(max(0, before) - max(0, after))
+
+    def hand_lines(self, hands: list[str]) -> list[str]:
+        """«chi aveva Tris?»: in which turns each side had that hand, from the evaluations of the log (the model had
+        answered who won instead)."""
+        out = []
+        for code in hands:
+            name = self.names.hand(code)
+            turns = {side: [t.get("turn") for t in self.log.get("turns", [])
+                            if (t.get("evaluation", {}).get(side) or {}).get("hand_type") == code]
+                     for side in (self.me, self.other)}
+            def said(ns):
+                return f"ai turni {', '.join(str(n) for n in ns)}" if ns else "mai"
+            out.append(f"{name} nella partita: tu {said(turns[self.me])}; l'avversario {said(turns[self.other])}.")
+        return out
+
+    def rank_lines(self, ranks: list[int]) -> list[str]:
+        """«il mio asso non ha fatto niente»: the player's creatures of that rank in this game, from the log: drawn on
+        which turn, destroyed on which turn, damage dealt and creatures destroyed. A model had answered «l'asso era
+        presente ma è stato distrutto» with nothing to say so (agent test, 2026-12-07)."""
+        names = {1: ("Asso", "Assi"), 11: ("Fante", "Fanti"), 12: ("Regina", "Regine"), 13: ("Re", "Re")}
+        deck = self.log.get("header", {}).get("players", {}).get(self.me, {}).get("deck", [])
+        totals = {c.get("card_id"): c for c in self.log.get("totals", {}).get("cards", []) if c.get("side") == self.me}
+        drawn: dict[str, str] = {}
+        for e in self.log.get("setup", {}).get("events", []):
+            if e.get("type") == "card_drawn" and e.get("side") == self.me:
+                drawn.setdefault(str(e.get("card_id")), "all'inizio")
+        destroyed: dict[str, int] = {}
+        for t in self.log.get("turns", []):
+            for e in self._events(t):
+                if e.get("type") == "card_drawn" and e.get("side") == self.me:
+                    drawn.setdefault(str(e.get("card_id")), f"al turno {t.get('turn')}")
+                c = e.get("creature") or {}
+                if e.get("type") == "creature_destroyed" and c.get("side") == self.me:
+                    destroyed.setdefault(str(c.get("card_id")), t.get("turn"))
+        out = []
+        for rank in ranks:
+            one, many = names.get(rank, (str(rank), str(rank)))
+            cards = [d for d in deck if d.get("kind") == "CREATURE" and d.get("rank") == rank]
+            if not cards:
+                out.append(f"I tuoi {many} in questa partita: nessuno nel mazzo.")
+                continue
+            parts = []
+            for d in cards:
+                cid = d.get("id")
+                if cid not in drawn:
+                    parts.append(f"{self.names.card(cid)}: nel mazzo, mai pescato")
+                    continue
+                tot = totals.get(cid, {})
+                end = f"distrutto al turno {destroyed[cid]}" if cid in destroyed else "non distrutto"
+                parts.append(f"{self.names.card(cid)}: pescato {drawn[cid]}, {end}, danno inflitto "
+                             f"{tot.get('damage_dealt', 0)}, creature distrutte {tot.get('kills', 0)}")
+            out.append(f"I tuoi {many} in questa partita: " + "; ".join(parts) + ".")
+        return out
+
+    def ability_lines(self, asked: list[str], turn: dict | None = None) -> list[str]:
+        """For each ability the player named («anche se avevo Scudo attivo»): where it counted in the turn (or in which
+        turns of the game), or that it did not appear. Read from the log, so the model reports instead of guessing a
+        cause (qwen3 answered «forse non era attivato correttamente»)."""
+        out = []
+        for aid in asked:
+            name = self.names.ability(aid)
+            if turn is not None:
+                # by side: the player's claim («avevo Scudo») is about their own creatures, and a mixed line let the
+                # model accept it when Scudo had counted only for the opponent (qwen3, 2026-12-06)
+                uses: dict[str, list[str]] = {self.me: [], self.other: []}
+                for e in self._events(turn):
+                    if e.get("type") == "attack_resolved":
+                        for m in e.get("modifiers", []):
+                            if m.get("ability_id") == aid:
+                                src = m.get("source") or {}
+                                uses.setdefault(str(src.get("side")), []).append(
+                                    f"{self.names.card(src.get('card_id'))} (corsia {src.get('lane')}), nell'attacco di "
+                                    f"{self.ref(e.get('attacker'))} su {self.ref(e.get('target'))} (valore {m.get('value')})")
+                    elif e.get("ability_id") == aid and e.get("type") in ("effect_resolved", "creature_saved",
+                                                                         "attack_redirected", "card_effect_resolved"):
+                        src = e.get("source") or e.get("creature") or {"side": e.get("side"), "card_id": e.get("card_id")}
+                        uses.setdefault(str(src.get("side")), []).append(
+                            f"{self.names.card(src.get('card_id'))} ({str(e.get('type', '')).replace('_', ' ')})")
+                mine = "; ".join(uses.get(self.me, [])) or "non ha contato"
+                theirs = "; ".join(uses.get(self.other, [])) or "non ha contato"
+                out.append(f"{name} in questo turno: sulle tue creature {mine}; su quelle dell'avversario {theirs}.")
+            else:
+                turns = [t.get("turn") for t in self.log.get("turns", [])
+                         if any(m.get("ability_id") == aid for e in self._events(t) for m in e.get("modifiers", []))
+                         or any(e.get("ability_id") == aid for e in self._events(t))]
+                out.append(f"{name} nella partita: " + (f"ha contato nei turni {', '.join(str(n) for n in turns)}"
+                           if turns else "non compare in nessun turno") + ".")
+        return out
 
     def event(self, e: dict, met) -> str | None:
         t = e.get("type")
