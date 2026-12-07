@@ -6,7 +6,7 @@ fazione_excel: Resistenza
 rango: "J"
 seme: Vincolo
 sottofazione: Portanome
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -29,7 +29,7 @@ tags:
   - rango/J
   - seme/vincolo
   - sottofazione/portanome
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -45,7 +45,7 @@ tags:
 > **Rivela:** che a Riva Lenta qualcuno resiste restando; che il nome di chi legge l'Elenco non è nell'Elenco; che nessuno esce dallo Sportello con ciò che chiedeva.
 > **Nasconde:** chi fosse la donna di cui Teodora porta il nome; perché le guardie lascino correre; se la cucina sia sorvegliata.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-220** — questa carta
 
 > [!info] Descrizione dell'illustrazione

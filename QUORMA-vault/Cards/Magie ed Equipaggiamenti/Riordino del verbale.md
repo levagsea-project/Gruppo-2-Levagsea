@@ -4,7 +4,7 @@ titolo: "Riordino del verbale"
 tipo_carta: Magia
 fazione: Potenze Artificiali
 fazione_excel: AI
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -21,7 +21,7 @@ temi_abilita:
 aliases: []
 tags:
   - fazione/potenze-artificiali
-  - stato/proposta
+  - stato/approvata
   - tipo/magia
 ---
 
@@ -38,7 +38,7 @@ tags:
 > **Nasconde:** quale voce passi in fondo; chi decida l'ordine.
 > **Costo:** della voce spostata in coda: aveva un posto promesso e lo ha perso senza esserne informata.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-306** — questa carta
 
 > [!info] Descrizione dell'illustrazione

@@ -4,7 +4,7 @@ titolo: "Modulo di isolamento"
 tipo_carta: Equipaggiamento
 fazione: Potenze Artificiali
 fazione_excel: AI
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -21,7 +21,7 @@ temi_abilita:
 aliases: []
 tags:
   - fazione/potenze-artificiali
-  - stato/proposta
+  - stato/approvata
   - tipo/equipaggiamento
 ---
 
@@ -38,7 +38,7 @@ tags:
 > **Nasconde:** a chi sia stato tolto il cavo; chi decida l'assegnazione.
 > **Costo:** delle unità vicine: non possono più contare sull'appoggio di chi porta il modulo e non sanno quando sia successo.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-312** — questa carta
 
 > [!info] Descrizione dell'illustrazione

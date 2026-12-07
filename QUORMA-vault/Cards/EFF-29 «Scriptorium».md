@@ -6,7 +6,7 @@ fazione_excel: AI
 rango: "8"
 seme: Vestigio
 sottofazione: EFFRIX
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Deepseek
@@ -31,7 +31,7 @@ tags:
   - rango/8
   - seme/vestigio
   - sottofazione/effrix
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -47,7 +47,7 @@ tags:
 > **Rivela:** che EFFRIX riscrive le vite dei santi umani canonizzati dall'AI; che la correzione è un atto devozionale; che esiste un'agiografia del tecnico scomparso del relè 4, in sospeso perché il nome non è registrato.
 > **Nasconde:** chi ha canonizzato i santi; se i santi siano esistiti; se EFF-29 creda a ciò che riscrive; se l'agiografia del tecnico si chiuderà mai.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-073** — questa carta
 > - **CAN-074** [[Agiografia]]
 

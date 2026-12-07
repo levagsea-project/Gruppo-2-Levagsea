@@ -6,7 +6,7 @@ fazione_excel: AI
 rango: "5"
 seme: Vincolo
 sottofazione: MEROZYN
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -28,7 +28,7 @@ tags:
   - rango/5
   - seme/vincolo
   - sottofazione/merozyn
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -44,7 +44,7 @@ tags:
 > **Rivela:** che MEROZYN assembla file di frammenti per tenere un passaggio; che chi si scioglie lascia le proprie parti ai vicini.
 > **Nasconde:** che carico dovesse passare; che cosa dica l'ultimo frammento; chi abbia assemblato la fila.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-274** — questa carta
 
 > [!info] Descrizione dell'illustrazione

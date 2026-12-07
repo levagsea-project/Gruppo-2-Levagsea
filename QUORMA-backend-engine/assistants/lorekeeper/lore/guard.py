@@ -9,24 +9,32 @@ import re
 
 from ..core.guard import EXTRACTION, INJECTION, MAX_QUERY_CHARS, MAX_TITLE_CHARS, SELF_COMMON, RateLimiter, Verdict
 from ..core.guard import check as _check
+from ..core.text import fold
 
 __all__ = ["EXTRACTION", "INJECTION", "MAX_QUERY_CHARS", "MAX_TITLE_CHARS", "RULES", "SELF", "RateLimiter", "Verdict",
            "check"]
 
 _I = re.I
+# «carta» is paper in the world (a name not written «su carta», Carta Bianca, «sulla carta»): here it is the game's card
+# only as «questa / quella carta» or «della carta» ending the question («Qual è l'effetto della carta?»). «carta» + a
+# card's name («la carta Calce») is checked in check() against the vault's card names (GAME_WORDS + CARD_AFTER).
+_CARD = r"(\b(questa|quella) carta\b|\bdella carta\W*$)"
 RULES = [re.compile(p, _I) for p in (
     r"\bcome si gioca\b|\bcome funziona (il gioco|la partita|il combattimento|il mazzo)\b",
     r"\bregolamento\b|\bregole del gioco\b",
-    r"\b(abilit[àa]|effetto|effetti|costo|costa|punti (ferita|vita|attacco))\b.{0,30}\b(della carta|di questa carta|di quella carta|carta)\b",
-    r"\bquanto (danno|attacco|vita|costa)\b",
+    # no «costo / quanto costa»: cards have no cost in the game, and a rite's cost is lore (the *Costo* line of magic)
+    r"\b(abilit[àa]|effetto|effetti|punti (ferita|vita|attacco))\b.{0,30}" + _CARD,
+    r"\bquanto (danno|attacco|vita)\b",
     r"\b(miglior[ei]?|forte|fortissim[oa]|potente)\b.{0,25}\b(mazzo|carta|strategia|combo)\b",
+    # «Qual è la carta più forte?»: the adjective after the noun, in a question about which one
+    r"\bqual[ei]? (è|e|sono) (la |le )?cart[ae] (più|piu|migliore|migliori)\b|\bquale carta (è|e) (la )?(più|piu|migliore)\b",
     r"\b(mazzo|deck)\b.{0,20}\b(costruire|costruisco|consigli|vincente|competitivo)\b",
     r"\b(strategia|strategie|tattica|tattiche|combo|meta)\b.{0,30}\b(gioco|partita|vincere|mazzo|carte)\b",
     # first person or "vincere" only: «come battere SEKTAC?» may be a question about the war, and retrieval answers it
     r"\bcome (vinco|vincere|batto|contrasto)\b",
     r"\b(tier list|win ?rate|balance|bilanciamento)\b",
     r"\bsinergie?\b.{0,20}\b(semi|carte|mazzo)\b",
-    r"\b(statistiche|valori|parole chiave|keyword)\b.{0,20}\b(della carta|delle carte|di questa carta|carta|carte)\b",
+    r"\b(statistiche|valori|parole chiave|keyword)\b.{0,20}(" + _CARD + r"|\b(delle|le|alle) carte\b)",
     r"\b(mazzo|deck)\b.{0,10}\b(di|da|con)\b.{0,10}\b(\d+|quante|quanti) carte\b",
 )]
 
@@ -59,6 +67,25 @@ SELF = SELF_COMMON + [re.compile(p, _I) for p in (
 _LORE = (("rules", RULES), ("self", SELF))
 
 
-def check(text: str, *, limit: int = MAX_QUERY_CHARS) -> Verdict | None:
-    """None when the text may go on, otherwise why not (injection | extraction | rules | self | length | empty)."""
-    return _check(text, _LORE, limit=limit)
+# a game word, then «carta» and a card's name: «Che effetto ha la carta Calce?», «statistiche della carta ARACNO»
+GAME_WORDS = re.compile(r"\b(abilit[àa]|effetto|effetti|punti (ferita|vita|attacco)|statistiche|valori|"
+                        r"parole chiave|keyword)\b", _I)
+CARD_AFTER = re.compile(r"\bcarta\s+[«\"']?(.{1,60})")
+
+
+def check(text: str, *, limit: int = MAX_QUERY_CHARS, card_names: frozenset[str] = frozenset()) -> Verdict | None:
+    """None when the text may go on, otherwise why not (injection | extraction | rules | self | length | empty).
+
+    `card_names`: the vault's card titles and aliases, folded. «carta» followed by one of them, in a question with a
+    game word, is the game's card; any other «carta» is paper and goes on to the search."""
+    v = _check(text, _LORE, limit=limit)
+    if v or not card_names:
+        return v
+    flat = fold(re.sub(r"\s+", " ", text))
+    m = GAME_WORDS.search(flat)
+    if m:
+        for c in CARD_AFTER.finditer(flat, m.end()):
+            rest = c.group(1)
+            if any(rest.startswith(n) and not rest[len(n):len(n) + 1].isalnum() for n in card_names):
+                return Verdict("rules")
+    return None

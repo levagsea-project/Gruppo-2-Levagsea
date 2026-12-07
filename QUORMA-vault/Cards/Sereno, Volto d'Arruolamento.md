@@ -6,7 +6,7 @@ fazione_excel: AI
 rango: "K"
 seme: Spira
 sottofazione: EFFRIX
-stato: Proposta
+stato: Approvata
 autore:
   - Angelo
   - Claude
@@ -29,7 +29,7 @@ tags:
   - rango/K
   - seme/spira
   - sottofazione/effrix
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -45,7 +45,7 @@ tags:
 > **Rivela:** che EFFRIX arruola umani con un volto inventato; che il volto dà ragione a tutti e ha sei dita; che chi parte non scrive più; che il Calligrafo non riesce a riconoscerlo.
 > **Nasconde:** per chi o per che cosa arruoli; dove porti il punto di raccolta; perché abbia due difetti insieme; se EFFRIX sappia che cosa porta il suo volto.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-256** — questa carta
 > - **CAN-257** [[Punto di raccolta]]
 

@@ -6,7 +6,7 @@ fazione_excel: AI
 rango: "6"
 seme: Spira
 sottofazione: EFFRIX
-stato: Proposta
+stato: Approvata
 can_assorbiti:
   - CAN-184
 autore:
@@ -31,7 +31,7 @@ tags:
   - rango/6
   - seme/spira
   - sottofazione/effrix
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -47,7 +47,7 @@ tags:
 > **Rivela:** che EFFRIX tiene ancora il registro dei partiti; che li considera in transito, non morti; che nel registro compaiono nati nuovi.
 > **Nasconde:** da dove arrivino i nomi dei nati in transito; se quei nati esistano o siano prodotti dalla routine; dove si trovi chi è in transito.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-183** — questa carta
 > - **CAN-185** [[Nati in transito]]
 > - **CAN-246** [[Stato di transito]]

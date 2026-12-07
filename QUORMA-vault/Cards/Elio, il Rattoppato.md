@@ -6,7 +6,7 @@ fazione_excel: Resistenza
 rango: "K"
 seme: Vestigio
 sottofazione: Adattati
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -28,7 +28,7 @@ tags:
   - rango/K
   - seme/vestigio
   - sottofazione/adattati
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -44,7 +44,7 @@ tags:
 > **Rivela:** che nello scolmatore di Ferra vive un Adattato che si ripara da solo; che ogni compagno caduto gli lascia un pezzo.
 > **Nasconde:** quanto resti di suo; come sia arrivato allo scolmatore; che cosa gli succeda a ogni pezzo nuovo.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-302** — questa carta
 
 > [!info] Descrizione dell'illustrazione

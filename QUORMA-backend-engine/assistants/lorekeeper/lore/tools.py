@@ -9,6 +9,7 @@ from __future__ import annotations
 import logging
 import re
 import time
+from dataclasses import replace
 from typing import Literal
 
 from pydantic import BaseModel, Field, model_validator
@@ -99,10 +100,14 @@ def render_doc(d: Doc, disclosure: str, deep: bool = False) -> tuple[str, list[L
         sub = f", sottofazione {d.meta['sottofazione']}" if d.meta.get("sottofazione") else ""
         lines.append(f"È della fazione {d.meta['fazione']}{sub}.")
     if d.quote:
-        who = f"secondo {clean_links(d.quote_attribution)}" if d.quote_attribution else "voce anonima"
-        lines.append(f"Citazione (una voce nel mondo, non un fatto; {who}): {clean_links(d.quote)}")
+        # a sentence the model can say as it is: qwen3 copied the old label «Citazione (…)» into 22 of 42 answers and
+        # put it on settled points too (2026-12-07)
+        who = clean_links(d.quote_attribution) if d.quote_attribution else "Una voce senza nome"
+        speaker, sep, where = who.partition(", ")      # «Lorna, a un presidio» -> «Lorna (a un presidio) dice»
+        who = f"{speaker} ({where})" if sep else speaker
+        lines.append(f"{who} dice: {clean_links(d.quote)} (è una voce nel mondo, non un fatto)")
     if d.rivela:
-        lines.append("Ciò che l'atto lascia intendere: " + clean_links(d.rivela))
+        lines.append("Risulta inoltre " + clean_links(d.rivela))
     if d.nasconde:
         lines.append(persona.MYSTERY_PREFIX + "; ".join(clean_links(g) for g in d.nasconde) + ".")
     tiers: list[Literal["surface", "depth"]] = ["surface"]
@@ -133,17 +138,21 @@ def threads_for(engine: Engine, d: Doc, explored: frozenset[str]) -> list[str]:
 
 
 def _notes_result(engine: Engine, docs: list[Doc], explored: frozenset[str], asked: str, deep: bool = False,
-                  last: bool = False) -> LoreResult:
+                  last: bool = False, deep_ids: frozenset[str] = frozenset()) -> LoreResult:
     views, seen_notes = [], set()
-    for d in docs:
-        text, tiers = render_doc(d, engine.disclosure, deep)
-        views.append(NoteView(title=d.id, kind=KIND_LABEL[d.kind], tiers=tiers, text=text,
-                              threads=threads_for(engine, d, explored)))
-        seen_notes.add(d.note)
     # the question only: matched on the returned notes too, "il conflitto è aperto" rode along with any note that
     # says «sconfitta» or «caduta», and small models lose the thread in long instructions
     rules = rules_for(parse_rules(_index(engine).vault.rules_text), asked)
-    parts = [persona.REMINDER, persona.DATA_NOTICE]
+    for d in docs:
+        if d.id == RULES_SECTION and rules:
+            # only the points the question calls: with all five, qwen2.5 blended the Primaria point into the answer
+            # to «Chi ha vinto la guerra?» («le quattro correnti hanno vinto la Ribellione…», 2026-12-07)
+            d = replace(d, body="\n".join(f"- {r[:1].upper()}{r[1:]}" for r in rules))
+        text, tiers = render_doc(d, engine.disclosure, deep or d.id in deep_ids)
+        views.append(NoteView(title=d.id, kind=KIND_LABEL[d.kind], tiers=tiers, text=text,
+                              threads=threads_for(engine, d, explored)))
+        seen_notes.add(d.note)
+    parts =[persona.REMINDER, persona.DATA_NOTICE]
     # progressive disclosure: which notes have a depth not sent yet. In the instructions, not in the note block: the
     # blocks are data whose commands the model must ignore, and there the hint was ignored
     more = [d.id for d, v in zip(docs, views) if d.lore_interna and "depth" not in v.tiers
@@ -166,6 +175,15 @@ def parse_rules(section_text: str) -> list[tuple[frozenset[str], str]]:
             triggers = frozenset(stem(w) for t in m.group(1).split(",") for w in content_words(t))
             out.append((triggers, clean_links(m.group(2).strip())))
     return out
+
+
+# the words the page also reads as «tell me more» (web/src/domains.ts, depthWords)
+DEPTH_WORDS = ("dettagli", "dettaglio", "tutto", "di più", "di piu", "approfondisci", "approfondire")
+
+
+def wants_depth(text: str) -> bool:
+    q = " " + re.sub(r"[^\w]+", " ", fold(text)) + " "
+    return any(f" {w} " in q for w in DEPTH_WORDS)
 
 
 def rules_for(rules: list[tuple[frozenset[str], str]], text: str) -> list[str]:
@@ -201,8 +219,20 @@ class Lorekeeper:
         if not self.limiter.allow(client):
             return LoreResult(status="refusal", refusal=persona.REFUSAL_RATE,
                               instructions=persona.REFUSAL_HOW, refusal_kind="rate")
-        v = guard.check(text, limit=limit)
+        v = guard.check(text, limit=limit, card_names=self._card_names())
         return _refusal(v.kind) if v else None
+
+    def _card_names(self) -> frozenset[str]:
+        """The cards' titles and aliases, folded, for the guard («la carta Calce» is the game, «sulla carta» is paper).
+        Rebuilt when the index is (a reindex brings a new vault)."""
+        idx = self.engine.index
+        if idx is None:
+            return frozenset()
+        if getattr(self, "_names_for", None) is not idx:
+            self._names = frozenset(fold(n) for d in idx.vault.docs if d.kind == "card"
+                                    for n in (d.note, *d.aliases) if len(n) >= 3)
+            self._names_for = idx
+        return self._names
 
     def search_lore(self, query: str, explored: list[str] | None = None, client: str = "local",
                     about: str | None = None) -> LoreResult:
@@ -245,7 +275,10 @@ class Lorekeeper:
                 out.instructions = persona.FOLLOWUP_SILENCE_HOW
                 out.followup = True
             return out
-        out = _notes_result(self.engine, docs, ex, asked=query)
+        # «Raccontami tutto su Lorna»: the depth of the note the question names, in this same call. No model measured
+        # calls get_note for it (qwen2.5 and qwen3, 0/3 each, 2026-12-07); the page did it itself, MCP clients did not
+        deep_ids = frozenset({subject}) if subject and wants_depth(query) else frozenset()
+        out = _notes_result(self.engine, docs, ex, asked=query, deep_ids=deep_ids)
         out.subject = subject
         if followup:          # with embeddings a bare follow-up finds unrelated notes (measured 2026-11-27)
             out.instructions += " " + persona.FOLLOWUP_HINT

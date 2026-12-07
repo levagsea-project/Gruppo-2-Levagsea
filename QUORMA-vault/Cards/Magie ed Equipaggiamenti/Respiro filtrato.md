@@ -4,7 +4,7 @@ titolo: "Respiro filtrato"
 tipo_carta: Magia
 fazione: Resistenza Umana
 fazione_excel: Resistenza
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -21,7 +21,7 @@ temi_abilita:
 aliases: []
 tags:
   - fazione/resistenza-umana
-  - stato/proposta
+  - stato/approvata
   - tipo/magia
 ---
 
@@ -38,7 +38,7 @@ tags:
 > **Nasconde:** perché funzioni senza chirurgia; che cosa significhi ammalarsi di aria buona; chi abbia insegnato il rito.
 > **Costo:** del bambino: non respirerà più bene altrove.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-231** — questa carta
 
 > [!info] Descrizione dell'illustrazione

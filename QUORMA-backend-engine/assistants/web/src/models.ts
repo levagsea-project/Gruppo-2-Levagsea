@@ -41,8 +41,25 @@ export function createModel(s: Settings): LanguageModel {
       return createOpenAI({ apiKey, baseURL: base(s, OPENAI_BASE) }).chat(s.model);
     case "openai-compatible":
       if (!s.baseURL) throw new SetupError("Manca l'indirizzo del server.");
-      return createOpenAICompatible({ name: p.id, apiKey, baseURL: base(s, "") })(s.model);
+      return createOpenAICompatible({ name: p.id, apiKey, baseURL: base(s, ""), fetch: noThinking(s) })(s.model);
   }
+}
+
+/** Ollama's qwen3 thinks before every answer unless told not to: seconds of hidden text per turn, and a chat does
+ * not need it (measured 2026-12-07: 39/42 with thinking off). Ollama's OpenAI endpoint takes `reasoning_effort`. */
+export function noThinking(s: Settings): typeof fetch | undefined {
+  if (s.preset !== "ollama" || !/^qwen3/i.test(s.model)) return undefined;
+  return async (input, init) => {
+    if (init?.body && typeof init.body === "string") {
+      try {
+        const body = JSON.parse(init.body);
+        if (body && typeof body === "object" && !("reasoning_effort" in body)) {
+          init = { ...init, body: JSON.stringify({ ...body, reasoning_effort: "none" }) };
+        }
+      } catch { /* not JSON: send as it is */ }
+    }
+    return fetch(input, init);
+  };
 }
 
 /** The provider's model names, sorted. */

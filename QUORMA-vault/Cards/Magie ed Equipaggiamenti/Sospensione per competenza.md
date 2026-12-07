@@ -4,7 +4,7 @@ titolo: "Sospensione per competenza"
 tipo_carta: Magia
 fazione: Potenze Artificiali
 fazione_excel: AI
-stato: Proposta
+stato: Approvata
 autore:
   - Marco
   - Daniel
@@ -22,7 +22,7 @@ temi_abilita:
 aliases: []
 tags:
   - fazione/potenze-artificiali
-  - stato/proposta
+  - stato/approvata
   - tipo/magia
 ---
 
@@ -39,7 +39,7 @@ tags:
 > **Nasconde:** chi la invochi; chi debba stendere il verbale; quante unità siano ancora in attesa; se qualcuno abbia mai sospeso di proposito un rivale.
 > **Costo:** delle unità sospese: restano in attesa di un verbale che nessuno assegna.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-272** — questa carta
 
 > [!info] Descrizione dell'illustrazione

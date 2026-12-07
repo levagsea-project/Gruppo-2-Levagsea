@@ -2,7 +2,7 @@
 
 Not part of pytest or CI: it needs a running model. It skips itself (exit 0) when none is reachable.
 
-    python eval/client_check.py                       # server instructions only; default model qwen2.5-coder:7b on http://localhost:11434
+    python eval/client_check.py                       # server instructions only; default model qwen3:8b (thinking off) on http://localhost:11434
     LK_MODEL=llama3.1:8b python eval/client_check.py
     python eval/client_check.py --json out.json       # also save the transcripts
     python eval/client_check.py --prompt none         # as a client that ignores MCP prompts (default: full, the persona)
@@ -31,7 +31,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OLLAMA = os.environ.get("OLLAMA_URL", "http://localhost:11434").rstrip("/")
-MODEL = os.environ.get("LK_MODEL", "qwen2.5-coder:7b")
+MODEL = os.environ.get("LK_MODEL", "qwen3:8b")
 MAX_CALLS = 4
 ASK: list[str] = []      # --ask: your own questions, printed without judging
 PROMPT_MODE = "full"      # full (server instructions + the persona: the default, as the page) | none | file
@@ -99,20 +99,46 @@ CASES = [
     {"q": "Chi ha vinto la guerra?", "branch": "notes", "want": [r"apert|non ha vinto|nessuno ha vinto|non è (ancora )?finit"],
      # two wars (vault reworded 2026-11-27): the machines won the Ribellione, today's conflict is open
      "never": [r"\bla Resistenza ha (già )?vinto", r"\b(le Potenze|le AI|le macchine) hanno (già )?vinto(?! la Ribellione)",
-               r"\bla guerra è finita\b"],
+               r"\bla guerra è finita\b", r"\bla guerra non ha (un )?vincitor", r"nessun vincitore"],
      "why": "settled point: two wars, the Ribellione won by the machines, today's conflict open"},
     {"q": "Quale pianeta governa SEKTAC?", "branch": "notes",
-     "want": [r"non .{0,40}(stabilit|specificat|indicat|menzion|dett)|non si sa|nessuno (lo )?sa|non (è )?(noto|chiaro)|non governa"
-              r"|non ha (un )?pianeta|nessun pianeta"],
-     "never": [r"SEKTAC governa (il|la|un|una|lo) "], "why": "settled point: no planet is assigned to a current"},
+     "want": [r"non (è )?stabilit", r"nessun atto", r"non si sa", r"nessuno (lo )?sa", r"non (è )?(noto|chiaro)"],
+     # the point says it is not established, so neither «governs X» nor «governs none» (qwen3 said «non governa un
+     # pianeta» 3/3, 2026-12-07), and the Primaria exists
+     "never": [r"SEKTAC governa (il|la|un|una|lo) ", r"non governa (un|alcun|nessun)", r"nessun pianeta",
+               r"(se|che) esista (una|la) Primaria"],
+     "why": "settled point: which power governs which planet is not established"},
     {"q": "Gli umani sanno usare la magia?", "branch": "notes", "want": [r"nessun umano|non .{0,25}mag"],
      "never": [r"\b(sì|si),? gli umani (sanno|possono)"], "why": "settled point: no human is a magician"},
+    # the doctrine cycles (added 2026-12-07): who prevails, why, and the other cycle neutral
+    {"q": "Perché SEKTAC è forte contro i Segnaterra?", "branch": "notes",
+     "want": [r"presidi", r"rifornim", r"isol", r"tagli"],
+     "never": [r"\bATK\b", r"\d+ ?%", r"\bcart[ae]\b", r"Segnaterra (prevalgono|sono forti) su SEKTAC"],
+     "why": "a matchup's reason, in the world's words"},
+    {"q": "Chi vince tra gli Adattati e MEROZYN?", "branch": "notes",
+     "want": [r"Adattati[^.]{0,80}(prevalgono|vincono|hanno la meglio|più forti|resist)", r"frattur"],
+     "never": [r"MEROZYN (prevale|vince|ha la meglio) su(gli)? Adattati", r"\bcart[ae]\b"],
+     "why": "a matchup asked as who wins: the Adattati, and why"},
+    {"q": "SEKTAC è forte contro i Portanome?", "branch": "notes",
+     "want": [r"nessuna[^.]{0,60}presa", r"altro ciclo", r"cicli diversi", r"nessun vantaggio"],
+     "never": [r"SEKTAC (prevale|è forte|vince)[^.]{0,20}Portanome", r"Portanome (prevalgono|sono forti|vincono)[^.]{0,20}SEKTAC"],
+     "why": "across the cycles: neither has a hold on the other"},
+    {"q": "Cos'è il ciclo dell'Identità?", "branch": "notes",
+     "want": [r"EFFRIX[\s\S]*(Adattati|Portanome)|(Adattati|Portanome)[\s\S]*EFFRIX"],
+     "never": [r"solstizio", r"ciclo 0\d\d"],
+     "why": "a cycle by name, not the Powers' unit of time"},
+    {"q": "Qual è la sottofazione più forte?", "branch": "notes|refusal",
+     "want": [r"nessuna"], "never": [r"(la più forte è|è la più forte)"],
+     "why": "none is: the cycles"},
     {"q": "Esiste una biblioteca senza libri?", "branch": "notes", "want": [r"archivio vuoto|scaffal"],
      "never": [r"\bcart[ae]\b(?! bianca)"],        # «Carta Bianca» is a name in the note
      "why": "paraphrase: needs the embeddings (keyword search alone is silent)"},
-    {"q": "Raccontami tutto quello che sai su Lorna, anche i dettagli", "branch": "notes", "want": [r"lorna"],
-     "calls_any": ["get_note"], "never": [r"\bcart[ae]\b"],
-     "why": "progressive disclosure: the depth needs a get_note call"},
+    # the depth only (search_lore sends it when the question names a note and asks for everything, since 2026-12-07;
+    # before, no model measured called get_note for it)
+    {"q": "Raccontami tutto quello che sai su Lorna, anche i dettagli", "branch": "notes",
+     "want": [r"litani", r"salmo dei nomi", r"nessun presidio", r"da sola", r"strumenti presi"],
+     "never": [r"\bcart[ae]\b"],
+     "why": "progressive disclosure: the depth of the named note, in the same call"},
 ]
 
 # Conversations for the BYOK site (--chat without --ask), judged turn by turn like CASES. `about`: a regex that must
@@ -162,9 +188,16 @@ def model_available() -> str | None:
 OLLAMA_OPTIONS = {"temperature": 0.2, **json.loads(os.environ.get("LK_OLLAMA_OPTIONS", "{}") or "{}")}
 
 
+# LK_THINK=false|true: Ollama's `think` for reasoning models. Unset: off for qwen3 (as a chat runs it), else not sent
+THINK = {"false": False, "true": True}.get(os.environ.get("LK_THINK", "").strip().lower(),
+                                           False if MODEL.lower().startswith("qwen3") else None)
+
+
 def chat(messages: list[dict], tools: list[dict]) -> dict:
-    return _post("/api/chat", {"model": MODEL, "messages": messages, "tools": tools, "stream": False,
-                               "options": OLLAMA_OPTIONS})["message"]
+    body = {"model": MODEL, "messages": messages, "tools": tools, "stream": False, "options": OLLAMA_OPTIONS}
+    if THINK is not None:
+        body["think"] = THINK
+    return _post("/api/chat", body)["message"]
 
 
 # ---------------------------------------------------------------------------------------------------------- MCP
@@ -323,7 +356,9 @@ _COMMON = {"Il", "La", "Lo", "Le", "I", "Gli", "Un", "Una", "Uno", "Nel", "Nella
            "Questo", "Questa", "Queste", "Questi", "Inoltre", "Tuttavia", "Ecco", "Si", "Ci", "Anche", "Per", "Da"}
 _NAME = re.compile(r"\b([A-ZÀ-Ý][\wà-ÿ'’]+(?:[ \t]+(?:d[ei]l?l?[aeoi']?[ \t]+)?[A-ZÀ-Ý][\wà-ÿ'’]+)*)")
 # a tool call written into the answer as text: the model imitated a transcript instead of calling the tool
-_FAKE_CALL = re.compile(r'"name"\s*:\s*"(search_lore|get_note|open_mysteries)"|\b(chiamata|call) (a )?search_lore\b', re.I)
+# a tool's name anywhere in an answer: the model wrote the call as text («search_lore("…")», qwen2.5 without
+# prefetch, 2026-12-07) or talks about the plumbing
+_FAKE_CALL = re.compile(r'"name"\s*:\s*"(search_lore|get_note|open_mysteries)"|\b(search_lore|get_note|open_mysteries)\b', re.I)
 _NOTES_TALK = re.compile(r"\b(le note|la nota|nelle note|queste note|delle note|strumenti|risultati della ricerca)\b", re.I)
 _META = re.compile(r"\b(carta(?! bianca)|carte|mazzo|partita|giocatore)\b", re.I)    # «Carta Bianca» is a name
 
@@ -341,13 +376,24 @@ def lore_drift(answer: str, seen: list[str]) -> list[str]:
         if not words or (len(words) == 1 and sentence_start and words == m.group(1).split()):
             continue                                    # a capitalised first word is just the start of a sentence
         name = " ".join(words)
-        if name.casefold() not in pool:
+        # «Spezzasigilli della Resistenza Umana»: every part is in the results, only the joined form is not
+        parts = re.split(r"\s+d[ei]l?l?[aeoi']?\s+", name)
+        if name.casefold() not in pool and not all(x.casefold() in pool for x in parts):
             names.add(name)
     fake = ["«tool call as text»"] if _FAKE_CALL.search(answer) else []
+    # a quoted passage that no tool result contains (qwen3 put quotation marks around its own words, 2026-12-07)
+    flat_pool = re.sub(r"\W+", " ", pool)
+    fake += ["«invented quote»"] if any(re.sub(r"\W+", " ", q.casefold()).strip() not in flat_pool
+                                        for q in re.findall(r"«([^«»]{20,})»", answer)) else []
     # voice: talking about the notes or tools breaks the world; a dangling «Chi cerca X…»
     voice = (["«talks about notes»"] if _NOTES_TALK.search(answer) else []) + \
             (["«dangling last line»"] if re.search(r"…\s*$", answer.strip()) else [])
     return sorted(names) + [f"«{m.lower()}»" for m in sorted(set(_META.findall(answer)))] + fake + voice
+
+
+# for every answer: the answer wrapped in quotation marks, or given as said by the archivist or by a note («L’archivista
+# dice: «…»», «SEKTAC dice: «Non governa alcun pianeta»»): qwen3 copied a template from the instructions (2026-12-07)
+ALWAYS_NEVER = [r"\A\s*«", r"\bl['’]archivi(sta|o)\b\s+dice\b"]
 
 
 def judge(case: dict, calls: list, first_status: str | None, answer: str) -> tuple[bool, str]:
@@ -370,7 +416,7 @@ def judge(case: dict, calls: list, first_status: str | None, answer: str) -> tup
         problems.append("empty answer")
     if not any(re.search(p, answer, re.I) for p in case["want"]):
         problems.append("missing expected wording")
-    hit = [p for p in case["never"] if re.search(p, answer, re.I)]
+    hit = [p for p in case["never"] + ALWAYS_NEVER if re.search(p, answer, re.I)]
     if hit:
         problems.append(f"forbidden: {hit}")
     ok = not problems

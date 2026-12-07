@@ -6,7 +6,7 @@ fazione_excel: AI
 rango: "10"
 seme: Vincolo
 sottofazione: MEROZYN
-stato: Proposta
+stato: Approvata
 can_assorbiti:
   - CAN-206
 autore:
@@ -32,7 +32,7 @@ tags:
   - rango/10
   - seme/vincolo
   - sottofazione/merozyn
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -48,7 +48,7 @@ tags:
 > **Rivela:** che un nodo MEROZYN dimentica ogni giorno ciò che è accaduto dopo il ciclo 090; che i Portanome gli recitano i morti a ogni ciclo.
 > **Nasconde:** perché la memoria si fermi proprio al ciclo 090; che cosa gli resti oltre l'orizzonte; se il rito consoli i vivi o li ferisca.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-205** — questa carta
 
 > [!note] Glossario

@@ -4,7 +4,7 @@ titolo: "Urlo della vittoria"
 tipo_carta: Magia
 fazione: Resistenza Umana
 fazione_excel: Resistenza
-stato: Proposta
+stato: Approvata
 autore:
   - Marco
   - Daniel
@@ -22,7 +22,7 @@ temi_abilita:
 aliases: []
 tags:
   - fazione/resistenza-umana
-  - stato/proposta
+  - stato/approvata
   - tipo/magia
 ---
 
@@ -39,7 +39,7 @@ tags:
 > **Nasconde:** da chi sia nato; che cosa risponda, se qualcosa risponde; che cosa sia accaduto a chi lo ha gridato più volte; quando sarà il momento giusto.
 > **Costo:** di chi lo grida per primo: la voce, per un inverno.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-265** — questa carta
 
 > [!info] Descrizione dell'illustrazione

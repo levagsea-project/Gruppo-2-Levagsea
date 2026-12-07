@@ -6,7 +6,7 @@ fazione_excel: Resistenza
 rango: "5"
 seme: Spira
 sottofazione: Portanome
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -30,7 +30,7 @@ tags:
   - rango/5
   - seme/spira
   - sottofazione/portanome
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -46,7 +46,7 @@ tags:
 > **Rivela:** che i Portanome danno ai neonati i nomi dei partiti; che il nome va restituito se il partito torna.
 > **Nasconde:** che cosa succederebbe se qualcuno tornasse davvero; quali siano i nomi segreti; se l'usanza tenga vivi gli assenti o li cancelli.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-194** — questa carta
 > - **CAN-195** [[Nome in prestito]]
 

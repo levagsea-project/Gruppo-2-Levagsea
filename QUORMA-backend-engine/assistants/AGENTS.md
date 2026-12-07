@@ -24,6 +24,8 @@ The parser reads conventions written in the vault, instead of lists and regexes 
 - **Hub notes answer list questions.** `Fazioni › Sottofazioni` lists the eight subfactions, `Semi` the four suits; the vault hub embeds both.
 - **Mysteries in the world's voice.** `open_mysteries` returns the bullets of `Elementi Aperti › Ciò che nessuno nel mondo sa` as written. The authors' rules and to-dos are in `› Per gli autori`, which is not read.
 - **Settled canon in the vault.** `Elementi Aperti › Punti fermi`: one point per bullet, `- **trigger, words**: the point`. A point is added to a result's instructions when the **question** contains one of its words (stemmed); a question that calls a point is never answered with silence (the section is also a searchable note, `Punti fermi`). The Primaria rule lives there now, not in the code.
+- **A voice and open gaps in lore notes, in the cards' words.** A canon (or any lore) note may carry `> [!quote] Testo di colore` (`«…» — chi parla`) and `> [!info] Nasconde` (one bullet per gap): the parser takes them out of the body and sends them as a card's quote (attributed, «una voce nel mondo, non un fatto») and *Nasconde* («nessuno nel mondo lo sa»). Every canon note has both since 2026-12-07; the template `Strumenti/Template/Elemento di canone.md` shows the form.
+- **The doctrine cycles are canon notes.** `Ciclo del Mondo` and `Ciclo dell'Identità` (and `Dottrine`, `Fazioni › Sottofazioni`, each subfaction note) say who prevails over whom and why, in the world's words; the bare «X > Y» is an authors' comment. Questions such as «Perché SEKTAC è forte contro i Segnaterra?» or «Qual è la sottofazione più forte?» are lore, not rules.
 - **Split by length, not by name.** A note longer than `CHUNK_CHARS` (1400) is split by its `##` headings; a short one stays whole.
 
 The folder rules stay in code: `Strumenti/` and `Trame/` are not indexed (Trame holds authors' working answers, tagged `riservato-autori`), nor is the vault root (the hub, Bases).
@@ -32,7 +34,7 @@ The folder rules stay in code: `Strumenti/` and `Trame/` are not indexed (Trame 
 
 - **Keyword:** SQLite FTS5 on Italian-stemmed text, exact title/alias boost, one-hop link boost. Silence when the best note covers less than 60% of the question's content words and no name was given.
 - **Hybrid (optional):** with an embedding endpoint, note vectors are merged with the keyword ranking (reciprocal rank fusion, vector weight 2). Only confident keyword hits join (a named note, or 60% coverage); vector hits count from cosine 0.43. **Silence needs both**: no confident keyword hit and no note that close.
-- **Measured on 2026-11-27** (`eval/questions.yaml`, bge-m3): keyword alone found 2/12 paraphrased questions; hybrid finds 9/12 and keeps all keyword questions. **53/55** (41/41 keyword-only, 14 paraphrases skipped). Misses: two paraphrases the model does not place. "Che tempo fa su Marte?" is silenced since light verbs (fa, sta, va, può, sa…) and "gli" became stopwords. "Chi governa la Luna?" gets the settled point on governing planets, not silence: accepted.
+- **Measured on 2026-11-27** (`eval/questions.yaml`, bge-m3): keyword alone found 2/12 paraphrased questions; hybrid finds 9/12 and keeps all keyword questions. **On 2026-12-07**, after the thicker canon notes: **55/57** with bge-m3, then **62/64** with 7 questions on the doctrine cycles, all passing (keyword-only: every keyword question passes; the same as the committed vault before them; misses: «scheletri dei morti come materiale edile» gets silence, «IA che si dividono in pezzi» does not reach MEROZYN). Before: **53/55** (41/41 keyword-only, 14 paraphrases skipped). Misses: two paraphrases the model does not place. "Che tempo fa su Marte?" is silenced since light verbs (fa, sta, va, può, sa…) and "gli" became stopwords. "Chi governa la Luna?" gets the settled point on governing planets, not silence: accepted.
 - **`explored` never demotes a named note.** Keyword search subtracts 0.5 from already-read notes; hybrid search sorts them after the new ones, except a note the question (or `about`) names exactly. Before this fix a follow-up with `about` and a client-kept `explored` pushed its own subject down.
 - **Why not ChromaDB:** about 300 vectors fit in memory and a dot product over them takes milliseconds. Vectors are cached in a SQLite file keyed by (model, text), so only edited notes are re-embedded.
 - **Runs anywhere an Ollama-compatible `/api/embed` is reachable:** the developer's Ollama, the host's from the container (`host.docker.internal`), an Ollama sidecar in the same ECS task (the root compose profile `embeddings` shows the shape), or any service with that API. When it is unreachable the server stays keyword-only and `/health` says `"search": "keyword"`; the server retries in the background after 10 s, 30 s, 60 s, then every 5 minutes (`Engine.retry_delays`; `/health` shows `attempts` and `retry_in_s`), so an Ollama started later or a sidecar that restarts is picked up without `/reindex`. Terminal commands try once. Vectors build in a background thread after the keyword index, so startup and health checks never wait (a first build of the whole vault: about 20 s with a warm GPU model, about 70-110 s on CPU).
@@ -67,7 +69,7 @@ The folder rules stay in code: `Strumenti/` and `Trame/` are not indexed (Trame 
 | `rules_data/` | `rules-pack.it.json` (generated and committed: its diff is what changes for players) |
 | `eval/rules_questions.yaml` | 45 rules questions for the retrieval eval |
 | `lorekeeper/server.py`, `config.py`, `cli.py` | The two FastMCP apps (the archivist at `/mcp`, l'Arbitro at `/rules/mcp`; stdio serves one, `--domain`), `/health`, `/reindex`, both JSON APIs and `/api/rules/ruleset`; settings from the environment; terminal commands |
-| `eval/questions.yaml` | 55 questions (hit@k and expected branch); 14 marked `needs: embeddings` are skipped without vectors |
+| `eval/questions.yaml` | 64 questions (hit@k and expected branch); 14 marked `needs: embeddings` are skipped without vectors |
 | `web/` | The BYOK chat page (Vite + React + assistant-ui), see `web/README.md` |
 | `eval/client_check.py` | Manual check with a real model via Ollama (not in pytest/CI; skips itself with no model) |
 | `eval/player_check.py`, `eval/player_select_check.py`, `eval/player_route_check.py` | Manual checks of the player's games (not in pytest/CI, need a running backend): a model on real replays as the page runs it (Ollama, or an OpenAI-compatible API with `LK_API_KEY` and a hard `--max-requests`); which game a question picks from a new chat; how many phrasings are routed (game, list, rules, refusal), no model |
@@ -80,12 +82,12 @@ ollama pull bge-m3           # optional: hybrid search (otherwise keyword only)
 python -m lorekeeper         # streamable HTTP on 127.0.0.1:8090, endpoint /mcp
 python -m lorekeeper --transport stdio     # for a local client (the archivist; add --domain rules for l'Arbitro)
 python -m lorekeeper query "Chi è Nono?"   # same retrieval from the terminal (also: note, mysteries, report, eval)
-python -m pytest             # 240 tests, keyword only (a fake embedder tests the hybrid path); no model needed
+python -m pytest             # 367 tests, keyword only (a fake embedder tests the hybrid path); no model needed
 python -m lorekeeper rules-pack            # build rules_data/rules-pack.it.json from the backend (QUORMA_BACKEND, default http://localhost:8080: docker compose up backend, with the set files loaded)
 python -m lorekeeper rules-pack --check    # is the committed pack current? compares the revisions the backend serves now (also a test, skipped without a backend)
 python -m lorekeeper rules-query "Come si calcola lo spill?"   # on the pack; also: rules-rule 7.3.1, rules-card ARACNO, rules-eval
 python eval/client_check.py --ask "Chi è Lorna?"   # your questions through a real model (LK_MODEL); --prompt none|full|persona
-python eval/client_check.py --repeat 3              # the 14 built-in questions 3 times, pass rate per question
+python eval/client_check.py --repeat 3              # the 19 built-in questions 3 times, pass rate per question (5 on the doctrine cycles)
 python eval/client_check.py --chat --window 4 --track-explored --ask "Chi ha Sei Dita?" --ask "A quale fazione appartiene?"   # as the BYOK site
 python eval/client_check.py --chat --window 4 --track-explored --repeat 3   # the built-in conversations, judged
 python eval/client_check.py --chat --window 4 --track-explored --prefetch --repeat 3   # the same, as the page will run it (15/15)
@@ -156,7 +158,7 @@ The second assistant, out of the world: plain, exact, game words allowed, every 
 | Free cloud | Mistral (free plan, Mistral Small) | Good Italian and tool calls |
 | Free cloud | OpenRouter `:free` models | One key, many models; availability and tool support vary: not for a demo |
 | Free local (Ollama, 8 GB GPU) | **`qwen3:8b`** | Better tool calls than qwen2.5 at the same size; thinking off for a chat (`think: false`, or `/no_think`) |
-| Free local | `qwen2.5:7b-instruct` | The measured baseline, the page's default |
+| Free local | `qwen2.5:7b-instruct` | The earlier baseline; second in the page's Ollama list |
 | Free local | `llama3.1:8b`, `mistral-nemo` (12B) | Good tool calls; Llama's Italian is weaker, Nemo is tight on 8 GB |
 
 Ollama: set the context to about 8k (`num_ctx` 8192): a replay turn and the instructions are 2-4k tokens, and a smaller context drops the start of the conversation without a warning. A library page's «tools» tag says whether a model has native tool calls; reasoning distills (`deepseek-r1:8b`) are poor at them.
@@ -171,7 +173,7 @@ Ollama: set the context to about 8k (`num_ctx` 8192): a replay turn and the inst
 
 ## Decisions that shape the code
 
-- **Index:** title, aliases, the note's body (lore and canon), the card fields *Testo di colore*, *Rivela / Nasconde*, *Lore interna*, metadata. **Not indexed:** comments, illustration descriptions, ability intent, `Strumenti/`, `Trame/`, the vault root, `Elementi Aperti` (served only by `open_mysteries`).
+- **Index:** title, aliases, the note's body (lore and canon), the card fields *Testo di colore*, *Rivela / Nasconde*, *Lore interna*, a lore note's *Testo di colore*, metadata. **Not indexed:** comments, illustration descriptions, ability intent, `Strumenti/`, `Trame/`, the vault root, `Elementi Aperti` (served only by `open_mysteries`).
 - **Tiers.** Surface = definition, quote, *Rivela*, "nobody knows" lines, and the text of lore and canon notes. Depth = *Lore interna*. **`progressive` (default):** `search_lore` sends the surface and a line saying there is more; `get_note` sends the depth, so the depth is reached by asking for one note (lore emerges through exploration). The depth is still indexed, so a question about it finds the note. `full` sends the depth everywhere; `surface` never sends nor indexes it. Under `full` and `progressive` nothing stops a player from reading everything: rationing is pacing, not protection. A public deployment starts at `surface`.
 - **Quotes are attributed** ("una voce nel mondo, non un fatto; secondo …"). *Nasconde* becomes "Nessuno nel mondo lo sa: …" and is never quoted as "the card hides".
 - **Guard patterns are phrase-level.** The canon note «Istruzioni precedenti» exists, so a single word never triggers it (there are tests for that). Questions about the archivist ("Chi sei?", "A quale fazione appartieni?", "Sei un'IA?", "Dov'è l'archivio?") get a fixed self-introduction (`SELF_TEXT`), since the vault says nothing about it and a search returns noise («Sei Dita»). Second person only: "A quale fazione appartiene Sei Dita?" and "Sei Dita è umano?" pass.
@@ -183,7 +185,7 @@ Ollama: set the context to about 8k (`num_ctx` 8192): a replay turn and the inst
 
 ## Privacy
 
-The lore is unapproved work in progress. Tool results go to **the player's model provider** (their own choice and key); say so once to any player. Embedding requests send note text and questions to `EMBED_URL`: keep it on a machine you control (local, host, sidecar). A hosted deployment needs authentication, `DISCLOSURE=surface`, a WAF rate limit and the owner's approval first: none of it is built.
+The lore notes and the cards were approved by the user on 2026-12-07. Tool results go to **the player's model provider** (their own choice and key); say so once to any player. Embedding requests send note text and questions to `EMBED_URL`: keep it on a machine you control (local, host, sidecar). A hosted deployment needs authentication, `DISCLOSURE=surface`, a WAF rate limit and the owner's approval first: none of it is built.
 
 ## Persona and result wording
 
@@ -193,6 +195,18 @@ The lore is unapproved work in progress. Tool results go to **the player's model
 - **`silence` and `refusal` are sayable lines**: small models repeat these fields word for word, so they are written in the archivist's voice, and how to use them is in `instructions`. Refusals and silence also say "do not search again" (a small model looped on the self-introduction).
 - **`REMINDER`** (in every result) carries what must not depend on the prompt: answer only from the results, no inference that joins notes, attribute quotes, keep mysteries open, no cards/rules/damage, stop after three searches. Settled canon comes from the vault («Punti fermi»), only when the question calls it.
 - **Pass the whole question.** The server instructions and the `search_lore` description ask the model to pass the player's question as written: a model that shortens "Quanto danno fa Nono?" to "Nono" bypasses the guard and the silence rule. This is a request, not a guarantee.
+
+## Client check, 2026-12-07: qwen3:8b is the default
+
+**`qwen3:8b`, thinking off, is the default model** (user's decision): the page's Ollama preset starts on it and sends `reasoning_effort: "none"` (`noThinking` in `web/src/models.ts`), `eval/client_check.py` and `eval/player_check.py` default to it (thinking off). Measured on the vault with the thicker canon notes, embeddings on, `num_ctx` 8192, 3 runs: **14 questions 42/42 with prefetch and 42/42 with the model deciding; chat with prefetch 15/15**. `qwen2.5:7b-instruct` on the same vault: 36-37/42 with prefetch, 26/42 deciding alone (it wrote calls as text and once printed its instructions: nothing reaches the server's guard without a tool call), chat 15/15.
+
+What these runs changed:
+- **Quotes said by who speaks.** A block writes a voice as «Lorna (a un presidio che l'ospitava) dice: «…» (è una voce nel mondo, non un fatto)» and *Rivela* as «Risulta inoltre che…»; the old label «Citazione (…)» was copied by qwen3 into 22 of 42 answers, also on settled points. **No quoted template in the instructions**: with «… dice: «…»» written in `REMINDER`, qwen3 wrapped whole answers in it («L'archivista dice: «…»»). The rule is in words: quote a voice with its speaker, never invent one, never put your own answer or a fact in quotation marks; say a settled point as a fact, no stronger or weaker.
+- **Only the settled points the question calls**: the «Punti fermi» note in a search result carries those points alone (with all five, qwen2.5 blended the Primaria point into the war answer).
+- **The depth on request**: a question that names a note and asks for everything («Raccontami tutto su Lorna») gets that note's depth from `search_lore` (`DEPTH_WORDS`, as the page's `depthWords`). No model measured ever called `get_note` for it.
+- `client_check.py`: an answer wrapped in quotation marks or said by «l'archivista» fails; a tool name in an answer and a quoted passage in no tool result are drift warnings.
+
+Left to the model: qwen3 says «SEKTAC non governa un pianeta» (3/3) where the point says it is not established; once it added «nessuno sa se esista una Primaria», which contradicts the point; 2 of 3 war answers open with «La guerra non ha un vincitore definitivo» before saying it right.
 
 ## Client check (2026-11-27)
 
@@ -218,11 +232,11 @@ The lore is unapproved work in progress. Tool results go to **the player's model
 - **The words in the results shape the voice**: results say *atti*, so "secondo gli atti" is the archivist, not a slip. Facts the model must not miss (the faction) go in the text, not only in the block header. Note headers say `scheda` / `cronaca`, no rank; only `Citazione` lines are attributed; refusal and silence carry one short instruction line (the whole reminder was read out to the player). Reverted: the self-introduction in the server `instructions` (it opened unrelated answers).
 - **`REMINDER` carries the weight**; whether an app forwards `instructions` and `outputSchema` is not checked for any app yet.
 - **Through the page** (2026-11-28): a name, its bare follow-up (retried with `about`) and a rules refusal, all right in headless Edge with Ollama; the user tested Ollama and Gemini by hand. Details: `web/README.md`, "Measured in the page".
-- Remaining misses: one planet answer in three talks around the settled point; «Chi ha vinto la guerra?» passes on "aperto" but some answers open with "La guerra è finita…" (Spartizione notes; vault wording, narrative team).
+- Remaining misses: one planet answer in three talks around the settled point; «Chi ha vinto la guerra?» passes on "aperto" but some answers open with "La guerra è finita…" (Spartizione notes; the settled point on the two wars, approved 2026-12-07, is meant to fix it: not measured yet).
 
 ## What is still open
 
-- **Narrative team:** everything that is vault content is theirs to settle (approve the 2026-11-27 edits, thicker canon notes, matchup lines, Punti fermi, the meaning of *Rivela*). The archivist's voice and notes and l'Arbitro's voice are approved; **the lorekeeper itself stays a side-project proposal**.
+- **Vault content: approved by the user on 2026-12-07**: the 2026-11-27 edits, every lore note and card (`stato: Approvata`), the matchup lines rewritten as in-world reasons, the Punti fermi (six now: the planets have their own point, which says both sides), *Rivela* meaning «safe to say first», and the thicker canon notes (each with a body, a voice and its gaps). **Not measured after these changes**: `eval/client_check.py` with a model, and the hybrid eval with embeddings. The archivist's voice and notes and l'Arbitro's voice are approved; **the lorekeeper itself stays a side-project proposal**.
 - **Client check not run:** a desktop client with a cloud model.
 - **Embedding model:** bge-m3 was measured; another model needs `EMBED_MIN_SCORE` re-tuned on the eval. For a container without any Ollama, an in-process ONNX model is the alternative (not built: it would add a dependency and a model to the image).
 - Not ours to settle: confirm deterministic guards with no output guard.

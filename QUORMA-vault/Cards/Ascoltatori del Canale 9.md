@@ -6,7 +6,7 @@ fazione_excel: Resistenza
 rango: "4"
 seme: Frattura
 sottofazione: Spezzasigilli
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -29,7 +29,7 @@ tags:
   - rango/4
   - seme/frattura
   - sottofazione/spezzasigilli
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -45,7 +45,7 @@ tags:
 > **Rivela:** che la trasmissione attribuita ad ARACNO viene ascoltata e trascritta ogni notte; che la voce sembra cambiare; che di recente la frase si è allungata di una parola.
 > **Nasconde:** chi trasmetta davvero; da dove; quale sia la parola in più; se le voci siano una o molte.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-152** — questa carta
 
 > [!info] Descrizione dell'illustrazione

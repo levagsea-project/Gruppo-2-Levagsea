@@ -6,7 +6,7 @@ fazione_excel: Resistenza
 rango: "9"
 seme: Vincolo
 sottofazione: Spezzasigilli
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Deepseek
@@ -31,7 +31,7 @@ tags:
   - rango/9
   - seme/vincolo
   - sottofazione/spezzasigilli
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -47,7 +47,7 @@ tags:
 > **Rivela:** che il protocollo del [[Relè 4|relè 4]] conteneva undici nomi collegati; che il sigillo nascondeva a EFFRIX dove fossero quelle persone; che il veterano ha tagliato senza sapere il costo; che i nomi registrati, a differenza di un [[Nome non scritto|nome non scritto]], si possono correggere; che [[EFF-58 «Catena»]] aveva già corretto undici identità, ma solo nei registri.
 > **Nasconde:** chi siano gli undici; se fossero innocenti o collaboratori; se il taglio abbia davvero esposto le identità o se il danno fosse già fatto; che cosa avrebbe fatto ARACNO, se è davvero lui ad aver tagliato il [[Condotto 12|condotto 12]].
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-026** — questa carta
 > - **CAN-027** [[Rapporto di recisione]]
 > - **CAN-028** [[Protocollo del relè 4]]

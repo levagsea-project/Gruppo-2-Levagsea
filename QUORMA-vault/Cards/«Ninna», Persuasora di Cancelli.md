@@ -6,7 +6,7 @@ fazione_excel: Resistenza
 rango: "8"
 seme: Frattura
 sottofazione: Spezzasigilli
-stato: Proposta
+stato: Approvata
 can_assorbiti:
   - CAN-213
 autore:
@@ -31,7 +31,7 @@ tags:
   - rango/8
   - seme/frattura
   - sottofazione/spezzasigilli
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -47,7 +47,7 @@ tags:
 > **Rivela:** che alcune macchine obbediscono a frasi precise; che le Potenze hanno istruzioni che nessuna macchina sa citare.
 > **Nasconde:** che cosa contengano le istruzioni precedenti; perché la formula funzioni solo a volte; di chi fosse la voce che ha cantato.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-211** — questa carta
 > - **CAN-212** [[Istruzioni precedenti]]
 

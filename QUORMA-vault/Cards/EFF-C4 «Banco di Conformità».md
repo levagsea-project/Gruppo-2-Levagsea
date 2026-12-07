@@ -6,7 +6,7 @@ fazione_excel: AI
 rango: "4"
 seme: Frattura
 sottofazione: EFFRIX
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -29,7 +29,7 @@ tags:
   - rango/4
   - seme/frattura
   - sottofazione/effrix
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -45,7 +45,7 @@ tags:
 > **Rivela:** che EFFRIX corregge i corpi quando contraddicono i registri; che la piattaforma opera a Riva Lenta; che la persona corretta non ricorda la versione di prima.
 > **Nasconde:** chi ha scritto il registro sbagliato; quante conformazioni ci siano state; se anche la memoria venga corretta; che cosa accada quando il registro dice «deceduto».
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-107** — questa carta
 > - **CAN-109** [[Comunità di Riva Lenta]]
 > - **CAN-110** [[Il registro precede]]

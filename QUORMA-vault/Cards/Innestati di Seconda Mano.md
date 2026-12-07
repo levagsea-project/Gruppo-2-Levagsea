@@ -6,7 +6,7 @@ fazione_excel: Resistenza
 rango: "3"
 seme: Vincolo
 sottofazione: Adattati
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Deepseek
@@ -30,7 +30,7 @@ tags:
   - rango/3
   - seme/vincolo
   - sottofazione/adattati
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -46,7 +46,7 @@ tags:
 > **Rivela:** che gli Adattati riusano innesti da cadaveri non registrati; che esiste un rapporto di sutura non nominativo; che in prima linea i corpi si riparano con materiale di recupero.
 > **Nasconde:** l'identità dei donatori; se gli Innestati conoscano la provenienza degli innesti; se il legame tra donatore e ricevente abbia un peso che il Telaio non registra.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-053** — questa carta
 > - **CAN-054** [[Rapporto di sutura]]
 > - **CAN-055** [[Innesto di seconda mano]]

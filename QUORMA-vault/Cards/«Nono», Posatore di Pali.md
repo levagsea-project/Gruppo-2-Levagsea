@@ -6,7 +6,7 @@ fazione_excel: Resistenza
 rango: "10"
 seme: Vincolo
 sottofazione: Segnaterra
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -27,7 +27,7 @@ tags:
   - rango/10
   - seme/vincolo
   - sottofazione/segnaterra
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -43,7 +43,7 @@ tags:
 > **Rivela:** che la fila dei pali ha un palo che conta per un altro; che chi lo ha piantato lo sa e non lo dice.
 > **Nasconde:** quanti pali siano stati posati; che cosa accada a chi sbaglia la svolta.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-293** — questa carta
 
 > [!info] Descrizione dell'illustrazione

@@ -6,7 +6,7 @@ fazione_excel: Resistenza
 rango: "K"
 seme: Spira
 sottofazione: Portanome
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -27,7 +27,7 @@ tags:
   - rango/K
   - seme/spira
   - sottofazione/portanome
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -43,7 +43,7 @@ tags:
 > **Rivela:** che esistono nomi affidati perché nessuno li dica; che i riti li rendono più pesanti a chi li porta.
 > **Nasconde:** chi tenga il nome di Dario; quanti nomi di silenzio porti; che cosa succeda se uno venisse detto.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-299** — questa carta
 
 > [!info] Descrizione dell'illustrazione

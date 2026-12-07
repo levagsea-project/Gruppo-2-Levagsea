@@ -6,7 +6,7 @@ fazione_excel: AI
 rango: "A"
 seme: Vincolo
 sottofazione: EFFRIX
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -28,7 +28,7 @@ tags:
   - rango/A
   - seme/vincolo
   - sottofazione/effrix
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -44,7 +44,7 @@ tags:
 > **Rivela:** che le discrepanze troppo grandi vengono rimandate a un'istanza sola; che la rettifica si applica una volta per soggetto.
 > **Nasconde:** chi le abbia affidato il foglio; che cosa accada al soggetto rettificato; se il registro sia mai stato sbagliato.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-273** — questa carta
 > - **CAN-291** [[Foglio di rettifica]]
 

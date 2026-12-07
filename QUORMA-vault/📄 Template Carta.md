@@ -47,7 +47,7 @@ Le carte che non sono creature non hanno slot, rango, seme né sottofazione: son
 
 ## Corpo della carta
 
-Sei callout, in quest'ordine: **Testo di colore** · **Lore interna** · **Rivela / Nasconde** · **Nuovi elementi di canone (PROPOSTA)** · **Descrizione dell'illustrazione** · **Intento per l'abilità**. Un settimo, facoltativo, subito dopo i nuovi elementi: **Glossario** (`> [!note] Glossario`), con una riga `- **Voce** — definizione` per ogni formula o dettaglio proprio della carta. Ogni riga di un callout inizia con `>`; una riga vuota tra un callout e l'altro.
+Sei callout, in quest'ordine: **Testo di colore** · **Lore interna** · **Rivela / Nasconde** · **Nuovi elementi di canone** · **Descrizione dell'illustrazione** · **Intento per l'abilità**. Un settimo, facoltativo, subito dopo i nuovi elementi: **Glossario** (`> [!note] Glossario`), con una riga `- **Voce** — definizione` per ogni formula o dettaglio proprio della carta. Ogni riga di un callout inizia con `>`; una riga vuota tra un callout e l'altro.
 
 | Sezione | Limite |
 |---|---|
@@ -77,7 +77,7 @@ Non scrivere il rango nel testo («di rango alto»).
 4. **Mai un CAN per una frase.** Le formule («Concedici l'errore») stanno nel glossario della pratica o della carta a cui appartengono.
 5. **Prima riusa**: collega almeno un elemento esistente che non sia nato da questa carta, meglio se poco usato (`controlla_canone.py` elenca gli orfani).
 
-**La nota.** `Lore/Canone/<Nome>.md`, con `can`, `categoria`, `fonte: "[[Titolo carta]]"`, `stato: Proposta`, e negli `aliases` la forma con le virgolette se il testo la usa (`«Fuori registro»`). La **definizione** (una o due frasi) è il primo paragrafo sotto il titolo, nel corpo e non nelle proprietà: così la leggono la ricerca di Obsidian, l'anteprima dei link e il lorekeeper. Il registro da incollare nei prompt si stampa con `python Strumenti/controlla_canone.py --registro`.
+**La nota.** `Lore/Canone/<Nome>.md`, con `can`, `categoria`, `fonte: "[[Titolo carta]]"`, `stato: Proposta`, e negli `aliases` la forma con le virgolette se il testo la usa (`«Fuori registro»`). La **definizione** (una o due frasi) è il primo paragrafo sotto il titolo, nel corpo e non nelle proprietà: così la leggono la ricerca di Obsidian, l'anteprima dei link e il lorekeeper. Sotto la definizione, due-quattro frasi di corpo (che cosa è, chi ne sa qualcosa, che cosa se ne dice); poi, come nelle carte, un callout `> [!quote] Testo di colore` con una voce del mondo attribuita (`«…» — chi parla`) e, se c'è qualcosa che nessuno sa, un callout `> [!info] Nasconde` con un punto per ogni cosa. Il lorekeeper presenta la citazione come una voce, non come un fatto, e i punti di *Nasconde* come «nessuno nel mondo lo sa». Il registro da incollare nei prompt si stampa con `python Strumenti/controlla_canone.py --registro`.
 
 **Le note per gli autori.** Nelle note di `Lore/`, ciò che non è mondo (da dove viene un'informazione, limiti per chi scrive, conteggi del set, «nessuna carta deve…») va tra commenti Obsidian `%% … %%`: in lettura non si vede e il lorekeeper lo salta. Si può commentare anche solo un pezzo di frase: `Il presente %%delle carte%% è il ciclo 113`. I misteri del mondo stanno in [[Elementi Aperti]], sezione «Ciò che nessuno nel mondo sa», scritti con la voce del mondo («nessuno sa…»). Ciò che invece è certo e nessuna risposta deve contraddire sta nella sezione «Punti fermi» della stessa nota: `- **parole che lo richiamano**: il punto`.
 

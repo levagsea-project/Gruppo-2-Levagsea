@@ -6,7 +6,7 @@ fazione_excel: AI
 rango: "2"
 seme: Frattura
 sottofazione: YLMOR
-stato: Proposta
+stato: Approvata
 can_assorbiti:
   - CAN-121
 autore:
@@ -15,7 +15,7 @@ autore:
 data: 2026-11-14
 can: CAN-119
 categoria: Carta
-definizione: "Routine di riparazione YLMOR senza designazione che usa l'osso come materia compatibile per costruire muri."
+definizione: "Routine di riparazione YLMOR senza designazione che usa le ossa dei morti come materia compatibile per costruire muri e argini."
 temi_abilita:
   - assimilazione
   - profanazione
@@ -25,7 +25,7 @@ tags:
   - rango/2
   - seme/frattura
   - sottofazione/ylmor
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -41,7 +41,7 @@ tags:
 > **Rivela:** che YLMOR classifica l'osso come materia compatibile; che uno sciame scava la fossa di Calcara per costruire muri; che il registro misura la resa calcarea.
 > **Nasconde:** quanti morti contenga la fossa; chi li abbia sepolti; dove sorga il muro est; se [[YLM-112 «Radice»]] o altri nodi YLMOR usino la stessa materia.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-119** — questa carta
 > - **CAN-120** [[Fossa di Calcara]]
 

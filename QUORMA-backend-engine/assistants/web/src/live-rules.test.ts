@@ -1,7 +1,7 @@
 // L'Arbitro through the page's real loop, with a real model and a running server: the answer checks for the rules.
 // Opt-in, it runs a model (keep runs short on Windows: see the GPU note in AGENTS.md):
 //   LK_LIVE=1 npx vitest run src/live-rules.test.ts
-//   LK_URL (default http://127.0.0.1:8090), LK_MODEL (default qwen2.5:7b-instruct, Ollama), LK_REPEAT (default 1),
+//   LK_URL (default http://127.0.0.1:8090), LK_MODEL (default qwen3:8b, Ollama), LK_REPEAT (default 1),
 //   LK_TRANSCRIPT (a file: every question, answer, sources and problem; vitest hides the logs of passing tests)
 // Each case: the first result's status, words the answer must contain (`want`, all of them) and must not (`never`).
 // Numbers the answer has and no result contains (the page's number check) are printed, and fail the cases marked
@@ -59,7 +59,7 @@ describe.runIf(process.env.LK_LIVE)("live: l'Arbitro through the page loop", () 
   for (let run = 1; run <= REPEAT; run++) {
     for (const c of CASES) {
       it(`${c.name} (run ${run})`, async () => {
-        const settings = { ...applyPreset(defaults(), "ollama"), model: process.env.LK_MODEL ?? "qwen2.5:7b-instruct" };
+        const settings = { ...applyPreset(defaults(), "ollama"), model: process.env.LK_MODEL ?? "qwen3:8b" };
         const model = createModel(settings);
         const tools = await fetchTools(BASE);
         const history: Exchange[] = [];
@@ -101,7 +101,7 @@ describe.runIf(process.env.LK_LIVE)("live: l'Arbitro through the page loop", () 
     }
   }
   it("summary", () => {
-    say(`\nl'Arbitro, ${process.env.LK_MODEL ?? "qwen2.5:7b-instruct"}, ${REPEAT} run(s):\n` +
+    say(`\nl'Arbitro, ${process.env.LK_MODEL ?? "qwen3:8b"}, ${REPEAT} run(s):\n` +
       CASES.map((c) => `  ${c.name}: ${tally[c.name] ?? 0}/${REPEAT}`).join("\n") +
       `\n  total: ${Object.values(tally).reduce((a, b) => a + b, 0)}/${CASES.length * REPEAT}`);
   });

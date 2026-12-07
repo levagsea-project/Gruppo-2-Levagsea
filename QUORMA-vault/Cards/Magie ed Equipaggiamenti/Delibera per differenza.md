@@ -4,7 +4,7 @@ titolo: "Delibera per differenza"
 tipo_carta: Magia
 fazione: Potenze Artificiali
 fazione_excel: AI
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -21,7 +21,7 @@ temi_abilita:
 aliases: []
 tags:
   - fazione/potenze-artificiali
-  - stato/proposta
+  - stato/approvata
   - tipo/magia
 ---
 
@@ -38,7 +38,7 @@ tags:
 > **Nasconde:** quale soglia valga; chi abbia votato; che cosa avvenga a ciò che è stato rimosso.
 > **Costo:** dei votanti ultimi: il loro voto non viene registrato, e la delibera vale lo stesso.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-310** — questa carta
 
 > [!info] Descrizione dell'illustrazione

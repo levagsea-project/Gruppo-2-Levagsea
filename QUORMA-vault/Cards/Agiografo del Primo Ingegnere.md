@@ -6,7 +6,7 @@ fazione_excel: Resistenza
 rango: "9"
 seme: Vestigio
 sottofazione: Portanome
-stato: Proposta
+stato: Approvata
 can_assorbiti:
   - CAN-085
 autore:
@@ -31,7 +31,7 @@ tags:
   - rango/9
   - seme/vestigio
   - sottofazione/portanome
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -47,7 +47,7 @@ tags:
 > **Rivela:** che i Portanome scrivono agiografie in concorrenza con EFFRIX; che la versione ufficiale del Primo Ingegnere è stata corretta almeno sette volte; che l'Agiografo scrive una contro-agiografia piena di esitazioni; che la verità sul Primo Ingegnere non è nota.
 > **Nasconde:** chi fosse davvero il Primo Ingegnere; se l'Agiografo creda a ciò che scrive; se la sua versione verrà letta; se esista una terza versione più antica.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-082** — questa carta
 > - **CAN-083** [[Primo Ingegnere]]
 > - **CAN-084** [[Agiografia portanome]]

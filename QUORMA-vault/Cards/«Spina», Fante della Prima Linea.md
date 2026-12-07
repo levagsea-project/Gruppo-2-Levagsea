@@ -6,7 +6,7 @@ fazione_excel: Resistenza
 rango: "7"
 seme: Frattura
 sottofazione: Adattati
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -29,7 +29,7 @@ tags:
   - rango/7
   - seme/frattura
   - sottofazione/adattati
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -39,13 +39,13 @@ tags:
 > «Ci dicono che è l'inizio. Che stavolta avanziamo tutti insieme. Ti scrivo lo stesso, nel caso l'inizio sia anche la fine.» — Lettera di «Spina», mai consegnata
 
 > [!info] Lore interna
-> «Spina» è un [[Adattati|Adattato]] della [[Prima linea|prima linea]], specialista d'assalto: innesti alle gambe per correre sotto il fuoco, una mano di metallo che non sente il freddo. Il soprannome viene da una scheggia rimasta nella spalla che nessuno ha voluto togliere. La carta è una lettera scritta la notte prima di un attacco. Nei rifugi gira una voce che nessuno conferma: le rivalità tra le Potenze hanno aperto delle crepe, e la Resistenza prepara [[La grande offensiva|la grande offensiva]], la prima in cui tutte le sottofazioni avanzeranno insieme. Spina non sa se quella notte sia l'inizio o solo una prova. Scrive a qualcuno che chiama soltanto «tu», e racconta cose piccole: il rancio, un compagno che russa, il rumore della [[Pioggia nera|pioggia nera]] sui teli della trincea. Non parla di vincere. La lettera non è mai stata consegnata: è stata trovata in una [[Cassetta delle lettere ferme|cassetta delle lettere ferme]], dove i corrieri lasciano ciò che non riescono a recapitare.
+> «Spina» è un [[Adattati|Adattato]] della [[Prima linea|prima linea]], specialista d'assalto: innesti alle gambe per correre sotto il fuoco, una mano di metallo che non sente il freddo. Il soprannome viene da una scheggia rimasta nella spalla che nessuno ha voluto togliere. Di lui si conosce una lettera, scritta la notte prima di un attacco. Nei rifugi gira una voce che nessuno conferma: le rivalità tra le Potenze hanno aperto delle crepe, e la Resistenza prepara [[La grande offensiva|la grande offensiva]], la prima in cui tutte le sottofazioni avanzeranno insieme. Spina non sa se quella notte sia l'inizio o solo una prova. Scrive a qualcuno che chiama soltanto «tu», e racconta cose piccole: il rancio, un compagno che russa, il rumore della [[Pioggia nera|pioggia nera]] sui teli della trincea. Non parla di vincere. La lettera non è mai stata consegnata: è stata trovata in una [[Cassetta delle lettere ferme|cassetta delle lettere ferme]], dove i corrieri lasciano ciò che non riescono a recapitare.
 
 > [!info] Rivela / Nasconde
 > **Rivela:** che la Resistenza prepara una grande offensiva comune; che Spina ha scritto la notte prima di un attacco; che la lettera non è mai stata consegnata.
 > **Nasconde:** chi sia «tu»; come sia finito l'attacco; se l'offensiva sia cominciata; se Spina sia vivo.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-158** — questa carta
 > - **CAN-159** [[La grande offensiva]]
 > - **CAN-160** [[Cassetta delle lettere ferme]]

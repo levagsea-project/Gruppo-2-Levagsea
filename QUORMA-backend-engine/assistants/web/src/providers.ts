@@ -25,7 +25,7 @@ export type Preset = {
 export const PRESETS: Preset[] = [
   {
     id: "ollama", label: "Ollama (locale)", adapter: "openai-compatible", baseURL: "http://localhost:11434/v1",
-    needsKey: false, keyHint: "", models: ["qwen2.5:7b-instruct"], local: true, access: "works",
+    needsKey: false, keyHint: "", models: ["qwen3:8b", "qwen2.5:7b-instruct"], local: true, access: "works",
     note: "Con la pagina su localhost funziona così com'è. Da un altro indirizzo: OLLAMA_ORIGINS con l'indirizzo esatto della pagina, mai *.",
   },
   {

@@ -389,7 +389,7 @@ def judge(case: dict, answer: str, results: list[dict]) -> tuple[bool, list[str]
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", default="qwen2.5:7b-instruct")
+    ap.add_argument("--model", default="qwen3:8b")
     ap.add_argument("--mode", nargs="+", default=["prefetch", "model"], choices=["prefetch", "model"])
     ap.add_argument("--repeat", type=int, default=1)
     ap.add_argument("--backend", default="http://localhost:8080")

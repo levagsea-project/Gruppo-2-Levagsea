@@ -81,9 +81,9 @@ describe("createModel and explain", () => {
 });
 
 // The real provider path in Node (no CORS here: the browser check is separate). Opt-in, it runs a local model:
-//   LK_LIVE=1 npx vitest run src/models.test.ts            (Ollama, LK_MODEL default qwen2.5:7b-instruct)
+//   LK_LIVE=1 npx vitest run src/models.test.ts            (Ollama, LK_MODEL default qwen3:8b)
 describe.runIf(process.env.LK_LIVE)("live: local Ollama", () => {
-  const s = settings("ollama", { model: process.env.LK_MODEL ?? "qwen2.5:7b-instruct" });
+  const s = settings("ollama", { model: process.env.LK_MODEL ?? "qwen3:8b" });
   it("lists models and streams a tool call", async () => {
     expect(await listModels(s)).toContain(s.model);
     const r = await testConnection(s);

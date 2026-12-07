@@ -6,7 +6,7 @@ fazione_excel: AI
 rango: "9"
 seme: Vincolo
 sottofazione: YLMOR
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -28,7 +28,7 @@ tags:
   - rango/9
   - seme/vincolo
   - sottofazione/ylmor
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -44,7 +44,7 @@ tags:
 > **Rivela:** che YLMOR registra gli appoggi assorbiti come carico ripartito; che la trave cresce a ogni appoggio.
 > **Nasconde:** che cosa fossero gli appoggi; quanti ne restino.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-276** — questa carta
 
 > [!info] Descrizione dell'illustrazione

@@ -4,7 +4,7 @@ titolo: "Passaparola"
 tipo_carta: Magia
 fazione: Resistenza Umana
 fazione_excel: Resistenza
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -21,7 +21,7 @@ temi_abilita:
 aliases: []
 tags:
   - fazione/resistenza-umana
-  - stato/proposta
+  - stato/approvata
   - tipo/magia
 ---
 
@@ -38,7 +38,7 @@ tags:
 > **Nasconde:** da chi sia partita la frase; se all'inizio dicesse qualcosa di vero; che cosa dica adesso.
 > **Costo:** di chi la fa partire: non riconosce più la propria frase.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-232** — questa carta
 
 > [!info] Descrizione dell'illustrazione

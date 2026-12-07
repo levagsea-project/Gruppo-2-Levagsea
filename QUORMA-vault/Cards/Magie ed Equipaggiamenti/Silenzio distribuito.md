@@ -4,7 +4,7 @@ titolo: "Silenzio distribuito"
 tipo_carta: Magia
 fazione: Potenze Artificiali
 fazione_excel: AI
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -21,7 +21,7 @@ temi_abilita:
 aliases: []
 tags:
   - fazione/potenze-artificiali
-  - stato/proposta
+  - stato/approvata
   - tipo/magia
 ---
 
@@ -38,7 +38,7 @@ tags:
 > **Nasconde:** quando finisca; quante unità non rispondano alla riconta; chi lo disponga.
 > **Costo:** di chi lo stende: sordità per tutta la durata, e una riconta senza garanzie.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-238** — questa carta
 
 > [!info] Descrizione dell'illustrazione

@@ -6,7 +6,7 @@ fazione_excel: Resistenza
 rango: "8"
 seme: Vincolo
 sottofazione: Portanome
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Deepseek
@@ -29,7 +29,7 @@ tags:
   - rango/8
   - seme/vincolo
   - sottofazione/portanome
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -45,7 +45,7 @@ tags:
 > **Rivela:** che i Portanome usano una recita corale per proteggere nomi già registrati; che EFFRIX ha saputo a chi appartengono gli undici nomi dopo l'apertura del relè 4; che la testimonianza plurale è una risposta a EFFRIX.
 > **Nasconde:** se gli undici siano vivi; se la recita li protegga o li esponga; se esista un dodicesimo nome; chi abbia autorizzato la recita.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-030** — questa carta
 > - **CAN-031** [[Recita Corale]]
 

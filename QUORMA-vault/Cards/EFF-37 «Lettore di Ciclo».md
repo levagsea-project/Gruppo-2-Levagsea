@@ -6,7 +6,7 @@ fazione_excel: AI
 rango: "10"
 seme: Spira
 sottofazione: EFFRIX
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -28,7 +28,7 @@ tags:
   - rango/10
   - seme/spira
   - sottofazione/effrix
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -44,7 +44,7 @@ tags:
 > **Rivela:** che la lettura cambia chi ascolta; che a Riva Lenta qualcuno la chiede due volte.
 > **Nasconde:** di chi sia la voce di EFF-37 adesso; che cosa perda chi ascolta.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-285** — questa carta
 
 > [!info] Descrizione dell'illustrazione

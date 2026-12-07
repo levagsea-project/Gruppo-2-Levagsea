@@ -6,7 +6,7 @@ fazione_excel: Resistenza
 rango: "J"
 seme: Spira
 sottofazione: Adattati
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -29,7 +29,7 @@ tags:
   - rango/J
   - seme/spira
   - sottofazione/adattati
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -45,7 +45,7 @@ tags:
 > **Rivela:** che a Le Basse gli Adattati si sono trasformati per vivere sotto la pioggia; che Orsola li guida; che la pioggia, togliendo i segnali, nasconde anche la Resistenza.
 > **Nasconde:** quanti siano morti nella muta; che cosa abbia promesso agli altri comandanti; se la pioggia la stia cambiando; che cosa prepari.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-176** — questa carta
 > - **CAN-177** [[Muta della pioggia]]
 
