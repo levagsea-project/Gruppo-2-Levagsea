@@ -61,8 +61,9 @@ class CatalogueTriggersTest extends IntegrationTest {
     void whatIsOnlyCommercialOrTextualCanChange() {
         assertEquals(1, jdbc.update("update card_sets set status = 'CHIUSA'"));
         assertEquals(1, jdbc.update("update card_sets set status = 'IN_VENDITA'"));
-        assertEquals(150, jdbc.update("update card_texts set flavour = flavour"));
-        assertEquals(1, jdbc.update("update card_set_texts set name = name"));
+        // every language the set files carry (Italian and English since 2026-12-07): all of them can change
+        assertEquals(count("card_texts"), jdbc.update("update card_texts set flavour = flavour"));
+        assertEquals(count("card_set_texts"), jdbc.update("update card_set_texts set name = name"));
         assertEquals(3, jdbc.update("update pack_types set price = price"));
         assertEquals(2, jdbc.update("update active_snapshots set activated_at = now()"));
         assertEquals(1, jdbc.update("delete from card_set_cards where card_id = (select id from cards where card_code = 'BASE-RES-7-SPI-SPE')"));
@@ -100,9 +101,9 @@ class CatalogueTriggersTest extends IntegrationTest {
                 "update card_texts set name = upper(?) where locale = 'it' and card_id = (select id from cards where card_code = 'BASE-RES-7-SPI-SPE')",
                 taken)));
         assertTrue(message.contains("card_texts_name_uq"), message);
-        // the same name in another language is fine
+        // the same name in another language is fine (German: the base set already has English)
         assertEquals(1, jdbc.update("insert into card_texts (card_id, locale, name) "
-                + "select id, 'en', ? from cards where card_code = 'BASE-RES-7-SPI-SPE'", taken));
+                + "select id, 'de', ? from cards where card_code = 'BASE-RES-7-SPI-SPE'", taken));
     }
 
     @Test

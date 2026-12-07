@@ -64,9 +64,10 @@ class CardApiTest extends ApiTest {
         token = jwt.issue(user);
         italianName = BaseSet.cardText(TRANSLATED).get("name").asString();
 
-        // English exists for one card and for the set; every other card is Italian only
-        admin.putText("CARD", TRANSLATED, "en", BaseSet.MAPPER.readTree("{\"name\": \"Seventh Spirit\", \"flavour\": \"An English line.\"}"));
-        admin.putText("SET", "BASE", "en", BaseSet.MAPPER.readTree("{\"name\": \"Base set\", \"description\": \"The first cards.\"}"));
+        // German exists for one card and for the set; every other card has Italian (and the base set's English) only.
+        // German, not English: since 2026-12-07 every base set card has an English text
+        admin.putText("CARD", TRANSLATED, "de", BaseSet.MAPPER.readTree("{\"name\": \"Siebter Geist\", \"flavour\": \"Eine deutsche Zeile.\"}"));
+        admin.putText("SET", "BASE", "de", BaseSet.MAPPER.readTree("{\"name\": \"Grundset\", \"description\": \"Die ersten Karten.\"}"));
     }
 
     private Map<String, String> lang(String header) {
@@ -108,27 +109,27 @@ class CardApiTest extends ApiTest {
     @Test
     void theLanguageAskedForIsUsedPerCardWithItalianWhereACardHasNone() throws Exception {
         own(TRANSLATED, UNTRANSLATED);
-        Reply r = call("GET", "/collection", token, null, lang("en-US,en;q=0.9,it;q=0.5"));
+        Reply r = call("GET", "/collection", token, null, lang("de-DE,de;q=0.9,it;q=0.5"));
         assertEquals(200, r.status());
 
         JsonNode translated = card(r.body(), TRANSLATED);
-        assertEquals("Seventh Spirit", translated.get("name").asString());
-        assertEquals("An English line.", translated.get("flavour").asString());
-        assertEquals("en", translated.get("textLocale").asString());
-        assertEquals("Base set", translated.get("sets").get(0).get("name").asString(), "the set has an English name too");
+        assertEquals("Siebter Geist", translated.get("name").asString());
+        assertEquals("Eine deutsche Zeile.", translated.get("flavour").asString());
+        assertEquals("de", translated.get("textLocale").asString());
+        assertEquals("Grundset", translated.get("sets").get(0).get("name").asString(), "the set has a German name too");
 
         JsonNode plain = card(r.body(), UNTRANSLATED);
-        assertEquals(BaseSet.cardText(UNTRANSLATED).get("name").asString(), plain.get("name").asString(), "no English: Italian");
+        assertEquals(BaseSet.cardText(UNTRANSLATED).get("name").asString(), plain.get("name").asString(), "no German: Italian");
         assertEquals("it", plain.get("textLocale").asString());
-        assertEquals("Base set", plain.get("sets").get(0).get("name").asString(), "the set name follows the language of its own text");
+        assertEquals("Grundset", plain.get("sets").get(0).get("name").asString(), "the set name follows the language of its own text");
     }
 
     @Test
     void aSecondChoiceIsUsedWhenTheFirstIsNotThere() throws Exception {
         own(TRANSLATED);
-        Reply r = call("GET", "/collection", token, null, lang("fr, en;q=0.8"));
-        assertEquals("Seventh Spirit", card(r.body(), TRANSLATED).get("name").asString());
-        assertEquals("en", card(r.body(), TRANSLATED).get("textLocale").asString());
+        Reply r = call("GET", "/collection", token, null, lang("fr, de;q=0.8"));
+        assertEquals("Siebter Geist", card(r.body(), TRANSLATED).get("name").asString());
+        assertEquals("de", card(r.body(), TRANSLATED).get("textLocale").asString());
     }
 
     @Test
@@ -144,10 +145,10 @@ class CardApiTest extends ApiTest {
     @Test
     void aCardWithoutFlavourInTheLanguageHasNoFlavour() throws Exception {
         own(TRANSLATED);
-        admin.putText("CARD", TRANSLATED, "en", BaseSet.MAPPER.readTree("{\"name\": \"Seventh Spirit\", \"flavour\": null}"));
-        JsonNode c = card(call("GET", "/collection", token, null, lang("en")).body(), TRANSLATED);
-        assertEquals("en", c.get("textLocale").asString());
-        assertTrue(c.get("flavour").isNull(), "the English text has no flavour; it is not borrowed from the Italian one");
+        admin.putText("CARD", TRANSLATED, "de", BaseSet.MAPPER.readTree("{\"name\": \"Siebter Geist\", \"flavour\": null}"));
+        JsonNode c = card(call("GET", "/collection", token, null, lang("de")).body(), TRANSLATED);
+        assertEquals("de", c.get("textLocale").asString());
+        assertTrue(c.get("flavour").isNull(), "the German text has no flavour; it is not borrowed from the Italian one");
     }
 
     @Test
@@ -170,20 +171,20 @@ class CardApiTest extends ApiTest {
         UUID id = deckService.create(player, new DeckRequest("Mio", RES, snapshot, deck)).id();
 
         Reply it = call("GET", "/decks/" + id, token, null);
-        Reply en = call("GET", "/decks/" + id, token, null, lang("en"));
-        assertEquals(200, en.status());
-        assertEquals(32, en.body().get("cards").size());
+        Reply de = call("GET", "/decks/" + id, token, null, lang("de"));
+        assertEquals(200, de.status());
+        assertEquals(32, de.body().get("cards").size());
         JsonNode translated = null;
-        for (JsonNode c : en.body().get("cards")) {
+        for (JsonNode c : de.body().get("cards")) {
             if (c.get("cardCode").asString().equals(TRANSLATED)) {
                 translated = c;
             }
         }
-        assertEquals("Seventh Spirit", translated.get("name").asString());
-        assertEquals("en", translated.get("textLocale").asString());
+        assertEquals("Siebter Geist", translated.get("name").asString());
+        assertEquals("de", translated.get("textLocale").asString());
         assertEquals("BASE", translated.get("sets").get(0).get("code").asString());
         assertTrue(it.body().get("cards").toString().contains("\"textLocale\":\"it\""));
-        assertTrue(!it.body().get("cards").toString().contains("\"textLocale\":\"en\""));
+        assertTrue(!it.body().get("cards").toString().contains("\"textLocale\":\"de\""));
     }
 
     // ---- packs ----
@@ -192,18 +193,18 @@ class CardApiTest extends ApiTest {
     void anOpenedPackShowsItsCardsInTheLanguageAskedFor() throws Exception {
         // the pack types of the base set came with it (standard, advanced and elite, from data/sets/BASE.json)
         String body = "{\"packType\": \"standard\", \"faction\": \"" + RES + "\"}";
-        Reply r = call("POST", "/packs/open", token, body, Map.of("Idempotency-Key", UUID.randomUUID().toString(), "Accept-Language", "en"));
+        Reply r = call("POST", "/packs/open", token, body, Map.of("Idempotency-Key", UUID.randomUUID().toString(), "Accept-Language", "de"));
         assertEquals(201, r.status(), r.body().toString());
         assertEquals(6, r.body().get("cards").size());
         for (JsonNode c : r.body().get("cards")) {
-            assertTrue(c.get("textLocale").asString().equals("en") || c.get("textLocale").asString().equals("it"));
+            assertTrue(c.get("textLocale").asString().equals("de") || c.get("textLocale").asString().equals("it"));
             assertEquals("BASE", c.get("sets").get(0).get("code").asString());
             assertTrue(!c.get("name").isNull() && !c.get("name").asString().isBlank(), "every card has a name");
         }
 
         // the same purchase again returns the same pack, read now without a language: Italian
         String key = UUID.randomUUID().toString();
-        Reply first = call("POST", "/packs/open", token, body, Map.of("Idempotency-Key", key, "Accept-Language", "en"));
+        Reply first = call("POST", "/packs/open", token, body, Map.of("Idempotency-Key", key, "Accept-Language", "de"));
         Reply again = call("POST", "/packs/open", token, body, Map.of("Idempotency-Key", key));
         assertEquals(first.body().get("packId"), again.body().get("packId"));
         assertEquals(first.body().get("cards").size(), again.body().get("cards").size());
