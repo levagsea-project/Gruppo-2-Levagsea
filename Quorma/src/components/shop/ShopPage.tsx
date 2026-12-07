@@ -202,7 +202,7 @@ export default function ShopPage({ onOpenPacks }: Props) {
                   <dl className="shop-conti">
                     <div><dt>{tx('Saldo')}</dt><dd>{credits === null ? tx('Non disponibile') : fmt(credits)}</dd></div>
                     <div><dt>{tx('Totale')}</dt><dd>− {fmt(total)}</dd></div>
-                    {credits !== null && <div className="shop-conti__dopo"><dt>{tx('Dopo l\'acquisto')}</dt><dd>{missing > 0 ? '—' : fmt(credits - total)}</dd></div>}
+                    {credits !== null && <div className={missing > 0 ? 'shop-conti__dopo shop-conti__dopo--manca' : 'shop-conti__dopo'}><dt>{tx('Dopo l\'acquisto')}</dt><dd>{missing > 0 ? `− ${fmt(missing)}` : fmt(credits - total)}</dd></div>}
                   </dl>
 
                   {short && bought.length === 0 && <p className="m-regola m-regola--errore">{tx('Ti mancano {0} Valuta 2 per questo acquisto.', fmt(missing))}</p>}

@@ -61,6 +61,14 @@ import { tx, useLang } from './lib/i18n'
 // Le buste da aprire viaggiano con la navigazione verso /app/pacchetti/apertura (non stanno nell'indirizzo).
 type NavState = { packs?: string[]; deckName?: string } | null
 
+// Il nome della pagina nel titolo della scheda del browser (tradotto con tx).
+const PAGE_TITLES: Record<Page, string | null> = {
+  home: null, gioca: 'Gioca', mazzi: 'Mazzi', 'nuovo-mazzo': 'Nuovo mazzo', 'editor-mazzo': 'Modifica mazzo', 'mazzo-salvato': 'Mazzo',
+  regole: 'Regole', 'chi-siamo': 'Chi siamo', faq: 'FAQ', glossario: 'Glossario', contatti: 'Contatti', privacy: 'Privacy',
+  cookie: 'Cookie', termini: 'Termini', sfide: 'Sfide', collezione: 'Collezione', buste: 'Pacchetti', apertura: 'Apertura dei pacchetti',
+  negozio: 'Negozio', scambi: 'Scambi', profilo: 'Profilo', 'modifica-profilo': 'Modifica profilo', altro: 'Altro',
+}
+
 // Tutta l'app: sidebar a sinistra + la pagina scelta a destra.
 // Su telefono la sidebar sparisce e al suo posto ci sono la barra in alto e le schede in basso.
 // La pagina aperta è quella dell'indirizzo (lib/appPaths.ts): Indietro, Avanti, ricaricare e i link funzionano.
@@ -71,6 +79,11 @@ export default function App() {
   const route = routeOf(location.pathname, location.search)
   const page: Page = route?.page ?? 'home'
   const navState = location.state as NavState
+  // Il titolo della scheda: la pagina aperta, poi QUORMA (la Home è solo QUORMA).
+  const tabTitle = PAGE_TITLES[page]
+  useEffect(() => {
+    document.title = tabTitle ? `${tx(tabTitle)} – QUORMA` : 'QUORMA'
+  }, [tabTitle])
   useWalletSync(page)
   useProfileSync() // nome e immagine dal backend (GET /me/profile)
   // Stanno qui così non si perdono cambiando pagina. Entrambi letti dal backend.

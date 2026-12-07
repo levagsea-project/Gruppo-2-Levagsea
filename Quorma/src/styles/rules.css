@@ -65,8 +65,8 @@
 /* avanti / indietro */
 .r-sfoglia { display: flex; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 16px; border-top: 1px solid rgba(213,225,229,.12); }
 .r-testo > section { margin-bottom: 18px; }
-.r-sfoglia .q-btn:disabled { opacity: .45; cursor: default; }
 .r-sfoglia .q-btn { flex: 0 1 auto; min-width: 0; }
+.r-sfoglia__avanti { margin-left: auto; }
 .r-sfoglia__t { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
 /* riferimento rapido */
@@ -116,6 +116,8 @@
   .r-cicli { grid-template-columns: minmax(0, 1fr); }
   .r-sfoglia .q-btn__in { padding: 0 20px; font-size: 11px; letter-spacing: .1em; }
   .r-regola { grid-template-columns: 44px minmax(0, 1fr); gap: 10px; }
+  .r-num { position: relative; }
+  .r-num::after { content: ""; position: absolute; inset: -10px -4px; } /* il dito tocca 52×44, il segno resta piccolo */
 }
 
 /* rimando a un'altra regola nel testo: «(9.1)» */

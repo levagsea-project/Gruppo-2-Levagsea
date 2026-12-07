@@ -88,6 +88,14 @@ textarea.bo-input { resize: vertical; }
 .bo-tabella td.bo-codice { white-space: nowrap; overflow-wrap: normal; }
 .bo-tabella a, .bo-elenco a { color: var(--petrol-300); text-decoration: underline; text-decoration-color: rgba(143,214,219,.4); text-underline-offset: 3px; }
 .bo-tabella a:hover, .bo-elenco a:hover { color: var(--silver-50); }
+/* righe con il nome come link: si apre cliccando ovunque sulla riga */
+.bo-tabella tbody tr:has(> th > a) { position: relative; cursor: pointer; }
+.bo-tabella tbody tr:has(> th > a):hover { background: rgba(74,166,173,.08); }
+.bo-tabella tbody th > a { color: #EEF4F5; text-decoration: none; }
+.bo-tabella tbody tr:hover > th > a { color: var(--petrol-300); text-decoration: underline; }
+.bo-tabella tbody th > a::after { content: ""; position: absolute; inset: 0; }
+.bo-tabella tbody th > a:focus-visible { outline: none; }
+.bo-tabella tbody tr:has(> th > a:focus-visible) { outline: 2px solid var(--petrol-300); outline-offset: -2px; }
 .bo-elenco li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 8px 0; border-bottom: 1px solid rgba(213,225,229,.1); }
 .bo-elenco li:last-child { border-bottom: 0; }
 .bo-elenco li > button { margin-left: auto; }

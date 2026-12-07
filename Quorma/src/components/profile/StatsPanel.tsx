@@ -13,7 +13,7 @@ export default function StatsPanel({ ready, overview, emptyText }: { ready: bool
     { label: tx('Partite'), value: n(combat.games), extra: combat.games ? tx('{0} vinte', n(combat.gamesWon)) : undefined },
     { label: tx('Danni inflitti'), value: n(combat.damage) },
     { label: tx('Traboccamento'), value: n(combat.spill) },
-    { label: tx('Creature distrutte'), value: n(combat.kills) },
+    { label: tx('Uccisioni'), value: n(combat.kills) }, // come nella scheda Carte: «Creature distrutte» andava a capo
   ]
   const fromHistory = detailed !== null // dallo storico le mani si leggono aprendo le partite
   const numbers = [

@@ -449,7 +449,7 @@ export const en: Record<string, string> = {
   '1 termine': '1 term',
   '{0} termini': '{0} terms',
   'Vedi nelle Regole · {0}': 'See the Rules · {0}',
-  'Nessun termine trovato. Prova con un’altra parola o scegli “·” per vederli tutti.': 'No terms found. Try another word or choose “·” to see them all.',
+  'Nessun termine trovato. Prova con un’altra parola o scegli «Tutte» per vederli tutti.': 'No terms found. Try another word or choose “All” to see them all.',
   'Informazioni': 'Information',
   'Lettere': 'Letters',
   'Tutte le lettere': 'All letters',
@@ -1264,4 +1264,8 @@ export const en: Record<string, string> = {
   'Sfidalo': 'Challenge',
   '1 richiesta': '1 request',
   '{0} richieste': '{0} requests',
+  'Qui le carte che offri': 'Cards you offer go here',
+  'Qui le carte che chiedi': 'Cards you ask for go here',
+  'Modifica mazzo': 'Edit deck',
+  'Apertura dei pacchetti': 'Opening packs',
 }

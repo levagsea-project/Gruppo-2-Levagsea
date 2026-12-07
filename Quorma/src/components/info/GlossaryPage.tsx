@@ -32,8 +32,9 @@ export default function GlossaryPage({ onNavigate }: { onNavigate: (page: Page) 
         {shown.length === 1 ? tx('1 termine') : tx('{0} termini', shown.length)}
       </p>
       <dl className="info-voci">
-        {shown.map((g) => (
-          <div key={g.term} className="info-voce">
+        {shown.map((g, i) => (
+          // la lettera apre il gruppo: sui termini seguenti con la stessa iniziale non si ripete
+          <div key={g.term} className={i > 0 && initial(shown[i - 1].term) === initial(g.term) ? 'info-voce info-voce--segue' : 'info-voce'}>
             <span className="info-voce__ini" aria-hidden="true">{initial(g.term)}</span>
             <dt>{g.term}</dt>
             <dd>
@@ -47,7 +48,7 @@ export default function GlossaryPage({ onNavigate }: { onNavigate: (page: Page) 
           </div>
         ))}
       </dl>
-      {shown.length === 0 && <p className="info-vuoto">{tx('Nessun termine trovato. Prova con un’altra parola o scegli “·” per vederli tutti.')}</p>}
+      {shown.length === 0 && <p className="info-vuoto">{tx('Nessun termine trovato. Prova con un’altra parola o scegli «Tutte» per vederli tutti.')}</p>}
     </InfoPage>
   )
 }

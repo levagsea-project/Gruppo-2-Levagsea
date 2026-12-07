@@ -220,12 +220,17 @@ export default function RulesPage() {
               </section>
 
               <div className="r-sfoglia">
-                <button type="button" className="q-btn q-btn--acciaio" disabled={!prev} onClick={() => open(index - 1)}>
-                  <span className="q-btn__in"><span className="r-sfoglia__t">{prev ? `← ${prev.section.title}` : tx('Inizio')}</span></span>
-                </button>
-                <button type="button" className="q-btn q-btn--acciaio" disabled={!next} onClick={() => open(index + 1)}>
-                  <span className="q-btn__in"><span className="r-sfoglia__t">{next ? `${next.section.title} →` : tx('Fine')}</span></span>
-                </button>
+                {/* al primo e all'ultimo capitolo c'è un pulsante solo: uno spento non direbbe niente */}
+                {prev && (
+                  <button type="button" className="q-btn q-btn--acciaio" onClick={() => open(index - 1)}>
+                    <span className="q-btn__in"><span className="r-sfoglia__t">← {prev.section.title}</span></span>
+                  </button>
+                )}
+                {next && (
+                  <button type="button" className="q-btn q-btn--acciaio r-sfoglia__avanti" onClick={() => open(index + 1)}>
+                    <span className="q-btn__in"><span className="r-sfoglia__t">{next.section.title} →</span></span>
+                  </button>
+                )}
               </div>
             </div>
           </article>
