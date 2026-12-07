@@ -7,6 +7,8 @@ WORKDIR /build
 COPY Quorma/package.json Quorma/package-lock.json Quorma/
 RUN cd Quorma && npm ci
 COPY QUORMA-backend-engine/data QUORMA-backend-engine/data
+# the Arbitro chat in the rules page uses the assistants' bot as it is (Quorma imports these modules)
+COPY QUORMA-backend-engine/assistants/web/src QUORMA-backend-engine/assistants/web/src
 COPY Quorma Quorma
 # Every API call goes to /api (Caddy strips it); VITE_SITE_URL writes the canonical URL and the sitemap.
 ARG VITE_SITE_URL=

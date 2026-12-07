@@ -25,6 +25,23 @@ const strip = (prefix: string, target: string): ProxyOptions => ({
 // QUORMA-backend-engine/data: la cartella è fuori dal progetto, quindi va permessa esplicitamente al server di sviluppo.
 const GAME_DATA_DIR = path.resolve(import.meta.dirname, '../QUORMA-backend-engine/data')
 
+// La chat dell'Arbitro (pagina Regole) usa il bot del servizio degli assistenti così com'è: i suoi moduli stanno in
+// QUORMA-backend-engine/assistants/web/src e Quorma li importa, disegnando solo l'interfaccia. Le librerie che quei
+// moduli usano (AI SDK, assistant-ui) sono installate in Quorma: dedupe le fa cercare qui, non accanto ai loro file.
+const ASSISTANT_BOT_DIR = path.resolve(import.meta.dirname, '../QUORMA-backend-engine/assistants/web/src')
+const ASSISTANT_BOT_DEPS = [
+  'ai',
+  '@ai-sdk/anthropic',
+  '@ai-sdk/google',
+  '@ai-sdk/openai',
+  '@ai-sdk/openai-compatible',
+  '@assistant-ui/react',
+  '@assistant-ui/react-markdown',
+  'remark-gfm',
+  'react',
+  'react-dom',
+]
+
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
@@ -35,7 +52,8 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [reactRouter()],
-    server: { proxy, fs: { allow: [import.meta.dirname, GAME_DATA_DIR] } },
+    resolve: { dedupe: ASSISTANT_BOT_DEPS },
+    server: { proxy, fs: { allow: [import.meta.dirname, GAME_DATA_DIR, ASSISTANT_BOT_DIR] } },
     preview: { proxy },
   }
 })
