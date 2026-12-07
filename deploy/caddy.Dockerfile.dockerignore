@@ -2,9 +2,11 @@
 *
 !Quorma
 !QUORMA-backend-engine/data
+!QUORMA-backend-engine/assistants/web/src
 !deploy/Caddyfile
 Quorma/node_modules
 Quorma/build
 Quorma/.react-router
 Quorma/.env*
 QUORMA-backend-engine/data/parked
+QUORMA-backend-engine/assistants/web/src/*.test.ts

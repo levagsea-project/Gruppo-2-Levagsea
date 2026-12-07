@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { handName } from '../../data/profile'
 import { label } from '../../lib/api'
 import { DECK_SIZE } from '../../lib/cards'
 import { locale, tx } from '../../lib/i18n'
 import { useRules, type Glossary, type Rule, type RuleSection } from '../../lib/rules'
+import ArbitroMascot from '../assistant/ArbitroMascot'
 import CurrencyBar from '../layout/CurrencyBar'
 import PageTitle from '../layout/PageTitle'
 import { RuleText, inline } from './RuleBlocks'
@@ -106,6 +107,24 @@ function centerChip(i: number) {
 
 const hashAnchor = () => decodeURIComponent(window.location.hash.replace(/^#/, ''))
 
+// La chat con l'Arbitro (il bot del servizio degli assistenti) si scarica solo quando il giocatore la apre.
+// Il codice si chiede già quando il puntatore va sul sigillo o ci arriva il focus (prepareChat); import() ripetuto
+// non riscarica niente.
+const loadChat = () => import('../assistant/ArbitroChat')
+const ArbitroChat = lazy(loadChat)
+
+/** Porta una regola al centro dello schermo e la illumina per un momento (i «§» dell'Arbitro). */
+function flashRule(anchor: string) {
+  const el = document.getElementById(anchor)
+  if (!el) return
+  const reduced = document.documentElement.dataset.motion === 'reduced' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  el.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' })
+  el.classList.remove('r-evidenzia')
+  void el.offsetWidth // riavvia l'animazione se la stessa regola viene aperta di nuovo
+  el.classList.add('r-evidenzia')
+  window.setTimeout(() => el.classList.remove('r-evidenzia'), 2400)
+}
+
 // Pagina Regole: indice a sinistra, un capitolo alla volta al centro, riferimento rapido a destra
 // (da 1024 a 1279px il riferimento rapido va in una fascia sotto il testo, che così resta leggibile).
 // Testo da GET /ruleset; un link con #r-<numero> (es. i «§» dell'Arbitro) apre il capitolo giusto e porta alla regola.
@@ -114,6 +133,9 @@ export default function RulesPage() {
   const [index, setIndex] = useState(0) // capitolo aperto
   const [target, setTarget] = useState(hashAnchor) // ancora da raggiungere appena il capitolo è sullo schermo
   const textRef = useRef<HTMLDivElement>(null)
+  const [chatOpen, setChatOpen] = useState(false)
+  const [chatLoaded, setChatLoaded] = useState(false) // dopo la prima apertura la chat resta montata: la conversazione non si perde
+  const [flash, setFlash] = useState<{ anchor: string; at: number } | null>(null)
   const list = rules.state === 'ready' ? chapters(rules.ruleset.sections) : []
 
   // Un'ancora nell'indirizzo (all'apertura o cambiata dopo): apre il suo capitolo.
@@ -131,6 +153,34 @@ export default function RulesPage() {
       centerChip(targetChapter) // un link #r-7.3.1 dall'Arbitro: nella striscia si vede il capitolo 7
     })
   }, [targetChapter, target])
+
+  // Un «§7.3.1» cliccato in una risposta dell'Arbitro: la stessa strada di un link #r-7.3.1 (apre il capitolo),
+  // senza perdere lo stato del router; poi la regola si illumina.
+  const openRule = (anchor: string) => {
+    history.replaceState(history.state, '', window.location.pathname + window.location.search + `#${anchor}`)
+    setTarget(anchor)
+    setFlash({ anchor, at: Date.now() })
+  }
+  useEffect(() => {
+    if (!flash) return
+    const id = requestAnimationFrame(() => requestAnimationFrame(() => flashRule(flash.anchor))) // dopo il disegno del capitolo
+    return () => cancelAnimationFrame(id)
+  }, [flash, index])
+
+  // La prima volta la chat si monta chiusa e il pannello parte due fotogrammi dopo: così il costo del montaggio
+  // non cade dentro lo scorrimento. Le volte dopo è già montata e si apre subito.
+  const openChat = () => {
+    if (chatLoaded) return setChatOpen(true)
+    void loadChat().then(() => {
+      setChatLoaded(true)
+      requestAnimationFrame(() => requestAnimationFrame(() => setChatOpen(true)))
+    })
+  }
+  // Puntatore o focus sul sigillo: si scarica la chat e la si monta già, chiusa. Così il clic cambia solo «open» e il
+  // pannello entra al primo fotogramma; montarla al clic passerebbe da Suspense, che React mostra con ~300 ms di ritardo.
+  const prepareChat = () => {
+    if (!chatLoaded) void loadChat().then(() => setChatLoaded(true))
+  }
 
   const open = (i: number) => {
     setIndex(i)
@@ -158,7 +208,7 @@ export default function RulesPage() {
   const next = list[index + 1]
 
   return (
-    <main className="page rules-page">
+    <main className={`page rules-page${chatOpen ? ' rules-page--chat' : ''}`}>
       <CurrencyBar />
       <header className="rules-header">
         <PageTitle title={tx('REGOLE')} subtitle={version ? tx('REGOLAMENTO BASE · V{0}', version) : tx('REGOLAMENTO BASE')} />
@@ -238,6 +288,11 @@ export default function RulesPage() {
           <QuickReference glossary={rules.glossary} />
         </div>
       )}
+
+      {rules.state === 'ready' && <ArbitroMascot open={chatOpen} onOpen={openChat} onIntent={prepareChat} />}
+      <Suspense fallback={null}>
+        {chatLoaded && <ArbitroChat open={chatOpen} onClose={() => setChatOpen(false)} onRule={openRule} />}
+      </Suspense>
     </main>
   )
 }

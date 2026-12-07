@@ -167,7 +167,7 @@
   .newdeck-buttons .q-btn__in, .editor-barra__azioni .q-btn__in { min-width: 0; height: 48px; padding: 0 14px; font-size: 12px; letter-spacing: .1em; }
 
   /* ---------- Regole ---------- */
-  .page.rules-page { padding: 18px 16px 112px; }
+  .page.rules-page { padding: 18px 16px 176px; } /* schede in basso + il sigillo dell'Arbitro */
   .r-indice { top: 56px; margin: 0 -16px; padding: 8px 16px; } /* sotto la barra in alto */
   .r-voce { min-height: 36px; }
   .rules-tela > .q-tela__in, .r-testo section, .r-regola { scroll-margin-top: 128px; } /* barra in alto + striscia dell'indice */
