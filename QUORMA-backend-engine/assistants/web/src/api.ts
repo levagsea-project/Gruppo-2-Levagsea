@@ -45,12 +45,13 @@ export type ToolsInfo = {
   tools: ToolInfo[];
 };
 
+// Fields declared apart, not as constructor parameter properties: Quorma imports this module and builds with
+// `erasableSyntaxOnly`, which forbids them.
 export class ApiError extends Error {
-  constructor(
-    readonly status: number,
-    message: string,
-  ) {
+  readonly status: number;
+  constructor(status: number, message: string) {
     super(message);
+    this.status = status;
   }
 }
 

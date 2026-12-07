@@ -176,7 +176,7 @@ export function App() {
 
       {health === "down" && (
         <div className="banner" role="alert">
-          L'archivio non risponde: il servizio lorekeeper è avviato?
+          Il servizio degli assistenti non risponde in questo momento. Riprova tra poco.
         </div>
       )}
 

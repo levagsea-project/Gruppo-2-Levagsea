@@ -2,7 +2,7 @@
 
 Digital, deterministic collectible card game. Two factions (Resistenza Umana, Potenze Artificiali), eight subfactions, four suits. Players make **no decisions during a match**: same decks + same seed = same match (Regola d'Oro 0).
 
-This repo covers the Software team's perimeter (data, engine, backend, and the `assistants/` side project) plus the project docs. The frontend belongs to the Web team and talks to the backend only through the Swagger/OpenAPI contract.
+This repo covers the Software team's perimeter (data, engine, backend, and the `assistants/` service) plus the project docs. The frontend belongs to the Web team and talks to the backend only through the Swagger/OpenAPI contract.
 
 ## Repo map
 
@@ -12,7 +12,7 @@ This repo covers the Software team's perimeter (data, engine, backend, and the `
 | `game-engine/` | Pure Java 25 deterministic simulation core. **No Spring** (enforced in its pom). Tested with plain JUnit | `game-engine/AGENTS.md` |
 | `engine-service/` | Spring Boot 4.1.x HTTP wrapper around `game-engine`, runs in a Docker container (port 8081) | `engine-service/AGENTS.md` |
 | `backend/` | Spring Boot API, PostgreSQL, economy, decks, trades, replays, telemetry | `backend/AGENTS.md` |
-| `assistants/` | A separate, removable Python service (package `lorekeeper`): an archivist over the lore vault and l'Arbitro over the rules and the game text, plus a bring-your-own-key chat page in `web/`. Builds its rules pack from the backend's public endpoints; no other module depends on it | `assistants/AGENTS.md` |
+| `assistants/` | A Python service (package `lorekeeper`): an archivist over the lore vault and l'Arbitro over the rules and the game text, plus a bring-your-own-key chat page in `web/`. Builds its rules pack from the backend's public endpoints; Quorma's rules page imports its chat from `web/src` | `assistants/AGENTS.md` |
 | `docs/` | Ruleset, lore, architecture proposal, decisions, known issues | `docs/AGENTS.md` |
 
 Working in a subfolder? Its `AGENTS.md` adds to this file. `CLAUDE.md` files only import the matching `AGENTS.md` (`@AGENTS.md`) so Claude Code and other agents read the same text.

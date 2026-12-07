@@ -140,15 +140,15 @@ export function explain(e: unknown, s: Settings): { problem: Problem; message: s
 function networkProblem(s: Settings): { problem: Problem; message: string } {
   const p = presetById(s.preset);
   const local = p.id === "ollama"
-    ? ` Ollama è avviato? Se la pagina non è su localhost, aggiungi ${pageOrigin()} a OLLAMA_ORIGINS.`
+    ? ` Ollama è acceso sul tuo computer? Deve accettare questo sito: imposta OLLAMA_ORIGINS=${pageOrigin()} e riavvia Ollama.`
     : p.id === "lmstudio"
-      ? " LM Studio è avviato, con il server e CORS attivi?"
+      ? " LM Studio è acceso sul tuo computer, con il server avviato e «Enable CORS» attivo?"
       : p.id === "custom"
-        ? " Un server personalizzato deve accettare chiamate dal browser e comparire nella CSP (CSP_CONNECT_EXTRA)."
+        ? " Il servizio deve accettare chiamate dal browser, e il gioco deve consentirlo: chiedi agli amministratori."
         : "";
   return {
     problem: "network",
-    message: `Il browser non raggiunge il provider: indirizzo sbagliato, servizio spento, o chiamate dal browser rifiutate (CORS).${local}`,
+    message: `Il browser non raggiunge il modello: controlla l'indirizzo e che il servizio sia acceso.${local}`,
   };
 }
 

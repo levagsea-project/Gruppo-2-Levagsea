@@ -33,9 +33,7 @@
     /* Linting */
     "noUnusedLocals": true,
     "noUnusedParameters": true,
-    /* Spenta per la chat dell'Arbitro: il bot del servizio degli assistenti (assistants/web/src/api.ts e loop.ts)
-       usa i parametri-proprietà nei costruttori, che questa opzione vieta. Il codice di Quorma resta senza. */
-    "erasableSyntaxOnly": false,
+    "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
   "include": ["src", ".react-router/types/**/*"]

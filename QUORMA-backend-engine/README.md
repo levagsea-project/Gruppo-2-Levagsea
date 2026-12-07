@@ -12,7 +12,7 @@ inglese), più quello di ogni cartella.
 | `backend/` | L'API (Spring Boot, PostgreSQL 16, JWT, porta 8080) |
 | `data/` | Le regole come dati: abilità, sinergie, numeri di bilanciamento, set di carte, etichette |
 | `docs/` | Regolamento, lore, architettura, decisioni, problemi noti |
-| `assistants/` | L'archivista della lore e l'Arbitro delle regole (Python, porta 8090), separati e rimovibili |
+| `assistants/` | L'archivista della lore e l'Arbitro delle regole (Python, porta 8090); la chat dell'Arbitro è anche nella pagina Regole del sito |
 | `tools/` | Script per il database e per il set base |
 
 ## Requisiti

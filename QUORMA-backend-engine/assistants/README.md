@@ -1,6 +1,6 @@
 # assistants
 
-Un servizio Python separato e rimovibile (pacchetto `lorekeeper`) con due assistenti: **l'Archivista**, che risponde
+Un servizio Python (pacchetto `lorekeeper`) con due assistenti: **l'Archivista**, che risponde
 sulla lore partendo da `QUORMA-vault`, e **l'Arbitro**, che spiega come funziona il gioco partendo dal regolamento e
 dai dati di gioco. Il servizio non genera testo e non vede chiavi: le risposte le scrive il modello del giocatore (una
 sua chiave API o il suo Ollama, dal browser o da un client MCP), il server cerca soltanto. Dallo stesso container

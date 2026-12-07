@@ -72,7 +72,7 @@ function loadTools(apiBase: string): Promise<ToolsInfo> {
 }
 
 const ARCHIVE_DOWN =
-  "L'archivio non risponde: il servizio lorekeeper è avviato? Riprova tra poco.";
+  "Il servizio degli assistenti non risponde in questo momento. Riprova tra poco.";
 
 function failure(text: string): ChatModelRunResult {
   const meta: TurnMeta = { sources: [], subject: null, error: true };

@@ -148,7 +148,9 @@ class Reading {
   readonly texts: string[] = [];
   subject: string | null;
   match: string | null;
-  constructor(private readonly memory: Memory) {
+  private readonly memory: Memory;      // not a parameter property: Quorma builds with `erasableSyntaxOnly`
+  constructor(memory: Memory) {
+    this.memory = memory;
     this.subject = memory.lastSubject;
     this.match = memory.lastMatch ?? null;
   }

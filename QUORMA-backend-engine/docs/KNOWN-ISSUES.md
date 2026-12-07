@@ -15,7 +15,7 @@ Add an entry here instead of guessing. Remove it when fixed. Date format YYYY-MM
 
 ### `2026-11-28-lorekeeper-presets-untested`: Most provider presets of the lorekeeper page are untested
 
-The lorekeeper chat page (`assistants/web/`, side project) calls the player's provider straight from the browser. Tested with a real request from a browser: **Ollama** and **Gemini** (2026-11-28). Still to test with a key (a question and "Prova connessione" in the page; then set `access` in `assistants/web/src/providers.ts` to `works` or `broken`):
+The assistants' chat (`assistants/web/`, also inside the site's rules page) calls the player's provider straight from the browser. Tested with a real request from a browser: **Ollama** and **Gemini** (2026-11-28). Still to test with a key (a question and "Prova connessione" in the page; then set `access` in `assistants/web/src/providers.ts` to `works` or `broken`):
 
 - **Claude, OpenRouter, DeepSeek, OpenAI, Groq, Mistral**: only the CORS preflight was checked (curl, 2026-11-27); a real request may still fail (CORS on the response, refused tool schemas, browser header rules).
 - **LM Studio** and **Personalizzato (compatibile OpenAI)**: nothing checked.
