@@ -262,6 +262,7 @@ from lorekeeper.rules.tools import Arbitro    # noqa: E402
     ("Quali delle mie carte hanno Scudo?", False, "collection", None, None),
     ("Quali sono le mie ultime partite?", False, "list", None, None),
     ("Quale delle mie carte ha fatto più danni nell'ultima partita?", False, "game", None, None),
+    ("Quali creature dell'avversario hanno attaccato al turno 1?", False, "game", 1, None),
 ])
 def test_questions_about_the_players_data(q, linked, kind, turn, game):
     assert intent.read(q, linked) == intent.PlayerQuestion(kind, turn, game)
@@ -272,6 +273,7 @@ def test_questions_about_the_players_data(q, linked, kind, turn, game):
     ("Quante partite ha una serie?", False), ("Cosa fa Scudo?", True), ("Come funziona lo spill?", True),
     ("Ho una carta con Scudo: come funziona?", False), ("Quanti turni dura una partita?", True),
     ("Cosa succede al turno 50?", False), ("cosa succede se al turno 3 ho una scala?", False),
+    ("Una creatura che ha attaccato al turno 1 può attaccare di nuovo?", False),
 ])
 def test_rules_questions_stay_rules(q, linked):
     assert intent.read(q, linked) is None

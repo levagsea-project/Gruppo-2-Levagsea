@@ -36,7 +36,11 @@ MINE_GAME = re.compile(r"\b(la mia|mia|questa|quella|l'ultima|ultima) (partita|s
 DIED = re.compile(r"\b(è|e) (morta|morto|stata distrutta|stato distrutto)\b|\bha (distrutto|ucciso)\b|"
                   r"\bsono (morte|morti|state distrutte)\b", _I)
 PAST_EVENT = re.compile(r"\b(è|e) successo\b|\bsuccesso\b|\baccadut[oa]\b|\bcapitat[oa]\b|\b(è|e) andata\b|\bandata\b|"
-                        r"\bho\b", _I)
+                        r"\bho\b|"
+                        # «quali creature dell'avversario hanno attaccato al turno 1?» (qwen3 check, 2026-12-07: it went
+                        # to the rules)
+                        r"\b(ha|hanno) (attaccato|colpito|inflitto|fatto|distrutto|ucciso|giocato|pescato|subito|avuto)\b",
+                        _I)
 # a game named some other way (select.py): words that make it the player's own, and words that make it a game
 PERSONAL = re.compile(r"\b(mia|mio|mie|miei|ultima|ultime|penultima|terzultima)\b|\bcom'?\s?(è|e) andata\b|"
                       r"\b(è|e) successo\b|\b(ho|abbiamo) (perso|vinto|pareggiato|giocato)\b|"
@@ -69,7 +73,7 @@ OWN = re.compile(r"\b(mio|mia|miei|mie)\b", _I)
 # a turn and a word that asks for it: «turno 5??», «porca miseria il turno 5, spiegami», «turn 5 explain pls»
 # a rule asked in the present («cosa succede al turno 50?», «what happens on turn 3 if…»): never a short game question
 PRESENT = re.compile(r"\b(succede|succedono|accade|accadono|funziona|funzionano|si fa|dura|durano|vale|valgono|"
-                     r"serve|servono|bisogna|si calcola|si vince|si perde)\b|"
+                     r"serve|servono|bisogna|si calcola|si vince|si perde|può|possono)\b|"
                      r"\bse\b.{0,30}\b(ho|hai|ha)\b", _I)
 ASK_TURN = re.compile(r"\b(spiegami|spiega|dimmi|raccontami|perch[eé])\b", _I)
 

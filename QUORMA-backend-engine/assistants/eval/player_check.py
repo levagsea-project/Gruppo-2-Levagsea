@@ -160,7 +160,22 @@ def build_cases(player: PlayerTools, token: str) -> tuple[list[dict], dict]:
          # the premise («avevo Scudo attivo») corrected is the point; the creature lost is a bonus
          "must": [words_of(names.card(victim)) + ["non ha contato", "non compare"]]},
         {"name": "sconfitta: frustrato", "chat": ["non capisco come ho fatto a perdere, spiegami"]},
+        # 2026-12-07: the hands defined in the ruleset, the attacks by side, the whole series added up
+        {"name": "cos'è un tris", "chat": ["Cos'è un tris?"], "must": [["3 creature", "tre creature"]], "rules": True},
     ]
+    theirs = next(((t, a) for t in sorted(attacks) for a in attacks[t] if (a.get("attacker") or {}).get("side") == other),
+                  None)
+    if theirs:
+        cases.append({"name": "attacchi dell'avversario", "chat": [f"Quali creature dell'avversario hanno attaccato al turno {theirs[0]}?"],
+                      "must": [words_of(names.card(theirs[1]["attacker"]["card_id"]))]})
+    lost = 0
+    for g in latest["games"]:
+        lg = player.backend.replay(token, "check", latest["id"], g["gameNumber"])["log"]
+        start, end = lg.get("header", {}).get("starting_life"), lg.get("result", {}).get("life", {}).get(me)
+        if isinstance(start, int) and isinstance(end, int):
+            lost += max(0, start) - max(0, end)
+    cases.append({"name": "tutta la serie", "chat": ["Quanti punti vita ho perso in tutta la serie?"],
+                  "must": [[str(lost), f"{lost:,}".replace(",", "."), f"{lost:,}".replace(",", " ")]]})
     return cases, {"series": latest["id"], "game": game, "turns": len(turns), "outcome": outcome, "seat": me}
 
 
