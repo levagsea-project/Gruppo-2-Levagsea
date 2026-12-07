@@ -419,7 +419,45 @@ def test_a_turn_opens_with_what_was_destroyed(rules):
     assert "Vita a fine turno: tu 11500, l'avversario 12000." in first
     # the turn's total is done on the server (the log has no starting life here: «?»)
     assert "Vita persa in questo turno: tu ?, l'avversario ?." in first
-    assert "Creature distrutte in questo turno: tue 1, dell'avversario 0." in first
+    # split by whose creature died, and the attacks by who made them (a model credited the opponent's to the player)
+    assert first.startswith("In breve: Le tue creature distrutte (1): SEK-88 «Inquisitore» (tua, corsia 1) distrutta da ")
+    assert "Creature dell'avversario distrutte (0): nessuna." in first
+    attacks = text.split("\n")[text.split("\n").index(first) + 1]
+    assert attacks.startswith("I tuoi attacchi (0): nessuno. Attacchi dell'avversario (1): ")
+    assert "su SEK-88 «Inquisitore» (tua, corsia 1), danno 3000, spill 500, distrutta." in attacks
+
+
+def test_a_question_about_the_whole_series_adds_every_game_up(rules):
+    import copy
+
+    class ThreeGames(FakeBackend):
+        def __init__(self):
+            super().__init__()
+            self.replayed = []
+            self.body = copy.deepcopy(SERIES_BODY)
+            self.body["games"] = [dict(self.body["games"][0], gameNumber=n) for n in (1, 2, 3)]
+
+        def matches(self, tok, size=5):
+            self._call(tok)
+            return [self.body]
+
+        def replay(self, tok, sub, series_id, game):
+            self.replayed.append(game)
+            log = copy.deepcopy(LOG)
+            log["header"]["starting_life"] = 12000
+            return {"seriesId": series_id, "gameNumber": game, "verified": True, "log": log}
+
+    backend = ThreeGames()
+    a = Arbitro(rules, RateLimiter(max_calls=1000), tools(rules, backend))
+    text = a.search_rules("Quanti punti vita ho perso in tutta la serie?", token=token()).notes[0].text
+    assert sorted(backend.replayed) == [1, 2, 3]
+    assert ("Totali della serie (partite 1, 2, 3, sommate): tu: vita persa 1500, danno inflitto 0, di cui spill 0, "
+            "creature avversarie distrutte 0, creature proprie perse 3; l'avversario: vita persa 0, danno inflitto 9000, "
+            "di cui spill 1500, creature avversarie distrutte 3, creature proprie perse 0.") in text
+    # a question about one game does not fetch the others
+    backend.replayed.clear()
+    text = a.search_rules("Perché ho perso?", token=token()).notes[0].text
+    assert backend.replayed == [3] and "Totali della serie" not in text
 
 
 def test_life_lost_in_a_turn_and_an_ability_the_player_names(rules):

@@ -163,17 +163,17 @@
 
 1. La classifica delle mani di poker, dalla migliore alla peggiore:
     1. Five of a kind (5 creature dello stesso rango)
-    2. Scala reale
-    3. Scala colore
+    2. Scala reale (10, J, Q, K e Asso dello stesso seme)
+    3. Scala colore (5 creature di ranghi consecutivi, tutte dello stesso seme)
     4. Poker (4 creature dello stesso rango)
-    5. Full
-    6. Colore
-    7. Scala
-    8. Tris
+    5. Full (un Tris e una Coppia: 3 creature di un rango e 2 di un altro)
+    6. Colore (5 creature dello stesso seme)
+    7. Scala (5 creature di ranghi consecutivi, di semi qualsiasi)
+    8. Tris (3 creature dello stesso rango)
     9. Quattro dello stesso seme (4 creature dello stesso seme)
-    10. Doppia coppia
-    11. Coppia
-    12. Carta alta
+    10. Doppia coppia (2 creature di un rango e 2 di un altro)
+    11. Coppia (2 creature dello stesso rango)
+    12. Carta alta (nessuna delle mani sopra: conta la creatura di rango più alto)
 2. Due mani dello stesso tipo si confrontano con le regole del poker: prima i ranghi dei gruppi (per esempio il rango della coppia), poi i kicker (le altre creature) dal più alto al più basso. I ranghi dei gruppi si confrontano sempre prima dei kicker.
 3. Nei confronti l'Asso conta come carta alta, tranne nella scala A-2-3-4-5, che ha il 5 come carta più alta. Una scala si confronta per la sua carta più alta.
 4. Un Quattro dello stesso seme si confronta per i ranghi delle sue quattro creature, dal più alto al più basso, poi per il rango della quinta creatura (il kicker), se c'è. Un Five of a kind si confronta per il suo rango.

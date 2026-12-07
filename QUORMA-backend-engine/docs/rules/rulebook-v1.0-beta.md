@@ -163,17 +163,17 @@
 
 1. The ranking of the poker hands, from best to worst:
     1. Five of a kind (5 creatures of the same rank)
-    2. Royal flush
-    3. Straight flush
+    2. Royal flush (10, J, Q, K and Ace of the same suit)
+    3. Straight flush (5 creatures of consecutive ranks, all of the same suit)
     4. Four of a kind (4 creatures of the same rank)
-    5. Full house
-    6. Flush
-    7. Straight
-    8. Three of a kind
+    5. Full house (a Three of a kind and a Pair: 3 creatures of one rank and 2 of another)
+    6. Flush (5 creatures of the same suit)
+    7. Straight (5 creatures of consecutive ranks, of any suits)
+    8. Three of a kind (3 creatures of the same rank)
     9. Four of the same suit (4 creatures of the same suit)
-    10. Two pair
-    11. Pair
-    12. High card
+    10. Two pair (2 creatures of one rank and 2 of another)
+    11. Pair (2 creatures of the same rank)
+    12. High card (none of the hands above: the creature with the highest rank counts)
 2. Two hands of the same type are compared with the rules of poker: first the ranks of the groups (for example the rank of the pair), then the kickers (the other creatures) from highest to lowest. The ranks of the groups are always compared before the kickers.
 3. In comparisons the Ace counts as a high card, except in the straight A-2-3-4-5, whose highest card is the 5. A straight is compared by its highest card.
 4. A Four of the same suit is compared by the ranks of its four creatures, from highest to lowest, then by the rank of the fifth creature (the kicker), if there is one. A Five of a kind is compared by its rank.

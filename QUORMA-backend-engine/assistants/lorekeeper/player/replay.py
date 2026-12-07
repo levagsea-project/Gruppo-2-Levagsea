@@ -62,6 +62,32 @@ def factor(permille: int | None) -> str:
     return f"×{whole}" + (("," + f"{rest:03d}".rstrip("0")) if rest else "")
 
 
+def series_totals(logs: dict[int, dict], my_seat: str) -> str:
+    """«Quanti punti vita ho perso in tutta la serie?»: the per-game totals of the logs added up, for both sides. Life
+    lost in a game is the starting life minus the final life, as the site shows life (never below 0)."""
+    other = "B" if my_seat == "A" else "A"
+    sums = {s: {"damage_dealt": 0, "spill_damage": 0, "kills": 0, "creatures_lost": 0, "life": 0} for s in (my_seat, other)}
+    for log in logs.values():
+        players = log.get("totals", {}).get("players", {})
+        start = log.get("header", {}).get("starting_life")
+        lives = log.get("result", {}).get("life", {})
+        for side in sums:
+            for k in ("damage_dealt", "spill_damage", "kills", "creatures_lost"):
+                v = (players.get(side) or {}).get(k)
+                sums[side][k] += v if isinstance(v, int) else 0
+            end = lives.get(side)
+            if isinstance(start, int) and isinstance(end, int):
+                sums[side]["life"] += max(0, start) - max(0, end)
+
+    def line(s: str, who: str) -> str:
+        v = sums[s]
+        return (f"{who}: vita persa {v['life']}, danno inflitto {v['damage_dealt']}, di cui spill {v['spill_damage']}, "
+                f"creature avversarie distrutte {v['kills']}, creature proprie perse {v['creatures_lost']}")
+    games = ", ".join(str(n) for n in sorted(logs))
+    return (f"Totali della serie (partite {games}, sommate): " + line(my_seat, "tu") + "; "
+            + line(other, "l'avversario") + ".")
+
+
 class GameText:
     def __init__(self, log: dict, my_seat: str, names: Names):
         self.log, self.me, self.names = log, my_seat, names
@@ -189,30 +215,48 @@ class GameText:
         """The turn in one line, first: what was destroyed, by whom, with what damage and spill, and the life at the
         end. A small model asked «cosa è successo al turno 3?» answered with generalities when the facts were spread
         over the detailed lines (qwen3:8b and qwen2.5:7b, 2026-12-06); everything here is read from the log."""
-        kills, killed = [], set()
+        # Split by whose creature died, and the attacks by who made them: on a long turn qwen3 credited the opponent's
+        # attacks to the player although every creature said whose it was (2026-12-07).
+        kills: dict[str, list[str]] = {self.me: [], self.other: []}
+        killed = set()
         for e in self._events(turn):
             if e.get("type") == "attack_resolved" and e.get("killed"):
                 target = e.get("target") or {}
                 killed.add((target.get("side"), target.get("lane"), target.get("card_id")))
                 spill = f", spill alla vita {e['spill']}" if e.get("spill") else ""
-                kills.append(f"{self.ref(target)} distrutta da {self.ref(e.get('attacker'))} con {e.get('damage')} di "
-                             f"danno{spill}")
+                kills.setdefault(str(target.get("side")), []).append(
+                    f"{self.ref(target)} distrutta da {self.ref(e.get('attacker'))} con {e.get('damage')} di danno{spill}")
         for e in self._events(turn):
             c = e.get("creature") or {}
             if e.get("type") == "creature_destroyed" and (c.get("side"), c.get("lane"), c.get("card_id")) not in killed:
-                kills.append(f"{self.ref(c)} distrutta da un effetto")
+                kills.setdefault(str(c.get("side")), []).append(f"{self.ref(c)} distrutta da un effetto")
+        # whose creatures, counted: «perché ho perso creature al turno 2?» when the player lost none (qwen3 agreed)
+        dead = [(e.get("creature") or {}).get("side") for e in self._events(turn) if e.get("type") == "creature_destroyed"]
+
+        def died(side: str, label: str) -> str:
+            items = kills.get(side) or []
+            return f"{label} ({dead.count(side)}): " + ("; ".join(items) if items else "nessuna") + "."
         board = turn.get("board", {})
-        end = (f"vita a fine turno: tu {life(board.get(self.me, {}).get('life'))}, l'avversario "
-               f"{life(board.get(self.other, {}).get('life'))}")
+        end = (f"Vita a fine turno: tu {life(board.get(self.me, {}).get('life'))}, l'avversario "
+               f"{life(board.get(self.other, {}).get('life'))}.")
         # the turn's total, done here: a model asked «E al turno 4?» added the attacks up itself and got it wrong
         lost = (f" Vita persa in questo turno: tu {self._life_lost(turn, self.me)}, l'avversario "
                 f"{self._life_lost(turn, self.other)}.")
-        # whose creatures, counted: «perché ho perso creature al turno 2?» when the player lost none (qwen3 agreed)
-        dead = [(e.get("creature") or {}).get("side") for e in self._events(turn) if e.get("type") == "creature_destroyed"]
-        lost += (f" Creature distrutte in questo turno: tue {dead.count(self.me)}, dell'avversario "
-                 f"{dead.count(self.other)}.")
-        return ("In breve: " + ("; ".join(kills) if kills else "nessuna creatura distrutta") + f". {end.capitalize()}."
-                + lost)
+        attacks: dict[str, list[str]] = {self.me: [], self.other: []}
+        for e in self._events(turn):
+            if e.get("type") == "attack_resolved":
+                a, t = e.get("attacker") or {}, e.get("target") or {}
+                spill = f", spill {e['spill']}" if e.get("spill") else ""
+                attacks.setdefault(str(a.get("side")), []).append(
+                    f"{self.ref(a)} su {self.ref(t)}, danno {e.get('damage')}{spill}"
+                    + (", distrutta" if e.get("killed") else ""))
+
+        def made(side: str, label: str) -> str:
+            items = attacks.get(side) or []
+            return f"{label} ({len(items)}): " + ("; ".join(items) if items else "nessuno") + "."
+        return ("In breve: " + died(self.me, "Le tue creature distrutte") + " "
+                + died(self.other, "Creature dell'avversario distrutte") + f" {end}" + lost
+                + "\n" + made(self.me, "I tuoi attacchi") + " " + made(self.other, "Attacchi dell'avversario"))
 
     def _life_lost(self, turn: dict, side: str) -> str:
         """Life at the start of the turn (the previous turn's end, or the starting life) minus life at its end, as the

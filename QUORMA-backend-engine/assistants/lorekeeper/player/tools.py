@@ -20,7 +20,7 @@ from .auth import Player, Verifier
 from .backend import PlayerBackend, PlayerDataError
 from . import intent, select
 from .intent import PlayerQuestion
-from .replay import GameText, Names
+from .replay import GameText, Names, series_totals
 
 log = logging.getLogger("lorekeeper")
 
@@ -29,6 +29,8 @@ MAX_RULES_PER_TURN = 3        # ability entries attached to a turn, besides noth
 MAX_COLLECTION_LINES = 60
 HISTORY = 20                  # series a question from a new chat is matched against («la partita contro Luca»)
 UUID_RE = re.compile(r"^[0-9a-fA-F-]{36}$")
+# «in tutta la serie», «in totale»: the summary adds the whole series up (every game's replay)
+SERIES_TOTAL = re.compile(r"\b(?:(?:tutta|intera) la serie|(?:nella|della|la) serie intera|(?:nella|della) serie|in totale|complessivamente)\b", re.I)
 # How a game ended (the log's result.reason) -> the ruleset's rule that says it, attached to the summary so «perché ho
 # perso?» is answered with the real rule (without one, qwen2.5:7b invented «7.8 … vince chi ha più vita»). By number:
 # a renumbered ruleset loses the attachment (the id is not found), it never attaches another rule.
@@ -303,8 +305,11 @@ class PlayerTools:
             return None
         if turn is None:
             r = text.summary(voice.END_REASONS, abilities, ranks, self._asked_hands(query or ""))
+            whole = ""
+            if query and SERIES_TOTAL.search(query) and len(games) > 1:
+                whole = self._series_totals(player, series, number, log_)
             view = RuleView(title=f"Riepilogo della partita {number}", kind="partita", source="replay verificato",
-                            text=f"<<<PARTITA | {head} | fonte: replay verificato>>>\nSerie: {context}\n"
+                            text=f"<<<PARTITA | {head} | fonte: replay verificato>>>\nSerie: {context}\n{whole}"
                                  f"Questa è la partita {number}.\n{r.text}\n<<<FINE PARTITA>>>")
             views = [view]
             end = END_RULES.get(replay.get("log", {}).get("result", {}).get("reason", ""))
@@ -339,6 +344,19 @@ class PlayerTools:
         out.match = ref
         _metrics("explain_game", t0, "notes")
         return out
+
+    def _series_totals(self, player: Player, series: dict, number: int, log_: dict) -> str:
+        """The whole series added up (one line before the game's summary), from the replay of every game: up to two more
+        backend calls, each cached. A game that cannot be replayed is left out, and the line says which ones it adds."""
+        logs = {number: log_}
+        for g in series.get("games", []):
+            n = g.get("gameNumber")
+            if isinstance(n, int) and n not in logs:
+                try:
+                    logs[n] = self.backend.replay(player.token, player.sub, str(series["id"]), n).get("log", {})
+                except PlayerDataError:
+                    continue
+        return series_totals(logs, series.get("mySeat", "A")) + "\n"
 
     def my_cards(self, token: str | None, query: str | None = None, client: str = "local") -> RulesResult:
         """The player's cards, one line per card with the copies owned; `query` keeps the cards with a keyword,

@@ -26,6 +26,5 @@ Until then the panel shows those presets as not verified. OpenRouter is the fall
 
 The English text is complete in this repository (2026-12-07, `2026-12-07-english-names`): every label of `data/labels/en.json`, the rulebook `docs/rules/rulebook-v1.0-beta.md`, and the names and flavour of the base set (`texts.en` of `data/sets/BASE.json`), all with the team glossary's names. Left:
 
-- **A database that already exists has no English card texts**: they reach it by importing `data/sets/BASE.json` with `POST /admin/catalogue/import` in mode `add-only` (it fills missing texts and touches no card), or by a new database. The labels and the rulebook need only the new backend image.
 - **The web app's own English** (`Quorma/src/data/en.ts`, the web team's): its static pages still say Resistenza Umana, Potenze Artificiali, «The Adattati» and the Italian suits, and its suit synergy texts still carry old numbers in square brackets (+[300] ATK, [700] DEF), which the rulebook no longer has. The glossary's names and the numbers of `GET /glossary` are what it should show.
 - The `description` texts of `keyword.json`, `evolutions.json` and `synergies.json` duplicate the labels and can go, once the validator and the ruleset check stop reading them.
