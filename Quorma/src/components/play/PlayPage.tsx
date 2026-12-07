@@ -467,7 +467,7 @@ export default function PlayPage({ decks, decksState, playStatus, playStatusFail
                               {/* la scatola del mazzo, come nella pagina Mazzi, in piccolo */}
                               <span className="k-scatola" aria-hidden="true">
                                 <span className="k-fronte">
-                                  <span className="k-arte" style={{ backgroundImage: `url(${faction.cover})`, backgroundPosition: faction.coverFocus }} />
+                                  <span className="k-arte" style={{ backgroundImage: `url(${faction.coverSmall})`, backgroundPosition: faction.coverFocus }} />
                                   {d.defense && <span className="play-mini__difesa">{tx('Difesa')}</span>}
                                 </span>
                               </span>
@@ -502,7 +502,7 @@ export default function PlayPage({ decks, decksState, playStatus, playStatusFail
                             {/* la scatola del mazzo, come nella pagina Mazzi (k-*, decks.css) */}
                             <span className="k-scatola" aria-hidden="true">
                               <span className="k-fronte">
-                                <span className="k-arte" style={{ backgroundImage: `url(${faction.cover})`, backgroundPosition: faction.coverFocus }} />
+                                <span className="k-arte" style={{ backgroundImage: `url(${faction.coverSmall})`, backgroundPosition: faction.coverFocus }} />
                               </span>
                             </span>
                             <span className="k-targa">

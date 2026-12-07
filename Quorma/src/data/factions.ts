@@ -5,7 +5,8 @@ import { txAll } from '../lib/i18n'
 export type Faction = {
   id: FactionId
   name: string
-  cover: string // illustrazione della fazione (1024×427): copertine dei mazzi, Nuovo mazzo, home su telefono
+  cover: string // illustrazione della fazione (1024×427): Nuovo mazzo, home su telefono (schede larghe)
+  coverSmall: string // la stessa a 640px: copertine dei mazzi (Mazzi, Gioca, Mazzo salvato) e stemmi dei pacchetti, larghi al massimo circa 300px
   coverFocus: string // dove sta il soggetto, per il ritaglio (background-position / object-position)
   tint: string // colore della fazione: bordo e pila delle scatole dei mazzi
   tintText: string // lo stesso colore, chiaro, per i testi
@@ -21,6 +22,7 @@ export const factions: Record<FactionId, Faction> = txAll({
     id: 'umani',
     name: 'Resistenza Umana',
     cover: '/images/sfondi/fazione-umana.webp',
+    coverSmall: '/images/sfondi/fazione-umana-640.webp',
     coverFocus: '50% 70%', // il falò e i sopravvissuti con le torce
     tint: '#E0874A', // brace
     tintText: '#FFD7B0',
@@ -38,6 +40,7 @@ export const factions: Record<FactionId, Faction> = txAll({
     id: 'artificiali',
     name: 'Potenze Artificiali',
     cover: '/images/sfondi/fazione-ia.webp',
+    coverSmall: '/images/sfondi/fazione-ia-640.webp',
     coverFocus: '80% 30%', // il costrutto più vicino, con gli occhi ciano
     tint: '#4AA6AD', // petrolio
     tintText: '#8FD6DB',

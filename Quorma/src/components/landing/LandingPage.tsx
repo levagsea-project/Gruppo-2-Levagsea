@@ -1,7 +1,7 @@
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef } from 'react'
 import { LazyMotion, MotionConfig, domAnimation } from 'motion/react'
 import { SITE_URL, OG_IMAGE } from '../../lib/site'
-import AuthDialog, { type AuthMode } from './AuthDialog'
+import type { AuthMode } from './AuthDialog'
 import FactionsSection from './FactionsSection'
 import FaqSection from './FaqSection'
 import FinalCta from './FinalCta'
@@ -13,6 +13,9 @@ import LandingHeader from './LandingHeader'
 import '../../styles/landing/quorma-ds.css'
 import '../../styles/landing/landing.css'
 import { tx, txAll, useLang, initLang } from '../../lib/i18n'
+
+// La finestra di accesso e registrazione (con i messaggi del backend) si scarica solo quando si apre.
+const AuthDialog = lazy(() => import('./AuthDialog'))
 
 // Dati strutturati per Google: descrivono il gioco (schema.org/VideoGame).
 const jsonLd = txAll({
@@ -92,7 +95,7 @@ export default function LandingPage({ auth }: { auth?: AuthMode }) {
         <FinalCta />
       </main>
       <LandingFooter />
-      {auth && <AuthDialog key={auth} mode={auth} />}
+      {auth && <Suspense fallback={null}><AuthDialog key={auth} mode={auth} /></Suspense>}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
     </div>
     </MotionConfig>

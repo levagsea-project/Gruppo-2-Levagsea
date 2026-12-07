@@ -20,7 +20,7 @@ export default function DeckCard({ deck, selected, onSelect }: Props) {
       style={{ '--f': faction.tint, '--ft': faction.tintText } as CSSProperties}>
       <span className="k-scatola" aria-hidden="true">
         <span className="k-fronte">
-          <span className="k-arte" style={{ backgroundImage: `url(${faction.cover})`, backgroundPosition: faction.coverFocus }} />
+          <span className="k-arte" style={{ backgroundImage: `url(${faction.coverSmall})`, backgroundPosition: faction.coverFocus }} />
         </span>
       </span>
       <span className="k-targa" aria-hidden="true">

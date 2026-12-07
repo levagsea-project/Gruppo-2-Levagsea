@@ -92,6 +92,8 @@ export default function MobileHome({ decks, lastDeck, decksState, onRetry, notic
                 </span>
               )}
             </div>
+            {/* Mentre arrivano i mazzi si tiene il posto del pulsante: quando compare, la pagina sotto non salta */}
+            {decksState === 'loading' && <span className="mbh-segnaposto" aria-hidden="true" />}
             {decksState === 'error' && (
               <button type="button" className="q-btn q-btn--argento" onClick={onRetry}>
                 <span className="q-btn__in">{tx('Riprova')}</span>
@@ -125,7 +127,7 @@ export default function MobileHome({ decks, lastDeck, decksState, onRetry, notic
             {ready ? (
               <DefenseList rows={defense} />
             ) : (
-              <p className="mbh-difesa__testo">{decksState === 'loading' ? tx('Sto leggendo i tuoi mazzi.') : tx('Non riesco a caricare i tuoi mazzi.')}</p>
+              <p className={`mbh-difesa__testo${decksState === 'loading' ? ' mbh-difesa__testo--attesa' : ''}`}>{decksState === 'loading' ? tx('Sto leggendo i tuoi mazzi.') : tx('Non riesco a caricare i tuoi mazzi.')}</p>
             )}
             <button type="button" className="play-hint__azione mbh-difesa__azione" onClick={() => onNavigate('mazzi')}>
               {tx('Gestisci mazzi')}

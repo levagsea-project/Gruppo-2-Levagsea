@@ -31,7 +31,7 @@ export default function LandingHeader({ home = true }: { home?: boolean }) {
     <header className="l-bar">
       <div className="l-wrap">
         <a href={home ? '#top' : '/'} className="l-bar__logo" aria-label={home ? tx('QUORMA, torna all\'inizio') : tx('QUORMA, vai alla pagina iniziale')}>
-          <img src="/images/ui/logo-quorma.png" alt="" width={640} height={179} />
+          <img src="/images/ui/logo-quorma.webp" srcSet="/images/ui/logo-quorma-320.webp 320w, /images/ui/logo-quorma.webp 640w" sizes="150px" alt="" width={640} height={179} />
         </a>
         <nav aria-label={tx('Sezioni')}>
           {sections.map((s) => (

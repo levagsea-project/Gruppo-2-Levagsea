@@ -10,7 +10,7 @@ export default function LandingFooter({ home = true }: { home?: boolean }) {
     <footer className="l-foot">
       <div className="l-wrap">
         <div>
-          <img src="/images/ui/logo-quorma.png" alt="QUORMA" width={640} height={179} loading="lazy" />
+          <img src="/images/ui/logo-quorma.webp" srcSet="/images/ui/logo-quorma-320.webp 320w, /images/ui/logo-quorma.webp 640w" sizes="130px" alt="QUORMA" width={640} height={179} loading="lazy" />
           <small>{tx('© 2026 QUORMA · Un gioco di LEVAGSEA')}</small>
         </div>
         <div className="l-foot__link">

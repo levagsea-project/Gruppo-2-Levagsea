@@ -27,7 +27,7 @@ export default function SealedPack({ code, faction, size, setName, featured = fa
       <span className="shop-busta__corpo" style={cover}>
         <span className="shop-busta__vignetta" aria-hidden="true" />
         <span className="shop-busta__riflesso" aria-hidden="true" />
-        <img className="shop-busta__logo" src="/images/ui/logo-quorma.png" alt="" />
+        <img className="shop-busta__logo" src="/images/ui/logo-quorma.webp" alt="" />
         {featured && <em className="shop-busta__tag">{tx('In evidenza')}</em>}
         <span className="shop-busta__info">
           <b><span className="shop-busta__da">{tx('Pacchetto da')}{' '}</span>{tx('{0} carte', size)}</b>

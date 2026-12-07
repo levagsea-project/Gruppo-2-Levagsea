@@ -1,5 +1,5 @@
 /* Home desktop, dal design "Home-Quorma" (canvas Desktop su claude.ai).
-   Sfondo: public/hero-bg.jpg (il viandante con la torcia davanti al colosso abbattuto).
+   Sfondo: public/hero-bg.webp (il viandante con la torcia davanti al colosso abbattuto).
    Ordine: pagina · decorazioni · valute · santuario (titolo, GIOCA) · card · schermi e movimento. */
 
 /* ---------- Pagina ---------- */
@@ -12,7 +12,7 @@
     linear-gradient(180deg, rgba(13,23,29,.7) 0%, rgba(13,23,29,0) 18%),
     linear-gradient(0deg, rgba(13,23,29,.95) 0%, rgba(13,23,29,.45) 28%, rgba(13,23,29,0) 52%),
     linear-gradient(90deg, rgba(13,23,29,.92) 0%, rgba(13,23,29,.7) 30%, rgba(13,23,29,.15) 58%, rgba(13,23,29,.05) 100%),
-    url('/hero-bg.jpg') 58% 38% / cover no-repeat,
+    url('/hero-bg.webp') 58% 38% / cover no-repeat,
     var(--ground-900);
 }
 

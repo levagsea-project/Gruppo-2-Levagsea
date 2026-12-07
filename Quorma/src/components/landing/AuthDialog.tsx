@@ -102,7 +102,7 @@ export default function AuthDialog({ mode }: { mode: AuthMode }) {
               <path d="M6 6l12 12M18 6 6 18" />
             </svg>
           </button>
-          <img className="l-dialog__logo" src="/images/ui/logo-quorma.png" alt="" width={640} height={179} />
+          <img className="l-dialog__logo" src="/images/ui/logo-quorma.webp" srcSet="/images/ui/logo-quorma-320.webp 320w, /images/ui/logo-quorma.webp 640w" sizes="150px" alt="" width={640} height={179} />
           <h2 id="auth-titolo">{signup ? tx('Crea il tuo account') : tx('Bentornato')}</h2>
 
           <nav className="l-schede" aria-label={tx('Accesso o registrazione')}>

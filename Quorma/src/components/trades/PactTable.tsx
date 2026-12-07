@@ -146,7 +146,7 @@ export function PactCard({ card, index, fresh, peek }: { card: OwnedCard; index:
           <CardFace card={card} sizes="(max-width: 767px) 28vw, 112px" />
         </span>
         <span className="patto-carta__dorso" aria-hidden="true">
-          <img src="/images/ui/logo-quorma.png" alt="" draggable={false} />
+          <img src="/images/ui/logo-quorma.webp" alt="" draggable={false} />
         </span>
       </span>
       {fresh && <span className="patto-carta__nastro">{tx('Nuova nella collezione')}</span>}

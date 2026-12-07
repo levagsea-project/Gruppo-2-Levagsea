@@ -4,8 +4,10 @@
   background:
     radial-gradient(ellipse 80% 75% at 65% 40%, rgba(8, 16, 20, 0.6) 0%, rgba(8, 16, 20, 0.93) 100%),
     linear-gradient(0deg, rgba(8, 16, 20, 0.95) 0%, rgba(8, 16, 20, 0) 40%),
-    var(--sfondo, url('/hero-bg.jpg')) 60% 40% / cover no-repeat, #050b0f; }
+    var(--sfondo, url('/hero-bg.webp')) 60% 40% / cover no-repeat, #050b0f; }
 .page .currency-bar { right: 30px; }
+/* Il segnaposto mentre arriva il codice di una pagina (App.tsx): nessuno sfondo, così non si scarica quello della Home */
+.page--attesa { --sfondo: none; }
 
 /* Titolo di pagina (PageTitle), come la "targa" del design: Cinzel 40px (34px con la barra laterale a icone).
    Su telefono le misure le dà styles/mobile.css */
@@ -32,7 +34,7 @@
 .hex-icon { color: var(--cyan); margin-right: 6px; }
 
 /* Sfondo di ogni schermata (generati con ComfyUI, tools/comfy/runs/sfondo-*.json).
-   Le pagine senza --sfondo usano /hero-bg.jpg, come la Home. */
+   Le pagine senza --sfondo usano /hero-bg.webp, come la Home. */
 .play-page { --sfondo: url('/images/sfondi/sfondo-gioca.webp'); }
 .decks-page { --sfondo: url('/images/sfondi/sfondo-mazzi.webp'); }
 .newdeck-page { --sfondo: url('/images/sfondi/sfondo-nuovo-mazzo.webp'); }
@@ -40,6 +42,6 @@
 .shop-page { --sfondo: url('/images/sfondi/sfondo-negozio.webp'); }
 .coll-page { --sfondo: url('/images/sfondi/sfondo-collezione.webp'); }
 .sfide-page { --sfondo: url('/images/sfondi/sfondo-sfide.webp'); }
-.scambi-page { --sfondo: url('/images/sfondi/sfondo-scambi.jpg'); }
+.scambi-page { --sfondo: url('/images/sfondi/sfondo-scambi.webp'); }
 .hex-btn:disabled { opacity: .45; cursor: not-allowed; }
 .hex-btn:disabled:hover { background: var(--cyan-dim); }

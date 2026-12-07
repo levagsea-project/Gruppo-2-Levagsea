@@ -10,7 +10,7 @@ export default function AvatarPicker({ value, onChange }: Props) {
       {avatars.map((a) => (
         <button key={a.id} type="button" role="radio" aria-checked={a.id === value} className="pe-pick" onClick={() => onChange(a.id)}>
           <span className="pe-thumb">
-            <img src={a.image} alt="" />
+            <img src={a.thumb} alt="" />
           </span>
           <span className="pe-pick-name">{a.name}</span>
         </button>

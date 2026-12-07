@@ -15,7 +15,7 @@
     overflow: visible; min-height: calc(100dvh - 56px); padding: 18px 16px 112px; display: flex; flex-direction: column; gap: 20px;
     background:
       radial-gradient(ellipse 120% 70% at 60% 30%, rgba(8,16,20,.72) 0%, rgba(8,16,20,.95) 100%),
-      var(--sfondo, url('/hero-bg.jpg')) 58% 0 / auto 100vh no-repeat,
+      var(--sfondo, url('/hero-bg.webp')) 58% 0 / auto 100vh no-repeat,
       #081014;
   }
   .currency-bar { display: none; }
@@ -111,6 +111,9 @@
   .mbh-difesa__meta { font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--steel-300); }
   .mbh-difesa__meta--brace { color: var(--ember-200); }
   .mbh-difesa__testo { margin: 4px 0; font-size: 14px; color: #A9BCC3; }
+  /* Il posto dei due mazzi di difesa (2 righe da 40px) e del pulsante Gioca mentre si caricano: niente salti */
+  .mbh-difesa__testo--attesa { min-height: 74px; }
+  .mbh-segnaposto { display: block; height: 59px; }
   .mbh-difesa .difesa__riga { min-height: 40px; }
   .mbh-difesa__azione { align-self: flex-end; min-height: 44px; }
   .mbh-news { margin: 0; padding: 10px 16px; }
