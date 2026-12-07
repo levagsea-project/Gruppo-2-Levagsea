@@ -2,12 +2,11 @@
 .rules-page { gap: 22px; }
 
 .rules-header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px; }
-.rules-alpha { max-width: 420px; margin: 58px 0 0; /* sotto il pulsante Amici in alto a destra */ font-size: 12px; line-height: 18px; color: var(--steel-300); text-align: right; }
+.rules-alpha { max-width: 420px; margin: 58px 0 0; /* sotto il pulsante Amici in alto a destra */ font-size: 12px; line-height: 18px; color: var(--steel-300); }
 
 /* tre colonne: indice, testo, riferimento rapido */
 .rules-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 236px minmax(0, 1fr) 262px; gap: 28px; }
 @media (max-width: 1439px) { .rules-body { grid-template-columns: 210px minmax(0, 1fr) 240px; gap: 22px; } }
-@media (max-width: 1279px) { .rules-body { grid-template-columns: 190px minmax(0, 1fr) 220px; } }
 @media (min-width: 1600px) { .rules-body { grid-template-columns: 260px minmax(0, 1fr) 300px; } }
 
 /* indice */
@@ -23,7 +22,7 @@
 /* testo */
 .rules-tela { min-height: 0; }
 .rules-tela > .q-tela__in { min-height: 0; overflow-y: auto; padding: 26px 30px; scrollbar-width: thin; scrollbar-color: rgba(213,225,229,.3) transparent; }
-.r-testo { font-size: 15px; line-height: 24px; color: var(--silver-100); }
+.r-testo { display: flex; flex-direction: column; font-size: 15px; line-height: 24px; color: var(--silver-100); }
 .r-testo p { margin: 0 0 12px; }
 .r-testo b { color: #EEF4F5; font-weight: 600; }
 .r-titolo { display: flex; align-items: center; gap: 14px; margin: 0 0 18px; }
@@ -64,16 +63,31 @@
 .r-stato p { margin: 0; }
 
 /* avanti / indietro */
-.r-sfoglia { display: flex; justify-content: space-between; gap: 12px; margin-top: 18px; padding-top: 16px; border-top: 1px solid rgba(213,225,229,.12); }
+.r-sfoglia { display: flex; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 16px; border-top: 1px solid rgba(213,225,229,.12); }
+.r-testo > section { margin-bottom: 18px; }
 .r-sfoglia .q-btn:disabled { opacity: .45; cursor: default; }
+.r-sfoglia .q-btn { flex: 0 1 auto; min-width: 0; }
+.r-sfoglia__t { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
 /* riferimento rapido */
 .r-rapido { display: flex; flex-direction: column; gap: 20px; }
 .r-gruppo { display: flex; flex-direction: column; gap: 2px; }
 .r-mano { display: grid; grid-template-columns: 18px 1fr auto; align-items: center; gap: 8px; min-height: 26px; font-size: 12.5px; color: var(--silver-100); }
-.r-mano span:first-child { font-family: var(--font-display); font-size: 11px; font-weight: 700; color: var(--steel-300); }
-.r-mano span:last-child { font-variant-numeric: tabular-nums; color: var(--petrol-300); }
+.r-mano--libera { grid-template-columns: 1fr auto; }
+.r-mano__n { font-family: var(--font-display); font-size: 11px; font-weight: 700; color: var(--steel-300); }
+.r-mano__v { font-variant-numeric: tabular-nums; color: var(--petrol-300); }
 .r-nota-piccola { margin-top: 4px; font-size: 11px; color: var(--steel-300); }
+
+/* 1024–1279: tre colonne lascerebbero al testo ~38 caratteri per riga. Indice | testo,
+   e il riferimento rapido in una fascia a tre colonne sotto il testo (le mani scorrono se lo schermo è basso). */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .rules-body { grid-template-columns: 190px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "indice testo" "indice rapido"; row-gap: 16px; }
+  .r-indice { grid-area: indice; }
+  .rules-tela { grid-area: testo; }
+  .r-rapido { grid-area: rapido; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; gap: 24px; overflow: visible;
+    padding-top: 14px; border-top: 1px solid rgba(213,225,229,.12); }
+  .r-rapido .r-gruppo:first-child { max-height: max(150px, 50dvh - 300px); /* tutte le 12 mani solo se lo schermo è alto */ overflow-y: auto; padding-right: 6px; scrollbar-width: thin; scrollbar-color: rgba(213,225,229,.3) transparent; }
+}
 
 /* Sotto i 1024px: la pagina scorre tutta intera (niente riquadri con scroll interno),
    l'indice diventa una striscia fissa in alto e il riferimento rapido va in fondo, a colonne. */
@@ -89,7 +103,8 @@
   .r-voce { flex: none; width: auto; min-height: 40px; white-space: nowrap; box-shadow: inset 0 0 0 1px rgba(213,225,229,.16); }
   .r-voce-num { width: auto; }
 
-  .rules-tela > .q-tela__in { overflow: visible; scroll-margin-top: 80px; } /* resta sotto la striscia dell'indice */
+  .rules-tela > .q-tela__in, .r-testo section, .r-regola { scroll-margin-top: 80px; } /* resta sotto la striscia dell'indice */
+  .rules-tela > .q-tela__in { overflow: visible; }
   .r-rapido { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; overflow: visible; }
 }
 @media (max-width: 767px) {
@@ -100,8 +115,7 @@
   .r-ol > li { padding-left: 30px; }
   .r-cicli { grid-template-columns: minmax(0, 1fr); }
   .r-sfoglia .q-btn__in { padding: 0 20px; font-size: 11px; letter-spacing: .1em; }
-  .r-sfoglia .q-btn { min-width: 0; max-width: 48%; }
-  .r-sfoglia .q-btn__in { overflow: hidden; text-overflow: ellipsis; }
+  .r-regola { grid-template-columns: 44px minmax(0, 1fr); gap: 10px; }
 }
 
 /* rimando a un'altra regola nel testo: «(9.1)» */

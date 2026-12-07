@@ -170,7 +170,8 @@
   .page.rules-page { padding: 18px 16px 112px; }
   .r-indice { top: 56px; margin: 0 -16px; padding: 8px 16px; } /* sotto la barra in alto */
   .r-voce { min-height: 36px; }
-  .rules-tela > .q-tela__in { padding: 18px 16px; scroll-margin-top: 120px; }
+  .rules-tela > .q-tela__in, .r-testo section, .r-regola { scroll-margin-top: 128px; } /* barra in alto + striscia dell'indice */
+  .rules-tela > .q-tela__in { padding: 18px 16px; }
   .r-testo { font-size: 14px; line-height: 22px; }
   .r-rapido { display: flex; flex-direction: column; gap: 20px; padding: 16px;
     background: linear-gradient(180deg, rgba(21,36,44,.9), rgba(10,18,23,.94)); box-shadow: inset 0 0 0 1px rgba(213,225,229,.28); }

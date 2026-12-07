@@ -10,13 +10,13 @@ import { RuleText, inline } from './RuleBlocks'
 import '../../styles/landing/quorma-ds.css'
 import '../../styles/rules.css'
 
-// Una riga del riferimento rapido: numero (facoltativo), voce, valore.
+// Una riga del riferimento rapido: numero (facoltativo), voce, valore. Senza numero la voce parte dal bordo.
 function Row({ n, label, value }: { n?: number; label: string; value: string }) {
   return (
-    <div className="r-mano">
-      <span>{n}</span>
+    <div className={n === undefined ? 'r-mano r-mano--libera' : 'r-mano'}>
+      {n !== undefined && <span className="r-mano__n">{n}</span>}
       <span>{label}</span>
-      <span>{value}</span>
+      <span className="r-mano__v">{value}</span>
     </div>
   )
 }
@@ -95,9 +95,19 @@ function chapterOf(list: Chapter[], anchor: string) {
   return list.findIndex((c) => inSection(c.section) || c.children.some(inSection))
 }
 
+// Sotto i 1024px l'indice è una striscia orizzontale: porta al centro la voce aperta, senza far scorrere la pagina.
+// Sopra, l'indice non scorre di lato e non succede niente.
+function centerChip(i: number) {
+  const strip = document.querySelector<HTMLElement>('.r-indice')
+  const chip = strip?.querySelectorAll<HTMLElement>('.r-voce')[i]
+  if (!strip || !chip || strip.scrollWidth <= strip.clientWidth) return
+  strip.scrollTo({ left: chip.offsetLeft - (strip.clientWidth - chip.offsetWidth) / 2 })
+}
+
 const hashAnchor = () => decodeURIComponent(window.location.hash.replace(/^#/, ''))
 
-// Pagina Regole: indice a sinistra, un capitolo alla volta al centro, riferimento rapido a destra.
+// Pagina Regole: indice a sinistra, un capitolo alla volta al centro, riferimento rapido a destra
+// (da 1024 a 1279px il riferimento rapido va in una fascia sotto il testo, che così resta leggibile).
 // Testo da GET /ruleset; un link con #r-<numero> (es. i «§» dell'Arbitro) apre il capitolo giusto e porta alla regola.
 export default function RulesPage() {
   const rules = useRules()
@@ -116,7 +126,10 @@ export default function RulesPage() {
   useEffect(() => {
     if (targetChapter < 0) return
     setIndex(targetChapter)
-    requestAnimationFrame(() => document.getElementById(target)?.scrollIntoView({ block: 'start' }))
+    requestAnimationFrame(() => {
+      document.getElementById(target)?.scrollIntoView({ block: 'start' })
+      centerChip(targetChapter) // un link #r-7.3.1 dall'Arbitro: nella striscia si vede il capitolo 7
+    })
   }, [targetChapter, target])
 
   const open = (i: number) => {
@@ -133,7 +146,7 @@ export default function RulesPage() {
     // e la voce scelta resta visibile nella striscia dell'indice.
     if (window.matchMedia('(max-width: 1023px)').matches) {
       text.scrollIntoView({ block: 'start' })
-      document.querySelectorAll('.r-voce')[i]?.scrollIntoView({ block: 'nearest', inline: 'center' })
+      centerChip(i)
     } else {
       text.scrollTo({ top: 0 }) // il nuovo capitolo parte dall'alto
     }
@@ -208,10 +221,10 @@ export default function RulesPage() {
 
               <div className="r-sfoglia">
                 <button type="button" className="q-btn q-btn--acciaio" disabled={!prev} onClick={() => open(index - 1)}>
-                  <span className="q-btn__in">{prev ? `← ${prev.section.title}` : tx('Inizio')}</span>
+                  <span className="q-btn__in"><span className="r-sfoglia__t">{prev ? `← ${prev.section.title}` : tx('Inizio')}</span></span>
                 </button>
                 <button type="button" className="q-btn q-btn--acciaio" disabled={!next} onClick={() => open(index + 1)}>
-                  <span className="q-btn__in">{next ? `${next.section.title} →` : tx('Fine')}</span>
+                  <span className="q-btn__in"><span className="r-sfoglia__t">{next ? `${next.section.title} →` : tx('Fine')}</span></span>
                 </button>
               </div>
             </div>
