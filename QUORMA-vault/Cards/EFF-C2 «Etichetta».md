@@ -6,7 +6,7 @@ fazione_excel: AI
 rango: "2"
 seme: Vestigio
 sottofazione: EFFRIX
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -28,7 +28,7 @@ tags:
   - rango/2
   - seme/vestigio
   - sottofazione/effrix
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -44,7 +44,7 @@ tags:
 > **Rivela:** che l'archivio vuoto ha etichette che si correggono da sole.
 > **Nasconde:** chi abbia creato i campi; se dentro gli scaffali ci sia mai stato qualcosa.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-288** — questa carta
 
 > [!info] Descrizione dell'illustrazione

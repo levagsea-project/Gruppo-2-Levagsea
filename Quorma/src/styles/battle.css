@@ -82,7 +82,7 @@
 /* ---------- Targhe ---------- */
 .bt-targa { display: grid; grid-template-columns: minmax(0, 1fr) minmax(150px, 280px) minmax(0, 1fr) auto; align-items: center; gap: 16px; width: calc(5 * var(--carta-w) + 4 * var(--gap)); min-width: min(100%, 620px); max-width: 100%; min-height: 42px; }
 .bt-targa__chi { display: flex; flex-direction: column; min-width: 0; }
-.bt-targa__chi strong { font-family: var(--font-display); font-size: 14px; line-height: 18px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #EEF4F5; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.bt-targa__chi strong { font-family: var(--font-sans); font-size: 15px; line-height: 18px; font-weight: 600; color: #EEF4F5; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .bt-targa__chi span { font-size: 12px; line-height: 16px; color: var(--steel-300); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .bt-targa--mia .bt-targa__chi strong { color: var(--petrol-300); }
 .bt-vita { position: relative; display: flex; flex-direction: column; gap: 3px; }
@@ -210,7 +210,7 @@
   .bt-valori b + b { color: var(--ember-200); }
   .bt-vuoto { height: var(--carta-h); }
   .bt-targa { grid-template-columns: minmax(0, 1fr) minmax(110px, 150px) minmax(0, 1fr); gap: 8px; width: 100%; min-width: 0; }
-  .bt-targa__chi strong { font-size: 12px; line-height: 16px; letter-spacing: .04em; }
+  .bt-targa__chi strong { font-size: 13px; line-height: 16px; }
   .bt-targa__chi span { display: none; }
   .bt-vita__num { font-size: 15px; line-height: 18px; }
   .bt-targa__mano { font-size: 11px; line-height: 14px; }

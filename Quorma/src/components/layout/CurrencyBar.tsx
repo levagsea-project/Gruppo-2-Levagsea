@@ -30,11 +30,13 @@ export default function CurrencyBar({ always = false, money = true }: { always?:
     <div className="currency-bar__valute q-tela q-tela--guglia">
       <div className="q-tela__in">
         {currencies(credits).map((c, i) => (
-          <div className="q-valore" key={c.label} title={c.value === null ? tx('{0}: saldo non disponibile', c.label) : tx('{0}: saldo attuale', c.label)}>
+          <div className="q-valore" key={c.label} title={c.soon ? tx('{0}: non ancora in gioco', c.label) : c.value === null ? tx('{0}: saldo non disponibile', c.label) : tx('{0}: saldo attuale', c.label)}>
             {ICONS[i]}
             <span className="q-valore__testo">
               <span className="q-valore__etichetta">{c.label}</span>
-              {c.value === null ? (
+              {c.soon ? (
+                <span className="q-valore__numero q-valore__numero--presto">{tx('in arrivo')}</span>
+              ) : c.value === null ? (
                 <span className="q-valore__numero q-valore__numero--vuoto">
                   <span aria-hidden="true">—</span>
                   <span className="sr-only">{tx('saldo non disponibile')}</span>

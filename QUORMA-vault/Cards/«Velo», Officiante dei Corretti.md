@@ -6,7 +6,7 @@ fazione_excel: Resistenza
 rango: "10"
 seme: Frattura
 sottofazione: Portanome
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -29,7 +29,7 @@ tags:
   - rango/10
   - seme/frattura
   - sottofazione/portanome
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -45,7 +45,7 @@ tags:
 > **Rivela:** che alcuni degli Undici sono vivi e sono stati corretti; che i Portanome celebrano esequie con il corretto presente; che il rito divide le famiglie.
 > **Nasconde:** quanti degli Undici siano stati corretti; se la correzione sia reversibile; se un corretto abbia mai capito; chi sia Velo sotto il velo.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-155** — questa carta
 > - **CAN-156** [[Esequie dei corretti]]
 

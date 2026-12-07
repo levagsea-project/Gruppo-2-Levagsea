@@ -108,3 +108,39 @@
 .r-rimando { color: var(--petrol-300); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
 .r-rimando:hover { color: #EEF4F5; }
 .r-rimando:focus-visible { outline: 2px solid var(--petrol-300); outline-offset: 2px; }
+
+/* ---------- Chat con l'Arbitro (il pannello è in styles/arbitro.css, caricato con la chat) ---------- */
+.rules-header__lato { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; margin-top: 58px; /* sotto il pulsante Amici */ }
+.rules-header__lato .rules-alpha { margin: 0; }
+.arb-apri .q-btn__in { gap: 12px; }
+.arb-apri__sigillo { display: inline-flex; align-items: center; justify-content: center; width: 17px; height: 17px; transform: rotate(45deg);
+  box-shadow: 0 0 0 1px rgba(143,214,219,.6), 0 0 8px rgba(74,166,173,.5); }
+.arb-apri__sigillo > span { transform: rotate(-45deg); font-size: 11px; color: #EEF4F5; }
+.arb-apri[aria-expanded="true"] { filter: drop-shadow(0 0 10px rgba(74,166,173,.6)); }
+
+/* Dai 1280px il pannello non copre il testo: la pagina gli lascia spazio e il riferimento rapido si ritira */
+@media (min-width: 1280px) {
+  .page.rules-page--chat { padding-right: calc(420px + 40px); }
+  .page.rules-page--chat > .currency-bar { right: calc(420px + 40px); }
+  .rules-page--chat .rules-body { grid-template-columns: 210px minmax(0, 1fr); }
+  .rules-page--chat .r-rapido { display: none; }
+  .rules-page--chat .r-sfoglia .q-btn { min-width: 0; max-width: 48%; }
+  .rules-page--chat .r-sfoglia .q-btn__in { overflow: hidden; text-overflow: ellipsis; padding: 0 22px; }
+}
+@media (min-width: 1600px) {
+  .page.rules-page--chat { padding-right: calc(460px + 40px); }
+  .page.rules-page--chat > .currency-bar { right: calc(460px + 40px); }
+  .rules-page--chat .rules-body { grid-template-columns: 236px minmax(0, 1fr); }
+}
+
+/* la regola citata dall'Arbitro si illumina un momento quando la si apre */
+.r-evidenzia { animation: r-evidenzia 2.4s ease-out; }
+.r-evidenzia .r-num { color: var(--ground-950); background: var(--petrol-300); }
+@keyframes r-evidenzia { 0%, 35% { background: rgba(74,166,173,.18); box-shadow: -10px 0 0 rgba(74,166,173,.18); } 100% { background: transparent; box-shadow: none; } }
+@media (max-width: 1023px) {
+  .rules-header__lato { width: 100%; align-items: stretch; margin-top: 0; }
+  .rules-header__lato .rules-alpha { text-align: left; }
+}
+@media (max-width: 767px) {
+  .rules-header__lato .arb-apri { order: -1; }
+}

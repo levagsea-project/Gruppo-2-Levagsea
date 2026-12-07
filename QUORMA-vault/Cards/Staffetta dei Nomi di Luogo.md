@@ -6,7 +6,7 @@ fazione_excel: Resistenza
 rango: "6"
 seme: Vestigio
 sottofazione: Segnaterra
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -29,7 +29,7 @@ tags:
   - rango/6
   - seme/vestigio
   - sottofazione/segnaterra
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -45,7 +45,7 @@ tags:
 > **Rivela:** che le città sotto la pioggia nera perdono i nomi delle strade; che i Segnaterra li custodiscono con una contromappa orale; che la affidano a bambini che camminano.
 > **Nasconde:** chi le abbia insegnato i nomi; quante strade siano perdute; che cosa succeda se sbaglia l'ordine; se la città esista ancora.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-161** — questa carta
 > - **CAN-162** [[Nomi di luogo]]
 > - **CAN-163** [[Contromappa]]

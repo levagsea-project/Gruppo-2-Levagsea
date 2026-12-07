@@ -6,7 +6,7 @@ fazione_excel: AI
 rango: "3"
 seme: Vincolo
 sottofazione: YLMOR
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Deepseek
@@ -31,7 +31,7 @@ tags:
   - rango/3
   - seme/vincolo
   - sottofazione/ylmor
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -47,7 +47,7 @@ tags:
 > **Rivela:** che YLMOR fornisce il substrato materiale per le correzioni EFFRIX; che esiste un relè 4; che il condotto 12 alimenta il nodo; che c'è una perdita del 3% attribuita a sabotaggio non classificato.
 > **Nasconde:** che il condotto 12 è lo stesso tagliato dagli Spezzasigilli; che fine ha fatto il tecnico scomparso; se YLM-112 abbia autonomia o ricordi ciò che assorbe.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-006** — questa carta
 > - **CAN-007** [[Relè 4]]
 > - **CAN-008** [[Rapporto di integrazione YLMOR]]

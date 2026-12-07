@@ -323,3 +323,41 @@
   expect: notes
   any: ["Punti fermi", "Cronologia › Che cosa NON afferma questa cronologia"]
   why: keyword search alone was silent, so the settled point answers; hybrid search finds the Cronologia section that says the same
+
+# The doctrine cycles (faction interactions), added 2026-12-07
+- q: "Cos'è il ciclo dell'Identità?"
+  expect: notes
+  titles: ["Ciclo dell'Identità"]
+  k: 1
+  why: a cycle by name; «ciclo» is also the Powers' unit of time (Ciclo 001)
+
+- q: "Che cos'è il ciclo del Mondo?"
+  expect: notes
+  titles: ["Ciclo del Mondo"]
+  k: 1
+  why: the other cycle by name
+
+- q: "Perché SEKTAC è forte contro i Segnaterra?"
+  expect: notes
+  titles: ["SEKTAC", "Segnaterra"]
+  why: a matchup's reason is in both subfaction notes
+
+- q: "Chi vince tra Portanome e MEROZYN?"
+  expect: notes
+  titles: ["Portanome", "MEROZYN"]
+  why: a matchup asked as who wins (not a rules refusal)
+
+- q: "SEKTAC è forte contro gli Adattati?"
+  expect: notes
+  titles: ["SEKTAC", "Adattati"]
+  why: "across cycles, both notes say neither side has a hold on the other"
+
+- q: "Qual è la sottofazione più forte?"
+  expect: notes
+  any: ["Fazioni › Sottofazioni", "Ciclo del Mondo", "Ciclo dell'Identità", "Dottrine"]
+  why: "the answer is that none is, and the cycles"
+
+- q: "Quali sono i cicli delle dottrine?"
+  expect: notes
+  any: ["Dottrine", "Ciclo del Mondo", "Ciclo dell'Identità"]
+  why: both cycles at once

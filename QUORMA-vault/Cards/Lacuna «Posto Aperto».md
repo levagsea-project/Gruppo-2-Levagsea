@@ -6,7 +6,7 @@ fazione_excel: AI
 rango: "A"
 seme: Vestigio
 sottofazione: MEROZYN
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -30,7 +30,7 @@ tags:
   - rango/A
   - seme/vestigio
   - sottofazione/merozyn
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -46,7 +46,7 @@ tags:
 > **Rivela:** che il nodo tiene aperti i posti dei frammenti di bordo e li conta presenti; che un altro frammento occupa il posto di chi cade.
 > **Nasconde:** dove siano i frammenti di bordo; chi risponda alla chiamata della sera.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-287** — questa carta
 
 > [!info] Descrizione dell'illustrazione

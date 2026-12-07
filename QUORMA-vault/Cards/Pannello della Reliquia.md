@@ -6,7 +6,7 @@ fazione_excel: Resistenza
 rango: "2"
 seme: Vestigio
 sottofazione: Spezzasigilli
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -27,7 +27,7 @@ tags:
   - rango/2
   - seme/vestigio
   - sottofazione/spezzasigilli
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -43,7 +43,7 @@ tags:
 > **Rivela:** che gli Spezzasigilli hanno un loro sigillo che non si apre; che attira su di sé i colpi destinati a chi gli sta accanto.
 > **Nasconde:** che cosa ci sia dietro; perché assorba i colpi; quanti tentativi siano stati fatti.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-301** — questa carta
 
 > [!info] Descrizione dell'illustrazione

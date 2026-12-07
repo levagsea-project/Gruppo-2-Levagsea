@@ -4,7 +4,7 @@ titolo: "Recita verso l'alto"
 tipo_carta: Magia
 fazione: Resistenza Umana
 fazione_excel: Resistenza
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -21,7 +21,7 @@ temi_abilita:
 aliases: []
 tags:
   - fazione/resistenza-umana
-  - stato/proposta
+  - stato/approvata
   - tipo/magia
 ---
 
@@ -38,7 +38,7 @@ tags:
 > **Nasconde:** chi abbia scritto il libro originale; quanti siano i nomi; che cosa si sappia di loro.
 > **Costo:** del Contatore: perde i nomi dei morti che porta dentro.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-233** — questa carta
 
 > [!info] Descrizione dell'illustrazione

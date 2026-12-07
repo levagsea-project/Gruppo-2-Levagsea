@@ -6,7 +6,7 @@ fazione_excel: Resistenza
 rango: "4"
 seme: Vincolo
 sottofazione: Segnaterra
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Deepseek
@@ -22,14 +22,13 @@ temi_abilita:
   - presidio
   - confine
   - blocco
-aliases:
-  - "Confine Antico"
+aliases: []
 tags:
   - fazione/resistenza-umana
   - rango/4
   - seme/vincolo
   - sottofazione/segnaterra
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -45,7 +44,7 @@ tags:
 > **Rivela:** che esistono luoghi mai entrati nei registri AI; che la Prima Incisione può precedere il Telaio; che i Segnaterra presidiano confini non mappati nel settore 4; che il Telaio non corregge ciò che non è nel quorum.
 > **Nasconde:** chi ha tracciato la Prima Incisione; perché il Telaio non l'abbia integrata; se il confine sia davvero invisibile al Telaio o solo ignorato.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-018** — questa carta
 > - **CAN-019** [[Confine Antico]]
 > - **CAN-021** [[Mettere a verbale]]

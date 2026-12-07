@@ -27,6 +27,8 @@ CHUNK_CHARS = 1400          # a note longer than this is split by its ## heading
 MYSTERIES_NOTE = "Elementi Aperti"
 MYSTERIES_SECTION = "Ciò che nessuno nel mondo sa"
 RULES_SECTION = "Punti fermi"      # settled canon: `- **trigger, words**: rule`, attached when a trigger appears
+QUOTE_TITLE = "testo di colore"    # callout titles, folded: a voice, and (lore notes) the open gaps
+GAPS_TITLE = "nasconde"
 COMMENT_RE = re.compile(r"%%.*?%%", re.S)
 KNOWN_FM = {
     "id", "titolo", "fazione", "fazione_excel", "rango", "seme", "sottofazione", "stato", "autore", "data", "can",
@@ -119,8 +121,22 @@ def split_quote(raw: str) -> tuple[str, str]:
 
 
 def split_gaps(nasconde: str) -> list[str]:
-    parts = [p.strip(" .\n") for p in re.split(r";|\n", nasconde)]
+    parts = [re.sub(r"^[-*]\s+", "", p.strip()).strip(" .\n") for p in re.split(r";|\n", nasconde)]
     return [p for p in parts if p]
+
+
+def drop_callouts(body: str, titles: tuple[str, ...]) -> str:
+    """The body without the callouts whose folded title starts with one of `titles`."""
+    out, skipping = [], False
+    for line in body.split("\n"):
+        m = CALLOUT_RE.match(line)
+        if m:
+            skipping = fold(m.group(2)).startswith(titles)
+        elif not line.startswith(">"):
+            skipping = False
+        if not skipping:
+            out.append(line)
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(out))
 
 
 def _as_list(v) -> list[str]:
@@ -243,6 +259,12 @@ def parse_vault(root: Path) -> Vault:
                 warnings.append(f"{rel}: no definizione and no body")
             docs.append(d)
         else:
+            # a lore note may carry a voice and its open gaps as callouts, in the cards' words:
+            # `> [!quote] Testo di colore` («…» — chi parla) and `> [!info] Nasconde` (one bullet per gap)
+            co = callouts(body)
+            quote = next((v for k, v in co.items() if k.startswith(QUOTE_TITLE)), "")
+            gaps = split_gaps(next((v for k, v in co.items() if k.startswith(GAPS_TITLE)), ""))
+            body = drop_callouts(body, (QUOTE_TITLE, GAPS_TITLE))
             if len(_strip_h1(body).strip()) > CHUNK_CHARS:
                 sections = _split_sections(p.stem, body)
             else:
@@ -252,13 +274,19 @@ def parse_vault(root: Path) -> Vault:
                     sections[0] = (p.stem, definizione + chr(10) * 2 + sections[0][1])
                 else:
                     sections.insert(0, (p.stem, definizione))
+            first = True
             for title, text in sections:
                 text = text.strip()
                 if not text:
                     continue
                 d = Doc(id=title, note=p.stem, kind=kind, aliases=aliases if title == p.stem else [], meta=meta,
                         body=text)
-                d.links = {m.group(2).strip() for m in LINK_RE.finditer(text) if m.group(2).strip()}
+                if first:     # the voice and the gaps belong to the note: they go with its opening piece
+                    d.quote, d.quote_attribution = split_quote(quote) if quote else ("", "")
+                    d.nasconde = gaps
+                    first = False
+                d.links = {m.group(2).strip() for t in (text, d.quote, *d.nasconde)
+                           for m in LINK_RE.finditer(t) if m.group(2).strip()}
                 docs.append(d)
 
     # ---- resolve links (NFC + case-folded; aliases resolve quietly; files that are not notes are ignored)

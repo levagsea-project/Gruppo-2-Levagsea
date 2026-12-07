@@ -7,6 +7,7 @@ import SupportCard from '../cards/SupportCard'
 import ZoomDialog from '../cards/ZoomDialog'
 import type { CardState } from './EditorCard'
 import { tx, txAll } from '../../lib/i18n'
+import CardName from '../cards/CardName'
 
 type Props = { card: OwnedCard; state: CardState; reason: string; onToggle: () => void; onClose: () => void }
 
@@ -33,7 +34,7 @@ export default function CardZoom({ card, state, reason, onToggle, onClose }: Pro
       </div>
 
       <div className="e-zoom__info">
-        <h2 id="e-zoom-nome" lang={card.textLocale}>{card.name}</h2>
+        <h2 id="e-zoom-nome" lang={card.textLocale}><CardName name={card.name} stacked /></h2>
         <p className="e-zoom__tipo">
           {kindLine}
           {creature && card.subfaction && <span> · {card.subfaction}</span>}

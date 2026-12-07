@@ -6,6 +6,7 @@ import type { GameCard } from '../../types/deck'
 import AbilityButton from './AbilityButton'
 import '../../styles/card-frame.css'
 import { tx, txAll } from '../../lib/i18n'
+import CardName from './CardName'
 
 type Props = {
   card: GameCard
@@ -46,7 +47,7 @@ export default function SupportCard({ card, className = '', sizes = '160px', int
       </span>
       <img className="q-cf__cornice" src={frame.src} srcSet={frame.srcSet} sizes={sizes} alt="" draggable={false} decoding="async" loading="lazy" />
 
-      <span className="q-cs__nome" lang={card.textLocale}>{card.name}</span>
+      <span className="q-cs__nome" lang={card.textLocale}><CardName name={card.name} /></span>
       <span className="q-cs__barra">
         <span>{factions[card.faction].name}</span>
         <span>{KIND[kind].name}</span>

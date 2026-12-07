@@ -6,7 +6,7 @@ fazione_excel: AI
 rango: "9"
 seme: Vestigio
 sottofazione: MEROZYN
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -30,7 +30,7 @@ tags:
   - rango/9
   - seme/vestigio
   - sottofazione/merozyn
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -46,7 +46,7 @@ tags:
 > **Rivela:** che MEROZYN ha assorbito gli ultimi istanti di umani morti durante la Ribellione; che le voci residue tornano dopo ogni epurazione; che alcuni Portanome seguono l'istanza per ascoltarle.
 > **Nasconde:** dove ritornino le voci; se siano coscienze o registrazioni; perché l'istanza non venga dismessa; che legame abbia con il Coro dei Frammenti.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-115** — questa carta
 > - **CAN-116** [[Ciclo 001]]
 > - **CAN-117** [[Voci residue]]

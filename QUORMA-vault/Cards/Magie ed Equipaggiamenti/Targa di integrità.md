@@ -4,7 +4,7 @@ titolo: "Targa di integrità"
 tipo_carta: Equipaggiamento
 fazione: Potenze Artificiali
 fazione_excel: AI
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -21,7 +21,7 @@ temi_abilita:
 aliases: []
 tags:
   - fazione/potenze-artificiali
-  - stato/proposta
+  - stato/approvata
   - tipo/equipaggiamento
 ---
 
@@ -38,7 +38,7 @@ tags:
 > **Nasconde:** da quale unità sia stata staccata; che cosa accada quando la targa viene tolta.
 > **Costo:** dell'unità certificata: non può più essere corretta, nemmeno se lo chiede.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-316** — questa carta
 
 > [!info] Descrizione dell'illustrazione

@@ -1,3 +1,4 @@
+import { followLink, pagePath } from '../../lib/appPaths'
 import type { CSSProperties, ReactNode } from 'react'
 import type { NavItemData } from '../../data/navItems'
 import Hearth from './Hearth'
@@ -60,15 +61,12 @@ export default function NavItem({ label, icon, page, active, alert, onClick }: P
   return (
     <li>
       <a
-        href="#"
+        href={pagePath(page)}
         className="q-navata__item"
         title={label}
         aria-current={active ? 'page' : undefined}
         aria-label={alert ? `${label}, ${alert}` : undefined}
-        onClick={(e) => {
-          e.preventDefault() // evita che la pagina si ricarichi
-          onClick()
-        }}
+        onClick={(e) => followLink(e, onClick)} // il clic normale cambia pagina senza ricaricare
       >
         {content}
       </a>

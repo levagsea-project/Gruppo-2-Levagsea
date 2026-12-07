@@ -4,7 +4,7 @@ titolo: "Lima di Serra Alta"
 tipo_carta: Equipaggiamento
 fazione: Resistenza Umana
 fazione_excel: Resistenza
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -21,7 +21,7 @@ temi_abilita:
 aliases: []
 tags:
   - fazione/resistenza-umana
-  - stato/proposta
+  - stato/approvata
   - tipo/equipaggiamento
 ---
 
@@ -38,7 +38,7 @@ tags:
 > **Nasconde:** perché non sia mai lo stesso numero; che cosa abbia lasciato aperto a metà; chi l'abbia consumata per primo.
 > **Costo:** di chi la riceve: un sigillo aperto a metà che non si richiude.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-227** — questa carta
 
 > [!info] Descrizione dell'illustrazione

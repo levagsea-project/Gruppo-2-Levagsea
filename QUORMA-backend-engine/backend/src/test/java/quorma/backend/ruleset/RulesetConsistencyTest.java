@@ -179,11 +179,12 @@ class RulesetConsistencyTest {
             }
             rules = r.sections().stream().flatMap(s -> s.rules().stream()).toList();
             int before = problems.size();
-            checkHands(balance, read(w.labels()));
+            JsonNode labels = read(w.labels());
+            checkHands(balance, labels);
             checkLife(balance);
             checkAdvantage(balance);
-            checkMatchups(subfactions);
-            checkSynergies(balance, synergies);
+            checkMatchups(subfactions, labels);
+            checkSynergies(balance, synergies, labels);
             for (int i = before; i < problems.size(); i++) {
                 problems.set(i, "[" + w.locale() + "] " + problems.get(i));
             }
@@ -255,7 +256,20 @@ class RulesetConsistencyTest {
         }
     }
 
-    private void checkMatchups(JsonNode subfactions) {
+    /**
+     * The data id a name in the rulebook stands for: the rulebook writes the language's label ({@code game.<kind>.<id>}:
+     * «Sealbreakers» in English for the subfaction {@code Spezzasigilli}), or the id itself.
+     */
+    private static String idOf(String name, String kind, JsonNode labels) {
+        for (var e : labels.properties()) {
+            if (e.getKey().startsWith("game." + kind + ".") && fold(e.getValue().asString("")).equals(fold(name))) {
+                return fold(e.getKey().substring(kind.length() + 6));
+            }
+        }
+        return fold(name);
+    }
+
+    private void checkMatchups(JsonNode subfactions, JsonNode labels) {
         Map<String, JsonNode> subs = new LinkedHashMap<>();
         entries(subfactions).forEach((k, v) -> subs.put(fold(k), v));
         var found = findTable(w.matchupHeader());
@@ -265,18 +279,18 @@ class RulesetConsistencyTest {
         }
         Ruleset.Rule r = found.get().getKey();
         for (List<String> row : found.get().getValue()) {
-            JsonNode s = subs.get(fold(row.get(0)));
+            JsonNode s = subs.get(idOf(row.get(0), "subfaction", labels));
             if (s == null) {
                 problems.add("§" + r.number() + ": the subfaction «" + row.get(0) + "» is not in the data");
-            } else if (!fold(s.path("strong_against").asString("")).equals(fold(row.get(1)))
-                    || !fold(s.path("weak_against").asString("")).equals(fold(row.get(2)))) {
+            } else if (!fold(s.path("strong_against").asString("")).equals(idOf(row.get(1), "subfaction", labels))
+                    || !fold(s.path("weak_against").asString("")).equals(idOf(row.get(2), "subfaction", labels))) {
                 problems.add("§" + r.number() + " " + row.get(0) + " strong against " + row.get(1) + ", weak against " + row.get(2)
                         + "; the data " + s.path("strong_against").asString() + " and " + s.path("weak_against").asString());
             }
         }
     }
 
-    private void checkSynergies(JsonNode balance, JsonNode synergies) {
+    private void checkSynergies(JsonNode balance, JsonNode synergies, JsonNode labels) {
         Map<String, JsonNode> data = entries(synergies);
         var found = findTable(w.suitHeader());
         if (found.isEmpty()) {
@@ -284,7 +298,7 @@ class RulesetConsistencyTest {
         } else {
             Ruleset.Rule r = found.get().getKey();
             for (List<String> row : found.get().getValue()) {
-                String id = row.get(0).toUpperCase(Locale.ROOT) + "_" + row.get(1);
+                String id = idOf(row.get(0), "suit", labels).toUpperCase(Locale.ROOT) + "_" + row.get(1);
                 if (!data.containsKey(id)) {
                     problems.add("§" + r.number() + ": the synergy " + row.get(0) + " " + row.get(1) + " is not in the data");
                     continue;

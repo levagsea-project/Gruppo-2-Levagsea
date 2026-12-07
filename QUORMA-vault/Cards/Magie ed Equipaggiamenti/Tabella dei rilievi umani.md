@@ -4,7 +4,7 @@ titolo: "Tabella dei rilievi umani"
 tipo_carta: Equipaggiamento
 fazione: Potenze Artificiali
 fazione_excel: AI
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -21,7 +21,7 @@ temi_abilita:
 aliases: []
 tags:
   - fazione/potenze-artificiali
-  - stato/proposta
+  - stato/approvata
   - tipo/equipaggiamento
 ---
 
@@ -38,7 +38,7 @@ tags:
 > **Nasconde:** che cosa contenga la casella dell'ultima riga; chi aggiorni la tabella; se esista una discrepanza non imputabile.
 > **Costo:** delle persone nella tabella: ogni scarto viene imputato a qualcuno.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-241** — questa carta
 
 > [!info] Descrizione dell'illustrazione

@@ -2,11 +2,14 @@
 // A remark plugin on the Markdown tree, so links are made from text nodes only: never inside code or another link,
 // and never from raw HTML (the answer is rendered without it).
 
+import { at } from "./base";
+
+/** The route of the ruleset view; links to it go through at() (the page may be served under a prefix). */
 export const RULESET_PATH = "/regole/testo";
 const REF = /§\s?(\d+(?:\.\d+)*)/g;
 
 export const anchorId = (ref: string) => `r-${ref}`;
-export const ruleHref = (ref: string) => `${RULESET_PATH}#${anchorId(ref)}`;
+export const ruleHref = (ref: string) => `${at(RULESET_PATH)}#${anchorId(ref)}`;
 
 /** The rule number a source title starts with («§9.6 Fase di Combattimento» → 9.6), or null. */
 export function refOfTitle(title: string): string | null {

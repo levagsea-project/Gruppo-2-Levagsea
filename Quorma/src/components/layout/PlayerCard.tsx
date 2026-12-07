@@ -1,4 +1,5 @@
 import type { Page } from '../../data/navItems'
+import { followLink, pagePath } from '../../lib/appPaths'
 import { useCurrentPlayer } from '../../data/player'
 import { tx } from '../../lib/i18n'
 import { formatCredits } from '../../lib/balance'
@@ -14,15 +15,12 @@ export default function PlayerCard({ current, onNavigate }: Props) {
 
   return (
     <a
-      href="#"
+      href={pagePath('profilo')}
       className="q-profilo"
       title={player.name}
       aria-label={tx('Apri il profilo di {0}', player.name)}
       aria-current={current === 'profilo' || current === 'modifica-profilo' ? 'page' : undefined}
-      onClick={(e) => {
-        e.preventDefault()
-        onNavigate('profilo')
-      }}
+      onClick={(e) => followLink(e, () => onNavigate('profilo'))}
     >
       <span className="q-profilo__in">
         <span className="q-profilo__testa">

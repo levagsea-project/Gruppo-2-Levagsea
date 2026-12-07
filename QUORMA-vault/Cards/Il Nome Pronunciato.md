@@ -6,7 +6,7 @@ fazione_excel: Resistenza
 rango: "3"
 seme: Frattura
 sottofazione: Portanome
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -27,7 +27,7 @@ tags:
   - rango/3
   - seme/frattura
   - sottofazione/portanome
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -43,7 +43,7 @@ tags:
 > **Rivela:** che i Portanome affidano alcuni nomi perché non vengano mai detti; che un uomo ne ha pronunciato uno per chiamare qualcuno sotto un crollo; che da allora la comunità lo considera ascoltato e si allontana senza cacciarlo.
 > **Nasconde:** di chi fosse il nome; chi fosse sotto il crollo; che cosa ascolti la sua voce; che fine abbia fatto il nome registrato.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-102** — questa carta
 > - **CAN-103** [[Nome di silenzio]]
 > - **CAN-106** [[Galleria di Sant'Orba]]

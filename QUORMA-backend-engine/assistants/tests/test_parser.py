@@ -58,6 +58,19 @@ def test_unknown_frontmatter_key_is_a_warning(tmp_path):
     assert any("nuovo_campo" in w for w in v.report["warnings"]) and len(v.docs) == 1
 
 
+def test_canon_note_voice_and_gaps_from_callouts(tmp_path):
+    (tmp_path / "Lore" / "Canone").mkdir(parents=True)
+    (tmp_path / "Lore" / "Canone" / "Pozzo.md").write_text(
+        "---\ncan: CAN-1\n---\n\n# Pozzo\n\nPozzo asciutto ai margini.\n\n"
+        "> [!quote] Testo di colore\n> «L'acqua torna quando vuole.» — Guardiano del [[Pozzo]]\n\n"
+        "> [!info] Nasconde\n> - dove sia andata l'acqua\n> - chi l'ha scavato.\n\n"
+        "## Glossario\n\n- **Secchio** — Quello che resta.\n", encoding="utf-8")
+    d = parse_vault(tmp_path).docs[0]
+    assert d.quote == "«L'acqua torna quando vuole.»" and d.quote_attribution == "Guardiano del [[Pozzo]]"
+    assert d.nasconde == ["dove sia andata l'acqua", "chi l'ha scavato"]
+    assert "Testo di colore" not in d.body and "acqua" not in d.body and "Secchio" in d.body
+
+
 def test_bad_frontmatter_does_not_fail(tmp_path):
     (tmp_path / "Lore" / "Canone").mkdir(parents=True)
     (tmp_path / "Lore" / "Canone" / "A.md").write_text("---\na: [\n---\nTesto\n", encoding="utf-8")

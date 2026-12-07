@@ -4,7 +4,7 @@ titolo: "Stanze separate"
 tipo_carta: Magia
 fazione: Resistenza Umana
 fazione_excel: Resistenza
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -21,7 +21,7 @@ temi_abilita:
 aliases: []
 tags:
   - fazione/resistenza-umana
-  - stato/proposta
+  - stato/approvata
   - tipo/magia
 ---
 
@@ -38,7 +38,7 @@ tags:
 > **Nasconde:** che cosa succeda a un nome dimenticato; chi abbia ripetuto per primo la lista; quanti testimoni bastino.
 > **Costo:** del testimone che dimentica: il nome è perso; e chi lo ricorda lo porta da solo.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-230** — questa carta
 
 > [!info] Descrizione dell'illustrazione

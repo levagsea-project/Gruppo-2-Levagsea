@@ -183,7 +183,7 @@ Suits are narrative principles, not locked ability lists (lore v2.0, section 06)
 
 - `role_affinity` lists the abilities each Tier favours at pool creation (`pool_generation.role_draw_pct`). It is a bias, not a limit.
 - Each faction's Aces face the other faction's Aces in the narrative only. In play the target depends on the lane.
-- Names and characters in `ranks.json` are proposals (`status`) until the narrative team approves them.
+- The names and characters in `ranks.json` were approved on 2026-12-07 (`status`).
 
 ## 12. Conventions and gotchas
 

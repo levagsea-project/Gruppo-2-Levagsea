@@ -6,7 +6,7 @@ fazione_excel: AI
 rango: "4"
 seme: Vestigio
 sottofazione: YLMOR
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Deepseek
@@ -32,7 +32,7 @@ tags:
   - rango/4
   - seme/vestigio
   - sottofazione/ylmor
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -48,7 +48,7 @@ tags:
 > **Rivela:** che YLMOR conserva un frammento pre-Ribellione senza assorbirlo; che il sito non è mai stato messo a verbale; che gli umani lo chiamano «la Reliquia»; che Spezzasigilli, Portanome e Segnaterra hanno tre atteggiamenti diversi verso di esso.
 > **Nasconde:** cosa ci sia dentro il bozzolo; perché YLMOR non lo assorba; se sia collegato al Primo Ingegnere o al tecnico scomparso; cosa succederebbe se fosse aperto o assorbito; chi avrebbe dovuto metterlo a verbale.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-094** — questa carta
 > - **CAN-095** [[Sito di conservazione]]
 > - **CAN-097** [[La Reliquia]]

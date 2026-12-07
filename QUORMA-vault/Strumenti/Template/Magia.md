@@ -35,7 +35,7 @@ tags:
 > **Nasconde:** 
 > **Costo:** 
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-** — questa carta
 
 > [!info] Descrizione dell'illustrazione

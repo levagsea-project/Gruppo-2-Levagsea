@@ -1,5 +1,9 @@
 package quorma.backend.auth;
 
+import com.nimbusds.jose.JWSAlgorithm;
+import com.nimbusds.jwt.JWTParser;
+import java.text.ParseException;
+import java.util.Arrays;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.config.Customizer;
@@ -25,12 +29,12 @@ import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.web.SecurityFilterChain;
 
-/** Stateless JWT security: only register, login and the API docs are public. */
 import quorma.backend.user.UserRepository;
 
+/** Stateless JWT security: register, login, the service token keys, the public game text and the API docs are public. */
 @Configuration
 @EnableWebSecurity
-@EnableConfigurationProperties({JwtProperties.class, AuthProperties.class})
+@EnableConfigurationProperties({JwtProperties.class, AuthProperties.class, ServiceTokenProperties.class})
 public class SecurityConfig {
 
     @Bean
@@ -41,6 +45,12 @@ public class SecurityConfig {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(a -> a
                         .requestMatchers(HttpMethod.POST, "/auth/register", "/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/auth/jwks.json").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/auth/service-token").hasRole("PLAYER")
+                        // the only paths a service token opens (its scope), before the player-only rules below
+                        .requestMatchers(HttpMethod.GET, "/collection").hasAnyAuthority("ROLE_PLAYER", "SCOPE_collection:read")
+                        .requestMatchers(HttpMethod.GET, "/matches", "/matches/*", "/matches/*/games/*/replay")
+                        .hasAnyAuthority("ROLE_PLAYER", "SCOPE_matches:read")
                         .requestMatchers(HttpMethod.GET, "/labels/**", "/glossary", "/ruleset", "/cards", "/news", "/news/*").permitAll()
                         .requestMatchers(HttpMethod.POST, "/contact").permitAll()
                         .requestMatchers("/api-docs/**", "/swagger-ui.html", "/swagger-ui/**", "/error").permitAll()
@@ -51,7 +61,8 @@ public class SecurityConfig {
                         .requestMatchers("/friends/**", "/blocks/**", "/trades/**").hasRole("PLAYER")
                         .requestMatchers("/challenges/**", "/rooms/**", "/matchmaking/**", "/ranked/**", "/matches/**").hasRole("PLAYER")
                         .requestMatchers("/v1/**", "/admin/**").hasRole("ADMIN")
-                        .anyRequest().authenticated())
+                        // a role, not just a valid token: a service token has none, so it opens nothing else
+                        .anyRequest().hasAnyRole("PLAYER", "ADMIN"))
                 .oauth2ResourceServer(o -> o
                         .jwt(j -> j.jwtAuthenticationConverter(jwtAuthenticationConverter()))
                         .authenticationEntryPoint(SecurityErrorWriter.unauthorized())
@@ -78,12 +89,25 @@ public class SecurityConfig {
         return source;
     }
 
+    /**
+     * Two kinds of token: login tokens (HS256, checked against the account's token version) and service tokens
+     * (ES256, {@link ServiceTokenService}). The header's algorithm picks the decoder; each refuses the other kind.
+     */
     @Bean
-    JwtDecoder jwtDecoder(JwtProperties props, UserRepository users) {
-        NimbusJwtDecoder decoder = JwtService.decoder(props);
-        decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(
+    JwtDecoder jwtDecoder(JwtProperties props, UserRepository users, ServiceTokenService serviceTokens) {
+        NimbusJwtDecoder login = JwtService.decoder(props);
+        login.setJwtValidator(new DelegatingOAuth2TokenValidator<>(
                 JwtValidators.createDefault(), new TokenVersionValidator(users)));
-        return decoder;
+        JwtDecoder service = serviceTokens.decoder();
+        return token -> isServiceToken(token) ? service.decode(token) : login.decode(token);
+    }
+
+    private static boolean isServiceToken(String token) {
+        try {
+            return JWSAlgorithm.ES256.equals(JWTParser.parse(token).getHeader().getAlgorithm());
+        } catch (ParseException | RuntimeException e) {
+            return false; // the login decoder refuses it with the usual 401
+        }
     }
 
     @Bean
@@ -94,6 +118,13 @@ public class SecurityConfig {
     private JwtAuthenticationConverter jwtAuthenticationConverter() {
         JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
         converter.setJwtGrantedAuthoritiesConverter((Jwt jwt) -> {
+            List<String> audience = jwt.getAudience();
+            if (audience != null && !audience.isEmpty()) {
+                // a service token: its scopes only, never a role
+                String scope = jwt.getClaimAsString("scope");
+                return scope == null ? List.<GrantedAuthority>of() : Arrays.stream(scope.split(" "))
+                        .filter(s -> !s.isBlank()).<GrantedAuthority>map(s -> new SimpleGrantedAuthority("SCOPE_" + s)).toList();
+            }
             String role = jwt.getClaimAsString("role");
             return role == null
                     ? List.<GrantedAuthority>of()

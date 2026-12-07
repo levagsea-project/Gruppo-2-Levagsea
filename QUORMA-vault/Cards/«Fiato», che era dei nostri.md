@@ -6,7 +6,7 @@ fazione_excel: Resistenza
 rango: "9"
 seme: Frattura
 sottofazione: Adattati
-stato: Proposta
+stato: Approvata
 can_assorbiti:
   - CAN-129
 autore:
@@ -31,7 +31,7 @@ tags:
   - rango/9
   - seme/frattura
   - sottofazione/adattati
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -47,7 +47,7 @@ tags:
 > **Rivela:** che esiste un limite che gli Adattati chiamano «oltre la sutura»; che Fiato lo ha superato e vive nello scolmatore di Ferra; che la squadra lo nutre a turno e lo chiama ancora per nome.
 > **Nasconde:** che cosa sia cresciuto da sé; se Fiato soffra; se sia ancora lui a rispondere; chi deciderà quando smettere.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-126** — questa carta
 > - **CAN-127** [[Oltre la sutura]]
 > - **CAN-128** [[Scolmatore di Ferra]]

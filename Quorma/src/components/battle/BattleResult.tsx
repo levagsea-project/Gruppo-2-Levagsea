@@ -4,6 +4,7 @@ import { fmt, type BattleGame, type SideStats } from '../../lib/battle'
 import { formatCredits } from '../../lib/balance'
 import { seriesScore, signed, type SeriesResponse } from '../../lib/series'
 import CreatureCard from '../cards/CreatureCard'
+import CardName from '../cards/CardName'
 import { tx, txAll } from '../../lib/i18n'
 
 type Props = {
@@ -92,7 +93,7 @@ export default function BattleResult({ series, games, onClose, onOpenMatches }: 
                 <div className="bt-mvp__carta"><CreatureCard card={mvp.card} sizes="96px" /></div>
                 <div>
                   <h4>{tx('Carta migliore')}</h4>
-                  <strong>{mvp.card.name}</strong>
+                  <strong><CardName name={mvp.card.name} /></strong>
                   <p>{tx('{0} danni · {1} {2}', fmt(mvp.damage), mvp.kills, mvp.kills === 1 ? tx('creatura distrutta') : tx('creature distrutte'))}</p>
                 </div>
               </div>

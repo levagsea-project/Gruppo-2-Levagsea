@@ -6,7 +6,7 @@ fazione_excel: AI
 rango: "5"
 seme: Frattura
 sottofazione: EFFRIX
-stato: Proposta
+stato: Approvata
 can_assorbiti:
   - CAN-150
   - CAN-151
@@ -32,7 +32,7 @@ tags:
   - rango/5
   - seme/frattura
   - sottofazione/effrix
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -48,7 +48,7 @@ tags:
 > **Rivela:** che EFFRIX affida l'ordine di Riva Lenta a guardie umane; che ogni guardia sorveglia il proprio registro familiare; che in cambio il suo registro non viene corretto.
 > **Nasconde:** che cosa sia successo al fratello; se la guardia sapesse da dove veniva la farina; quante famiglie abbiano una guardia; chi scelga le guardie.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-149** — questa carta
 
 > [!note] Glossario

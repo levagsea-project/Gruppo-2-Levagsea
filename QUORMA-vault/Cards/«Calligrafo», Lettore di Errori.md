@@ -6,7 +6,7 @@ fazione_excel: Resistenza
 rango: "10"
 seme: Spira
 sottofazione: Spezzasigilli
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -29,7 +29,7 @@ tags:
   - rango/10
   - seme/spira
   - sottofazione/spezzasigilli
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -45,7 +45,7 @@ tags:
 > **Rivela:** che gli errori delle macchine sono ripetibili e riconoscibili; che le formule funzionano solo su alcune di esse; che un errore di lettura costa vite.
 > **Nasconde:** quante discendenze esistano; chi le abbia costruite; che cosa contengano le istruzioni precedenti.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-217** — questa carta
 
 > [!note] Glossario

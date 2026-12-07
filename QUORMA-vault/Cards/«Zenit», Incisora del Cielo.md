@@ -6,7 +6,7 @@ fazione_excel: Resistenza
 rango: "8"
 seme: Spira
 sottofazione: Segnaterra
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -29,7 +29,7 @@ tags:
   - rango/8
   - seme/spira
   - sottofazione/segnaterra
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -45,7 +45,7 @@ tags:
 > **Rivela:** che fuori dalla pioggia nera il cielo viene osservato e inciso; che da tre inverni una luce ha smesso di muoversi.
 > **Nasconde:** che cosa sia la luce ferma; se stia davvero crescendo; se qualcosa, lassù, abbia visto la pietra.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-196** — questa carta
 > - **CAN-197** [[Pietra delle luci]]
 

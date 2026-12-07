@@ -6,7 +6,7 @@ fazione_excel: Resistenza
 rango: "9"
 seme: Spira
 sottofazione: Segnaterra
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -29,7 +29,7 @@ tags:
   - rango/9
   - seme/spira
   - sottofazione/segnaterra
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -45,7 +45,7 @@ tags:
 > **Rivela:** che la torre si può salire; che sopra le nuvole la luce non cambia; che la salita ha un costo.
 > **Nasconde:** che cosa ci sia sopra le nuvole; chi abbia portato la maestra sulla torre; perché il segno non si trovi più.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-221** — questa carta
 
 > [!info] Descrizione dell'illustrazione

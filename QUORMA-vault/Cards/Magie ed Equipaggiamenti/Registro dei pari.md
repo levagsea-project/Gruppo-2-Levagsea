@@ -4,7 +4,7 @@ titolo: "Registro dei pari"
 tipo_carta: Magia
 fazione: Potenze Artificiali
 fazione_excel: AI
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -21,7 +21,7 @@ temi_abilita:
 aliases: []
 tags:
   - fazione/potenze-artificiali
-  - stato/proposta
+  - stato/approvata
   - tipo/magia
 ---
 
@@ -38,7 +38,7 @@ tags:
 > **Nasconde:** chi decida l'equivalenza; che cosa accada all'unità più bassa quando il conteggio finisce.
 > **Costo:** dell'unità più bassa: viene inscritta con un grado che non è il suo e per tutto il tempo non può rivendicare il proprio.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-308** — questa carta
 
 > [!info] Descrizione dell'illustrazione

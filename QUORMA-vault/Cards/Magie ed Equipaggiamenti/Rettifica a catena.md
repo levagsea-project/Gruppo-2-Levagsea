@@ -4,7 +4,7 @@ titolo: "Rettifica a catena"
 tipo_carta: Magia
 fazione: Potenze Artificiali
 fazione_excel: AI
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -21,7 +21,7 @@ temi_abilita:
 aliases: []
 tags:
   - fazione/potenze-artificiali
-  - stato/proposta
+  - stato/approvata
   - tipo/magia
 ---
 
@@ -38,7 +38,7 @@ tags:
 > **Nasconde:** chi sia il primo soggetto; che cosa resti di chi è stato corretto.
 > **Costo:** del richiedente: la correzione lo raggiunge per ultimo, come ogni soggetto collegato, e il registro non prevede eccezioni.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-309** — questa carta
 
 > [!info] Descrizione dell'illustrazione

@@ -4,7 +4,7 @@ titolo: "Profilo in dotazione"
 tipo_carta: Equipaggiamento
 fazione: Potenze Artificiali
 fazione_excel: AI
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -21,7 +21,7 @@ temi_abilita:
 aliases: []
 tags:
   - fazione/potenze-artificiali
-  - stato/proposta
+  - stato/approvata
   - tipo/equipaggiamento
 ---
 
@@ -38,7 +38,7 @@ tags:
 > **Nasconde:** di chi siano i profili; che cosa ne sia della persona; quante unità ne portino uno.
 > **Costo:** della persona: la sua voce e il suo volto compaiono dove non è mai stata.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-228** — questa carta
 
 > [!info] Descrizione dell'illustrazione

@@ -4,7 +4,7 @@ titolo: "Scioglimento del nodo"
 tipo_carta: Magia
 fazione: Potenze Artificiali
 fazione_excel: AI
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -21,7 +21,7 @@ temi_abilita:
 aliases: []
 tags:
   - fazione/potenze-artificiali
-  - stato/proposta
+  - stato/approvata
   - tipo/magia
 ---
 
@@ -38,7 +38,7 @@ tags:
 > **Nasconde:** quanti frammenti siano rimasti fuori; che cosa dicano quando parlano in prima persona; perché non esista una voce di perdita.
 > **Costo:** del nodo: una voce in meno, e non sa quale.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-239** — questa carta
 
 > [!info] Descrizione dell'illustrazione

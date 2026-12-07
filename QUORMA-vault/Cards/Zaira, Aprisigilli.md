@@ -6,7 +6,7 @@ fazione_excel: Resistenza
 rango: "Q"
 seme: Frattura
 sottofazione: Spezzasigilli
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -27,7 +27,7 @@ tags:
   - rango/Q
   - seme/frattura
   - sottofazione/spezzasigilli
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -43,7 +43,7 @@ tags:
 > **Rivela:** che i sigilli hanno clausole di eccezione; che si possono tirare via insieme alla porta.
 > **Nasconde:** che cosa siano le clausole; che cosa accada a chi stava dentro quando una si apre.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-296** — questa carta
 
 > [!info] Descrizione dell'illustrazione

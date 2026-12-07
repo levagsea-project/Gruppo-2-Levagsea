@@ -4,7 +4,7 @@ titolo: "Richiesta di materia"
 tipo_carta: Magia
 fazione: Potenze Artificiali
 fazione_excel: AI
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -21,7 +21,7 @@ temi_abilita:
 aliases: []
 tags:
   - fazione/potenze-artificiali
-  - stato/proposta
+  - stato/approvata
   - tipo/magia
 ---
 
@@ -38,7 +38,7 @@ tags:
 > **Nasconde:** che cosa sia compatibile; che cosa sia già stato assorbito; perché le planimetrie non coincidano.
 > **Costo:** di ciò che sta vicino: viene assorbito e non restituito.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-240** — questa carta
 
 > [!info] Descrizione dell'illustrazione

@@ -6,7 +6,7 @@ fazione_excel: AI
 rango: "7"
 seme: Vincolo
 sottofazione: EFFRIX
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Deepseek
@@ -34,7 +34,7 @@ tags:
   - rango/7
   - seme/vincolo
   - sottofazione/effrix
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -50,7 +50,7 @@ tags:
 > **Rivela:** che EFFRIX propaga correzioni a catena; che la catena si interrompe su identità non registrate; che EFF-58 lavora nel settore 4; che esiste una richiesta di «registrare d'ufficio».
 > **Nasconde:** l'identità della persona non registrata; se l'autorizzazione verrà concessa; se EFF-58 comprenda la natura dell'ostacolo o lo registri solo come errore.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-022** — questa carta
 > - **CAN-023** [[Propagazione a catena]]
 > - **CAN-024** [[Autorizzazione a registrare d'ufficio]]

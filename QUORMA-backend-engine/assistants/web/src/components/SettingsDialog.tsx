@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { type CheckResult, explain, listModels, testConnection } from "../models";
-import { ACCESS_LABEL, PRESETS, presetById } from "../providers";
+import { PRESETS, presetById } from "../providers";
 import { applyPreset, clampWindow, clearKey, type Settings, WINDOW_MAX, WINDOW_MIN } from "../settings";
 
 type Props = {
@@ -84,11 +84,9 @@ export function SettingsDialog({ open, settings, onSave, onClose }: Props) {
             {PRESETS.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.label}
-                {p.access === "broken" ? " (non funziona dal browser)" : ""}
               </option>
             ))}
           </select>
-          <small className={`access access-${preset.access}`}>{ACCESS_LABEL[preset.access]}</small>
           {preset.note && <small>{preset.note}</small>}
           {preset.id === "ollama" && <code className="hint">OLLAMA_ORIGINS={window.location.origin}</code>}
         </label>

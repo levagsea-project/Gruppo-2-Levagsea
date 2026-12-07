@@ -157,7 +157,7 @@ export const faq: FaqItem[] = txAll([
   {
     topic: 'Negozio',
     q: 'Cosa sono Valuta 1 e Valuta 2?',
-    a: 'Sono le due valute del gioco: servono per ottenere nuove carte. Si guadagnano giocando e non hanno alcun valore al di fuori di QUORMA.',
+    a: 'Sono le due valute del gioco, con nomi ancora provvisori. Oggi si usa solo la Valuta 2: si guadagna giocando e nel Negozio compra i pacchetti. La Valuta 1 arriverà più avanti. Nessuna delle due ha valore al di fuori di QUORMA.',
   },
   {
     topic: 'Negozio',
@@ -177,24 +177,24 @@ export const faq: FaqItem[] = txAll([
 
 // rules = sezione del regolamento dove il termine è spiegato (vuoto se non c'è)
 export const glossary: { term: string; rules?: string; text: string }[] = txAll([
-  { term: 'Asso', rules: 'Carte', text: 'Il rango più alto, di Tier 4. Nelle scale conta sia alto sia basso: A-2-3-4-5 è la scala più bassa, 10-J-Q-K-A la più alta.' },
+  { term: 'Asso', rules: 'Carte', text: 'Il rango più alto, di rarità Epica. Nelle scale conta sia alto sia basso: A-2-3-4-5 è la scala più bassa, 10-J-Q-K-A la più alta.' },
   { term: 'Attaccante', rules: 'Fase di Valutazione', text: 'Una creatura scelta dalla mano di poker per attaccare in quel turno. Le creature non scelte restano in corsia ma non attaccano.' },
   { term: 'Carta alta', rules: 'Fase di Valutazione', text: 'La mano più debole: attacca solo la creatura di rango più alto e il danno che trabocca non viene moltiplicato.' },
   { term: 'Corsia', rules: 'Setup', text: 'Ognuno dei cinque spazi in cui un giocatore schiera le creature, numerati da 1 a 5 da sinistra a destra. Una creatura attacca di norma la corsia opposta.' },
   { term: 'DEF base', rules: 'Fase di Valutazione', text: 'La Difesa stampata sulla carta. I danni la riducono per il resto della partita; le cure possono riportarla al massimo fino alla DEF base.' },
   { term: 'Evoluzione', rules: 'Carte', text: 'Un effetto che dà a una creatura, di qualunque seme, un potere in più quando si verifica la sua condizione di innesco.' },
   { term: 'Fazione', rules: 'Fazioni', text: 'Resistenza Umana o Potenze Artificiali. Ogni fazione ha il proprio pool di carte e un mazzo usa le carte di una sola fazione.' },
-  { term: 'Five of a kind', rules: 'Fase di Valutazione', text: 'Cinque creature dello stesso rango: la mano migliore. È possibile solo con effetti che fanno contare una creatura come un altro rango.' },
   { term: 'Mano di poker', rules: 'Fase di Valutazione', text: 'La combinazione che le tue creature in gioco formano a ogni turno con ranghi e semi. Decide gli attaccanti e il moltiplicatore del danno che trabocca.' },
   { term: 'Pacchetto', text: 'Una confezione di carte casuali di una fazione, con creature di diverse rarità e alcune magie o equipaggiamenti. Si ottiene con le valute del gioco.' },
   { term: 'Pila', rules: 'Pila', text: 'L’elenco degli effetti in attesa di risolversi. L’ultimo effetto aggiunto è il primo a risolversi.' },
-  { term: 'Rango', rules: 'Carte', text: 'Il valore di una creatura, dall’Asso al King. Determina il Tier della carta e le mani di poker che può formare.' },
+  { term: 'Pokerissimo', rules: 'Fase di Valutazione', text: 'Cinque creature dello stesso rango: la mano migliore (nel regolamento «Five of a kind»). È possibile solo con effetti che fanno contare una creatura come un altro rango.' },
+  { term: 'Rango', rules: 'Carte', text: 'Il valore di una creatura, dall’Asso al King. Determina la rarità della carta e le mani di poker che può formare.' },
+  { term: 'Rarità', rules: 'Carte', text: 'Quanto è difficile trovare una creatura, data dal rango: Comune dal 2 al 6, Non comune dal 7 al 10, Rara Jack, Queen e King, Epica l’Asso. Nel regolamento si chiama Tier, da 1 a 4.' },
   { term: 'Rifornimento', rules: 'Fase di Rifornimento', text: 'La fase in cui le creature distrutte vanno negli scarti e le corsie vuote si riempiono pescando dal mazzo. Le magie e gli equipaggiamenti pescati si applicano subito.' },
   { term: 'Seme', rules: 'Fazioni', text: 'Vincolo, Frattura, Spira o Vestigio. I semi sono condivisi dalle due fazioni e con tre o più creature dello stesso seme si attiva una sinergia.' },
   { term: 'Sinergia', rules: 'Fase di Valutazione', text: 'Un bonus che si attiva quando hai 3, 4 o 5 creature dello stesso seme in gioco. I livelli si sommano: con 5 creature valgono anche quelli da 3 e da 4.' },
   { term: 'Sottofazione', rules: 'Fazioni', text: 'Uno dei quattro gruppi in cui è divisa ogni fazione. Ogni sottofazione è forte contro un’altra e debole contro un’altra ancora.' },
   { term: 'Spill', rules: 'Fase di Combattimento', text: 'Il danno da traboccamento: quando un attacco distrugge una creatura, il danno in eccesso colpisce il giocatore avversario, moltiplicato per il valore della mano.' },
-  { term: 'Tier', rules: 'Carte', text: 'La rarità di una creatura, data dal rango: Tier 1 dal 2 al 6, Tier 2 dal 7 al 10, Tier 3 Jack, Queen e King, Tier 4 l’Asso.' },
   { term: 'Vantaggio', rules: 'Fase di Combattimento', text: 'Il modificatore tra sottofazioni: l’attacco vale ×1.1 contro una sottofazione debole e ×0.9 contro una forte.' },
 ])
 

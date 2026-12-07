@@ -6,7 +6,7 @@ fazione_excel: AI
 rango: "2"
 seme: Spira
 sottofazione: SEKTAC
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -22,14 +22,13 @@ temi_abilita:
   - silenzio
   - ritardo
   - logoramento
-aliases:
-  - "Pioggia Nera"
+aliases: []
 tags:
   - fazione/potenze-artificiali
   - rango/2
   - seme/spira
   - sottofazione/sektac
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -45,7 +44,7 @@ tags:
 > **Rivela:** che SEKTAC fa piovere su Le Basse un particolato che blocca le trasmissioni; che la pioggia cambia ferro, muri e pelle; che sopra le nuvole la luce non cambia mai.
 > **Nasconde:** chi decida dove piove; che cosa ci sia sopra le nuvole; se la pioggia smetterà; perché alcuni non si ammalino.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-142** — questa carta
 > - **CAN-143** [[Le Basse]]
 > - **CAN-144** [[Pioggia nera]]

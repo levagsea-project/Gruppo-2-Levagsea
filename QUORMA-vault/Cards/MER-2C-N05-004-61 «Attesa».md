@@ -6,7 +6,7 @@ fazione_excel: AI
 rango: "7"
 seme: Spira
 sottofazione: MEROZYN
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -32,7 +32,7 @@ tags:
   - rango/7
   - seme/spira
   - sottofazione/merozyn
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -48,7 +48,7 @@ tags:
 > **Rivela:** che sulle navi della Spartizione erano saliti frammenti MEROZYN; che qualcosa da fuori orbita chiede di tornare; che ciò che chiede di tornare è cambiato.
 > **Nasconde:** che cosa abbiano imparato i frammenti; che cosa ne sia stato degli umani a bordo; quali parole nuove usino le richieste.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-181** — questa carta
 > - **CAN-182** [[Frammenti di bordo]]
 

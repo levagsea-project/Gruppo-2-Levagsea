@@ -141,10 +141,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .status-ok { background: #1f2e1b; color: #cfe8c4; }
 .status-bad { background: #3a1f1b; color: #f3d4cf; }
 .check { display: flex; gap: 0.45rem; align-items: center; font-size: 0.9rem; cursor: pointer; }
-.access-untested { color: #d6b66a !important; }
-.access-preflight { color: #b9c27a !important; }
-.access-works { color: var(--ok) !important; }
-.access-broken { color: var(--danger) !important; }
 .hint { font-family: var(--mono); font-size: 0.8rem; background: var(--bg-input); padding: 0.3rem 0.5rem; border-radius: 6px; user-select: all; }
 .note { color: var(--muted); font-size: 0.8rem; margin-top: -0.4rem; }
 .privacy { font-size: 0.82rem; color: var(--muted); margin: 0; border-left: 2px solid var(--accent); padding-left: 0.7rem; }

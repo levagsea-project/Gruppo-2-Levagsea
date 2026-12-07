@@ -4,7 +4,7 @@ titolo: "Rapporto di assenza"
 tipo_carta: Equipaggiamento
 fazione: Potenze Artificiali
 fazione_excel: AI
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -21,7 +21,7 @@ temi_abilita:
 aliases: []
 tags:
   - fazione/potenze-artificiali
-  - stato/proposta
+  - stato/approvata
   - tipo/equipaggiamento
 ---
 
@@ -38,7 +38,7 @@ tags:
 > **Nasconde:** chi fosse il titolare precedente; che cosa dica la terza lastra.
 > **Costo:** delle unità ferme: ognuna figura con una riga di ciò che non ha compiuto e non viene più convocata.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-313** — questa carta
 
 > [!info] Descrizione dell'illustrazione

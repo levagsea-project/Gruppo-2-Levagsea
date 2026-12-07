@@ -6,7 +6,7 @@ fazione_excel: Resistenza
 rango: "K"
 seme: Vincolo
 sottofazione: Spezzasigilli
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -27,7 +27,7 @@ tags:
   - rango/K
   - seme/vincolo
   - sottofazione/spezzasigilli
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -43,7 +43,7 @@ tags:
 > **Rivela:** che i frammenti di un sigillo rotto possono ancora passarsi un colpo; che negli inventari degli Spezzasigilli lei figura con due gradi.
 > **Nasconde:** chi abbia scritto la seconda riga; quanti frammenti restino attivi.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-294** — questa carta
 
 > [!info] Descrizione dell'illustrazione

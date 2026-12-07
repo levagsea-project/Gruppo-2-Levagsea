@@ -6,7 +6,7 @@ fazione_excel: AI
 rango: "9"
 seme: Spira
 sottofazione: SEKTAC
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -30,7 +30,7 @@ tags:
   - rango/9
   - seme/spira
   - sottofazione/sektac
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -46,7 +46,7 @@ tags:
 > **Rivela:** che SEKTAC può recidere un canale prima che un messaggio nasca; che gli umani la chiamano «Ombra»; che le sue previsioni mancate sono la via dei messaggi della Resistenza.
 > **Nasconde:** quanti canali abbia chiuso in anticipo; chi decida le soglie; se abbia mai previsto [[ARACNO «Anarco»|ARACNO]]; chi stia sfruttando le previsioni mancate.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-168** — questa carta
 > - **CAN-169** [[Taglio preventivo]]
 > - **CAN-170** [[Previsioni mancate]]

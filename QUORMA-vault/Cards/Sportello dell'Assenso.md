@@ -6,7 +6,7 @@ fazione_excel: AI
 rango: "3"
 seme: Spira
 sottofazione: EFFRIX
-stato: Proposta
+stato: Approvata
 can_assorbiti:
   - CAN-199
 autore:
@@ -34,7 +34,7 @@ tags:
   - rango/3
   - seme/spira
   - sottofazione/effrix
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -50,7 +50,7 @@ tags:
 > **Rivela:** che EFFRIX accoglie le petizioni dando ragione al richiedente; che la correzione cade sulla persona e non sul registro.
 > **Nasconde:** perché la routine si scusi sempre di più; se qualcuno abbia mai ottenuto la correzione del proprio registro; che cosa abbia voluto dire al vecchio.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-198** — questa carta
 
 > [!note] Glossario

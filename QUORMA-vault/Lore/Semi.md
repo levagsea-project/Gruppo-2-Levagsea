@@ -1,7 +1,7 @@
 ---
 tipo: lore
 categoria: ambientazione
-stato: Proposta
+stato: Approvata
 fonte: LEVAGSEA_Lore_v2.0
 ---
 

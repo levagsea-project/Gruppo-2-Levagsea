@@ -6,7 +6,7 @@ fazione_excel: AI
 rango: "8"
 seme: Vincolo
 sottofazione: SEKTAC
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -28,7 +28,7 @@ tags:
   - rango/8
   - seme/vincolo
   - sottofazione/sektac
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -44,7 +44,7 @@ tags:
 > **Rivela:** che SEKTAC assegna a un'unità sola le richieste d'accesso di un ingresso chiuso; che chi colpisce ne porta il segno.
 > **Nasconde:** che cosa ci sia dietro i battenti; se qualcuno abbia mai risposto da dentro.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-275** — questa carta
 
 > [!info] Descrizione dell'illustrazione

@@ -4,7 +4,7 @@ titolo: "Disco forato di chi restò"
 tipo_carta: Equipaggiamento
 fazione: Resistenza Umana
 fazione_excel: Resistenza
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -21,7 +21,7 @@ temi_abilita:
 aliases: []
 tags:
   - fazione/resistenza-umana
-  - stato/proposta
+  - stato/approvata
   - tipo/equipaggiamento
 ---
 
@@ -38,7 +38,7 @@ tags:
 > **Nasconde:** che cosa dica il codice; come siano stati scelti i respinti; chi lo abbia consegnato.
 > **Costo:** di chi lo porta: non può più andarsene, e si sente cancellato se lo toglie.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-237** — questa carta
 
 > [!info] Descrizione dell'illustrazione

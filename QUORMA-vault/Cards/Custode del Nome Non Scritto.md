@@ -6,7 +6,7 @@ fazione_excel: Resistenza
 rango: "2"
 seme: Vincolo
 sottofazione: Portanome
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Deepseek
@@ -29,7 +29,7 @@ tags:
   - rango/2
   - seme/vincolo
   - sottofazione/portanome
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -45,7 +45,7 @@ tags:
 > **Rivela:** che esistono persone mai entrate nei registri AI («fuori registro»); che i Portanome custodiscono nomi non scritti; che il tecnico scomparso del relè 4 aveva un nome, e che quel nome non è in nessun registro.
 > **Nasconde:** il nome del tecnico; che fine abbia fatto; se la custodia orale protegga davvero dalla correzione EFFRIX o sia solo una credenza.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-010** — questa carta
 > - **CAN-011** [[Nome non scritto]]
 > - **CAN-012** [[Fuori registro]]

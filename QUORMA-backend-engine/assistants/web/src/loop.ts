@@ -29,7 +29,7 @@ export const MAX_EXPLORED = 50; // the server refuses more
 
 export type Exchange = { question: string; answer: string };
 /** What the page remembers of a thread, rebuilt from the earlier answers' metadata. */
-export type Memory = { explored: string[]; lastSubject: string | null };
+export type Memory = { explored: string[]; lastSubject: string | null; lastMatch?: string | null };
 export type HandOff = { to: DomainId; label: string; question: string };
 /** Kept on each answer (assistant-ui metadata.custom): the sources line, the next turn's memory, the hand-off. */
 export type TurnMeta = {
@@ -44,6 +44,10 @@ export type TurnMeta = {
   unverified?: string[];
   /** Number check: the answer works out a sum (the player's own case, which the game computes). */
   calculation?: boolean;
+  /** The player's game the answer is about («<seriesId>:<game>»): sent as `match` with the next question. */
+  match?: string | null;
+  /** The server asked the player to log in (refusal of kind `login`): the page offers the site's login. */
+  login?: boolean;
 };
 export type Update = { text: string; meta: TurnMeta };
 
@@ -85,10 +89,16 @@ function isLoreResult(x: unknown): x is LoreResult {
   return typeof x === "object" && x !== null && "status" in x && "instructions" in x;
 }
 
+/** The data blocks' delimiters (`<<<REGOLA | … >>>`, `<<<FINE ATTO>>>`) are for the model: a model that copies one into
+ * its answer (seen with qwen2.5:7b) shows the player the plumbing. They are taken out of what the player reads. */
+export function cleanAnswer(text: string): string {
+  return text.replace(/<<<[^<>\n]{0,200}>>>[ \t]*\n?/g, "");
+}
+
 /** The result as the model sees it: the fields for the page stay with the page (they were not in the measured runs). */
 export function forModel(r: unknown): unknown {
   if (!isLoreResult(r)) return r;
-  const { followup: _f, more: _m, refusal_kind: _k, ...rest } = r;
+  const { followup: _f, more: _m, refusal_kind: _k, match: _g, ...rest } = r;
   return rest;
 }
 
@@ -137,8 +147,12 @@ class Reading {
   /** Everything the calls returned that the answer may quote: titles, record texts, the Regole d'Oro. */
   readonly texts: string[] = [];
   subject: string | null;
-  constructor(private readonly memory: Memory) {
+  match: string | null;
+  private readonly memory: Memory;      // not a parameter property: Quorma builds with `erasableSyntaxOnly`
+  constructor(memory: Memory) {
+    this.memory = memory;
     this.subject = memory.lastSubject;
+    this.match = memory.lastMatch ?? null;
   }
   explored(): string[] {
     return [...new Set([...this.memory.explored, ...this.sources])].slice(-MAX_EXPLORED);
@@ -152,6 +166,7 @@ class Reading {
     if (r.golden_rules) this.texts.push(r.golden_rules);
     if (r.version) this.texts.push(r.version);
     if (r.subject) this.subject = r.subject;
+    if (r.match) this.match = r.match;
   }
 }
 
@@ -166,10 +181,13 @@ async function prefetch(input: TurnInput, deps: LoopDeps, reading: Reading): Pro
     const a = withExplored(domain.prefetchTool, args);
     return { name: domain.prefetchTool, args: a, result: (await deps.callTool(domain.prefetchTool, a, signal)) as LoreResult };
   };
-  let first = await search({ query: question });
+  // l'Arbitro: the game the conversation is about, so «E al turno 4?» stays on it (the server picks another one
+  // when the question names it)
+  const match = domain.matchAware && input.memory.lastMatch ? { match: input.memory.lastMatch } : {};
+  let first = await search({ query: question, ...match });
   // a bare follow-up («A quale fazione appartiene?»): the referent is the last subject, sent as `about`
   if (first.result.followup && !first.result.subject && input.memory.lastSubject) {
-    first = await search({ query: question, about: input.memory.lastSubject });
+    first = await search({ query: question, about: input.memory.lastSubject, ...match });
   }
   reading.add(first.result);
   const calls = [first];
@@ -267,13 +285,18 @@ export async function* runTurn(input: TurnInput, deps: LoopDeps): AsyncGenerator
   const reading = new Reading(input.memory);
   const calls = await prefetch(input, deps, reading);
   const first = calls[0].result;
-  const meta = (): TurnMeta => ({ sources: [...reading.sources], subject: reading.subject });
+  const meta = (): TurnMeta => ({
+    sources: [...reading.sources],
+    subject: reading.subject,
+    ...(reading.match ? { match: reading.match } : {}),
+  });
 
   if (first.status !== "notes") {
     const text = first.refusal ?? first.silence ?? "";
     const h = input.domain.handOff;
     const handOff = h && first.refusal_kind === h.kind ? { to: h.to, label: h.label, question: input.question } : undefined;
-    yield { text, meta: { ...meta(), direct: true, ...(handOff ? { handOff } : {}) } };
+    const login = first.refusal_kind === "login" ? { login: true } : {};
+    yield { text, meta: { ...meta(), direct: true, ...(handOff ? { handOff } : {}), ...login } };
     return;
   }
   const mode = input.mode ?? "tools";
@@ -308,11 +331,12 @@ export async function* runTurn(input: TurnInput, deps: LoopDeps): AsyncGenerator
     if (part.type === "error") throw part.error;
     if (part.type === "text-delta") {
       text += part.text;
-      yield { text, meta: meta() };
+      yield { text: cleanAnswer(text), meta: meta() };
     } else if (part.type === "tool-result") {
-      yield { text, meta: meta() }; // new sources from the model's own call
+      yield { text: cleanAnswer(text), meta: meta() }; // new sources from the model's own call
     }
   }
+  text = cleanAnswer(text);
   if (!text.trim()) throw new EmptyAnswer();
   if (input.domain.numberCheck) {
     const unverified = unverifiedNumbers(text, [...reading.texts, input.question]);

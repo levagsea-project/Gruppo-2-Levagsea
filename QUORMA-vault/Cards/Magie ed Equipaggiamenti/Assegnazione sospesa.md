@@ -4,7 +4,7 @@ titolo: "Assegnazione sospesa"
 tipo_carta: Magia
 fazione: Potenze Artificiali
 fazione_excel: AI
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -21,7 +21,7 @@ temi_abilita:
 aliases: []
 tags:
   - fazione/potenze-artificiali
-  - stato/proposta
+  - stato/approvata
   - tipo/magia
 ---
 
@@ -38,7 +38,7 @@ tags:
 > **Nasconde:** chi stenda la direttiva; quando verrà convocata la delibera.
 > **Costo:** dell'unità che arriva dopo: assegnata senza l'avvio completo, con meno forza di quanta il registro dichiari.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-305** — questa carta
 
 > [!info] Descrizione dell'illustrazione

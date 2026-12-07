@@ -6,7 +6,7 @@ fazione_excel: AI
 rango: "7"
 seme: Vestigio
 sottofazione: SEKTAC
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -30,7 +30,7 @@ tags:
   - rango/7
   - seme/vestigio
   - sottofazione/sektac
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -46,7 +46,7 @@ tags:
 > **Rivela:** che esiste una frequenza riservata alle navi della Spartizione; che dall'alto qualcosa trasmette ancora; che SEKTAC ascolta e non risponde.
 > **Nasconde:** chi trasmetta la portante; perché il canale non sia stato reciso; che cosa sia partito da Serra Alta; perché le ultime ripetizioni durino di più.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-179** — questa carta
 > - **CAN-180** [[Canale di rientro]]
 

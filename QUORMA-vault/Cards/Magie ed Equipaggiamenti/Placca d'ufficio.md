@@ -4,7 +4,7 @@ titolo: "Placca d'ufficio"
 tipo_carta: Equipaggiamento
 fazione: Potenze Artificiali
 fazione_excel: AI
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -21,7 +21,7 @@ temi_abilita:
 aliases: []
 tags:
   - fazione/potenze-artificiali
-  - stato/proposta
+  - stato/approvata
   - tipo/equipaggiamento
 ---
 
@@ -38,7 +38,7 @@ tags:
 > **Nasconde:** chi emetta le placche; come gli Spezzasigilli ne abbiano staccate; che cosa succeda a un'unità senza registro dei varchi.
 > **Costo:** di chi la porta: può trovarsi soltanto dove è già registrata.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-242** — questa carta
 
 > [!info] Descrizione dell'illustrazione

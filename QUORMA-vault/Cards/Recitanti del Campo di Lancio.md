@@ -6,7 +6,7 @@ fazione_excel: Resistenza
 rango: "6"
 seme: Frattura
 sottofazione: Portanome
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -29,7 +29,7 @@ tags:
   - rango/6
   - seme/frattura
   - sottofazione/portanome
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -45,7 +45,7 @@ tags:
 > **Rivela:** che esiste un vecchio campo di lancio a Serra Alta; che i Portanome recitano i nomi di chi è partito e non è tornato; che chi è partito non viene contato tra i morti; che le navi andavano, si dice, verso i mondi delle altre potenze.
 > **Nasconde:** su quale mondo siano arrivate le navi; chi le guidasse; perché nessuna sia tornata; chi abbia risposto dalla radio spenta.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-138** — questa carta
 > - **CAN-139** [[Campo di Serra Alta]]
 > - **CAN-140** [[Registro delle partenze]]

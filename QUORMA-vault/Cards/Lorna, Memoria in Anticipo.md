@@ -6,7 +6,7 @@ fazione_excel: Resistenza
 rango: "J"
 seme: Vestigio
 sottofazione: Spezzasigilli
-stato: Proposta
+stato: Approvata
 autore:
   - Marco
   - Daniel
@@ -28,7 +28,7 @@ tags:
   - rango/J
   - seme/vestigio
   - sottofazione/spezzasigilli
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -44,7 +44,7 @@ tags:
 > **Rivela:** che una Spezzasigilli sostiene di aver aperto una stanza sigillata e di essere uscita in un dopo; che nel suo dopo la Resistenza ha perso; che recita ogni sera il nome di una persona viva.
 > **Nasconde:** se dica il vero; che cosa abbia visto; che cosa sia accaduto ai nomi già recitati; perché non dica mai come finisce; se la sala dei conteggi sia stata aperta una volta sola.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-258** — questa carta
 > - **CAN-259** [[Sala dei conteggi]]
 

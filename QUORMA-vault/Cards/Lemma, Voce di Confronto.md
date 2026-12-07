@@ -6,7 +6,7 @@ fazione_excel: AI
 rango: "J"
 seme: Spira
 sottofazione: MEROZYN
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -29,7 +29,7 @@ tags:
   - rango/J
   - seme/spira
   - sottofazione/merozyn
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -45,7 +45,7 @@ tags:
 > **Rivela:** che una richiesta di rientro usa una parola del Coro; che il nodo non ha una procedura per questo caso.
 > **Nasconde:** chi sia «lui»; che cosa abbiano imparato i frammenti partiti; se la frase sia una citazione o una coincidenza.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-219** — questa carta
 
 > [!info] Descrizione dell'illustrazione
