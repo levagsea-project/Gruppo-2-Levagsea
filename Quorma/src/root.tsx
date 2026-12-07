@@ -1,4 +1,5 @@
 import { useEffect, useSyncExternalStore, type ReactNode } from 'react'
+import { preload } from 'react-dom'
 import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration } from 'react-router'
 import { tx, useLang } from './lib/i18n'
 import './fonts' // caratteri dal nostro dominio, non da Google Fonts
@@ -8,10 +9,16 @@ import './index.css'
 
 // I due caratteri che si vedono subito (titoli e testo) partono insieme al CSS: arrivano prima del primo disegno
 // e la pagina non si ridisegna quando cambiano. Gli altri pesi si scaricano quando servono.
-export const links = () => [cinzel, firaSans].map((href) => ({ rel: 'preload', href, as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' as const }))
+// Con preload() di React e non con links di React Router: React mette il <link> nella <head> una volta sola, lo
+// riconosce nell'HTML pre-generato e non lo ricrea a ogni navigazione. Un <link> ricreato riscaricava il font dopo
+// il caricamento, senza che nessuno lo usasse ("preloaded but not used" nella console).
+const preloadFonts = () => {
+  for (const href of [cinzel, firaSans]) preload(href, { as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' })
+}
 
 // La cornice HTML di ogni pagina. I meta di titolo e descrizione arrivano dalle singole route.
 export function Layout({ children }: { children: ReactNode }) {
+  preloadFonts()
   const lang = useLang()
   return (
     <html lang={lang === 'en' ? 'en-US' : lang}>
