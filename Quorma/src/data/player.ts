@@ -26,9 +26,10 @@ export function useCurrentPlayer() {
   return currentPlayer()
 }
 
-// Le due valute (nomi provvisori). I crediti del backend sono la Valuta 2; la Valuta 1 non esiste ancora (soon: «in arrivo»).
+// Le due valute. Schegge: i crediti del backend, si guadagnano solo giocando. Nuclei: la valuta preziosa, in futuro da
+// pagamenti o ricompense speciali; ancora non esiste (soon: «in arrivo»).
 // value null = saldo non letto (trattino).
 export const currencies = (credits: number | null): { label: string; value: string | null; soon?: boolean }[] => [
-  { label: tx('Valuta 1'), value: null, soon: true },
-  { label: tx('Valuta 2'), value: credits === null ? null : formatCredits(credits) },
+  { label: tx('Nuclei'), value: null, soon: true },
+  { label: tx('Schegge'), value: credits === null ? null : formatCredits(credits) },
 ]

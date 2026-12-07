@@ -44,7 +44,7 @@ export default function BattleResult({ series, games, onClose, onOpenMatches }: 
             {points != null && (
               <li className={points < 0 ? 'bt-premi--giu' : undefined}><b>{signed(points)}</b> {tx('punti')}</li>
             )}
-            {credits > 0 && <li><b>+{formatCredits(credits)}</b> {tx('crediti')}</li>}
+            {credits > 0 && <li><b>+{formatCredits(credits)}</b> {tx('Schegge')}</li>}
           </ul>
         )}
       </header>

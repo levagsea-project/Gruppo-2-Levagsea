@@ -47,9 +47,9 @@ export default function BuyConfirm({ qty, packLabel, factionName, total, credits
           <h2 id="acquisto-titolo">{tx('Acquistare {0} pacchetti?', qty)}</h2>
           <p id="acquisto-testo" className="away__lead">{tx('{0} · {1}. I pacchetti si aprono con l\'acquisto, che non si può annullare.', packLabel, factionName)}</p>
           <dl className="shop-conti">
-            <div><dt>{tx('Totale')}</dt><dd>{tx('{0} Valuta 2', fmt(total))}</dd></div>
+            <div><dt>{tx('Totale')}</dt><dd>{tx('{0} Schegge', fmt(total))}</dd></div>
             {credits !== null && (
-              <div className="shop-conti__dopo"><dt>{tx('Dopo l\'acquisto')}</dt><dd>{short ? tx('Saldo insufficiente') : tx('{0} Valuta 2', fmt(credits - total))}</dd></div>
+              <div className="shop-conti__dopo"><dt>{tx('Dopo l\'acquisto')}</dt><dd>{short ? tx('Saldo insufficiente') : tx('{0} Schegge', fmt(credits - total))}</dd></div>
             )}
           </dl>
           <div className="away__azioni">

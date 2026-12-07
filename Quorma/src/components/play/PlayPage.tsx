@@ -50,7 +50,7 @@ const rankedGain = (series: SeriesResponse) => {
   if (series.kind !== 'RANKED') return ''
   const parts = [
     series.ratingChange != null && tx('{0} punti', signed(series.ratingChange)),
-    !!series.creditsEarned && tx('+{0} crediti', formatCredits(series.creditsEarned)),
+    !!series.creditsEarned && tx('+{0} Schegge', formatCredits(series.creditsEarned)),
   ].filter(Boolean)
   return parts.length ? ` ${parts.join(', ')}.` : ''
 }
@@ -348,7 +348,7 @@ export default function PlayPage({ decks, decksState, playStatus, playStatusFail
   // Classificata: il mio punteggio e quanto paga la prossima serie di oggi (0 = crediti di oggi finiti).
   const rankedMeta = [
     rating != null && tx('Punteggio {0}', formatCredits(rating)),
-    nextReward == null ? mode.meta : nextReward > 0 ? tx('La prossima vale {0} crediti', nextReward) : tx('Crediti di oggi finiti: si gioca per i punti'),
+    nextReward == null ? mode.meta : nextReward > 0 ? tx('La prossima vale {0} Schegge', nextReward) : tx('Schegge di oggi finite: si gioca per i punti'),
   ].filter(Boolean).join(' · ')
 
   // Perché servono due mazzi e che cos'è la Difesa: vale per tutte le modalità.
