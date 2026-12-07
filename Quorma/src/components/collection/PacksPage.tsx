@@ -114,7 +114,7 @@ export default function PacksPage({ onOpen, onShop }: Props) {
         <section className="buste-lato" aria-label={tx('Pacchetto scelto')}>
   
           {/* lo stemma della fazione: l'illustrazione in un rombo d'argento */}
-          <span className="buste-stemma" aria-hidden="true"><span style={{ backgroundImage: `url(${f.cover})`, backgroundPosition: f.coverFocus }} /></span>
+          <span className="buste-stemma" aria-hidden="true"><span style={{ backgroundImage: `url(${f.coverSmall})`, backgroundPosition: f.coverFocus }} /></span>
 
           <div className="buste-giro">
             {n > 1 && (

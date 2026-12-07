@@ -1,7 +1,7 @@
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef } from 'react'
 import { LazyMotion, MotionConfig, domAnimation } from 'motion/react'
 import { SITE_URL, OG_IMAGE } from '../../lib/site'
-import AuthDialog, { type AuthMode } from './AuthDialog'
+import type { AuthMode } from './AuthDialog'
 import FactionsSection from './FactionsSection'
 import FaqSection from './FaqSection'
 import FinalCta from './FinalCta'
@@ -13,6 +13,9 @@ import LandingHeader from './LandingHeader'
 import '../../styles/landing/quorma-ds.css'
 import '../../styles/landing/landing.css'
 import { tx, txAll, useLang, initLang } from '../../lib/i18n'
+
+// La finestra di accesso e registrazione (con i messaggi del backend) si scarica solo quando si apre.
+const AuthDialog = lazy(() => import('./AuthDialog'))
 
 // Dati strutturati per Google: descrivono il gioco (schema.org/VideoGame).
 const jsonLd = txAll({
@@ -47,11 +50,25 @@ function useReveal() {
       { threshold: 0.12, rootMargin: '0px 0px -40px 0px' },
     )
     el.querySelectorAll('.l-rivela').forEach((r) => io.observe(r))
+    // Un elemento ricreato dopo (es. al cambio di lingua subito dopo il caricamento) non è tra quelli osservati e
+    // resterebbe invisibile: si osservano anche quelli che arrivano dopo.
+    const mo = new MutationObserver((records) => {
+      for (const rec of records)
+        rec.addedNodes.forEach((n) => {
+          if (!(n instanceof Element)) return
+          const found = n.matches('.l-rivela') ? [n] : [...n.querySelectorAll('.l-rivela')]
+          found.forEach((r) => !r.classList.contains('l-visto') && io.observe(r))
+        })
+    })
+    mo.observe(el, { childList: true, subtree: true })
     // si nascondono di colpo, senza la dissolvenza all'indietro: poi la comparsa parte da zero come nel design
     el.classList.add('l-js', 'l-js-avvio')
     void el.offsetHeight
     el.classList.remove('l-js-avvio')
-    return () => io.disconnect()
+    return () => {
+      mo.disconnect()
+      io.disconnect()
+    }
   }, [])
   return root
 }
@@ -78,7 +95,7 @@ export default function LandingPage({ auth }: { auth?: AuthMode }) {
         <FinalCta />
       </main>
       <LandingFooter />
-      {auth && <AuthDialog key={auth} mode={auth} />}
+      {auth && <Suspense fallback={null}><AuthDialog key={auth} mode={auth} /></Suspense>}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
     </div>
     </MotionConfig>

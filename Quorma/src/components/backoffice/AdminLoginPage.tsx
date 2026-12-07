@@ -45,7 +45,7 @@ export default function AdminLoginPage() {
   return (
     <main className="bo-accesso">
       <form className="bo-pannello" noValidate onSubmit={(e) => void onSubmit(e)}>
-        <img src="/images/ui/logo-quorma.png" alt="QUORMA" width={640} height={179} />
+        <img src="/images/ui/logo-quorma.webp" alt="QUORMA" width={640} height={179} />
         <h1>{tx('Accesso al backoffice')}</h1>
         {params.has('scaduta') && !message && <p className="bo-nota" role="status">{tx('Sessione scaduta: accedi di nuovo.')}</p>}
         <Field label={tx('Nome utente')} error={errors.username}>

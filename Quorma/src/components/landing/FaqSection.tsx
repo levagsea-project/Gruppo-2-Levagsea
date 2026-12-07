@@ -13,7 +13,7 @@ export default function FaqSection() {
         </div>
         <div>
           {faq.map((item, i) => (
-            <details key={item.q} className="l-domanda l-rivela" open={i === 0}>
+            <details key={i} className="l-domanda l-rivela" open={i === 0}>
               <summary>
                 <span>{item.q}</span>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">

@@ -40,7 +40,7 @@ export default function PlayerProfileDialog({ username, onClose }: { username: s
     <dialog ref={ref} className="scambi-profilo" aria-labelledby="scambi-profilo-nome" onClick={onClick} onClose={onClose}>
       <div className="scambi-profilo__dentro">
         <header className="scambi-profilo__testa">
-          <img src={avatar.image} alt="" width={64} height={64} />
+          <img src={avatar.thumb} alt="" width={64} height={64} />
           <div>
             <h2 id="scambi-profilo-nome">{profile?.displayName ?? username}</h2>
             <small>{username}</small>

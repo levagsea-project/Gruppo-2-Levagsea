@@ -74,7 +74,7 @@ export default function DeckSavedPage({ deckId, saved, onPlay, onEdit, onBack, d
           <div className="k-mazzo" style={{ '--f': faction.tint, '--ft': faction.tintText } as CSSProperties}>
             <span className="k-scatola" role="img" aria-label={tx('{0}, {1}: copertina del mazzo', deck.name, faction.name)}>
               <span className="k-fronte">
-                <span className="k-arte" style={{ backgroundImage: `url(${faction.cover})`, backgroundPosition: faction.coverFocus }} />
+                <span className="k-arte" style={{ backgroundImage: `url(${faction.coverSmall})`, backgroundPosition: faction.coverFocus }} />
               </span>
             </span>
             <span className="k-targa">

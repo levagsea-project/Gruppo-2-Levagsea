@@ -238,6 +238,9 @@ export default function ArbitroChat({ open, onClose, onRule }: Props) {
   return (
     <AssistantRuntimeProvider runtime={runtime}>
       <RuleContext.Provider value={followRule}>
+        {/* Sotto i 1280px il pannello copre il testo: un velo lo stacca dalla pagina, e toccarlo chiude la chat
+            (con la tastiera si chiude con Esc o con la X). Dai 1280 la pagina gli fa spazio e il velo non c'è. */}
+        <div className="arb-velo" hidden={!open} aria-hidden="true" onClick={onClose} />
         <aside
           ref={panelRef}
           className="arb"

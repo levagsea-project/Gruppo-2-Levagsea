@@ -3,7 +3,7 @@ import { findAvatar } from '../../data/avatars'
 import type { Page } from '../../data/navItems'
 import { currentPlayer } from '../../data/player'
 import { ApiError, translate } from '../../lib/api'
-import { isDemoSession } from '../../lib/auth'
+import { getSession, isDemoSession } from '../../lib/auth'
 import { NAME_MAX, nameHint, updateProfile, validateName } from '../../lib/profile'
 import CurrencyBar from '../layout/CurrencyBar'
 import PageTitle from '../layout/PageTitle'
@@ -18,6 +18,7 @@ import { tx } from '../../lib/i18n'
 export default function EditProfilePage({ onNavigate }: { onNavigate: (page: Page) => void }) {
   const player = currentPlayer()
   const [name, setName] = useState(player.name)
+  const login = isDemoSession() ? '' : (getSession()?.username ?? '')
   const [avatarId, setAvatarId] = useState(player.avatar.id)
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
@@ -48,14 +49,17 @@ export default function EditProfilePage({ onNavigate }: { onNavigate: (page: Pag
             id="pe-name"
             className="pe-input"
             value={name}
+            required
             maxLength={NAME_MAX}
             aria-invalid={!!error}
-            aria-describedby="pe-hint"
+            aria-describedby="pe-account pe-hint"
             onChange={(e) => {
               setName(e.target.value)
               setError('')
             }}
           />
+          {/* il nome mostrato è diverso dal nome dell'account: cambiarlo non cambia come si accede */}
+          {login && <p id="pe-account" className="pe-hint">{tx('È il nome che vedono gli altri giocatori. Per accedere usi sempre «{0}».', login)}</p>}
           <p id="pe-hint" className="pe-hint">{nameHint()}</p>
           <p role="alert" className="pe-error">{error}</p>
 

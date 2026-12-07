@@ -22,7 +22,7 @@ export default function HeroSection() {
           {/* Il titolo contiene testo vero, non solo il logo: è quello che legge Google. */}
           <h1 id="titolo">
             <span className="l-kicker" style={{ margin: 0 }}>{tx('Gioco di carte collezionabili')}</span>
-            <img src="/images/ui/logo-quorma.png" alt="QUORMA" width={640} height={179} />
+            <img src="/images/ui/logo-quorma.webp" alt="QUORMA" width={640} height={179} />
           </h1>
           <p className="l-hero__motto">
             {tx('Un ordine artificiale che si proclama perfetto. Una frattura al suo interno. Un\'umanità che sopravvive.')}

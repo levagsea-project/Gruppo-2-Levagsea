@@ -58,9 +58,10 @@ export default function DeckSheet({ total, size, rules, canSave, saving, onSave,
         <span className="q-xp" style={{ '--xp': `${Math.min(100, (total / size) * 100)}%` } as CSSProperties}>
           <span className="q-xp__bar" role="progressbar" aria-label={tx('Carte nel mazzo')} aria-valuenow={total} aria-valuemin={0} aria-valuemax={size} />
         </span>
-        <div className="editor-foglio__regole" aria-live="polite">
-          {rules.map((r) => (
-            <span key={r.text} className={`m-regola ${r.ok ? 'm-ok' : ''}`}>{r.text}</span>
+        <div className="editor-foglio__regole" aria-live="polite" aria-atomic="true">
+          {rules.map((r, i) => (
+            // chiave per posizione: il testo cambia dentro lo stesso elemento, e la regione si rilegge intera
+            <span key={i} className={`m-regola ${r.ok ? 'm-ok' : ''}`}>{r.text}</span>
           ))}
         </div>
       </div>

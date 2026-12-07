@@ -7,21 +7,31 @@
 /* ---------- Pannello ---------- */
 .arb { position: fixed; z-index: 40; top: 20px; right: 20px; bottom: 20px; width: 420px; max-width: calc(100vw - 40px); display: flex; outline: none; }
 .arb[hidden] { display: none; }
+/* velo dietro il pannello quando copre il testo (768–1279px); su telefono il pannello è a schermo intero, dai 1280 la pagina gli fa spazio */
+.arb-velo, .arb-velo[hidden] { display: none; }
+@media (min-width: 768px) and (max-width: 1279px) {
+  .arb-velo { display: block; position: fixed; inset: 0; z-index: 39; background: rgba(4, 9, 12, .62); cursor: pointer; }
+}
 .arb-tela { flex: 1; min-width: 0; min-height: 0; filter: drop-shadow(0 18px 40px rgba(0,0,0,.65)); }
 .arb-in { display: flex; flex-direction: column; gap: 12px; min-width: 0; min-height: 0; padding: 22px 22px 14px; overflow: hidden; }
 @media (min-width: 1600px) { .arb { width: 460px; } }
 
+/* Apertura e chiusura: il pannello scorre da fuori schermo, da destra verso sinistra, e torna fuori a destra.
+   Solo lui si muove: il resto della pagina resta fermo. display passa da none a flex dentro la transizione
+   (allow-discrete) e @starting-style dà il punto di partenza; un browser che non li conosce apre e chiude di colpo. */
 @media (prefers-reduced-motion: no-preference) {
-  :root:not([data-motion="reduced"]) .arb:not([hidden]) .arb-tela { animation: arb-entra .32s cubic-bezier(.16, 1, .3, 1); }
+  :root:not([data-motion="reduced"]) .arb { transition: transform .3s cubic-bezier(.4, 0, 1, 1), display .3s allow-discrete; }
+  :root:not([data-motion="reduced"]) .arb:not([hidden]) { transition: transform .42s cubic-bezier(.22, 1, .36, 1), display .42s allow-discrete; }
+  :root:not([data-motion="reduced"]) .arb[hidden] { display: none; transform: translateX(calc(100% + 24px)); }
+  @starting-style { :root:not([data-motion="reduced"]) .arb:not([hidden]) { transform: translateX(calc(100% + 24px)); } }
 }
-@keyframes arb-entra { from { transform: translateX(24px); opacity: 0; } }
 
 /* ---------- Testata ---------- */
 .arb-testa { display: flex; align-items: center; gap: 14px; }
 .arb-sigillo { width: 30px; height: 30px; margin: 0 4px; font-size: 15px; box-shadow: 0 0 0 1px rgba(213,225,229,.55), 0 0 12px rgba(74,166,173,.45), inset 0 1px 0 rgba(213,225,229,.12); }
 .arb-testa__nome { flex: 1; min-width: 0; }
 .arb-testa__nome h2 { margin: 0; font-family: var(--font-display); font-size: 20px; line-height: 24px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #EEF4F5; }
-.arb-testa__nome p { margin: 2px 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; font-weight: 500; letter-spacing: .2em; text-transform: uppercase; color: var(--petrol-300); }
+.arb-testa__nome p { margin: 2px 0 0; font-size: 11px; line-height: 15px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--petrol-300); }
 .arb-testa__azioni { display: flex; gap: 2px; }
 .arb-divisorio { font-size: 13px; }
 

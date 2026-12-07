@@ -27,7 +27,7 @@ export default function PlayerCard({ current, onNavigate }: Props) {
           <span className="q-profilo__avatar" aria-hidden="true">
             <span className="q-ogiva">
               <span className="q-ogiva__in">
-                <img className="q-profilo__foto" src={player.avatar.image} alt="" draggable={false} />
+                <img className="q-profilo__foto" src={player.avatar.thumb} alt="" draggable={false} />
               </span>
             </span>
           </span>

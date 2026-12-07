@@ -26,7 +26,7 @@ I percorsi in `backend.*.yml` partono da `QUORMA-backend-engine/` (la cartella d
 |---|---|
 | `/api/*` | backend, prefisso tolto (`/api/decks` → `/decks`) |
 | `/assistant/*` | il servizio degli assistenti, prefisso tolto (`/assistant/api/tools` → `/api/tools`); `/assistant/reindex` è rifiutato. La pagina della chat sa di stare sotto `/assistant` da `PUBLIC_PATH` e usa l'accesso del sito tramite `SITE_API` (`backend.prod.yml`) |
-| tutto il resto | la build del frontend: `/`, `/accedi`, `/registrati` prerenderizzate, `__spa-fallback.html` per l'app, file statici |
+| tutto il resto | la build del frontend: `/`, `/accedi`, `/registrati`, `/termini`, `/privacy`, `/cookie` prerenderizzate, `__spa-fallback.html` per l'app, file statici |
 
 ## Produzione
 

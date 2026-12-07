@@ -9,7 +9,7 @@ type Props = {
   onPick: (letter: string) => void
 }
 
-// Griglia delle lettere del glossario. Il primo quadrato ("·") significa "tutte".
+// Griglia delle lettere del glossario. Il primo quadrato, largo due, è «Tutte».
 export default function LetterGrid({ available, active, onPick }: Props) {
   return (
     <div className="info-list">
@@ -21,13 +21,13 @@ export default function LetterGrid({ available, active, onPick }: Props) {
             <button
               key={letter}
               type="button"
-              className="letter-cell"
+              className={letter === ALL_LETTERS ? 'letter-cell letter-cell--tutte' : 'letter-cell'}
               disabled={!enabled}
               aria-pressed={letter === active}
               aria-label={letter === ALL_LETTERS ? tx('Tutte le lettere') : tx('Lettera {0}', letter)}
               onClick={() => onPick(letter)}
             >
-              {letter}
+              {letter === ALL_LETTERS ? tx('Tutte') : letter}
             </button>
           )
         })}

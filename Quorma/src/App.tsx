@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import type { Page } from './data/navItems'
 import { APP_BASE, pagePath, pathFor, routeOf, type AppRoute } from './lib/appPaths'
@@ -14,31 +14,11 @@ import type { Tab as ProfileTab } from './components/profile/ProfileTabs'
 import Sidebar from './components/layout/Sidebar'
 import MobileTopBar from './components/mobile/MobileTopBar'
 import MobileTabBar from './components/mobile/MobileTabBar'
-import MorePage from './components/mobile/MorePage'
 import HomePage from './components/home/HomePage'
-import DecksPage from './components/decks/DecksPage'
-import NewDeckPage from './components/newdeck/NewDeckPage'
-import DeckEditorPage from './components/editor/DeckEditorPage'
-import DeckSavedPage from './components/editor/DeckSavedPage'
 import { duplicateDeck, setDefenseDeck } from './lib/decks'
 import { applySettings, clearAppliedSettings, loadSettings, syncSettings } from './lib/settings'
 import { forgetBrowserPacks, refreshUnopened, subscribeUnopened, unopenedCount } from './lib/shop'
 import type { DeckDetail, FactionId } from './types/deck'
-import RulesPage from './components/rules/RulesPage'
-import PlayPage from './components/play/PlayPage'
-import AboutPage from './components/info/AboutPage'
-import FaqPage from './components/info/FaqPage'
-import GlossaryPage from './components/info/GlossaryPage'
-import ContactsPage from './components/info/ContactsPage'
-import LegalPage from './components/info/LegalPage'
-import ProfilePage from './components/profile/ProfilePage'
-import EditProfilePage from './components/profile/EditProfilePage'
-import ChallengesPage from './components/challenges/ChallengesPage'
-import CollectionPage from './components/collection/CollectionPage'
-import PacksPage from './components/collection/PacksPage'
-import PackOpeningPage from './components/collection/PackOpeningPage'
-import ShopPage from './components/shop/ShopPage'
-import TradesPage from './components/trades/TradesPage'
 import LeaveDialog from './components/editor/LeaveDialog'
 import { useChallengeAlert } from './hooks/useChallengeAlert'
 import { useFriendAlert } from './hooks/useFriendAlert'
@@ -58,12 +38,81 @@ import './styles/cifre.css'
 import './styles/preferences.css' // per ultimo: movimento ridotto e contrasto elevato vincono su tutto
 import { tx, useLang } from './lib/i18n'
 
+// Le pagine si scaricano quando servono: all'ingresso arriva solo la Home (con barra e menu), non tutta l'app.
+// Subito dopo, nei momenti liberi del browser, si scaricano anche le altre: cambiare pagina resta immediato.
+const pageLoaders = {
+  DecksPage: () => import('./components/decks/DecksPage'),
+  NewDeckPage: () => import('./components/newdeck/NewDeckPage'),
+  DeckEditorPage: () => import('./components/editor/DeckEditorPage'),
+  DeckSavedPage: () => import('./components/editor/DeckSavedPage'),
+  RulesPage: () => import('./components/rules/RulesPage'),
+  PlayPage: () => import('./components/play/PlayPage'),
+  AboutPage: () => import('./components/info/AboutPage'),
+  FaqPage: () => import('./components/info/FaqPage'),
+  GlossaryPage: () => import('./components/info/GlossaryPage'),
+  ContactsPage: () => import('./components/info/ContactsPage'),
+  LegalPage: () => import('./components/info/LegalPage'),
+  ProfilePage: () => import('./components/profile/ProfilePage'),
+  EditProfilePage: () => import('./components/profile/EditProfilePage'),
+  ChallengesPage: () => import('./components/challenges/ChallengesPage'),
+  CollectionPage: () => import('./components/collection/CollectionPage'),
+  PacksPage: () => import('./components/collection/PacksPage'),
+  PackOpeningPage: () => import('./components/collection/PackOpeningPage'),
+  ShopPage: () => import('./components/shop/ShopPage'),
+  TradesPage: () => import('./components/trades/TradesPage'),
+  MorePage: () => import('./components/mobile/MorePage'),
+}
+const DecksPage = lazy(pageLoaders.DecksPage)
+const NewDeckPage = lazy(pageLoaders.NewDeckPage)
+const DeckEditorPage = lazy(pageLoaders.DeckEditorPage)
+const DeckSavedPage = lazy(pageLoaders.DeckSavedPage)
+const RulesPage = lazy(pageLoaders.RulesPage)
+const PlayPage = lazy(pageLoaders.PlayPage)
+const AboutPage = lazy(pageLoaders.AboutPage)
+const FaqPage = lazy(pageLoaders.FaqPage)
+const GlossaryPage = lazy(pageLoaders.GlossaryPage)
+const ContactsPage = lazy(pageLoaders.ContactsPage)
+const LegalPage = lazy(pageLoaders.LegalPage)
+const ProfilePage = lazy(pageLoaders.ProfilePage)
+const EditProfilePage = lazy(pageLoaders.EditProfilePage)
+const ChallengesPage = lazy(pageLoaders.ChallengesPage)
+const CollectionPage = lazy(pageLoaders.CollectionPage)
+const PacksPage = lazy(pageLoaders.PacksPage)
+const PackOpeningPage = lazy(pageLoaders.PackOpeningPage)
+const ShopPage = lazy(pageLoaders.ShopPage)
+const TradesPage = lazy(pageLoaders.TradesPage)
+const MorePage = lazy(pageLoaders.MorePage)
+
+function preloadPages() {
+  const all = () => Object.values(pageLoaders).forEach((load) => void load().catch(() => {})) // se non riesce, riprova all'apertura
+  const idle = window.requestIdleCallback ?? ((cb: () => void) => setTimeout(cb, 1))
+  const timer = setTimeout(() => idle(all), 1500) // dopo il primo disegno e le chiamate al backend della pagina
+  return () => clearTimeout(timer)
+}
+
 // Le buste da aprire viaggiano con la navigazione verso /app/pacchetti/apertura (non stanno nell'indirizzo).
 type NavState = { packs?: string[]; deckName?: string } | null
+
+// Il nome della pagina nel titolo della scheda del browser (tradotto con tx).
+const PAGE_TITLES: Record<Page, string | null> = {
+  home: null, gioca: 'Gioca', mazzi: 'Mazzi', 'nuovo-mazzo': 'Nuovo mazzo', 'editor-mazzo': 'Modifica mazzo', 'mazzo-salvato': 'Mazzo',
+  regole: 'Regole', 'chi-siamo': 'Chi siamo', faq: 'FAQ', glossario: 'Glossario', contatti: 'Contatti', privacy: 'Privacy',
+  cookie: 'Cookie', termini: 'Termini', sfide: 'Sfide', collezione: 'Collezione', buste: 'Pacchetti', apertura: 'Apertura dei pacchetti',
+  negozio: 'Negozio', scambi: 'Scambi', profilo: 'Profilo', 'modifica-profilo': 'Modifica profilo', altro: 'Altro',
+}
 
 // Tutta l'app: sidebar a sinistra + la pagina scelta a destra.
 // Su telefono la sidebar sparisce e al suo posto ci sono la barra in alto e le schede in basso.
 // La pagina aperta è quella dell'indirizzo (lib/appPaths.ts): Indietro, Avanti, ricaricare e i link funzionano.
+// Ogni pagina ha il suo <main>: il collegamento ci sposta il fuoco senza toccare l'indirizzo.
+function skipToMain() {
+  const main = document.querySelector<HTMLElement>('.app main')
+  if (!main) return
+  if (!main.hasAttribute('tabindex')) main.setAttribute('tabindex', '-1')
+  main.focus()
+  main.scrollIntoView({ block: 'start' })
+}
+
 export default function App() {
   useLang() // tutto il gioco si ridisegna quando cambia la lingua, senza perdere la pagina aperta
   const location = useLocation()
@@ -71,6 +120,12 @@ export default function App() {
   const route = routeOf(location.pathname, location.search)
   const page: Page = route?.page ?? 'home'
   const navState = location.state as NavState
+  // Il titolo della scheda: la pagina aperta, poi QUORMA (la Home è solo QUORMA).
+  const tabTitle = PAGE_TITLES[page]
+  useEffect(() => {
+    document.title = tabTitle ? `${tx(tabTitle)} – QUORMA` : 'QUORMA'
+  }, [tabTitle])
+  useEffect(preloadPages, [])
   useWalletSync(page)
   useProfileSync() // nome e immagine dal backend (GET /me/profile)
   // Stanno qui così non si perdono cambiando pagina. Entrambi letti dal backend.
@@ -240,9 +295,13 @@ export default function App() {
 
   return (
     <div className="app">
+      {/* Primo elemento della pagina per chi usa la tastiera: salta menu e barra e porta al <main> della pagina aperta */}
+      <button type="button" className="app-skip" onClick={skipToMain}>{tx('Vai al contenuto')}</button>
       <Sidebar current={page} onNavigate={open} challengeAlert={challengeAlert} packAlert={packAlert} tradeAlert={tradeAlert} />
       <MobileTopBar onHome={() => open('home')} onProfile={() => open('profilo')} onFriends={() => setFriendsOpen(true)} friendRequests={friendRequests} balanceMode={page === 'negozio' ? 'always' : page === 'home' ? 'never' : 'known'} />
 
+      {/* Mentre arriva il codice di una pagina: la pagina vuota, senza immagine (ogni pagina ha il suo sfondo) */}
+      <Suspense fallback={<main className="page page--attesa" aria-busy="true" />}>
       {page === 'home' && (
         <HomePage
           decks={decks}
@@ -385,6 +444,7 @@ export default function App() {
           tradeAlert={tradeAlert}
         />
       )}
+      </Suspense>
 
       <MobileTabBar current={page} onNavigate={open} challengeAlert={challengeAlert} packAlert={packAlert} tradeAlert={tradeAlert} />
 

@@ -28,7 +28,7 @@ export default function MobileTopBar({ onHome, onProfile, onFriends, friendReque
         aria-label="Quorma – Home"
         onClick={(e) => followLink(e, onHome)}
       >
-        <img src="/images/ui/logo-quorma.png" alt="Quorma" />
+        <img src="/images/ui/logo-quorma.webp" srcSet="/images/ui/logo-quorma-320.webp 320w, /images/ui/logo-quorma.webp 640w" sizes="104px" alt="Quorma" width={640} height={179} />
       </a>
       {showBalance && (
         <div className="mb-valute" role="group" aria-label={`${speak(v1)} · ${speak(v2)}`}>
@@ -54,7 +54,7 @@ export default function MobileTopBar({ onHome, onProfile, onFriends, friendReque
       <button type="button" className="mb-avatar" aria-label={tx('Profilo di {0}', player.name)} onClick={onProfile}>
         <span className="q-ogiva">
           <span className="q-ogiva__in">
-            <img className="mb-avatar__foto" src={player.avatar.image} alt="" draggable={false} />
+            <img className="mb-avatar__foto" src={player.avatar.thumb} alt="" draggable={false} />
           </span>
         </span>
       </button>

@@ -110,7 +110,7 @@ export default function BackofficeApp() {
     <div className="bo">
       <aside className="bo-navata">
         <Link className="bo-logo" to="/backoffice">
-          <img src="/images/ui/logo-quorma.png" alt="QUORMA" width={640} height={179} />
+          <img src="/images/ui/logo-quorma.webp" alt="QUORMA" width={640} height={179} />
           <span>Backoffice</span>
         </Link>
         <nav className="bo-menu" aria-label={tx('Sezioni del backoffice')}>

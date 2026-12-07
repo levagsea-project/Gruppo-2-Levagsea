@@ -381,8 +381,8 @@ export default function TradesPage({ onChange, startWith }: { onChange?: () => v
               ? tx('Scegli un amico nella lista: qui compaiono i patti con lui, e puoi offrirgliene uno nuovo.')
               : tx('I patti si stringono solo tra amici: apri Amici e cerca un giocatore per nome.')
         }
-        mine={{ label: tx('Tu offri'), cards: [], empty: '—' }}
-        theirs={{ label: tx('Chiedi'), cards: [], empty: '—' }}
+        mine={{ label: tx('Tu offri'), cards: [], empty: tx('Qui le carte che offri') }}
+        theirs={{ label: tx('Chiedi'), cards: [], empty: tx('Qui le carte che chiedi') }}
       />
     )
   }
@@ -405,7 +405,8 @@ export default function TradesPage({ onChange, startWith }: { onChange?: () => v
       <div className="patti">
         <FriendsPanel friends={friends} selected={friend ?? undefined} onSelect={choose} pacts={openByFriend} others={others} />
 
-        <div className="patti__centro" ref={tableRef}>
+        {/* su telefono, con amici in lista e nessuno scelto, il tavolo vuoto si nasconde: il primo passo è la lista */}
+        <div className={!chosen && !draft && !selected && friends.length > 0 ? 'patti__centro patti__centro--attesa' : 'patti__centro'} ref={tableRef}>
           {chosen && (
             <PactThread
               name={chosen.displayName}

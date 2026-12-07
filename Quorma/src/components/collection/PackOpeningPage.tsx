@@ -166,7 +166,7 @@ export default function PackOpeningPage({ queue, onCollection, onShop, onPacks }
                       >
                         <span className="q-giro__dentro">
                           <span className="q-giro__faccia q-cg">
-                            <span className="q-cg__campo b-dorso"><img src="/images/ui/logo-quorma.png" alt="" /></span>
+                            <span className="q-cg__campo b-dorso"><img src="/images/ui/logo-quorma.webp" alt="" /></span>
                           </span>
                           <span className="q-giro__faccia q-giro__retro">
                             <CardFace card={c} sizes={multi ? '(max-width: 767px) 30vw, 160px' : '(max-width: 767px) 44vw, 240px'} />

@@ -50,9 +50,20 @@ export default function FriendsDrawer({ open, onClose, onTrade, onChallenge, onC
     }
   }, [])
 
-  // Si rilegge a ogni apertura: amici e richieste cambiano anche da altri dispositivi.
+  // Si rilegge a ogni apertura, e ogni 20 secondi finché resta aperto con la scheda in vista: amici e richieste
+  // cambiano anche dall'altra parte (un amico che accetta), e il pannello non deve restare su «in attesa».
+  // Gli avvisi appartengono all'apertura in cui sono nati: chiudendo se ne vanno, e non riaffiorano dopo.
   useEffect(() => {
-    if (open && !demo) void load()
+    if (!open) {
+      setNotice(null)
+      return
+    }
+    if (demo) return
+    void load()
+    const id = window.setInterval(() => {
+      if (document.visibilityState === 'visible') void load()
+    }, 20_000)
+    return () => window.clearInterval(id)
   }, [open, demo, load])
 
   // Aperto: il fuoco entra nel pannello; chiuso: torna a chi l'aveva aperto. Esc chiude.
@@ -63,15 +74,15 @@ export default function FriendsDrawer({ open, onClose, onTrade, onChallenge, onC
     return () => opener?.focus?.()
   }, [open])
 
-  const run = async (key: string, work: () => Promise<unknown>, done?: string) => {
+  const run = async <T,>(key: string, work: () => Promise<T>, done?: string | ((result: T) => string)) => {
     if (busy) return false
     setBusy(key)
     setNotice(null)
     try {
-      await work()
+      const result = await work()
       await load()
       onChanged()
-      if (done) setNotice({ text: done })
+      if (done) setNotice({ text: typeof done === 'function' ? done(result) : done })
       return true
     } catch (err) {
       setNotice({ text: err instanceof ApiError ? api.tradeError(err) : GENERIC, error: true })
@@ -244,7 +255,12 @@ export default function FriendsDrawer({ open, onClose, onTrade, onChallenge, onC
                 </section>
               )}
 
-              <AddFriend busy={busy === 'aggiungi'} onAdd={(name) => run('aggiungi', () => api.sendFriendRequest(name), tx('Richiesta di amicizia inviata a {0}.', name))} />
+              <AddFriend busy={busy === 'aggiungi'} onAdd={(name) =>
+                  run('aggiungi', () => api.sendFriendRequest(name), (r) =>
+                    // se l'altro ti aveva già invitato, il server vi rende subito amici: dirlo, non «richiesta inviata»
+                    r && typeof r === 'object' && 'friend' in r ? tx('Ora tu e {0} siete amici.', name) : tx('Richiesta di amicizia inviata a {0}.', name),
+                  )
+                } />
 
               {data.blocked.length > 0 && (
                 <section className="amici-gruppo" aria-labelledby="amici-bloccati">

@@ -2,10 +2,11 @@
 // letto qui al build e dal backend all'avvio (GET /avatars, controllo di PUT /me/profile). Il primo è quello di base.
 // Per aggiungerne una: l'immagine in public/avatars/<codice>.webp, il codice nel file e le etichette avatar.<codice>
 // in data/labels/it.json ed en.json. Nessuna delle due parti cambia codice.
+// Accanto all'immagine serve anche la miniatura <codice>-160.webp (larga 160px): la usano barra, scelta e schede piccole.
 import shared from '../../../QUORMA-backend-engine/data/profile/avatars.json'
 import { translate } from '../lib/api'
 
-export type AvatarOption = { id: string; name: string; image: string }
+export type AvatarOption = { id: string; name: string; image: string; thumb: string }
 
 export const avatars: AvatarOption[] = shared.avatars.map((id) => ({
   id,
@@ -13,6 +14,7 @@ export const avatars: AvatarOption[] = shared.avatars.map((id) => ({
     return translate(`avatar.${id}`) // segue la lingua del sito
   },
   image: `/avatars/${id}.webp`,
+  thumb: `/avatars/${id}-160.webp`, // per i ritratti piccoli (fino a circa 80px)
 }))
 
 // Le immagini di prima: chi ne aveva scelta una nel browser riceve il ritratto che la sostituisce.

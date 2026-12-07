@@ -8,6 +8,8 @@ import { getLang } from './i18n'
 const listeners = new Set<() => void>()
 let known: { username: string; credits: number; nextReward: number | null } | null = null
 let version = 0 // cresce a ogni saldo ricevuto: una lettura partita prima non può sovrascriverne uno più recente
+let receivedAt = 0 // quando è arrivato l'ultimo saldo
+const PAGE_FRESH_MS = 15_000 // cambiando pagina, un saldo più giovane di così non si rilegge
 
 /** "4.800" ("4,800" in inglese): in italiano toLocaleString non separa le migliaia sotto 10.000, il design sì. */
 export const formatCredits = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, getLang() === 'it' ? '.' : ',')
@@ -20,6 +22,7 @@ export function setBalance(credits: number, nextReward: number | null = mine()?.
   const username = getSession()?.username
   if (!username) return
   version++
+  receivedAt = Date.now()
   known = { username, credits, nextReward }
   listeners.forEach((notify) => notify())
 }
@@ -36,10 +39,11 @@ export async function refreshBalance() {
   }
 }
 
-/** Tiene aggiornato il saldo: a ogni cambio di pagina e quando si torna sulla scheda (premi, scambi, altri dispositivi). */
+/** Tiene aggiornato il saldo: a ogni cambio di pagina e quando si torna sulla scheda (premi, scambi, altri dispositivi).
+ *  Girando tra le pagine si rilegge solo se il saldo ha più di 15 secondi: acquisti e premi lo rileggono comunque subito. */
 export function useWalletSync(page: string) {
   useEffect(() => {
-    void refreshBalance()
+    if (!mine() || Date.now() - receivedAt > PAGE_FRESH_MS) void refreshBalance()
   }, [page])
   useEffect(() => {
     const onVisible = () => {

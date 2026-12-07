@@ -16,7 +16,7 @@ const FACTION_IDS: FactionId[] = ['artificiali', 'umani']
 const QUANTITIES = [1, 5, 10]
 const fmt = formatCredits
 
-// Il rombo della Valuta 2, lo stesso della barra in alto.
+// Il rombo delle Schegge, lo stesso della barra in alto.
 const PriceIcon = () => (
   <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="rgba(74,166,173,0.25)" stroke="var(--petrol-500)" strokeWidth="2" strokeLinejoin="round">
     <path d="M12 2 21 12l-9 10-9-10z" />
@@ -144,7 +144,7 @@ export default function ShopPage({ onOpenPacks }: Props) {
                             type="button"
                             role="radio"
                             aria-checked={on}
-                            aria-label={tx('{0}, {1}: {2} carte, {3} Valuta 2{4}', packName(p.code, p.name), factions[f].name, p.size, fmt(p.price), p.featured ? tx(', in evidenza') : '')}
+                            aria-label={tx('{0}, {1}: {2} carte, {3} Schegge{4}', packName(p.code, p.name), factions[f].name, p.size, fmt(p.price), p.featured ? tx(', in evidenza') : '')}
                             className="pick shop-busta"
                             onClick={() =>
                               pick(() => {
@@ -202,10 +202,10 @@ export default function ShopPage({ onOpenPacks }: Props) {
                   <dl className="shop-conti">
                     <div><dt>{tx('Saldo')}</dt><dd>{credits === null ? tx('Non disponibile') : fmt(credits)}</dd></div>
                     <div><dt>{tx('Totale')}</dt><dd>− {fmt(total)}</dd></div>
-                    {credits !== null && <div className="shop-conti__dopo"><dt>{tx('Dopo l\'acquisto')}</dt><dd>{missing > 0 ? '—' : fmt(credits - total)}</dd></div>}
+                    {credits !== null && <div className={missing > 0 ? 'shop-conti__dopo shop-conti__dopo--manca' : 'shop-conti__dopo'}><dt>{tx('Dopo l\'acquisto')}</dt><dd>{missing > 0 ? `− ${fmt(missing)}` : fmt(credits - total)}</dd></div>}
                   </dl>
 
-                  {short && bought.length === 0 && <p className="m-regola m-regola--errore">{tx('Ti mancano {0} Valuta 2 per questo acquisto.', fmt(missing))}</p>}
+                  {short && bought.length === 0 && <p className="m-regola m-regola--errore">{tx('Ti mancano {0} Schegge per questo acquisto.', fmt(missing))}</p>}
                   {error && <p className="m-regola m-regola--errore" role="alert">{error}</p>}
 
                   {bought.length > 0 && !(error && uncertain) ? (
@@ -227,7 +227,7 @@ export default function ShopPage({ onOpenPacks }: Props) {
                       className="q-btn q-btn--argento shop-compra"
                       disabled={buying || short}
                       aria-busy={buying}
-                      aria-label={buying || resuming ? undefined : tx('Acquista {0} per {1} Valuta 2', qty === 1 ? tx('1 pacchetto') : tx('{0} pacchetti', qty), fmt(total))}
+                      aria-label={buying || resuming ? undefined : tx('Acquista {0} per {1} Schegge', qty === 1 ? tx('1 pacchetto') : tx('{0} pacchetti', qty), fmt(total))}
                       onClick={askToBuy}
                     >
                       <span className="q-btn__in">{buying ? tx('Acquisto…') : resuming ? tx('Riprova l’acquisto') : tx('Acquista · {0}', fmt(total))}</span>

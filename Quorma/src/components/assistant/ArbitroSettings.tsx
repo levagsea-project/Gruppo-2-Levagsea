@@ -27,7 +27,12 @@ type Props = {
 // salvataggio della chiave) sono del bot (./bot); qui c'è solo la loro forma nella grafica del sito.
 export default function ArbitroSettings({ settings, isPhone, canCancel, onSave, onCancel }: Props) {
   const id = useId()
-  const [draft, setDraft] = useState(settings)
+  // Su telefono un provider locale (Ollama, LM Studio) non funziona: invece di partire da quello, che il bot mette di
+  // base, si parte da «Nessun modello», che risponde con le regole trovate senza chiave.
+  const [draft, setDraft] = useState(() => {
+    const p = presetById(settings.preset)
+    return isPhone && p.local && p.adapter !== 'none' ? applyPreset(settings, 'none') : settings
+  })
   const [showKey, setShowKey] = useState(false)
   const [loaded, setLoaded] = useState<{ preset: string; names: string[] } | null>(null)
   const [busy, setBusy] = useState<'' | 'models' | 'test'>('')

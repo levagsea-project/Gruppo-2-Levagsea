@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { locale, tx } from '../../lib/i18n'
 import { onRadioKeyDown } from '../../lib/radioKeys'
 import { TRADE_MAX_PER_SIDE, tradeError, type Friend, type Trade, type TradesApi } from '../../lib/trades'
@@ -49,6 +49,7 @@ export default function PactComposer({ api, friend, mine, defense, draft, onCanc
   const [theirs, setTheirs] = useState<OwnedCard[] | null>(null)
   const [loadError, setLoadError] = useState('')
   const [sending, setSending] = useState(false)
+  const sendingNow = useRef(false) // blocco immediato: lo stato arriva dopo il disegno, e un doppio clic creerebbe due patti
   const [error, setError] = useState('')
   const [side, setSide] = useState<Side>('mie')
   const name = friend.displayName
@@ -98,7 +99,8 @@ export default function PactComposer({ api, friend, mine, defense, draft, onCanc
   const pick = (ids: string[], from: OwnedCard[]) => ids.map((id) => from.find((c) => c.instanceId === id)).filter((c): c is OwnedCard => !!c)
   const ready = give.length > 0 && get.length > 0
   const send = async () => {
-    if (!ready || sending) return
+    if (!ready || sending || sendingNow.current) return
+    sendingNow.current = true
     setSending(true)
     setError('')
     try {
@@ -106,6 +108,7 @@ export default function PactComposer({ api, friend, mine, defense, draft, onCanc
     } catch (err) {
       setError(tradeError(err))
       setSending(false)
+      sendingNow.current = false
     }
   }
 

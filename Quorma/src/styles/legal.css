@@ -1,0 +1,31 @@
+/* Pagine legali pubbliche (/termini, /privacy, /cookie): LegalPublicPage.tsx.
+   Cornice della landing; il testo usa le regole di info.css (.info-testo, .info-sez, .info-ul) come dentro l'app.
+   .l-wrap.legale__corpo: senza .l-wrap la sua «padding: 0 48px» toglierebbe lo spazio sopra e sotto.
+   Desktop: indice delle sezioni a sinistra, fisso mentre si scorre, e il testo in una colonna di lettura. */
+.l-wrap.legale__corpo { display: grid; grid-template-columns: 240px minmax(0, 72ch); grid-template-areas: "testa testa" "indice testo"; column-gap: 56px; padding-top: 56px; padding-bottom: 88px; }
+
+.legale__testa { grid-area: testa; margin-bottom: 40px; }
+.legale__sopra { font-family: var(--font-display); font-size: 12px; font-weight: 700; letter-spacing: .22em; color: var(--petrol-300); }
+.l-page .legale__testa h1 { margin: 6px 0 10px; font-family: var(--font-display); font-size: 44px; line-height: 1.1; font-weight: 700; letter-spacing: .06em; color: #EEF4F5; }
+.legale__data { font-size: 12px; letter-spacing: .14em; color: var(--steel-300); }
+
+.legale__indice { grid-area: indice; align-self: start; position: sticky; top: 96px; }
+.l-page .legale__indice h2 { margin-bottom: 12px; font-family: var(--font-display); font-size: 12px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--steel-300); }
+.legale__indice ol { margin: 0; padding: 0; list-style: none; counter-reset: voce; border-left: 2px solid rgba(213,225,229,.12); }
+.legale__indice li { counter-increment: voce; }
+.legale__indice a { display: flex; gap: 10px; padding: 6px 0 6px 14px; font-size: 14px; line-height: 20px; color: var(--silver-100); text-decoration: none; }
+.legale__indice a::before { content: counter(voce); flex: none; min-width: 1.4em; font-variant-numeric: tabular-nums; color: var(--steel-300); }
+.legale__indice a:hover { color: var(--petrol-300); }
+
+.legale__testo { grid-area: testo; min-width: 0; }
+.legale__testo .info-sez { scroll-margin-top: 96px; }
+.legale__testo .info-sez h2 { margin-bottom: 12px; }
+
+@media (max-width: 959px) {
+  .l-wrap.legale__corpo { grid-template-columns: minmax(0, 1fr); grid-template-areas: "testa" "indice" "testo"; padding-top: 40px; }
+  .legale__indice { position: static; margin-bottom: 36px; }
+}
+@media (max-width: 599px) {
+  .l-page .legale__testa h1 { font-size: 32px; }
+  .legale__testo .info-sez { scroll-margin-top: 72px; }
+}

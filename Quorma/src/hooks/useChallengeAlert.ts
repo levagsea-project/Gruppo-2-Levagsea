@@ -19,7 +19,7 @@ export function useChallengeAlert() {
     listChallenges()
       .then((list) => {
         if (current !== seq.current) return
-        setPending(list.filter((c) => c.status === 'PENDING' && c.opponent.username === me).length)
+        setPending(list.filter((c) => c.status === 'PENDING' && c.opponent.username === me && Date.parse(c.expiresAt) > Date.now()).length) // come la pagina Sfide: le scadute non contano
       })
       .catch(() => {})
   }, [])

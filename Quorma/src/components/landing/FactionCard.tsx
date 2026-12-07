@@ -47,6 +47,9 @@ export default function FactionCard({ f }: { f: Faction }) {
         <span ref={arte} className="q-carta__arte l-fazione__arte">
           <m.img
             src={f.image}
+            // anche a 640px (fazione-…-640.webp): la scheda è larga al massimo circa 590px
+            srcSet={`${f.image.replace('.webp', '-640.webp')} 640w, ${f.image} 1024w`}
+            sizes="(max-width: 959px) calc(100vw - 64px), 590px"
             alt={f.alt}
             width={1024}
             height={427}

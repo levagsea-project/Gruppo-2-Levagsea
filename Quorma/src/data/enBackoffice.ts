@@ -124,7 +124,7 @@ export const enBackoffice: Record<string, string> = {
   'Chiuso': 'Closed',
 
   // Pacchetti
-  'Prezzi in crediti e carte per Tier.': 'Prices in credits and cards per Tier.',
+  'Prezzi in Schegge e carte per Tier.': 'Prices in Shards and cards per Tier.',
   'Nuovo pacchetto': 'New pack',
   'Nessun tipo di pacchetto.': 'No pack types.',
   'Prezzo': 'Price',
@@ -141,7 +141,7 @@ export const enBackoffice: Record<string, string> = {
   'Contenuto e prezzo': 'Contents and price',
   'Il nome mostrato ai giocatori va aggiunto alle etichette come pack.type.<codice>.': 'The name players see must be added to the labels as pack.type.<code>.',
   'Il set di un pacchetto esistente non si cambia.': 'The set of an existing pack cannot change.',
-  'Prezzo in crediti': 'Price in credits',
+  'Prezzo in Schegge': 'Price in Shards',
   'Creature: {0}': 'Creatures: {0}',
   'Carte per pacchetto: {0}': 'Cards per pack: {0}',
   'In evidenza nel Negozio': 'Featured in the Shop',

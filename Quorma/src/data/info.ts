@@ -156,8 +156,8 @@ export const faq: FaqItem[] = txAll([
   // Negozio
   {
     topic: 'Negozio',
-    q: 'Cosa sono Valuta 1 e Valuta 2?',
-    a: 'Sono le due valute del gioco, con nomi ancora provvisori. Oggi si usa solo la Valuta 2: si guadagna giocando e nel Negozio compra i pacchetti. La Valuta 1 arriverà più avanti. Nessuna delle due ha valore al di fuori di QUORMA.',
+    q: 'Cosa sono Schegge e Nuclei?',
+    a: 'Sono le due valute del gioco. Le Schegge si guadagnano giocando e nel Negozio comprano i pacchetti. I Nuclei, più rari e preziosi, arriveranno più avanti con ricompense speciali. Nessuna delle due ha valore al di fuori di QUORMA.',
   },
   {
     topic: 'Negozio',

@@ -50,7 +50,7 @@ const rankedGain = (series: SeriesResponse) => {
   if (series.kind !== 'RANKED') return ''
   const parts = [
     series.ratingChange != null && tx('{0} punti', signed(series.ratingChange)),
-    !!series.creditsEarned && tx('+{0} crediti', formatCredits(series.creditsEarned)),
+    !!series.creditsEarned && tx('+{0} Schegge', formatCredits(series.creditsEarned)),
   ].filter(Boolean)
   return parts.length ? ` ${parts.join(', ')}.` : ''
 }
@@ -261,7 +261,11 @@ export default function PlayPage({ decks, decksState, playStatus, playStatusFail
   }
 
   // Esegue un'azione, mostra esito o errore e rilegge le stanze.
+  // Blocco immediato: «busy» spegne i pulsanti solo al disegno successivo, e clic ravvicinati avvierebbero più serie.
+  const running = useRef(false)
   const run = async (id: string, action: () => Promise<Outcome>) => {
+    if (running.current) return
+    running.current = true
     setBusy(id)
     setError('')
     setCanRetry(false)
@@ -273,6 +277,7 @@ export default function PlayPage({ decks, decksState, playStatus, playStatusFail
       setCanRetry(id === 'avvio' && canRetryError(err))
       if (err instanceof ApiError && err.code && STALE_DECKS.has(err.code)) onDecksChanged()
     } finally {
+      running.current = false
       setBusy('')
       void loadRooms()
     }
@@ -343,7 +348,7 @@ export default function PlayPage({ decks, decksState, playStatus, playStatusFail
   // Classificata: il mio punteggio e quanto paga la prossima serie di oggi (0 = crediti di oggi finiti).
   const rankedMeta = [
     rating != null && tx('Punteggio {0}', formatCredits(rating)),
-    nextReward == null ? mode.meta : nextReward > 0 ? tx('La prossima vale {0} crediti', nextReward) : tx('Crediti di oggi finiti: si gioca per i punti'),
+    nextReward == null ? mode.meta : nextReward > 0 ? tx('La prossima vale {0} Schegge', nextReward) : tx('Schegge di oggi finite: si gioca per i punti'),
   ].filter(Boolean).join(' · ')
 
   // Perché servono due mazzi e che cos'è la Difesa: vale per tutte le modalità.
@@ -377,7 +382,7 @@ export default function PlayPage({ decks, decksState, playStatus, playStatusFail
           <div role="radiogroup" aria-label={tx('Modalità di gioco')} className="play-modi" onKeyDown={onRadioKeyDown}>
             {playModes.map((m) => (
               // Stendardo del design system Cattedrale (styles/stendardo.css): asta d'argento, telo con traforo, simbolo e nome
-              <button key={m.id} type="button" role="radio" aria-checked={m.id === modeId} tabIndex={m.id === mode.id ? 0 : -1} className="q-stendardo" onClick={() => { setModeId(m.id); setError('') }}>
+              <button key={m.id} type="button" role="radio" aria-checked={m.id === modeId} tabIndex={m.id === mode.id ? 0 : -1} className="q-stendardo" onClick={() => { setModeId(m.id); setError(''); setOutcome(null) }}>
                 <span className="q-stendardo__asta" aria-hidden="true" />
                 <span className="q-stendardo__telo">
                   <span className="q-stendardo__in">
@@ -462,7 +467,7 @@ export default function PlayPage({ decks, decksState, playStatus, playStatusFail
                               {/* la scatola del mazzo, come nella pagina Mazzi, in piccolo */}
                               <span className="k-scatola" aria-hidden="true">
                                 <span className="k-fronte">
-                                  <span className="k-arte" style={{ backgroundImage: `url(${faction.cover})`, backgroundPosition: faction.coverFocus }} />
+                                  <span className="k-arte" style={{ backgroundImage: `url(${faction.coverSmall})`, backgroundPosition: faction.coverFocus }} />
                                   {d.defense && <span className="play-mini__difesa">{tx('Difesa')}</span>}
                                 </span>
                               </span>
@@ -497,7 +502,7 @@ export default function PlayPage({ decks, decksState, playStatus, playStatusFail
                             {/* la scatola del mazzo, come nella pagina Mazzi (k-*, decks.css) */}
                             <span className="k-scatola" aria-hidden="true">
                               <span className="k-fronte">
-                                <span className="k-arte" style={{ backgroundImage: `url(${faction.cover})`, backgroundPosition: faction.coverFocus }} />
+                                <span className="k-arte" style={{ backgroundImage: `url(${faction.coverSmall})`, backgroundPosition: faction.coverFocus }} />
                               </span>
                             </span>
                             <span className="k-targa">

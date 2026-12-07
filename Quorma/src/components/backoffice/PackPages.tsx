@@ -14,7 +14,7 @@ export function PacksPage({ cat }: PageProps) {
   const rows = packRows(cat)
   return (
     <>
-      <Head title={tx('Pacchetti')} lead={tx('Prezzi in crediti e carte per Tier.')}>
+      <Head title={tx('Pacchetti')} lead={tx('Prezzi in Schegge e carte per Tier.')}>
         <Link className="q-btn q-btn--argento" to="/backoffice/nuovo-pacchetto"><span className="q-btn__in">{tx('Nuovo pacchetto')}</span></Link>
       </Head>
       {rows.length === 0 ? (
@@ -162,7 +162,7 @@ export function PackPage({ cat, reload, notify, row }: PageProps & { row: PackRo
               onChange={(v) => set({ set: v })}
               options={sets.map((s) => ({ value: s.code, label: nameOf(s.texts, s.code) }))}
             />
-            <Field label={tx('Prezzo in crediti')} error={priceOk ? undefined : tx('Un numero intero da 1 in su.')}>
+            <Field label={tx('Prezzo in Schegge')} error={priceOk ? undefined : tx('Un numero intero da 1 in su.')}>
               {(a) => <input {...a} className="bo-input" inputMode="numeric" value={f.price} onChange={(e) => set({ price: e.target.value })} />}
             </Field>
           </div>

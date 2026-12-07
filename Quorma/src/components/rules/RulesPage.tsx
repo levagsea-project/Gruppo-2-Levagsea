@@ -4,19 +4,20 @@ import { label } from '../../lib/api'
 import { DECK_SIZE } from '../../lib/cards'
 import { locale, tx } from '../../lib/i18n'
 import { useRules, type Glossary, type Rule, type RuleSection } from '../../lib/rules'
+import ArbitroMascot from '../assistant/ArbitroMascot'
 import CurrencyBar from '../layout/CurrencyBar'
 import PageTitle from '../layout/PageTitle'
 import { RuleText, inline } from './RuleBlocks'
 import '../../styles/landing/quorma-ds.css'
 import '../../styles/rules.css'
 
-// Una riga del riferimento rapido: numero (facoltativo), voce, valore.
+// Una riga del riferimento rapido: numero (facoltativo), voce, valore. Senza numero la voce parte dal bordo.
 function Row({ n, label, value }: { n?: number; label: string; value: string }) {
   return (
-    <div className="r-mano">
-      <span>{n}</span>
+    <div className={n === undefined ? 'r-mano r-mano--libera' : 'r-mano'}>
+      {n !== undefined && <span className="r-mano__n">{n}</span>}
       <span>{label}</span>
-      <span>{value}</span>
+      <span className="r-mano__v">{value}</span>
     </div>
   )
 }
@@ -95,10 +96,22 @@ function chapterOf(list: Chapter[], anchor: string) {
   return list.findIndex((c) => inSection(c.section) || c.children.some(inSection))
 }
 
+// Sotto i 1024px l'indice è una striscia orizzontale: porta al centro la voce aperta, senza far scorrere la pagina.
+// Sopra, l'indice non scorre di lato e non succede niente.
+function centerChip(i: number) {
+  const strip = document.querySelector<HTMLElement>('.r-indice')
+  const chip = strip?.querySelectorAll<HTMLElement>('.r-voce')[i]
+  if (!strip || !chip || strip.scrollWidth <= strip.clientWidth) return
+  strip.scrollTo({ left: chip.offsetLeft - (strip.clientWidth - chip.offsetWidth) / 2 })
+}
+
 const hashAnchor = () => decodeURIComponent(window.location.hash.replace(/^#/, ''))
 
 // La chat con l'Arbitro (il bot del servizio degli assistenti) si scarica solo quando il giocatore la apre.
-const ArbitroChat = lazy(() => import('../assistant/ArbitroChat'))
+// Il codice si chiede già quando il puntatore va sul sigillo o ci arriva il focus (prepareChat); import() ripetuto
+// non riscarica niente.
+const loadChat = () => import('../assistant/ArbitroChat')
+const ArbitroChat = lazy(loadChat)
 
 /** Porta una regola al centro dello schermo e la illumina per un momento (i «§» dell'Arbitro). */
 function flashRule(anchor: string) {
@@ -112,7 +125,8 @@ function flashRule(anchor: string) {
   window.setTimeout(() => el.classList.remove('r-evidenzia'), 2400)
 }
 
-// Pagina Regole: indice a sinistra, un capitolo alla volta al centro, riferimento rapido a destra.
+// Pagina Regole: indice a sinistra, un capitolo alla volta al centro, riferimento rapido a destra
+// (da 1024 a 1279px il riferimento rapido va in una fascia sotto il testo, che così resta leggibile).
 // Testo da GET /ruleset; un link con #r-<numero> (es. i «§» dell'Arbitro) apre il capitolo giusto e porta alla regola.
 export default function RulesPage() {
   const rules = useRules()
@@ -134,7 +148,10 @@ export default function RulesPage() {
   useEffect(() => {
     if (targetChapter < 0) return
     setIndex(targetChapter)
-    requestAnimationFrame(() => document.getElementById(target)?.scrollIntoView({ block: 'start' }))
+    requestAnimationFrame(() => {
+      document.getElementById(target)?.scrollIntoView({ block: 'start' })
+      centerChip(targetChapter) // un link #r-7.3.1 dall'Arbitro: nella striscia si vede il capitolo 7
+    })
   }, [targetChapter, target])
 
   // Un «§7.3.1» cliccato in una risposta dell'Arbitro: la stessa strada di un link #r-7.3.1 (apre il capitolo),
@@ -150,9 +167,19 @@ export default function RulesPage() {
     return () => cancelAnimationFrame(id)
   }, [flash, index])
 
+  // La prima volta la chat si monta chiusa e il pannello parte due fotogrammi dopo: così il costo del montaggio
+  // non cade dentro lo scorrimento. Le volte dopo è già montata e si apre subito.
   const openChat = () => {
-    setChatLoaded(true)
-    setChatOpen(true)
+    if (chatLoaded) return setChatOpen(true)
+    void loadChat().then(() => {
+      setChatLoaded(true)
+      requestAnimationFrame(() => requestAnimationFrame(() => setChatOpen(true)))
+    })
+  }
+  // Puntatore o focus sul sigillo: si scarica la chat e la si monta già, chiusa. Così il clic cambia solo «open» e il
+  // pannello entra al primo fotogramma; montarla al clic passerebbe da Suspense, che React mostra con ~300 ms di ritardo.
+  const prepareChat = () => {
+    if (!chatLoaded) void loadChat().then(() => setChatLoaded(true))
   }
 
   const open = (i: number) => {
@@ -169,7 +196,7 @@ export default function RulesPage() {
     // e la voce scelta resta visibile nella striscia dell'indice.
     if (window.matchMedia('(max-width: 1023px)').matches) {
       text.scrollIntoView({ block: 'start' })
-      document.querySelectorAll('.r-voce')[i]?.scrollIntoView({ block: 'nearest', inline: 'center' })
+      centerChip(i)
     } else {
       text.scrollTo({ top: 0 }) // il nuovo capitolo parte dall'alto
     }
@@ -185,15 +212,7 @@ export default function RulesPage() {
       <CurrencyBar />
       <header className="rules-header">
         <PageTitle title={tx('REGOLE')} subtitle={version ? tx('REGOLAMENTO BASE · V{0}', version) : tx('REGOLAMENTO BASE')} />
-        <div className="rules-header__lato">
-          {rules.state === 'ready' && rules.ruleset.note && <p className="rules-alpha">{inline(rules.ruleset.note)}</p>}
-          <button type="button" className="q-btn q-btn--acciaio arb-apri" onClick={openChat} aria-expanded={chatOpen}>
-            <span className="q-btn__in">
-              <span className="arb-apri__sigillo" aria-hidden="true"><span>§</span></span>
-              {tx("Chiedi all'Arbitro")}
-            </span>
-          </button>
-        </div>
+        {rules.state === 'ready' && rules.ruleset.note && <p className="rules-alpha">{inline(rules.ruleset.note)}</p>}
       </header>
 
       {rules.state === 'loading' && <p className="r-stato" role="status">{tx('Carico il regolamento…')}</p>}
@@ -251,12 +270,17 @@ export default function RulesPage() {
               </section>
 
               <div className="r-sfoglia">
-                <button type="button" className="q-btn q-btn--acciaio" disabled={!prev} onClick={() => open(index - 1)}>
-                  <span className="q-btn__in">{prev ? `← ${prev.section.title}` : tx('Inizio')}</span>
-                </button>
-                <button type="button" className="q-btn q-btn--acciaio" disabled={!next} onClick={() => open(index + 1)}>
-                  <span className="q-btn__in">{next ? `${next.section.title} →` : tx('Fine')}</span>
-                </button>
+                {/* al primo e all'ultimo capitolo c'è un pulsante solo: uno spento non direbbe niente */}
+                {prev && (
+                  <button type="button" className="q-btn q-btn--acciaio" onClick={() => open(index - 1)}>
+                    <span className="q-btn__in"><span className="r-sfoglia__t">← {prev.section.title}</span></span>
+                  </button>
+                )}
+                {next && (
+                  <button type="button" className="q-btn q-btn--acciaio r-sfoglia__avanti" onClick={() => open(index + 1)}>
+                    <span className="q-btn__in"><span className="r-sfoglia__t">{next.section.title} →</span></span>
+                  </button>
+                )}
               </div>
             </div>
           </article>
@@ -265,11 +289,10 @@ export default function RulesPage() {
         </div>
       )}
 
-      {chatLoaded && (
-        <Suspense fallback={null}>
-          <ArbitroChat open={chatOpen} onClose={() => setChatOpen(false)} onRule={openRule} />
-        </Suspense>
-      )}
+      {rules.state === 'ready' && <ArbitroMascot open={chatOpen} onOpen={openChat} onIntent={prepareChat} />}
+      <Suspense fallback={null}>
+        {chatLoaded && <ArbitroChat open={chatOpen} onClose={() => setChatOpen(false)} onRule={openRule} />}
+      </Suspense>
     </main>
   )
 }

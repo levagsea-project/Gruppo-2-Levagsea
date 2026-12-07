@@ -18,7 +18,7 @@ export const playModes: PlayMode[] = txAll([
     title: 'Classificata',
     banner: 'Classifi\u00ADcata', // su telefono non ci sta intera
     desc: 'Affronta il giocatore con il punteggio più vicino al tuo, contro i suoi mazzi di difesa. Vincere fa salire il punteggio.',
-    meta: 'Punti e crediti',
+    meta: 'Punti e Schegge',
     action: 'Gioca la classificata',
     paths: ['M4 18h16', 'M4 18 3 8l5 4 4-7 4 7 5-4-1 10', 'M12 21v-3'],
   },

@@ -6,7 +6,7 @@ import { useFriendsButton } from '../../lib/friendsButton'
 import { tx } from '../../lib/i18n'
 import { FriendsIcon } from './FriendsDrawer'
 
-// Icone delle due valute: anello per la Valuta 1, rombo petrolio per la Valuta 2.
+// Icone delle due valute: anello per i Nuclei, rombo petrolio per le Schegge.
 const ICONS = [
   <svg key="v1" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--silver-100)" strokeWidth="1.6">
     <circle cx="12" cy="12" r="9" />
@@ -18,7 +18,7 @@ const ICONS = [
 ]
 
 // Le due valute in alto a destra, nel riquadro a guglia del design system.
-// La Valuta 2 mostra il saldo letto dal backend (lib/balance.ts). Se la lettura non riesce
+// Le Schegge mostrano il saldo letto dal backend (lib/balance.ts). Se la lettura non riesce
 // la barra si vede solo dove serve per comprare (always, nel Negozio), con un trattino al posto del numero.
 // Accanto alle valute c'è il pulsante Amici; money={false} lo mostra da solo, nelle pagine senza valute.
 export default function CurrencyBar({ always = false, money = true }: { always?: boolean; money?: boolean }) {
@@ -55,15 +55,22 @@ export default function CurrencyBar({ always = false, money = true }: { always?:
   )
 }
 
-// Il telo si srotola solo la prima volta dopo l'accesso: il token della sessione per cui l'ha già fatto resta in localStorage.
+// Il telo si srotola solo la prima volta dopo l'accesso: in localStorage resta un'impronta della sessione per cui
+// l'ha già fatto. Un'impronta e non il token: una seconda copia del token sarebbe solo un rischio in più.
 const UNROLLED_KEY = 'quorma.amici.srotolato'
 let unrolledThisLoad = false
+
+function sessionMark(token: string) {
+  let h = 0x811c9dc5 // FNV-1a a 32 bit: basta a distinguere una sessione dall'altra
+  for (let i = 0; i < token.length; i++) h = Math.imul(h ^ token.charCodeAt(i), 0x01000193)
+  return (h >>> 0).toString(36)
+}
 
 function firstUnroll() {
   const token = getSession()?.token
   if (!token || unrolledThisLoad) return false
   try {
-    return localStorage.getItem(UNROLLED_KEY) !== token
+    return localStorage.getItem(UNROLLED_KEY) !== sessionMark(token)
   } catch {
     return false
   }
@@ -76,7 +83,8 @@ function FriendsButton() {
     if (!unroll) return
     unrolledThisLoad = true
     try {
-      localStorage.setItem(UNROLLED_KEY, getSession()?.token ?? '')
+      const token = getSession()?.token
+      if (token) localStorage.setItem(UNROLLED_KEY, sessionMark(token))
     } catch {
       // senza localStorage si srotola a ogni caricamento: nessun danno
     }

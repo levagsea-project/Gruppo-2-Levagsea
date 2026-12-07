@@ -12,8 +12,8 @@ export default function FactionsSection() {
         <h2 id="h-fazioni" className="l-h2 l-rivela">{tx('Scegli da che parte stare')}</h2>
 
         <div className="l-griglia-2">
-          {factions.map((f) => (
-            <FactionCard key={f.name} f={f} />
+          {factions.map((f, i) => (
+            <FactionCard key={i} f={f} />
           ))}
         </div>
 

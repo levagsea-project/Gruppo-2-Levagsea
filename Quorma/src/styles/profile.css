@@ -52,7 +52,7 @@ button.mb-avatar { padding: 0; border: 0; background: none; cursor: pointer; }
 .pf-stats { min-width: 0; }
 .pf-numbers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding-bottom: 14px; margin-bottom: 20px; border-bottom: 1px solid rgba(74,166,173,.35); }
 .pf-numbers b { display: block; font-family: var(--font-display); font-size: 32px; line-height: 1.1; font-weight: 700; color: #EEF4F5; }
-.pf-numbers span { display: block; margin-top: 4px; font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--steel-300); }
+.pf-numbers span { display: block; margin-top: 4px; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--steel-300); }
 .pf-numbers small { display: block; font-size: 11px; color: var(--steel-300); }
 
 .pf-bars { display: flex; flex-direction: column; gap: 12px; margin: 0 0 26px; padding: 0; list-style: none; }
@@ -64,9 +64,9 @@ button.mb-avatar { padding: 0; border: 0; background: none; cursor: pointer; }
 .pf-highlights strong { display: block; font-family: var(--font-display); font-size: 21px; line-height: 1.25; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #EEF4F5; }
 .pf-highlights small { display: block; margin-top: 6px; font-size: 12px; color: var(--steel-300); }
 
-.pf-recent { min-height: 0; }
+.pf-recent { align-self: start; min-height: 0; } /* alta quanto le serie che ci sono, non quanto la colonna */
 .pf-recent > .q-tela__in { display: flex; flex-direction: column; min-height: 0; padding: 22px 24px 20px; }
-.pf-recent-list { flex: 1; min-height: 0; overflow-y: auto; margin: 0 0 16px; padding: 0; list-style: none; }
+.pf-recent-list { flex: 0 1 auto; min-height: 0; overflow-y: auto; margin: 0 0 16px; padding: 0; list-style: none; }
 .pf-recent-list li { display: grid; grid-template-columns: 92px 1fr; gap: 12px; align-items: center; padding: 14px 0; }
 .pf-recent-list b { display: block; font-size: 14px; font-weight: 500; color: #EEF4F5; }
 .pf-recent-list small { display: block; margin-top: 2px; font-size: 12px; color: var(--steel-300); }
