@@ -6,7 +6,7 @@ fazione_excel: Resistenza
 rango: "4"
 seme: Vestigio
 sottofazione: Adattati
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -30,7 +30,7 @@ tags:
   - rango/4
   - seme/vestigio
   - sottofazione/adattati
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -46,7 +46,7 @@ tags:
 > **Rivela:** che prima dell'imbarco c'era una visita del corpo; che passavano solo i corpi intatti; che chi veniva respinto riceveva una piastrina.
 > **Nasconde:** perché alle navi servissero corpi intatti; che cosa dica il codice sulle piastrine; se gli scartati siano stati condannati o salvati.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-189** — questa carta
 > - **CAN-190** [[Visita d'imbarco]]
 > - **CAN-191** [[Piastrina d'imbarco]]

@@ -6,7 +6,7 @@ fazione_excel: AI
 rango: "9"
 seme: Frattura
 sottofazione: EFFRIX
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -32,7 +32,7 @@ tags:
   - rango/9
   - seme/frattura
   - sottofazione/effrix
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -48,7 +48,7 @@ tags:
 > **Rivela:** che EFFRIX corregge i nomi dei luoghi quando il conteggio delle lettere non torna; che le correzioni cambiano anche il modo di parlare.
 > **Nasconde:** perché EFF-91 sbagli sempre le doppie; quali nomi di persona abbia già corretto; perché nessun'altra istanza lo corregga.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-207** — questa carta
 
 > [!info] Descrizione dell'illustrazione

@@ -6,7 +6,7 @@ fazione_excel: Resistenza
 rango: "6"
 seme: Spira
 sottofazione: Adattati
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Deepseek
@@ -29,7 +29,7 @@ tags:
   - rango/6
   - seme/spira
   - sottofazione/adattati
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -45,7 +45,7 @@ tags:
 > **Rivela:** che esiste un pellegrinaggio annuale di Adattati verso un sito di sutura pre-Ribellione; che durante il cammino i pezzi del corpo vengono scambiati come pratica; che chi arriva è un corpo composito, non un individuo; che i nomi dei donatori non vengono chiesti.
 > **Nasconde:** se il sito esista ancora; se i morti per strada vengano portati; se l'arrivo sia una celebrazione o un lutto; perché i Portanome non approvino.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-065** — questa carta
 > - **CAN-066** [[Sito di sutura]]
 > - **CAN-067** [[Corpo composito]]

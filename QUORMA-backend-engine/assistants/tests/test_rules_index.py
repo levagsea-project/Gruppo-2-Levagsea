@@ -93,3 +93,24 @@ def test_retrieval_eval(engine):
     assert sum(o.ok for o in outcomes) >= 41, evalset.report(outcomes)
 
 
+
+
+# ------------------------------------------------------------------------------------------------- typos
+@pytest.mark.parametrize("q,fixed", [
+    ("Cosa fa Scuddo?", "scudo"), ("come funziona letalle?", "letale"), ("Cosa fa l'Inqusitore?", "inquisitore"),
+    ("che abilità ha Calligraffo?", "calligrafo"), ("cosa fa la sinergia Vestiggio 3?", "vestigio"),
+    ("come si calcola lo spil?", "spill"),
+])
+def test_a_typo_in_a_name_is_corrected(engine, q, fixed):
+    import re
+    assert re.search(rf"\b{fixed}\b", engine.index.correct(q))
+
+
+@pytest.mark.parametrize("q", [
+    # spelled right, or real words the pack knows by their stem: returned as they are
+    "Come si calcola lo spill?", "La cura può superare la DEF base?", "quante partite ho giocato oggi?",
+    "Mi spieghi cosa è accaduto nel turno numero 3?", "chi vince se pareggiamo", "come si gioca a quorma",
+    "Perché è finita così la mia ultima partita?", "Come funzionano i draghi volanti?",
+])
+def test_a_question_without_typos_is_left_as_it_is(engine, q):
+    assert engine.index.correct(q) == q

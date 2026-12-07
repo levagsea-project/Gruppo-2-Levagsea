@@ -5,6 +5,7 @@ import CardStats from '../cards/CardStats'
 import CreatureCard from '../cards/CreatureCard'
 import SupportCard from '../cards/SupportCard'
 import { tx, txAll } from '../../lib/i18n'
+import CardName from '../cards/CardName'
 
 export type CardState = 'dentro' | 'libera' | 'bloccata'
 
@@ -89,7 +90,7 @@ export default function EditorCard({ card, state, reason, onToggle, onZoom }: Pr
         )}
         {/* carta piccola: il nome non sta nella cornice e si legge qui (editor.css, @container e-carta) */}
         <span className="e-nome" aria-hidden="true" lang={card.textLocale}>
-          {card.name}
+          <CardName name={card.name} />
         </span>
         <CardStats card={card} />
         <span className="e-stato" aria-hidden="true">{inDeck ? tx('Nel mazzo') : usable ? tx('Aggiungi') : reason}</span>

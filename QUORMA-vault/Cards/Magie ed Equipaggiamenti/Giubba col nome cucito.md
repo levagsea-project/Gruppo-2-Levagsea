@@ -4,7 +4,7 @@ titolo: "Giubba col nome cucito"
 tipo_carta: Equipaggiamento
 fazione: Resistenza Umana
 fazione_excel: Resistenza
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -21,7 +21,7 @@ temi_abilita:
 aliases: []
 tags:
   - fazione/resistenza-umana
-  - stato/proposta
+  - stato/approvata
   - tipo/equipaggiamento
 ---
 
@@ -38,7 +38,7 @@ tags:
 > **Nasconde:** di chi siano i nomi; chi li cucisca; perché il filo sia sempre rosso.
 > **Costo:** di chi la porta: risponde al nome cucito prima che al proprio.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-226** — questa carta
 
 > [!info] Descrizione dell'illustrazione

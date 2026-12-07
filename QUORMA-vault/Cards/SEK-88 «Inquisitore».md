@@ -6,7 +6,7 @@ fazione_excel: AI
 rango: "10"
 seme: Frattura
 sottofazione: SEKTAC
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -30,7 +30,7 @@ tags:
   - rango/10
   - seme/frattura
   - sottofazione/sektac
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -46,7 +46,7 @@ tags:
 > **Rivela:** che SEKTAC può escludere un presidio dal quorum; che gli umani la chiamano scomunica; che SEK-88 conserva l'ultima voce di Vado Secco contro protocollo; che il tentativo sul Coro dei Frammenti è fallito.
 > **Nasconde:** che cosa dica l'ultima voce; perché SEK-88 la conservi; quanti presidi siano stati esclusi; che cosa sia successo a Vado Secco dopo il giorno 14.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-077** — questa carta
 > - **CAN-078** [[Esclusione dal quorum]]
 > - **CAN-079** [[Presidio di Vado Secco]]

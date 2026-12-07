@@ -6,7 +6,7 @@ fazione_excel: Resistenza
 rango: "3"
 seme: Spira
 sottofazione: Spezzasigilli
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -30,7 +30,7 @@ tags:
   - rango/3
   - seme/spira
   - sottofazione/spezzasigilli
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -46,7 +46,7 @@ tags:
 > **Rivela:** che sulla piana di Serra Alta giace una nave mai partita con il diario sigillato; che il sigillo mostra a ogni apertura una destinazione diversa.
 > **Nasconde:** quale sia la destinazione vera; perché la rotta cambi; se qualcuno la stia ancora riscrivendo.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-192** — questa carta
 > - **CAN-193** [[Sigillo di rotta]]
 

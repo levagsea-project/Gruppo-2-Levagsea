@@ -6,7 +6,7 @@ fazione_excel: Resistenza
 rango: "10"
 seme: Vestigio
 sottofazione: Adattati
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -29,7 +29,7 @@ tags:
   - rango/10
   - seme/vestigio
   - sottofazione/adattati
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -45,7 +45,7 @@ tags:
 > **Rivela:** che al sito si arriva e si riparte; che l'innesto avviene di notte, in fila, senza che nessuno chieda il nome; che ogni innesto costa qualcosa che non è il corpo.
 > **Nasconde:** che cosa ci sia al sito; perché le dita nuove portino il sogno di un altro; se il donatore esista ancora.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-222** — questa carta
 
 > [!info] Descrizione dell'illustrazione

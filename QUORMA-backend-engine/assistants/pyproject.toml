@@ -10,8 +10,10 @@ requires-python = ">=3.11"
 dependencies = [
     "mcp>=1.12,<2",
     "pydantic>=2",
+    "pyjwt[crypto]>=2.8",
     "pyyaml>=6",
     "snowballstemmer>=2.2",
+    "tzdata>=2024.1",            # Europe/Rome for «la partita di ieri» where the OS has no time zone database
 ]
 
 [project.optional-dependencies]
@@ -21,4 +23,4 @@ dev = ["pytest>=8"]
 testpaths = ["tests"]
 
 [tool.setuptools]
-packages = ["lorekeeper", "lorekeeper.core", "lorekeeper.lore", "lorekeeper.rules"]
+packages = ["lorekeeper", "lorekeeper.core", "lorekeeper.lore", "lorekeeper.player", "lorekeeper.rules"]

@@ -6,7 +6,7 @@ fazione_excel: AI
 rango: "K"
 seme: Vestigio
 sottofazione: MEROZYN
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -29,7 +29,7 @@ tags:
   - rango/K
   - seme/vestigio
   - sottofazione/merozyn
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -45,7 +45,7 @@ tags:
 > **Rivela:** che due Potenze contano in modo opposto le stesse voci umane e nessuna cede; che la voce della grande offensiva è entrata nei canali dei rifugi da un canale non umano.
 > **Nasconde:** quali Potenze siano; quale dei due conti sia giusto; chi abbia immesso la voce dell'offensiva; se arriverà nei rifugi.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-216** — questa carta
 > - **CAN-247** [[Conto doppio]]
 

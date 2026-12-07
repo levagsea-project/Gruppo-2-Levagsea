@@ -14,4 +14,8 @@ Presidiano territori, tracciano passaggi sicuri e difendono spazi riconquistati 
 
 ## Collegamenti nel ciclo delle dottrine
 
-Nel ciclo **Il Mondo**, i Segnaterra hanno vantaggio su [[YLMOR]] (incisione contro riconfigurazione), ma sono svantaggiati contro [[SEKTAC]] (presidio contro interruzione).
+I Segnaterra appartengono al [[Ciclo del Mondo|ciclo del Mondo]], con gli Spezzasigilli, SEKTAC e YLMOR. Con EFFRIX, gli Adattati, MEROZYN e i Portanome, dell'altro ciclo, nessuna delle due parti ha una presa particolare.
+
+La Prima Incisione resiste a [[YLMOR]]: dove i Segnaterra hanno inciso, la materia degli Incompiuti trova un confine che non può rifare. Temono [[SEKTAC]]: un presidio vive di voci e rifornimenti, e i Senzaeco sanno tagliarli; la posizione resta, ma sola.
+
+%%Ciclo Il Mondo: Segnaterra > YLMOR; SEKTAC > Segnaterra.%%

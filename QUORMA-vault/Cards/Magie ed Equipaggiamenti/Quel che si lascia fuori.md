@@ -4,7 +4,7 @@ titolo: "Quel che si lascia fuori"
 tipo_carta: Magia
 fazione: Resistenza Umana
 fazione_excel: Resistenza
-stato: Proposta
+stato: Approvata
 autore:
   - Marco
   - Daniel
@@ -22,7 +22,7 @@ temi_abilita:
 aliases: []
 tags:
   - fazione/resistenza-umana
-  - stato/proposta
+  - stato/approvata
   - tipo/magia
 ---
 
@@ -39,7 +39,7 @@ tags:
 > **Nasconde:** che cosa mangi davvero; perché si fermi davanti al piatto; che cosa accada nei presìdi che smettono.
 > **Costo:** di chi dà: resta senza il proprio pasto, e a ogni sera è qualcun altro.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-264** — questa carta
 
 > [!info] Descrizione dell'illustrazione

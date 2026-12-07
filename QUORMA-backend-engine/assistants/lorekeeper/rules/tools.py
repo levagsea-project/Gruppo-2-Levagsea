@@ -76,6 +76,9 @@ class RulesResult(BaseModel):
         "subject if there is one."))
     more: list[str] = Field(default_factory=list, description=(
         "For the client: rules of the section not sent; get_rule returns each."))
+    match: str | None = Field(default=None, description=(
+        "For the client, set when the result is one of the player's games: `<series_id>:<game>`. Pass it as `match` "
+        "to the next search_rules, so a follow-up («E al turno 4?») stays on that game."))
     refusal_kind: str | None = Field(default=None, description=(
         "For the client, set with a refusal: lore | advice | self | ruleset | injection | extraction | length | empty | "
         "rate."))
@@ -113,16 +116,20 @@ def _metrics(tool: str, t0: float, status: str, hits: int, guard_kind: str = "")
 
 # ------------------------------------------------------------------------------------------------------------ tools
 class Arbitro:
-    def __init__(self, engine: RulesEngine, limiter: core_guard.RateLimiter | None = None):
+    def __init__(self, engine: RulesEngine, limiter: core_guard.RateLimiter | None = None, player=None):
         self.engine = engine
         self.limiter = limiter or core_guard.RateLimiter()
+        # lorekeeper.player.tools.PlayerTools: a question about the player's own game or cards is answered from
+        # their data in the same call (see search_rules). None: every question is a rules question.
+        self.player = player
 
     # -------------------------------------------------------------- results
     def _refusal(self, kind: str) -> RulesResult:
         text = {"lore": voice.REFUSAL_LORE, "advice": voice.REFUSAL_ADVICE, "self": voice.SELF_TEXT,
                 "ruleset": voice.RULESET_TEXT,
                 "length": voice.REFUSAL_LENGTH, "empty": voice.REFUSAL_EMPTY,
-                "rate": voice.REFUSAL_RATE}.get(kind, voice.REFUSAL_GUARD)
+                "rate": voice.REFUSAL_RATE, "thanks": voice.THANKS_TEXT,
+                "greeting": voice.GREETING_TEXT}.get(kind, voice.REFUSAL_GUARD)
         return RulesResult(status="refusal", refusal=text, instructions=voice.REFUSAL_HOW, refusal_kind=kind,
                            version=self.engine.stamp)
 
@@ -149,10 +156,29 @@ class Arbitro:
 
     # -------------------------------------------------------------- the tools
     def search_rules(self, query: str, explored: list[str] | None = None, client: str = "local",
-                     about: str | None = None) -> RulesResult:
+                     about: str | None = None, token: str | None = None, match: str | None = None) -> RulesResult:
         """`about`: what a follow-up refers to («E quanto ATK ha?» about «ARACNO»), kept apart from the question so
-        the guard judges the player's own words, and checked on its own."""
+        the guard judges the player's own words, and checked on its own.
+
+        A question about the player's own game («perché ho perso?», «cosa è successo al turno 3?») or cards («quali
+        delle mie carte hanno Scudo?») is answered from their data (`token`: their service token): the replay of
+        `match` (`<series_id>` or `<series_id>:<game>`, the game the conversation is about) or of their latest game.
+        Without a token it asks to log in."""
         t0 = time.perf_counter()
+        asked = None
+        if self.player is not None:
+            from ..player import intent
+            asked = intent.read(query, linked=bool(match))
+        if asked is not None and self.player is not None:
+            v = core_guard.check(query, limit=guard.MAX_QUERY_CHARS) or guard.check(query, game=True)
+            if v or not self.limiter.allow(client):
+                kind = v.kind if v else "rate"
+                _metrics("search_rules", t0, "refusal", 0, kind)
+                return self._refusal(kind)
+            out = self.player.answer(asked, query, token, match, client)
+            if out is not None:
+                _metrics("search_rules", t0, out.status, len(out.notes or []), "player")
+                return out
         blocked = self._gate(query, client, guard.MAX_QUERY_CHARS, domain=True)
         about_text = (about or "").strip()
         if not blocked and about_text:
@@ -180,7 +206,9 @@ class Arbitro:
                     and bool(FOLLOWUP_MARKERS.search(query)))
         if not docs and not cards:
             _metrics("search_rules", t0, "silence", 0)
-            return self._silence(followup=followup)
+            close = self.engine.index.suggest(query) if self.engine.index else []
+            text = voice.SILENCE_TEXT + (" " + voice.did_you_mean(close) if close else "")
+            return self._silence(text, followup=followup)
         out = self._notes(docs, cards)
         out.subject = subject
         if followup:
@@ -220,7 +248,8 @@ class Arbitro:
         cards = self.engine.card(name) or (self.engine.index.cards.named_in(name) if self.engine.index else [])
         if not cards:
             _metrics("get_card", t0, "silence", 0)
-            return self._silence(voice.NO_CARD_TEXT)
+            close = self.engine.index.suggest(name) if self.engine.index else []
+            return self._silence(voice.NO_CARD_TEXT + (" " + voice.did_you_mean(close) if close else ""))
         cards = cards[:3]
         out = self._notes([], cards)
         out.subject = cards[0].name if len(cards) == 1 else None

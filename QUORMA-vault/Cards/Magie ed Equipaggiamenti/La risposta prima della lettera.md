@@ -4,7 +4,7 @@ titolo: "La risposta prima della lettera"
 tipo_carta: Magia
 fazione: Resistenza Umana
 fazione_excel: Resistenza
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -21,7 +21,7 @@ temi_abilita:
 aliases: []
 tags:
   - fazione/resistenza-umana
-  - stato/proposta
+  - stato/approvata
   - tipo/magia
 ---
 
@@ -38,7 +38,7 @@ tags:
 > **Nasconde:** chi scriva le risposte; perché sia sempre un giorno; che cosa chiedesse la lettera sparita.
 > **Costo:** di chi ha scritto: la lettera non arriva mai, e ciò che chiedeva resta senza testimoni.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-224** — questa carta
 
 > [!info] Descrizione dell'illustrazione

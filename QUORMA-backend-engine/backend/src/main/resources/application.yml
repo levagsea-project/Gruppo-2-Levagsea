@@ -84,6 +84,15 @@ admin:
     email: ${QUORMA_ADMIN_EMAIL:}
     password: ${QUORMA_ADMIN_PASSWORD:}
 
+service-token:
+  # Short-lived, read-only tokens a player gives to a separate service (POST /auth/service-token). They open only the
+  # player's cards and matches. Services they may be issued for (empty: none):
+  audiences: ${SERVICE_TOKEN_AUDIENCES:assistants}
+  ttl: ${SERVICE_TOKEN_TTL:15m}
+  # An EC P-256 private key as a JWK (JSON, with a kid). Empty: a new key pair at every start, enough for one backend
+  # instance (a restart only ends tokens that live minutes; services fetch GET /auth/jwks.json again on an unknown kid).
+  key: ${SERVICE_TOKEN_KEY:}
+
 auth:
   # Credits a new player starts with: 200, the price of one standard pack
   registration-bonus: ${AUTH_REGISTRATION_BONUS:200}

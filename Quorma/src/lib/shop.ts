@@ -129,7 +129,9 @@ export async function refreshUnopened(): Promise<UnopenedPack[]> {
 }
 
 /** Le buste chiuse lette finora (vuoto se non ancora lette o se l'account è cambiato). */
-export const unopenedPacks = (): UnopenedPack[] => (owner === getSession()?.username ? (unopened ?? []) : [])
+// Sempre lo stesso elenco vuoto: useSyncExternalStore vuole un valore stabile, un [] nuovo a ogni lettura ridisegna all'infinito.
+const NONE: UnopenedPack[] = []
+export const unopenedPacks = (): UnopenedPack[] => (owner === getSession()?.username ? (unopened ?? NONE) : NONE)
 
 export const unopenedCount = () => unopenedPacks().length
 

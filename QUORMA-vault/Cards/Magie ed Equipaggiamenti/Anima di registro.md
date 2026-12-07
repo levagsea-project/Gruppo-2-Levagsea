@@ -4,7 +4,7 @@ titolo: "Anima di registro"
 tipo_carta: Magia
 fazione: Resistenza Umana
 fazione_excel: Resistenza
-stato: Proposta
+stato: Approvata
 autore:
   - Marco
   - Daniel
@@ -22,7 +22,7 @@ temi_abilita:
 aliases: []
 tags:
   - fazione/resistenza-umana
-  - stato/proposta
+  - stato/approvata
   - tipo/magia
 ---
 
@@ -39,7 +39,7 @@ tags:
 > **Nasconde:** che cosa risponda davvero; da dove venga la voce; quanto continui a parlare dopo la seduta; che cosa ne sia del morto.
 > **Costo:** del morto: non può essere sepolto, e chi lo ha sentito dimentica la sua voce da vivo.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-263** — questa carta
 
 > [!info] Descrizione dell'illustrazione

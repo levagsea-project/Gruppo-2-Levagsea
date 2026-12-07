@@ -4,7 +4,7 @@ titolo: "Placca di taglia sbagliata"
 tipo_carta: Equipaggiamento
 fazione: Resistenza Umana
 fazione_excel: Resistenza
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -21,7 +21,7 @@ temi_abilita:
 aliases: []
 tags:
   - fazione/resistenza-umana
-  - stato/proposta
+  - stato/approvata
   - tipo/equipaggiamento
 ---
 
@@ -38,7 +38,7 @@ tags:
 > **Nasconde:** di chi fosse la placca; perché il dolore si porti insieme al metallo; dove sia il limite oltre la sutura.
 > **Costo:** di chi la riceve: un dolore che non è suo e che finisce per preferire al proprio.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-235** — questa carta
 
 > [!info] Descrizione dell'illustrazione

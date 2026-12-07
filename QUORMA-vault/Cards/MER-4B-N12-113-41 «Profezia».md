@@ -6,7 +6,7 @@ fazione_excel: AI
 rango: "4"
 seme: Spira
 sottofazione: MEROZYN
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Deepseek
@@ -32,7 +32,7 @@ tags:
   - rango/4
   - seme/spira
   - sottofazione/merozyn
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -48,7 +48,7 @@ tags:
 > **Rivela:** che esistono frammenti MEROZYN che rifiutano il ricongiungimento e rimangono; che questi frammenti ricordano cose che non hanno visto; che il coro profetizza un ritorno che non sa nominare; che SEK-88 ha tentato di scomunicarlo e non ci è riuscito.
 > **Nasconde:** cosa tornerà; se il coro ricordi il passato o preveda il futuro; se la profezia sia memoria o rivelazione; se il frammento 7 faccia parte del coro; se il coro sia nato dall'interruzione di EFF-58 o fosse già lì.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-090** — questa carta
 > - **CAN-091** [[Coro dei Frammenti]]
 > - **CAN-092** [[Memoria profetica]]

@@ -6,7 +6,7 @@ fazione_excel: Resistenza
 rango: "A"
 seme: Spira
 sottofazione: Adattati
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -22,13 +22,12 @@ temi_abilita:
   - voce
 aliases:
   - "Ines"
-  - "Oltre la Sutura"
 tags:
   - fazione/resistenza-umana
   - rango/A
   - seme/spira
   - sottofazione/adattati
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -44,7 +43,7 @@ tags:
 > **Rivela:** che esiste un'Adattata oltre il limite che parla ancora con la propria voce; che ogni nuovo arrivato le lascia qualcosa.
 > **Nasconde:** quanto ci sia ancora di lei; chi tenga il conto degli innesti.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-298** — questa carta
 
 > [!info] Descrizione dell'illustrazione

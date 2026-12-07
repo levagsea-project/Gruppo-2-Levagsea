@@ -6,7 +6,7 @@ fazione_excel: Resistenza
 rango: "6"
 seme: Vincolo
 sottofazione: Spezzasigilli
-stato: Proposta
+stato: Approvata
 can_assorbiti:
   - CAN-005
 autore:
@@ -29,7 +29,7 @@ tags:
   - rango/6
   - seme/vincolo
   - sottofazione/spezzasigilli
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -42,10 +42,10 @@ tags:
 > La squadra è un'unità di recisione [[Spezzasigilli]]: apre condotti di manutenzione e taglia cavi di dati. Sono tre persone con cesoie idrauliche, lampade a batteria e un quaderno d'inventario. Nel [[Settore 4|settore 4]], dentro il [[Condotto 12|condotto 12]], trovano un taglio netto che non hanno fatto loro, troppo preciso per una recluta. Firna, la più giovane, sostiene che sia opera di [[ARACNO «Anarco»]], il droid sabotatore di cui parlano le scritte sui muri. Gli altri due non credono che [[ARACNO «Anarco»|ARACNO]] esista: per loro è un nome che la Resistenza usa per coprire azioni diverse, fatte da mani diverse. Sulla parete del condotto c'è una scritta mezzo cancellata, «[[ANARCO NON ARACNO]]». Nessuno dei tre sa chi l'abbia lasciata. La squadra la adotta come parola d'ordine: chi bussa dice la prima parola, chi apre risponde con le altre due. Non sanno che lo stesso scambio di lettere è già nei sistemi delle Potenze, dove il [[Registro 4-B|registro 4-B]] non riesce a scegliere tra «[[Infestazione aracnide|infestazione aracnide]]» e «sabotaggio anarchico». Il condotto 12 è il primo di una serie. Nei condotti successivi la squadra trova altri tagli, e accanto a ogni taglio la stessa scritta.
 
 > [!info] Rivela / Nasconde
-> **Rivela:** che gli Spezzasigilli usano squadre di recisione; che esiste un condotto 12 nel settore 4; che ARACNO è già un nome noto alla base, prima ancora della sua carta.
+> **Rivela:** che gli Spezzasigilli usano squadre di recisione; che esiste un condotto 12 nel settore 4; che ARACNO è già un nome noto alla base, prima che qualcuno dica di averlo visto.
 > **Nasconde:** se ARACNO esista davvero; chi ha scritto il graffiti; perché il [[Registro 4-B|registro 4-B]] non riesca a scegliere tra «[[Infestazione aracnide|infestazione aracnide]]» e «sabotaggio anarchico».
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-178** — questa carta
 > - **CAN-001** [[ARACNO «Anarco»]]
 > - **CAN-002** [[Condotto 12]]
@@ -53,7 +53,7 @@ tags:
 > - **CAN-004** [[ANARCO NON ARACNO]]
 
 > [!note] Glossario
-> - **Firna** — Giovane Spezzasigilli della squadra, crede in ARACNO. Nome di colore: la carta resta una squadra.
+> - **Firna** — Giovane Spezzasigilli della squadra, crede in ARACNO.%% Nome di colore: la carta resta una squadra.%%
 
 > [!info] Descrizione dell'illustrazione
 > - **Soggetto e azione:** tre persone con cesoie e grimaldelli in un condotto stretto; una taglia un fascio di cavi con una cesoia idraulica, le altre due illuminano e tengono un quaderno. Sul muro, tacche e un segno di otto tratti che si incrociano in un punto, senza lettere.

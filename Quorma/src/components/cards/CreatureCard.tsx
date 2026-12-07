@@ -4,6 +4,7 @@ import { abilityFront, frontParts } from '../../lib/cardAbilities'
 import { SUIT_NAMES, creatureTier, rankLabel } from '../../lib/cards'
 import type { GameCard } from '../../types/deck'
 import AbilityButton from './AbilityButton'
+import CardName from './CardName'
 import '../../styles/card-frame.css'
 import { tx, locale } from '../../lib/i18n'
 
@@ -43,7 +44,7 @@ export default function CreatureCard({ card, className = '', sizes = '160px', in
       <img className="q-cf__cornice" src={frame.src} srcSet={frame.srcSet} sizes={sizes} alt="" draggable={false} decoding="async" loading="lazy" />
 
       <span className="q-cf__rango">{rankLabel(card.rank)}</span>
-      <span className="q-cf__nome" lang={card.textLocale}>{card.name}</span>
+      <span className="q-cf__nome" lang={card.textLocale}><CardName name={card.name} /></span>
       {/* sulle carte piccole il nome non si legge: al suo posto il seme (card-frame.css), il nome lo mostra chi usa la carta */}
       {suit && <span className={`deck-seme deck-seme--${suit} q-cf__sigillo`} aria-hidden="true" />}
       <span className="q-cf__seme">

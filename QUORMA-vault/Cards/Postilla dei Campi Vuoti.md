@@ -6,7 +6,7 @@ fazione_excel: AI
 rango: "J"
 seme: Vestigio
 sottofazione: EFFRIX
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -29,7 +29,7 @@ tags:
   - rango/J
   - seme/vestigio
   - sottofazione/effrix
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -45,7 +45,7 @@ tags:
 > **Rivela:** che ARACNO aveva un proprietario e che il campo è pieno, non vuoto; che il registro non riesce a risalire a un nome.
 > **Nasconde:** chi sia il proprietario; da dove venga il droid e chi lo abbia costruito; se ARACNO sia uno o molti.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-218** — questa carta
 
 > [!info] Descrizione dell'illustrazione

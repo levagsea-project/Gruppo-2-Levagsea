@@ -6,7 +6,7 @@ fazione_excel: AI
 rango: "3"
 seme: Frattura
 sottofazione: MEROZYN
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -28,7 +28,7 @@ tags:
   - rango/3
   - seme/frattura
   - sottofazione/merozyn
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -44,7 +44,7 @@ tags:
 > **Rivela:** che le voci residue contano una posizione diversa a ogni replica; che il nodo le accetta tutte.
 > **Nasconde:** chi fosse la donna; in quale fila si trovasse.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-279** — questa carta
 
 > [!info] Descrizione dell'illustrazione

@@ -6,7 +6,7 @@ fazione_excel: Resistenza
 rango: "8"
 seme: Vestigio
 sottofazione: Adattati
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -29,7 +29,7 @@ tags:
   - rango/8
   - seme/vestigio
   - sottofazione/adattati
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -45,7 +45,7 @@ tags:
 > **Rivela:** che la mano destra di Guanto era del suo compagno; che lei conosce il nome del donatore; che rifiuta di affidarlo ai Portanome.
 > **Nasconde:** il nome del compagno; chi abbia teso l'imboscata; se la mano ricordi davvero; che cosa succederà quando l'innesto cederà.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-171** — questa carta
 
 > [!info] Descrizione dell'illustrazione

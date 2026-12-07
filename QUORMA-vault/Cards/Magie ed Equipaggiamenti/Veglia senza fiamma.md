@@ -4,7 +4,7 @@ titolo: "Veglia senza fiamma"
 tipo_carta: Magia
 fazione: Resistenza Umana
 fazione_excel: Resistenza
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -21,7 +21,7 @@ temi_abilita:
 aliases: []
 tags:
   - fazione/resistenza-umana
-  - stato/proposta
+  - stato/approvata
   - tipo/magia
 ---
 
@@ -38,7 +38,7 @@ tags:
 > **Nasconde:** che cosa ascolti, dall'altra parte; perché si smetta di contare dove si smette; che cosa abbia perso, alla fine, chi ha contato più di tutti.
 > **Costo:** del contatore: prima il sonno, poi la compagnia, poi il numero.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-223** — questa carta
 > - **CAN-243** [[Contatore]]
 

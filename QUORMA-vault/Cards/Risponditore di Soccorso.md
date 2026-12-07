@@ -6,7 +6,7 @@ fazione_excel: AI
 rango: "6"
 seme: Frattura
 sottofazione: SEKTAC
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -29,7 +29,7 @@ tags:
   - rango/6
   - seme/frattura
   - sottofazione/sektac
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -45,7 +45,7 @@ tags:
 > **Rivela:** che SEKTAC risponde ai canali di soccorso solo per rifiutare; che la Resistenza ha imparato a parlare aggirando le parole proibite.
 > **Nasconde:** perché SEKTAC tenga in vita i canali invece di reciderli; chi decida quali parole fanno scattare il rifiuto; che cosa abbia fatto il Risponditore della ninna nanna.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-203** — questa carta
 > - **CAN-204** [[Lessico del rifiuto]]
 

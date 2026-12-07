@@ -6,7 +6,7 @@ fazione_excel: Resistenza
 rango: "2"
 seme: Spira
 sottofazione: Segnaterra
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -25,7 +25,7 @@ tags:
   - rango/2
   - seme/spira
   - sottofazione/segnaterra
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -41,7 +41,7 @@ tags:
 > **Rivela:** che il territorio Segnaterra ha un ultimo cippo che non si varca; che alcuni sono tornati cambiati; che uno di loro incide l'incisione al contrario.
 > **Nasconde:** che cosa ci sia oltre; che cosa sia successo ai tornati; chi abbia piantato il cippo; se la pietra protegga chi sta dentro o trattenga ciò che sta fuori.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-111** — questa carta
 > - **CAN-112** [[Ultimo Cippo]]
 > - **CAN-113** [[Tornati]]

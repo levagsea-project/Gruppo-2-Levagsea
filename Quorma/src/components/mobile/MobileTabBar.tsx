@@ -1,3 +1,4 @@
+import { followLink, pagePath } from '../../lib/appPaths'
 import type { Page } from '../../data/navItems'
 import NavIcon, { type NavIconName } from '../layout/NavIcon'
 import Arch from './Arch'
@@ -55,14 +56,11 @@ export default function MobileTabBar({ current, onNavigate, challengeAlert, pack
         return (
           <a
             key={t.label}
-            href="#"
+            href={pagePath(page)}
             className="q-navata__item"
             aria-current={active ? 'page' : undefined}
             aria-label={t.alert ? `${t.label}, ${t.alert}` : undefined}
-            onClick={(e) => {
-              e.preventDefault()
-              onNavigate(page)
-            }}
+            onClick={(e) => followLink(e, () => onNavigate(page))}
           >
             {icon}
             {t.label}

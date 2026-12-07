@@ -6,7 +6,7 @@ fazione_excel: AI
 rango: "K"
 seme: Frattura
 sottofazione: SEKTAC
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -27,7 +27,7 @@ tags:
   - rango/K
   - seme/frattura
   - sottofazione/sektac
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -43,7 +43,7 @@ tags:
 > **Rivela:** che una sola voce può raggiungere il quorum; che SEKTAC chiude i conteggi.
 > **Nasconde:** quante voci siano state escluse; se qualcuna lo sappia.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-283** — questa carta
 
 > [!info] Descrizione dell'illustrazione

@@ -4,7 +4,7 @@ titolo: "Assegnazione d'ufficio"
 tipo_carta: Magia
 fazione: Potenze Artificiali
 fazione_excel: AI
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -21,7 +21,7 @@ temi_abilita:
 aliases: []
 tags:
   - fazione/potenze-artificiali
-  - stato/proposta
+  - stato/approvata
   - tipo/magia
 ---
 
@@ -38,7 +38,7 @@ tags:
 > **Nasconde:** quali istruzioni vengano saltate; chi firmi la procedura.
 > **Costo:** dell'unità assegnata: parte senza le istruzioni di avvio e non sa quali le manchino.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-307** — questa carta
 
 > [!info] Descrizione dell'illustrazione

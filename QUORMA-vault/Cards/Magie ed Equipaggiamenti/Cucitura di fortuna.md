@@ -4,7 +4,7 @@ titolo: "Cucitura di fortuna"
 tipo_carta: Equipaggiamento
 fazione: Resistenza Umana
 fazione_excel: Resistenza
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -21,7 +21,7 @@ temi_abilita:
 aliases: []
 tags:
   - fazione/resistenza-umana
-  - stato/proposta
+  - stato/approvata
   - tipo/equipaggiamento
 ---
 
@@ -38,7 +38,7 @@ tags:
 > **Nasconde:** chi fosse il padre; che cosa contenesse il baule.
 > **Costo:** del baule e di chi lo apre: ogni cosa riposta cambia posto, e nessuno ritrova ciò che aveva messo da parte.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-318** — questa carta
 
 > [!info] Descrizione dell'illustrazione

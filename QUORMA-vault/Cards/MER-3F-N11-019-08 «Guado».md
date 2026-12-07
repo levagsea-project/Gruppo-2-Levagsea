@@ -6,7 +6,7 @@ fazione_excel: AI
 rango: "8"
 seme: Frattura
 sottofazione: MEROZYN
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -28,7 +28,7 @@ tags:
   - rango/8
   - seme/frattura
   - sottofazione/merozyn
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -44,7 +44,7 @@ tags:
 > **Rivela:** che il nodo di Ponte Vaio ha passato una valle senza fiume; che chi passa per primo non arriva.
 > **Nasconde:** che cosa fosse l'acqua; quanti frammenti abbiano seguito il nodo.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-280** — questa carta
 
 > [!info] Descrizione dell'illustrazione

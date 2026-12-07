@@ -129,6 +129,7 @@
   "auth.account_disabled": "Questo account è stato disattivato",
   "auth.unauthorized": "Accesso scaduto o non valido: accedi di nuovo",
   "auth.forbidden": "Questo account non ha i permessi per questa operazione",
+  "auth.audience_unknown": "Servizio sconosciuto: non si può rilasciare un accesso per questo servizio",
   "admin.not_a_player": "L'operazione riguarda solo gli account dei giocatori",
   "admin.amount_zero": "L'importo non può essere zero",
   "admin.not_an_admin": "L'operazione riguarda solo gli account degli admin",

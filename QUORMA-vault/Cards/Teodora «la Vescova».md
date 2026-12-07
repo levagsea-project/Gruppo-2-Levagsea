@@ -6,7 +6,7 @@ fazione_excel: AI
 rango: "Q"
 seme: Vincolo
 sottofazione: EFFRIX
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -30,7 +30,7 @@ tags:
   - rango/Q
   - seme/vincolo
   - sottofazione/effrix
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -46,7 +46,7 @@ tags:
 > **Rivela:** che EFFRIX stabilisce a ogni ciclo quali nomi siano pronunciabili; che Teodora porta il nome di una donna cancellata; che gli umani chiamano la lettura «predica».
 > **Nasconde:** chi fosse la Teodora umana; chi decida i criteri dell'elenco; se il suo nome sia nell'elenco; quanti nomi siano spariti.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-134** — questa carta
 > - **CAN-135** [[Elenco dei nominabili]]
 > - **CAN-136** [[Archivio di Ponente]]

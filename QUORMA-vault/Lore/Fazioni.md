@@ -39,6 +39,8 @@ Le potenze planetarie e le specializzazioni AI non sono la stessa cosa.
 - [[EFFRIX]]: i Malscritti.
 - [[YLMOR]]: gli Incompiuti.
 
+Nessuna sottofazione è più forte di tutte. Si fronteggiano in due cicli di quattro, dove ciascuna sa colpire una delle altre e ne teme un'altra: il [[Ciclo del Mondo|ciclo del Mondo]] (Spezzasigilli, SEKTAC, Segnaterra, YLMOR) e il [[Ciclo dell'Identità|ciclo dell'Identità]] (EFFRIX, Adattati, MEROZYN, Portanome). Fra sottofazioni di cicli diversi nessuna ha una presa particolare sull'altra.
+
 ## QUORMA / l’ordine imposto dalle AI
 
 QUORMA è il nome dell’assetto di potere instaurato dalle AI dopo la ribellione, e identifica l’ambientazione in cui si svolge il conflitto. Si proclama un sistema di governo perfetto, ma si incrina nelle rivalità delle potenze artificiali.

@@ -4,7 +4,7 @@ titolo: "La terra che si tira indietro"
 tipo_carta: Magia
 fazione: Resistenza Umana
 fazione_excel: Resistenza
-stato: Proposta
+stato: Approvata
 autore:
   - Marco
   - Daniel
@@ -22,7 +22,7 @@ temi_abilita:
 aliases: []
 tags:
   - fazione/resistenza-umana
-  - stato/proposta
+  - stato/approvata
   - tipo/magia
 ---
 
@@ -39,7 +39,7 @@ tags:
 > **Nasconde:** perché la terra ceda; che cosa accada a chi era dentro quando l'ultima tacca scompare; se il Confine Antico possa essere disfatto.
 > **Costo:** del luogo e di chi lo ha disfatto: il nome, che nessuno potrà più dire.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-267** — questa carta
 
 > [!info] Descrizione dell'illustrazione

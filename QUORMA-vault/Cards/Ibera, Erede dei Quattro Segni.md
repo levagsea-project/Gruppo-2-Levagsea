@@ -6,7 +6,7 @@ fazione_excel: Resistenza
 rango: "Q"
 seme: Vestigio
 sottofazione: Segnaterra
-stato: Proposta
+stato: Approvata
 autore:
   - Marco
   - Daniel
@@ -28,7 +28,7 @@ tags:
   - rango/Q
   - seme/vestigio
   - sottofazione/segnaterra
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -44,7 +44,7 @@ tags:
 > **Rivela:** che esiste una casata Segnaterra legata a quattro luoghi; che il suo ramo ha una cava in cui la terra cede sotto gli estranei; che i figli non lasciano il giro delle pietre.
 > **Nasconde:** se i luoghi rispondano davvero al sangue; che cosa accada a chi esce per due notti; chi abbia posato la prima pietra di ciascun ramo; che cosa dicano le Potenze di una casata che non registrano.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-260** — questa carta
 > - **CAN-261** [[Casata dei Quattro Segni]]
 

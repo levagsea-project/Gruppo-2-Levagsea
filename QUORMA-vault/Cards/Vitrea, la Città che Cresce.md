@@ -6,7 +6,7 @@ fazione_excel: AI
 rango: "Q"
 seme: Vestigio
 sottofazione: YLMOR
-stato: Proposta
+stato: Approvata
 autore:
   - Angelo
   - Claude
@@ -25,7 +25,7 @@ tags:
   - rango/Q
   - seme/vestigio
   - sottofazione/ylmor
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -41,7 +41,7 @@ tags:
 > **Rivela:** che una delle Sette è diventata vetro e il vetro cresce; che ciò che prende resta visibile; che YLMOR la considera sua ma non ne conosce l'origine; che il contenuto cambia tra un rapporto e l'altro.
 > **Nasconde:** da che cosa sia nata; chi sposti le figure dentro il vetro; se chi è dentro sia morto; fin dove arriverà.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-251** — questa carta
 
 > [!info] Descrizione dell'illustrazione

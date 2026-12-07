@@ -4,7 +4,7 @@ titolo: "Voce fuori conteggio"
 tipo_carta: Magia
 fazione: Potenze Artificiali
 fazione_excel: AI
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -21,7 +21,7 @@ temi_abilita:
 aliases: []
 tags:
   - fazione/potenze-artificiali
-  - stato/proposta
+  - stato/approvata
   - tipo/magia
 ---
 
@@ -38,7 +38,7 @@ tags:
 > **Nasconde:** quale voce venga scelta; quale riga venga omessa; chi lo decida.
 > **Costo:** di chi verbalizza: una riga del proprio registro, non scritta, di cui nessuno conoscerà mai il contenuto.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-303** — questa carta
 
 > [!info] Descrizione dell'illustrazione

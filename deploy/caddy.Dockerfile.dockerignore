@@ -2,6 +2,7 @@
 *
 !Quorma
 !QUORMA-backend-engine/data
+!QUORMA-backend-engine/assistants/web/src
 !deploy/Caddyfile
 !deploy/csp.mjs
 !QUORMA-backend-engine/assistants/lorekeeper/core/http.py
@@ -10,3 +11,4 @@ Quorma/build
 Quorma/.react-router
 Quorma/.env*
 QUORMA-backend-engine/data/parked
+QUORMA-backend-engine/assistants/web/src/*.test.ts

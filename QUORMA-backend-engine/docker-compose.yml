@@ -82,6 +82,7 @@ services:
       RATE_LIMIT_PER_MIN: ${RATE_LIMIT_PER_MIN:-60}
       EMBED_URL: ${EMBED_URL:-http://ollama:11434}   # the sidecar; "off" for keyword-only
       EMBED_MODEL: ${EMBED_MODEL:-bge-m3}
+      QUORMA_BACKEND: http://backend:8080   # the player's games and cards, with their service token (keys at /auth/jwks.json)
     extra_hosts:
       - "host.docker.internal:host-gateway"  # the host's Ollama, also on Linux (EC2); Docker Desktop has it already
     volumes:

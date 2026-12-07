@@ -14,4 +14,8 @@ Studiano e violano i Sigilli delle AI: barriere materiali, accessi digitali, pro
 
 ## Collegamenti nel ciclo delle dottrine
 
-Nel ciclo **Il Mondo**, gli Spezzasigilli hanno vantaggio su [[SEKTAC]] (violazione contro isolamento), ma sono svantaggiati contro [[YLMOR]] (barriere statiche contro fluidità).
+Gli Spezzasigilli appartengono al [[Ciclo del Mondo|ciclo del Mondo]], con SEKTAC, i Segnaterra e YLMOR. Con EFFRIX, gli Adattati, MEROZYN e i Portanome, dell'altro ciclo, nessuna delle due parti ha una presa particolare.
+
+I Senzaeco chiudono con i sigilli, e i sigilli sono il mestiere degli Spezzasigilli: dove [[SEKTAC]] alza un muro di silenzio, loro cercano la breccia. Davanti a [[YLMOR]] il mestiere non basta: la serratura cambia forma mentre la studiano, e a volte smette di esistere.
+
+%%Ciclo Il Mondo: Spezzasigilli > SEKTAC; YLMOR > Spezzasigilli.%%

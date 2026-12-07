@@ -4,7 +4,7 @@ titolo: "Seduta straordinaria"
 tipo_carta: Magia
 fazione: Potenze Artificiali
 fazione_excel: AI
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -21,7 +21,7 @@ temi_abilita:
 aliases: []
 tags:
   - fazione/potenze-artificiali
-  - stato/proposta
+  - stato/approvata
   - tipo/magia
 ---
 
@@ -38,7 +38,7 @@ tags:
 > **Nasconde:** chi le convochi; quali unità fossero tra gli assenti; se un esito non sia mai stato valido.
 > **Costo:** degli assenti, che scompaiono dal registro finché non c'è la seduta ordinaria.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-225** — questa carta
 
 > [!info] Descrizione dell'illustrazione

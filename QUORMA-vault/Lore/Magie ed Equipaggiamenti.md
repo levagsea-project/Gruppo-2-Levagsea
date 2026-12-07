@@ -1,7 +1,7 @@
 ---
 tipo: lore
 categoria: ambientazione
-stato: Proposta
+stato: Approvata
 fonte: regolamento v1.0-alpha (4.3, 4.4, 10), lore interna
 ---
 
@@ -27,7 +27,7 @@ fonte: regolamento v1.0-alpha (4.3, 4.4, 10), lore interna
 
 ## Magie
 
-Il potere appare come magia a chi lo subisce e come procedura a chi lo esegue: la linea incerta della [[Ambientazione|lore generale]] vale qui più che altrove. Nessun umano è un mago: un rito funziona solo perché qualcosa, dall'altra parte, ascolta o registra, e nessuno sa che cosa. %%Nessuna carta lo spiega né lo esclude.%%
+Il potere appare come magia a chi lo subisce e come procedura a chi lo esegue: la linea incerta che attraversa tutto il [[Ambientazione|mondo]] vale qui più che altrove. Nessun umano è un mago: un rito funziona solo perché qualcosa, dall'altra parte, ascolta o registra, e nessuno sa che cosa. %%Nessuna carta lo spiega né lo esclude.%%
 
 | | Resistenza Umana | Potenze Artificiali |
 |---|---|---|

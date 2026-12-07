@@ -158,7 +158,8 @@ def app(mini_vault, rules, monkeypatch):
 def test_the_rules_json_api(app):
     c = TestClient(server.http_app(app), base_url="http://localhost")
     body = c.get("/api/rules/tools").json()
-    assert {t["name"] for t in body["tools"]} == {"search_rules", "get_rule", "get_card"}
+    assert {t["name"] for t in body["tools"]} == {"search_rules", "get_rule", "get_card", "list_my_matches",
+                                                  "explain_game", "my_cards"}
     assert body["instructions"] == voice.SERVER_INSTRUCTIONS and "l'Arbitro" in body["prompt"] and body["version"]
     assert c.post("/api/rules/tools/get_card", json={"name": "ARACNO"}).json()["subject"] == "ARACNO «Anarco»"
     assert c.post("/api/rules/tools/search_rules", json={"query": "Chi è Lorna?"}).json()["refusal_kind"] == "lore"
@@ -211,3 +212,15 @@ def test_human_names_of_the_ai_subfactions_find_the_ruleset_name(arbitro):
         assert {"§3.4 Fazioni, sottofazioni e semi", "Vantaggio di sottofazione"} <= {n.title for n in r.notes}
     assert voice.HUMAN_NAME_NOTE.format(human="Senzaeco", ai="SEKTAC") in human.instructions
     assert "nome che gli umani danno" not in plain.instructions
+
+
+def test_a_silence_suggests_the_names_close_to_a_typo(arbitro):
+    # too far to correct on its own, close enough to suggest
+    r = arbitro.search_rules("Cosa fa Scuddu?")
+    assert r.status == "silence" and r.silence.endswith("Forse intendevi «Scudo» o «Scudo di comunità»?")
+    # a card's name with its own quotes is not quoted again
+    assert arbitro.get_card("Inqusitor").silence.endswith("Forse intendevi SEK-88 «Inquisitore»?")
+    # nothing close: the plain silence («vento» is two edits from «verso», too many for five letters)
+    for q in ("Come funzionano i draghi volanti?", "cosa fa il potere del vento"):
+        assert arbitro.search_rules(q).silence == voice.SILENCE_TEXT, q
+    assert voice.did_you_mean(["A", "B", "C"]) == "Forse intendevi «A», «B» o «C»?"

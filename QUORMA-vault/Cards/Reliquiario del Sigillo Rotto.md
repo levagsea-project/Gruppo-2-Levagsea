@@ -6,7 +6,7 @@ fazione_excel: Resistenza
 rango: "5"
 seme: Vestigio
 sottofazione: Spezzasigilli
-stato: Proposta
+stato: Approvata
 can_assorbiti:
   - CAN-101
   - CAN-100
@@ -29,7 +29,7 @@ tags:
   - rango/5
   - seme/vestigio
   - sottofazione/spezzasigilli
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -45,7 +45,7 @@ tags:
 > **Rivela:** che gli Spezzasigilli conservano i frammenti di un sigillo rotto in un reliquiario che non si apre; che il reliquiario cambia luogo ogni nove cicli; che il custode non sa cosa contenga; che i frammenti continuano a funzionare.
 > **Nasconde:** quale sigillo sia stato rotto; cosa contenesse; chi lo abbia rotto; perché i frammenti funzionino ancora; cosa succederebbe se il reliquiario si aprisse; perché gli Spezzasigilli non lo studino.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-098** — questa carta
 > - **CAN-244** [[Frammenti attivi]]
 

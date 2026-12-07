@@ -6,7 +6,7 @@ fazione_excel: AI
 rango: "J"
 seme: Vincolo
 sottofazione: SEKTAC
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -27,7 +27,7 @@ tags:
   - rango/J
   - seme/vincolo
   - sottofazione/sektac
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -43,7 +43,7 @@ tags:
 > **Rivela:** che il taglio preventivo si anticipa quando una consorella cade; che le rettifiche EFFRIX non raggiungono i tagli SEKTAC.
 > **Nasconde:** che cosa avrebbero risposto i canali recisi; chi abbia dato il nome a Pausa.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-277** — questa carta
 
 > [!info] Descrizione dell'illustrazione

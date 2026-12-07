@@ -1,3 +1,5 @@
+import { factions } from '../../data/factions'
+import { tx } from '../../lib/i18n'
 import CurrencyBar from '../layout/CurrencyBar'
 import type { Page } from '../../data/navItems'
 import type { Deck, PlayStatus } from '../../types/deck'
@@ -17,7 +19,7 @@ type Props = {
   playStatusFailed: boolean // il controllo "posso giocare?" non è riuscito (backend non raggiungibile)
   onRetryPlayStatus: () => void
   onNavigate: (page: Page) => void
-  latestSeries: Series | null // ultima serie giocata (home su telefono)
+  latestSeries: Series | null // ultima serie giocata
   onOpenMatches: () => void // profilo, scheda Partite
 }
 
@@ -39,12 +41,15 @@ function Rose() {
 }
 
 // La pagina Home, dal design "Home-Quorma": sfondo con velo e griglia, rosone,
-// "Pronto a giocare?" con il sigillo GIOCA e tre card ad arco in fondo (mazzi di difesa, scambi, news).
-// Su telefono si vede invece MobileHome (il cambio lo fa styles/mobile.css).
+// "Pronto a giocare?" con il sigillo GIOCA e il mazzo selezionato, poi le card ad arco (mazzi di difesa, ultima serie, news).
+// Su telefono si vede invece MobileHome (il cambio lo fa styles/mobile.css): stesso contenuto, impaginato in colonna.
 export default function HomePage(props: Props) {
   const { decks, lastDeck, decksState, onRetryDecks, playStatus, playStatusFailed, onRetryPlayStatus, onNavigate, latestSeries, onOpenMatches } = props
   // Frase accanto a GIOCA: cosa fare, perché non si può giocare, oppure che il controllo non è riuscito.
-  const notice = playNotice(playStatus, playStatusFailed)
+  // Quando si può giocare la frase dice con quale mazzo, come la card del mazzo sul telefono.
+  const status = playNotice(playStatus, playStatusFailed)
+  const notice: PlayNotice =
+    status.tone === 'info' && lastDeck ? { ...status, text: tx('Mazzo selezionato: {0} · {1}', lastDeck.name, factions[lastDeck.faction].name) } : status
   const onNoticeAction = (action: NonNullable<PlayNotice['action']>) =>
     action === 'mazzi' ? onNavigate('mazzi') : onRetryPlayStatus()
 
@@ -60,9 +65,17 @@ export default function HomePage(props: Props) {
         <section className="home-santuario">
           <HeroText onPlay={() => onNavigate('gioca')} notice={notice} onNoticeAction={onNoticeAction} />
         </section>
-        <InfoCards decks={decks} decksState={decksState} onManageDecks={() => onNavigate('mazzi')} onTrades={() => onNavigate('scambi')} />
+        <InfoCards
+          decks={decks}
+          decksState={decksState}
+          latestSeries={latestSeries}
+          onManageDecks={() => onNavigate('mazzi')}
+          onOpenMatches={onOpenMatches}
+          onPlay={() => onNavigate('gioca')}
+        />
       </div>
       <MobileHome
+        decks={decks}
         lastDeck={lastDeck}
         decksState={decksState}
         onRetry={onRetryDecks}

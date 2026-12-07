@@ -103,3 +103,14 @@ export async function getCollection(): Promise<Collection> {
   if (present.length === r.snapshotIds.length) present.forEach((f, i) => (snapshotFor[toFaction(f)] = r.snapshotIds[i]))
   return { cards: r.cards.map((c) => toOwnedCard(c)), snapshotIds: r.snapshotIds, snapshotFor }
 }
+
+// ---------- Nome della carta: soprannome e sigla ----------
+// Molte creature si chiamano «sigla «soprannome»» (MER-6B-N04-097-03 «Replica»): la sigla è lunga e tutta uguale,
+// il soprannome è la parte che si ricorda. Dove lo spazio è poco va prima il soprannome, poi la sigla.
+const CODE_NAME = /^([A-Z]{2,4}(?:-[A-Z0-9]+)+)\s+«(.+)»$/
+
+/** Divide «MER-6B «Replica»» in { main: 'Replica', code: 'MER-6B' }; gli altri nomi restano interi (code null). */
+export function nameParts(name: string): { main: string; code: string | null } {
+  const m = CODE_NAME.exec(name.trim())
+  return m ? { main: m[2], code: m[1] } : { main: name, code: null }
+}

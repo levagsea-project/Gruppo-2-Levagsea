@@ -6,7 +6,7 @@ fazione_excel: Resistenza
 rango: "7"
 seme: Vincolo
 sottofazione: Segnaterra
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -25,7 +25,7 @@ tags:
   - rango/7
   - seme/vincolo
   - sottofazione/segnaterra
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -41,7 +41,7 @@ tags:
 > **Rivela:** che i Segnaterra hanno consacrato un relè spento come altare; che ogni famiglia porta una pietra incisa; che la lampada del relè si accende ogni tanto, senza spiegazione.
 > **Nasconde:** a chi appartenesse il relè; perché la lampada si accenda; che cosa ci sia sotto la prima pietra; se qualcuno ascolti.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-130** — questa carta
 > - **CAN-131** [[Cappella del Relè]]
 > - **CAN-132** [[Relè di Morvia]]

@@ -6,7 +6,7 @@ fazione_excel: Resistenza
 rango: "A"
 seme: Vincolo
 sottofazione: Segnaterra
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -27,7 +27,7 @@ tags:
   - rango/A
   - seme/vincolo
   - sottofazione/segnaterra
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -43,7 +43,7 @@ tags:
 > **Rivela:** che la lampada del relè di Morvia si accende da sola; che attorno alla torre non cresce niente, e nemmeno i vantaggi di chi arriva.
 > **Nasconde:** che cosa faccia accendere la lampada; quante pietre siano state segnate; se il confine lo faccia la lampada o la pietra.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-292** — questa carta
 
 > [!info] Descrizione dell'illustrazione

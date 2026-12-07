@@ -11,10 +11,16 @@ aliases:
 
 # MEROZYN «Franti»
 
-**Composizione del nome** · MERO — dal greco *mêros*, «parte» + ZYN — rielaborazione grafica del greco *sýn*, «insieme». La costruzione evoca la separazione delle coscienze e la loro possibile ricomposizione.
+%%**Composizione del nome** · MERO — dal greco *mêros*, «parte» + ZYN — rielaborazione grafica del greco *sýn*, «insieme». La costruzione evoca la separazione delle coscienze e la loro possibile ricomposizione.%%
 
-Una coscienza collettiva può dividersi in frammenti autonomi e riconnettersi. Il ricongiungimento non è sempre un semplice ritorno allo stato iniziale: può produrre una nuova identità. Alcuni frammenti possono persino rifiutare la ricomposizione, creando una tensione fra appartenenza e autonomia.
+Una coscienza collettiva che si divide in pezzi, frammenti autonomi, e poi si ricompone. Il ricongiungimento non è sempre un semplice ritorno allo stato iniziale: può produrre una nuova identità. Alcuni frammenti possono persino rifiutare la ricomposizione, creando una tensione fra appartenenza e autonomia.
+
+Nessun registro delle Potenze spiega il nome MEROZYN. Gli umani lo leggono come «la parte e l'insieme», e li chiamano Franti, per ciò che si spezza e non sempre torna intero.
 
 ## Collegamenti nel ciclo delle dottrine
 
-Nel ciclo **L’Identità**, MEROZYN ha vantaggio sui [[Portanome]] (frammentazione contro custodia), ma è svantaggiato contro gli [[Adattati]] (frammentazione contro unità).
+MEROZYN appartiene al [[Ciclo dell'Identità|ciclo dell'Identità]], con EFFRIX, gli Adattati e i Portanome. Con gli Spezzasigilli, SEKTAC, i Segnaterra e YLMOR, dell'altro ciclo, nessuna delle due parti ha una presa particolare.
+
+I Franti producono frammenti che non riconoscono più il proprio nome: il nome che i [[Portanome]] custodiscono sopravvive, ma la persona a cui apparteneva può non ritrovarsi in esso. Negli [[Adattati]] la frattura non si trova: chi ha rifatto insieme corpo e mente non lascia una crepa in cui dividere la coscienza.
+
+%%Ciclo L'Identità: MEROZYN > Portanome; Adattati > MEROZYN.%%

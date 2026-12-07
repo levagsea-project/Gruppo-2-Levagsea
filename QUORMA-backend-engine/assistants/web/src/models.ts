@@ -41,8 +41,25 @@ export function createModel(s: Settings): LanguageModel {
       return createOpenAI({ apiKey, baseURL: base(s, OPENAI_BASE) }).chat(s.model);
     case "openai-compatible":
       if (!s.baseURL) throw new SetupError("Manca l'indirizzo del server.");
-      return createOpenAICompatible({ name: p.id, apiKey, baseURL: base(s, "") })(s.model);
+      return createOpenAICompatible({ name: p.id, apiKey, baseURL: base(s, ""), fetch: noThinking(s) })(s.model);
   }
+}
+
+/** Ollama's qwen3 thinks before every answer unless told not to: seconds of hidden text per turn, and a chat does
+ * not need it (measured 2026-12-07: 39/42 with thinking off). Ollama's OpenAI endpoint takes `reasoning_effort`. */
+export function noThinking(s: Settings): typeof fetch | undefined {
+  if (s.preset !== "ollama" || !/^qwen3/i.test(s.model)) return undefined;
+  return async (input, init) => {
+    if (init?.body && typeof init.body === "string") {
+      try {
+        const body = JSON.parse(init.body);
+        if (body && typeof body === "object" && !("reasoning_effort" in body)) {
+          init = { ...init, body: JSON.stringify({ ...body, reasoning_effort: "none" }) };
+        }
+      } catch { /* not JSON: send as it is */ }
+    }
+    return fetch(input, init);
+  };
 }
 
 /** The provider's model names, sorted. */
@@ -123,15 +140,15 @@ export function explain(e: unknown, s: Settings): { problem: Problem; message: s
 function networkProblem(s: Settings): { problem: Problem; message: string } {
   const p = presetById(s.preset);
   const local = p.id === "ollama"
-    ? ` Ollama è avviato? Se la pagina non è su localhost, aggiungi ${pageOrigin()} a OLLAMA_ORIGINS.`
+    ? ` Ollama è acceso sul tuo computer? Deve accettare questo sito: imposta OLLAMA_ORIGINS=${pageOrigin()} e riavvia Ollama.`
     : p.id === "lmstudio"
-      ? " LM Studio è avviato, con il server e CORS attivi?"
+      ? " LM Studio è acceso sul tuo computer, con il server avviato e «Enable CORS» attivo?"
       : p.id === "custom"
-        ? " Un server personalizzato deve accettare chiamate dal browser e comparire nella CSP (CSP_CONNECT_EXTRA)."
+        ? " Il servizio deve accettare chiamate dal browser, e il gioco deve consentirlo: chiedi agli amministratori."
         : "";
   return {
     problem: "network",
-    message: `Il browser non raggiunge il provider: indirizzo sbagliato, servizio spento, o chiamate dal browser rifiutate (CORS).${local}`,
+    message: `Il browser non raggiunge il modello: controlla l'indirizzo e che il servizio sia acceso.${local}`,
   };
 }
 

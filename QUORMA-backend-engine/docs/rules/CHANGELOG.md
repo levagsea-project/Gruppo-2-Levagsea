@@ -10,6 +10,9 @@ Anything may change until 1.0 is released. Changes before this log started are i
 
 | Date | Area | Change | Reference |
 |---|---|---|---|
+| 2026-12-07 | erratum | 7.2.1 says what every poker hand is (Scala reale, Scala colore, Full, Colore, Scala, Tris, Doppia coppia, Coppia, Carta alta), in both rulebooks: only Five of a kind, Poker and Quattro dello stesso seme were defined. The definitions are those the engine already applies; no outcome changes. | — |
+| 2026-12-07 | erratum | English rulebook: factions, subfactions, AI epithets and suits named as in the team glossary (Human Resistance, Sealbreakers, Bond…); keyword names in English (Shield, Lethal, Guardian, Border, Conformity). No rule or number changed. | `2026-12-07-english-names` |
+| 2026-12-07 | data | English game text complete: every `game.*` label in `data/labels/en.json` (keywords, Evolutions, synergies, written abilities, resolution classes) and the English names and flavour of the 150 base set cards (`texts.en` in `data/sets/BASE.json`), with the glossary names. Not part of the `ruleset_hash`. | `2026-12-07-english-names` |
 | 2026-12-05 | erratum | The numbers are the game's own, not playtest placeholders: square brackets removed from both rulebooks (the «Stato» note says balancing may still change them), hand multipliers written as factors (×1,15). No value changed. | `2026-12-05-final-numbers` |
 | 2026-12-05 | data | Square brackets removed from the `synergies.json` descriptions; `balance.json` → `status` says the values are the beta's own. New `ruleset_hash`; no value changed. | `2026-12-05-final-numbers` |
 | 2026-12-05 | rules | Version 1.0-beta: the rulebook is `regolamento-v1.0-beta.md` (title and «Stato» note), no rule changed. New English translation `rulebook-v1.0-beta.md`, same numbering and numbers; the Italian text applies. | `2026-12-05-beta` |

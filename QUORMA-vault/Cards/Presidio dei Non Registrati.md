@@ -6,7 +6,7 @@ fazione_excel: Resistenza
 rango: "5"
 seme: Frattura
 sottofazione: Segnaterra
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -23,7 +23,7 @@ tags:
   - rango/5
   - seme/frattura
   - sottofazione/segnaterra
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -39,7 +39,7 @@ tags:
 > **Rivela:** che il presidio di Pietra Nuda ammette solo chi non è mai stato registrato; che i nati liberi sono diventati una casta; che il presidio riproduce la logica dei registri.
 > **Nasconde:** se un registrato abbia mai tradito; chi abbia scritto la regola; che cosa succeda ai figli misti; che cosa ne pensino i Portanome.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-164** — questa carta
 > - **CAN-165** [[Pietra Nuda]]
 
