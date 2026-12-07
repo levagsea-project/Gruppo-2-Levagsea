@@ -20,7 +20,7 @@ Working in a subfolder? Its `AGENTS.md` adds to this file. `CLAUDE.md` files onl
 ## Source of truth
 
 1. **Rules and numbers:** `docs/rules/` (ruleset v1.0-beta, Italian; `rulebook-v1.0-beta.md` is its English translation, and the Italian text applies) for turn structure, hands, combat and suit synergies. `data/` is the machine-readable implementation of the abilities and synergies. The two must agree. If they differ, log it in `docs/KNOWN-ISSUES.md` and ask; never silently change either one.
-2. **Names and lore:** `docs/lore/`. `data/ranks.json` (the rank ladder) is approved since 2026-12-07.
+2. **Names and lore:** `docs/lore/`; English names: `docs/glossario-it-en.md`. `data/ranks.json` (the rank ladder) is approved since 2026-12-07.
 3. **Architecture:** `docs/architecture/` is a proposal. Decisions taken since are in `docs/DECISIONS.md`.
 4. The numbers in the rulebook and `data/` are the game's own, shown to players as they are (`2026-12-05-final-numbers`): balancing may still change them, and every change goes in `docs/rules/CHANGELOG.md`. A number in square brackets would mark a value not yet set; the rulebook has none.
 
@@ -39,7 +39,7 @@ Every text file uses **LF**, on every OS, including Windows checkouts. `.gitattr
 
 ## Language
 
-Game text, card names, lore and faction names are **Italian**, spelled exactly as in the ruleset (SEKTAC, MEROZYN, EFFRIX, YLMOR, Adattati, Spezzasigilli, Portanome, Segnaterra). Code, identifiers, JSON keys and agent guides are **English**. Commit messages are **Italian**.
+Game text, card names, lore and faction names are **Italian**, spelled exactly as in the ruleset (SEKTAC, MEROZYN, EFFRIX, YLMOR, Adattati, Spezzasigilli, Portanome, Segnaterra). Their English forms, where the game is shown in English (`data/labels/en.json`, the cards' `texts.en`, the English rulebook), follow the team's IT/EN glossary, `docs/glossario-it-en.md` (decision `2026-12-07-english-names`): Human Resistance, Sealbreakers, Bond and so on, keywords and Evolutions translated too (Shield, First Strike); identifiers never change. Code, identifiers, JSON keys and agent guides are **English**. Commit messages are **Italian**.
 
 ## Commands
 

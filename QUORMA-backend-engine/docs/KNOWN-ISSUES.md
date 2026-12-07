@@ -22,12 +22,10 @@ The assistants' chat (`assistants/web/`, also inside the site's rules page) call
 
 Until then the panel shows those presets as not verified. OpenRouter is the fallback for a provider that refuses browser calls.
 
-### `2026-11-29-game-text-english`: The game text is served in Italian only
+### `2026-11-29-game-text-english`: English game text, what is left
 
-**To be done last** (user, 2026-12-04): after everything else for the presentation. Italian is the fallback for whatever English lacks, so the frontend needs no change: the same APIs and label files simply start answering in English.
+The English text is complete in this repository (2026-12-07, `2026-12-07-english-names`): every label of `data/labels/en.json`, the rulebook `docs/rules/rulebook-v1.0-beta.md`, and the names and flavour of the base set (`texts.en` of `data/sets/BASE.json`), all with the team glossary's names. Left:
 
-- **Labels:** `en.json` has 42 of the 364 `game.*` keys of `it.json` (2026-12-04); `game.ability.*`, `game.keyword.*`, `game.evolution.*`, `game.synergy.*` and `game.resolution_class.*` are missing (`validate.py` lets English be partial, so it can go in chunks). The `game.ability.*` pieces need care: the `.one` and `.many` forms are Italian's two verb forms, and another language may need other forms or another word order, which lives in the templates `clause`, `join`, `when.*` and `group*`.
-- **Rulebook:** done on 2026-12-05 (`2026-12-05-beta`): `docs/rules/rulebook-v1.0-beta.md`, served by `GET /ruleset` for `Accept-Language: en`. Keyword and Evolution names stay Italian in it (Scudo, Letale, Custode, Confine, Conformità): if the labels translate them, change them there too.
-- **Card names and flavour:** `data/sets/BASE.json` has only `texts.it` (plus the English pack type names); it needs `texts.en`, written with `tools/base-set/export_card_texts.py` or by hand, then imported (add-only fills the missing texts) or loaded into a new database.
-
-Afterwards the `description` texts of `keyword.json`, `evolutions.json` and `synergies.json` can go: the validator and the ruleset check still read them, and they duplicate the labels. The web app (`Quorma/`) shows the players' cards from the backend's `CardAbility` and imports `data/labels/*.json` at build time, so the English labels reach it with its next build.
+- **A database that already exists has no English card texts**: they reach it by importing `data/sets/BASE.json` with `POST /admin/catalogue/import` in mode `add-only` (it fills missing texts and touches no card), or by a new database. The labels and the rulebook need only the new backend image.
+- **The web app's own English** (`Quorma/src/data/en.ts`, the web team's): its static pages still say Resistenza Umana, Potenze Artificiali, «The Adattati» and the Italian suits, and its suit synergy texts still carry old numbers in square brackets (+[300] ATK, [700] DEF), which the rulebook no longer has. The glossary's names and the numbers of `GET /glossary` are what it should show.
+- The `description` texts of `keyword.json`, `evolutions.json` and `synergies.json` duplicate the labels and can go, once the validator and the ruleset check stop reading them.

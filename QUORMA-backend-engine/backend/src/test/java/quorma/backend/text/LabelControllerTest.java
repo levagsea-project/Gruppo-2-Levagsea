@@ -35,7 +35,9 @@ class LabelControllerTest {
         Labels it = body(controller.get("it", null));
         Labels en = body(controller.get("en", null));
         assertEquals(it.labels().keySet(), en.labels().keySet());
-        assertEquals(it.labels().get("game.keyword.K_SCUDO.text.pct"), en.labels().get("game.keyword.K_SCUDO.text.pct"));
+        assertEquals("Human Resistance", en.labels().get("game.faction.resistenza_umana"));
+        assertEquals("Bond", en.labels().get("game.suit.vincolo"));
+        assertEquals("Shield {x}%", en.labels().get("game.keyword.K_SCUDO.name"));
         assertEquals("Unknown label language", en.labels().get("labels.locale_unknown"));
         assertNotEquals(it.revision(), en.revision());
     }
