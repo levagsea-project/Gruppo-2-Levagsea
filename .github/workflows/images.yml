@@ -75,12 +75,17 @@ jobs:
           platforms: linux/arm64
           push: true
           build-args: ${{ steps.site.outputs.args }}
-          tags: |
-            ${{ steps.image.outputs.name }}:sha-${{ github.sha }}
-            ${{ steps.image.outputs.name }}:main
+          tags: ${{ steps.image.outputs.name }}:sha-${{ github.sha }}
           labels: |
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
           cache-from: type=gha,scope=${{ matrix.service }}
           cache-to: type=gha,mode=max,scope=${{ matrix.service }}
           provenance: false
+
+      # One push per build: a second tag in the same push can be refused (403) by a package GHCR has just created.
+      # :main is then added to the published image, on the registry only.
+      - name: Tag it as main
+        env:
+          IMAGE: ${{ steps.image.outputs.name }}
+        run: docker buildx imagetools create -t "$IMAGE:main" "$IMAGE:sha-$GITHUB_SHA"
