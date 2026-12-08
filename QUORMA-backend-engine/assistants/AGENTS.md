@@ -82,7 +82,7 @@ ollama pull bge-m3           # optional: hybrid search (otherwise keyword only)
 python -m lorekeeper         # streamable HTTP on 127.0.0.1:8090, endpoint /mcp
 python -m lorekeeper --transport stdio     # for a local client (the archivist; add --domain rules for l'Arbitro)
 python -m lorekeeper query "Chi è Nono?"   # same retrieval from the terminal (also: note, mysteries, report, eval)
-python -m pytest             # 418 tests, keyword only (a fake embedder tests the hybrid path); no model needed
+python -m pytest             # 425 tests, keyword only (a fake embedder tests the hybrid path); no model needed
 python -m lorekeeper rules-pack            # build rules_data/rules-pack.it.json from the backend (QUORMA_BACKEND, default http://localhost:8080: docker compose up backend, with the set files loaded)
 python -m lorekeeper rules-pack --check    # is the committed pack current? compares the revisions the backend serves now (also a test, skipped without a backend)
 python -m lorekeeper rules-query "Come si calcola lo spill?"   # on the pack; also: rules-rule 7.3.1, rules-card ARACNO, rules-eval

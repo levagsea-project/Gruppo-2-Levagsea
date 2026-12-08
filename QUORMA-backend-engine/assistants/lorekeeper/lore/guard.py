@@ -37,6 +37,10 @@ RULES = [re.compile(p, _I) for p in (
     r"\bsinergie?\b.{0,20}\b(semi|carte|mazzo)\b",
     r"\b(statistiche|valori|parole chiave|keyword)\b.{0,20}(" + _CARD + r"|\b(delle|le|alle) carte\b)",
     r"\b(mazzo|deck)\b.{0,10}\b(di|da|con)\b.{0,10}\b(\d+|quante|quanti) carte\b",
+    # the deck's size asked the other way round («Quante carte deve avere il mazzo?», 2026-12-08)
+    r"\bquante carte\b.{0,40}\b(mazzo|deck)\b",
+    # «secondo le regole posso…»: the game's rules; a group's own rules («secondo le regole dei Portanome») stay lore
+    r"\bsecondo (le regole|il regolamento)\b(?! (di|del|dello|della|dei|degli|delle)\b)",
 )]
 
 
