@@ -5,7 +5,7 @@
 //   LK_TRANSCRIPT (a file: every question, answer, sources and problem; vitest hides the logs of passing tests)
 // Each case: the first result's status, words the answer must contain (`want`, all of them) and must not (`never`).
 // Numbers the answer has and no result contains (the page's number check) are printed, and fail the cases marked
-// `noNumbers`. The table at the end is what goes into web/README.md.
+// `noNumbers`. The result is summed up in the assistants' AGENTS.md («Rules: l'Arbitro»).
 // @ts-expect-error: the page has no Node types; this opt-in test runs under Node only
 import { appendFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";

@@ -95,7 +95,11 @@ docker compose -f deploy/compose.yaml up -d --build
 
 Al primo avvio il backend carica il catalogo e crea il primo admin; gli altri admin li crea un admin dal backoffice.
 
-La preparazione del server, gli aggiornamenti, i backup, il database demo e altri dettagli sono in `deploy/README.md`.
+Dopo il primo avvio gli aggiornamenti passano da `bash deploy/redeploy.sh`, che tiene il database e scarica (o costruisce)
+solo i servizi cambiati; un timer di systemd pubblica da solo le modifiche del frontend e degli assistenti. Le immagini di
+backend, assistenti e Caddy le costruisce GitHub a ogni merge su `main` (`ghcr.io/levagsea-project/…`), e ogni versione del
+motore ha la sua, per rigiocare le partite che ha giocato. La preparazione del server, gli aggiornamenti, i backup, il
+database demo e altri dettagli sono in `deploy/README.md`.
 
 ## Documentazione
 

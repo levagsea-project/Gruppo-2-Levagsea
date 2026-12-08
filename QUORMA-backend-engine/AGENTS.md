@@ -63,7 +63,7 @@ Three ways to start the stack. The local one is this folder's `docker-compose.ym
 | What | Command (from the repository root) | Database volume |
 |---|---|---|
 | Local and development | `docker compose up --build` in this folder | `quorma-backend-engine_quorma_postgres_data` |
-| Production (one server, Caddy in front) | `docker compose -f deploy/compose.yaml up -d --build` (the first admin from `deploy/.env`) | `quorma_quorma_postgres_data` |
+| Production (one server, Caddy in front) | first start: `docker compose -f deploy/compose.yaml up -d --build` (the first admin from `deploy/.env`); every update after it: `bash deploy/redeploy.sh` (`deploy/README.md`, «Gestione») | `quorma_quorma_postgres_data` |
 | Production on the demo database | `docker compose -f deploy/compose.demo.yaml up -d --build` | `quorma_quorma_demo_postgres_data`, loaded from `deploy/demo/*.sql` when new |
 | Demo database on a PC | `docker compose -f deploy/compose.local-demo.yaml up -d --build` | the same demo volume |
 
