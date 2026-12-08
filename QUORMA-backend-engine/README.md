@@ -38,7 +38,7 @@ un admin con `POST /admin/admins`; ogni admin cambia la propria password con `PU
 la reimposta un altro admin (`PUT /admin/admins/{id}/password`): conviene avere sempre almeno due admin.
 
 - API su `http://localhost:8080`, Swagger UI su `http://localhost:8080/swagger-ui.html`, documento OpenAPI su
-  `/api-docs`. La stessa documentazione è pubblicata su GitHub Pages a ogni push su `SWD`:
+  `/api-docs`. La stessa documentazione è pubblicata su GitHub Pages a ogni merge su `main` che tocca backend, motore o dati:
   [Swagger UI](https://levagsea-project.github.io/Gruppo-2-Levagsea/) e
   [Redoc](https://levagsea-project.github.io/Gruppo-2-Levagsea/redoc.html).
 - Il set base (`data/sets/`) viene caricato nel database vuoto al primo avvio del backend.

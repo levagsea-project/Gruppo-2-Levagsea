@@ -2,9 +2,17 @@ name: Java tests
 
 on:
   push:
-    branches: [SWD]
+    branches: [main]
+    paths: &java-paths
+      - QUORMA-backend-engine/pom.xml
+      - QUORMA-backend-engine/game-engine/**
+      - QUORMA-backend-engine/engine-service/**
+      - QUORMA-backend-engine/backend/**
+      - QUORMA-backend-engine/data/**
+      - .github/workflows/java-tests.yml
   pull_request:
-    branches: [SWD]
+    branches: [main]
+    paths: *java-paths
   workflow_dispatch:
 
 concurrency:

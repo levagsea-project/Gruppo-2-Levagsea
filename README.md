@@ -101,7 +101,7 @@ La preparazione del server, gli aggiornamenti, i backup, il database demo e altr
 
 - Regole del gioco: `QUORMA-backend-engine/docs/rules/` (il regolamento fa testo).
 - Lore: `QUORMA-vault/` e `QUORMA-backend-engine/docs/lore/`.
-- Contratto dell'API, pubblicato su GitHub Pages a ogni push su `SWD` (workflow `api-docs`):
+- Contratto dell'API, pubblicato su GitHub Pages a ogni merge su `main` che tocca backend, motore o dati (workflow `api-docs`):
   [Swagger UI](https://levagsea-project.github.io/Gruppo-2-Levagsea/) e
   [Redoc](https://levagsea-project.github.io/Gruppo-2-Levagsea/redoc.html). In locale è su
   `http://localhost:8080/swagger-ui.html` (documento OpenAPI su `/api-docs`).

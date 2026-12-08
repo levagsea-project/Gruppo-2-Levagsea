@@ -1,0 +1,11 @@
+# Runs quorma-redeploy.service 2 minutes after the previous run ended (never two at once), and 5 minutes after boot.
+
+[Unit]
+Description=QUORMA: look for frontend changes on origin/main every 2 minutes
+
+[Timer]
+OnBootSec=5min
+OnUnitInactiveSec=2min
+
+[Install]
+WantedBy=timers.target

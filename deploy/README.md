@@ -15,6 +15,8 @@ file qui lo includono e cambiano solo quello che serve in produzione.
 | `caddy.Dockerfile` (+ `.dockerignore`) | L'immagine di Caddy con dentro la build di produzione del frontend (`VITE_API_URL=/api`) | web |
 | `csp.mjs` | Scrive la Content-Security-Policy delle pagine del frontend mentre si costruisce l'immagine di Caddy | entrambi |
 | `env.example` | Modello di `deploy/.env`, i segreti del server (mai in git) | entrambi |
+| `redeploy.sh` | Aggiorna il server dopo un merge su `main` tenendo il database: i servizi cambiati, tutto lo stack (`--all`) o, dal timer, solo il frontend (`--auto`) | backend |
+| `systemd/` | Il timer che lancia `redeploy.sh --auto` ogni due minuti | backend |
 | `demo/` | Il dump demo (`quorma-demo.sql`, ignorato da git: hash delle password) | backend |
 
 I percorsi in `backend.*.yml` partono da `QUORMA-backend-engine/` (la cartella del progetto incluso); quelli in
@@ -104,7 +106,35 @@ AWS EC2 `t4g.large` (ARM) con Ubuntu Server LTS e un disco da 30 GB; le immagini
 
 ## Gestione
 
-- **Aggiornare** dopo codice nuovo: `git pull`, la riga `export ENGINE_VERSION`,
+- **Aggiornare** con `deploy/redeploy.sh` (da `~/quorma`; `--dry-run` su ogni modo dice cosa farebbe e non tocca
+  nulla). I cambi si contano dall'ultimo commit davvero messo in produzione (`deploy/.deployed`): una build fallita si
+  rifà alla volta dopo. Il database si salva (dump) prima di ogni ricostruzione del backend; Caddy e `lorekeeper` non
+  lo toccano. Dopo ogni deploy controlla il sito attraverso Caddy (`/`, `/api/news`, `/assistant/health` se gli
+  assistenti sono cambiati).
+
+  | Comando | Cosa fa |
+  |---|---|
+  | `bash deploy/redeploy.sh` | Ricostruisce solo i servizi cambiati: `caddy` per il frontend, `backend`, `lorekeeper`; un cambio al vault riavvia `lorekeeper`. Si ferma se cambiano il motore, il pacchetto di regole o i file compose (allora `--all`) |
+  | `bash deploy/redeploy.sh caddy` (o `backend`, `lorekeeper`, anche più d'uno) | Ricostruisce questi servizi anche senza commit nuovi; rifiuta di lasciare fuori un servizio cambiato |
+  | `bash deploy/redeploy.sh --all` | Tutto lo stack, al posto dei comandi a mano: dump, pull, `ENGINE_VERSION`, `up -d --build`, controllo, pulizia. Se cambiano motore o regole, o i file compose (mostra il diff di `env.example`), chiede `yes` prima di toccare qualcosa |
+  | `bash deploy/redeploy.sh --auto` | Per il timer: pubblica da solo i cambi del frontend (e quelli che non toccano servizi). Se è cambiato altro aspetta un deploy a mano, senza saltarlo: un commit del frontend può dipendere da uno del backend arrivato prima |
+
+- **Aggiornamento automatico del frontend:** un timer di systemd lancia `redeploy.sh --auto` due minuti dopo la fine
+  della corsa precedente (mai due insieme, neanche con una corsa a mano). Installazione, una volta (il checkout deve
+  essere in `/home/ubuntu/quorma` e `git fetch` deve funzionare senza password, come con un clone HTTPS del
+  repository pubblico):
+
+  ```bash
+  sudo cp deploy/systemd/quorma-redeploy.service deploy/systemd/quorma-redeploy.timer /etc/systemd/system/
+  sudo systemctl daemon-reload && sudo systemctl enable --now quorma-redeploy.timer
+  ```
+
+  Cosa ha fatto: `journalctl -u quorma-redeploy -n 50`; quando gira la prossima: `systemctl list-timers quorma-redeploy`.
+  Se una corsa automatica fallisce (build o controllo), scrive il motivo in `deploy/.auto-stopped` e le automatiche si
+  fermano finché una corsa a mano non va a buon fine. Toglierlo: `sudo systemctl disable --now quorma-redeploy.timer`.
+- **Il giorno dell'evento:** `touch deploy/.freeze` blocca ogni aggiornamento, automatico e a mano; `rm deploy/.freeze`
+  li riapre.
+- **Aggiornare senza lo script** (se servisse): `git pull`, la riga `export ENGINE_VERSION`,
   `docker compose -f deploy/compose.yaml up -d --build`, poi `docker builder prune -f && docker image prune -f` (ogni
   build lascia vecchi layer; controlla con `df -h`).
 - **Mettere in pausa:** `docker compose -f deploy/compose.yaml down` (tiene volumi e immagini), poi ferma la macchina.

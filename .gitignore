@@ -5,5 +5,9 @@
 # Local / secrets
 .env*
 *.local
+deploy/.freeze
+deploy/.deployed
+deploy/.auto-stopped
+deploy/.redeploy.lock
 # OS
 .DS_Store

@@ -1,6 +1,6 @@
 # TODO – frontend Quorma
 
-Cose rimaste da fare per allineare il sito al backend attuale (branch SWD) e completare le sezioni "in arrivo".
+Cose rimaste da fare per allineare il sito al backend attuale (branch `main`) e completare le sezioni "in arrivo".
 Aggiornato al 20 novembre 2026. Fonte del contratto: `/api-docs` del backend in esecuzione.
 
 ## Gioco online
