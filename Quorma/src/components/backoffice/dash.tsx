@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { toAdminError, type AdminError } from '../../lib/admin'
 import { locale, tx } from '../../lib/i18n'
+import { uiZoom } from '../../lib/zoom'
 import { Btn, ErrorBox } from './parts'
 
 // Pezzi della dashboard del backoffice: indicatori, grafici, paginazione, periodo e lettura dei dati.
@@ -188,7 +189,7 @@ export function DayChart({ title, rows, series, kind = 'columns', format = num }
         onPointerMove={(e) => {
           if (!step) return
           const rect = e.currentTarget.getBoundingClientRect()
-          const i = Math.floor((e.clientX - rect.left - PAD.left) / step)
+          const i = Math.floor(((e.clientX - rect.left) / uiZoom() - PAD.left) / step) // pixel della pagina: lib/zoom.ts
           setHover(i >= 0 && i < rows.length ? i : null)
         }}
       >

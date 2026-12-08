@@ -10,12 +10,12 @@
   /* ---------- Struttura ---------- */
   /* overflow-x: clip = la pagina non scorre mai di lato (scorrono solo le file fatte apposta, es. i mazzi).
      clip e non hidden: non crea un contenitore di scorrimento, quindi la barra in alto resta sticky */
-  .app { display: block; height: auto; min-height: 100dvh; overflow: visible; overflow-x: clip; background: #081014; }
+  .app { display: block; height: auto; min-height: calc(100dvh / var(--z, 1)); overflow: visible; overflow-x: clip; background: #081014; }
   .page, .home {
-    overflow: visible; min-height: calc(100dvh - 56px); padding: 18px 16px 112px; display: flex; flex-direction: column; gap: 20px;
+    overflow: visible; min-height: calc(calc(100dvh / var(--z, 1)) - 56px); padding: 18px 16px 112px; display: flex; flex-direction: column; gap: 20px;
     background:
       radial-gradient(ellipse 120% 70% at 60% 30%, rgba(8,16,20,.72) 0%, rgba(8,16,20,.95) 100%),
-      var(--sfondo, url('/hero-bg.webp')) 58% 0 / auto 100vh no-repeat,
+      var(--sfondo, url('/hero-bg.webp')) 58% 0 / auto calc(100vh / var(--z, 1)) no-repeat,
       #081014;
   }
   .currency-bar { display: none; }

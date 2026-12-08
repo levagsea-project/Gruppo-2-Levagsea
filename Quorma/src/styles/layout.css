@@ -2,7 +2,7 @@
 /* «Vai al contenuto»: fuori vista finché non riceve il fuoco con Tab */
 .app-skip { position: fixed; left: 16px; top: -60px; z-index: 70; padding: 10px 16px; border: 0; font: inherit; font-weight: 600; cursor: pointer; color: var(--ground-950, #04090C); background: var(--silver-100); }
 .app-skip:focus { top: 12px; outline: 2px solid var(--petrol-300); outline-offset: 2px; }
-.app { display: grid; grid-template-columns: 240px minmax(0, 1fr); height: 100vh; min-height: 560px; overflow: hidden; }
+.app { display: grid; grid-template-columns: 240px minmax(0, 1fr); height: calc(100vh / var(--z, 1)); min-height: 560px; overflow: hidden; }
 /* Toglie sfondo e bordo predefiniti del browser ai pulsanti. :where = precedenza zero, le classi vincono sempre */
 :where(.app) button { border: 0; background: none; color: inherit; font: inherit; }
 @media (max-width: 1279px) { .app { grid-template-columns: 88px minmax(0, 1fr); } }

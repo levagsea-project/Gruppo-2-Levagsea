@@ -5,7 +5,7 @@
    Telefono (< 768px): schermo intero, sopra la barra in alto e le schede. */
 
 /* ---------- Pannello ---------- */
-.arb { position: fixed; z-index: 40; top: 20px; right: 20px; bottom: 20px; width: 420px; max-width: calc(100vw - 40px); display: flex; outline: none; }
+.arb { position: fixed; z-index: 40; top: 20px; right: 20px; bottom: 20px; width: 420px; max-width: calc(calc(100vw / var(--z, 1)) - 40px); display: flex; outline: none; }
 .arb[hidden] { display: none; }
 /* velo dietro il pannello quando copre il testo (768–1279px); su telefono il pannello è a schermo intero, dai 1280 la pagina gli fa spazio */
 .arb-velo, .arb-velo[hidden] { display: none; }

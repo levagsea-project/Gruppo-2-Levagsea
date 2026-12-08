@@ -23,7 +23,7 @@
 .amici[hidden] { display: none; }
 .amici { position: fixed; inset: 0; z-index: 45; }
 .amici__velo { position: absolute; inset: 0; background: rgba(4,9,11,.62); animation: amici-velo .28s ease-out both; }
-.amici-cassetto { position: absolute; top: 0; right: 0; bottom: 0; display: flex; flex-direction: column; width: min(400px, 100vw); box-sizing: border-box; outline: 0;
+.amici-cassetto { position: absolute; top: 0; right: 0; bottom: 0; display: flex; flex-direction: column; width: min(400px, calc(100vw / var(--z, 1))); box-sizing: border-box; outline: 0;
   color: var(--silver-100);
   background: linear-gradient(115deg, rgba(255,255,255,.035) 0%, rgba(255,255,255,0) 38%), linear-gradient(180deg, #13222A 0%, #0A1418 100%);
   box-shadow: inset 2px 0 0 rgba(213,225,229,.4), -24px 0 48px rgba(0,0,0,.55);
@@ -71,7 +71,7 @@
 
 /* Telefono: il pulsante sta nella barra in alto del telefono (MobileTopBar) e il pannello copre tutta la larghezza */
 @media (max-width: 767px) {
-  .amici-cassetto { width: 100vw; box-shadow: none; }
+  .amici-cassetto { width: calc(100vw / var(--z, 1)); box-shadow: none; }
   .amici-cassetto__testa { padding: 14px 12px 12px 16px; }
   .amici-cassetto__corpo { padding: 16px 16px calc(28px + env(safe-area-inset-bottom)); }
   .amici-amico__ico { width: 40px; height: 40px; }

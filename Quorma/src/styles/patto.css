@@ -228,7 +228,7 @@
 
 /* telefono: il patto occupa lo spazio tra la barra in alto (56px) e le schede in basso; una collezione alla volta */
 @media (max-width: 767px) {
-  .page.patti-page--componi { height: calc(100dvh - 56px - 76px - env(safe-area-inset-bottom)); min-height: 0; padding: 10px 12px; gap: 10px; overflow: hidden; }
+  .page.patti-page--componi { height: calc(calc(100dvh / var(--z, 1)) - 56px - 76px - env(safe-area-inset-bottom)); min-height: 0; padding: 10px 12px; gap: 10px; overflow: hidden; }
   .patti-page--componi .page-title, .patti-page--componi .currency-bar, .patti-page--componi .filo, .patti-page--componi .patti > .scambi-amici { display: none; }
   .patti-page--componi .patti { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; }
   .patti-page--componi .patti__centro, .patti-page--componi .patti__tavolo { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; }

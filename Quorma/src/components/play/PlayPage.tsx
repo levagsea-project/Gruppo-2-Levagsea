@@ -24,6 +24,7 @@ import '../../styles/challenges.css'
 import '../../styles/play.css'
 import '../../styles/stendardo.css'
 import { tx } from '../../lib/i18n'
+import { uiZoom } from '../../lib/zoom'
 
 const Star = () => (
   <svg className="q-stella" aria-hidden="true" viewBox="0 0 20 28">
@@ -176,7 +177,7 @@ export default function PlayPage({ decks, decksState, playStatus, playStatusFail
       if (!on) return
       const r = row.getBoundingClientRect()
       const b = on.getBoundingClientRect()
-      if (b.left < r.left || b.right > r.right) row.scrollLeft += b.left - r.left - 10
+      if (b.left < r.left || b.right > r.right) row.scrollLeft += (b.left - r.left) / uiZoom() - 10 // pixel della pagina: vedi lib/zoom.ts
     })
   }, [decks.length, phone])
 

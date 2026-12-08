@@ -68,7 +68,7 @@
 .coll-lente:hover { color: var(--ground-950); background: #D5E1E5; }
 .coll-lente:focus-visible { outline: 2px solid var(--petrol-300); outline-offset: 2px; }
 /* la carta ingrandita prende quasi tutta l'altezza: la lore si legge anche sui portatili */
-.coll-zoom { width: min(88vw, calc((100dvh - 110px) * 2 / 3), 520px); filter: drop-shadow(0 18px 40px rgba(0,0,0,.6)); }
+.coll-zoom { width: min(calc(88vw / var(--z, 1)), calc((calc(100dvh / var(--z, 1)) - 110px) * 2 / 3), 520px); filter: drop-shadow(0 18px 40px rgba(0,0,0,.6)); }
 /* gli effetti per esteso, sotto la carta (anche nella carta ingrandita dell'editor) */
 .q-effetti { display: flex; flex-direction: column; gap: 6px; }
 .q-effetti__titolo { margin: 0; font-family: var(--font-sans); font-size: 11px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--steel-300); }
@@ -189,7 +189,7 @@
    Le due file si dividono l'altezza libera e l'illustrazione della busta prende quello che resta. */
 /* Buste piccole a forma di bustina sigillata: bordi dentellati in alto e in basso, fascia di chiusura, dati stampati sopra.
    L'altezza segue la finestra, così le due file entrano sempre in una schermata. */
-.shop-page, .coll-page { --shop-col-gap: 18px; --busta-h: clamp(140px, calc(50vh - 190px), 200px); --dente: 4px; --sigillo: 10px; }
+.shop-page, .coll-page { --shop-col-gap: 18px; --busta-h: clamp(140px, calc(calc(50vh / var(--z, 1)) - 190px), 200px); --dente: 4px; --sigillo: 10px; }
 /* Buste da aprire: le stesse bustine, solo quelle che possiedi */
 .buste-griglia { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 22px var(--shop-col-gap); padding: 10px 0 4px; }
 .coll-page .shop-corpo { grid-template-columns: minmax(0, 1fr) 300px; }
@@ -316,7 +316,7 @@
 
   /* Dettaglio: la carta si rimpicciolisce sugli schermi bassi; se proprio non basta, scorre solo la colonna */
   .coll-page .coll-dettaglio { position: static; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(213,225,229,.3) transparent; }
-  .coll-page .coll-scelta { flex: none; width: min(100%, 300px, calc((100dvh - 520px) * 2 / 3)); min-width: 160px; }
+  .coll-page .coll-scelta { flex: none; width: min(100%, 300px, calc((calc(100dvh / var(--z, 1)) - 520px) * 2 / 3)); min-width: 160px; }
   .coll-page .coll-dettaglio > .q-btn { flex: none; align-self: flex-start; }
 
   /* Pagina Buste (PacksPage, anche lei coll-page): stessa idea, scorrono solo le buste */
@@ -338,13 +338,13 @@
   .coll-dettaglio { display: none; }
   .coll-dettaglio--aperto { position: fixed; inset: 0 0 78px; z-index: 30; display: flex; padding: 16px; overflow-y: auto; background: #081014; }
   .coll-chiudi { display: block; }
-  .coll-scelta { width: min(72vw, 280px); flex: none; }
+  .coll-scelta { width: min(calc(72vw / var(--z, 1)), 280px); flex: none; }
   .coll-lente { width: 44px; height: 44px; }
 
   .shop-griglia { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding: 10px 8px 2px 0; }
   .shop-griglia .q-carta { --arte-h: 150px; }
   /* Negozio: la stessa tabella 3 × 2, tutta visibile; il riquadro di acquisto si compatta sotto */
-  .shop-page { --shop-col-gap: 6px; --busta-h: clamp(96px, 13vh, 128px); --dente: 3px; --sigillo: 7px; }
+  .shop-page { --shop-col-gap: 6px; --busta-h: clamp(96px, calc(13vh / var(--z, 1)), 128px); --dente: 3px; --sigillo: 7px; }
   .page.shop-page { gap: 8px; }
   .shop-page .shop-corpo { gap: 10px; }
   .shop-page .shop-articoli { gap: 6px; }
@@ -363,7 +363,7 @@
   .shop-page .shop-busta .n-prezzo { gap: 2px; font-size: 11.5px; }
   .shop-page .shop-busta .n-prezzo svg { width: 9px; height: 9px; }
   /* Buste da aprire su telefono: tre colonne come nel Negozio, riquadro compatto con i due tasti affiancati */
-  .coll-page { --busta-h: clamp(100px, 14vh, 128px); --shop-col-gap: 6px; --dente: 3px; --sigillo: 7px; }
+  .coll-page { --busta-h: clamp(100px, calc(14vh / var(--z, 1)), 128px); --shop-col-gap: 6px; --dente: 3px; --sigillo: 7px; }
   .coll-page .shop-corpo { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .coll-page .shop-articoli { gap: 6px; }
   .buste-griglia { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px var(--shop-col-gap); padding-top: 8px; }

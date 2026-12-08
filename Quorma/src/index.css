@@ -16,3 +16,15 @@ body { background: var(--bg); color: var(--text); font-family: var(--sans); }
 a { color: inherit; text-decoration: none; }
 button { font-family: inherit; cursor: pointer; }
 ul { list-style: none; }
+
+/* Schermi grandi: il sito è disegnato su 1920×1080 (circa 1920×960 di finestra, tolte le barre del browser) in pixel.
+   Oltre quella misura tutto si ingrandisce in proporzione, a scalini, finché ci stanno sia la larghezza sia l'altezza:
+   su 2560×1440 testi, menu e carte sono grandi come su 1920 rispetto allo schermo, invece di restare piccoli.
+   Lo zoom ingrandisce anche vw e vh: chi li usa li divide per --z (calc(100dvh / var(--z, 1))), e il codice che legge
+   posizioni dal DOM per piazzare qualcosa le divide per lo zoom (uiZoom in lib/zoom.ts). Sotto 1920 resta tutto com'è. */
+@media (min-width: 2160px) and (min-height: 1080px) { html { --z: 1.125; zoom: 1.125; } }
+@media (min-width: 2400px) and (min-height: 1200px) { html { --z: 1.25; zoom: 1.25; } }
+@media (min-width: 2560px) and (min-height: 1280px) { html { --z: 1.333; zoom: 1.333; } }
+@media (min-width: 2880px) and (min-height: 1440px) { html { --z: 1.5; zoom: 1.5; } }
+@media (min-width: 3360px) and (min-height: 1680px) { html { --z: 1.75; zoom: 1.75; } }
+@media (min-width: 3840px) and (min-height: 1920px) { html { --z: 2; zoom: 2; } }

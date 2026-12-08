@@ -1,7 +1,7 @@
 /* Battaglia a tutto schermo: la navata con avversario in alto, giocatore in basso e l'asse del turno al centro.
    Petrolio = chi agisce. Brace = danni e vita. Le durate seguono --t, la battuta corrente divisa per la velocità. */
-.bt { --gap: clamp(5px, 1.1vw, 18px); --lato: 0px; --carta-w: min(calc((100dvh - 346px) / 3), calc((100vw - 32px - var(--lato) - 4 * var(--gap)) / 5), 196px); --carta-h: calc(var(--carta-w) * 1.5);
-  position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; color: var(--silver-100); font-family: var(--font-sans);
+.bt { --gap: clamp(5px, calc(1.1vw / var(--z, 1)), 18px); --lato: 0px; --carta-w: min(calc((calc(100dvh / var(--z, 1)) - 346px) / 3), calc((calc(100vw / var(--z, 1)) - 32px - var(--lato) - 4 * var(--gap)) / 5), 196px); --carta-h: calc(var(--carta-w) * 1.5);
+  position: fixed; inset: 0; width: calc(100vw / var(--z, 1)); height: calc(100dvh / var(--z, 1)); max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; color: var(--silver-100); font-family: var(--font-sans);
   background:
     radial-gradient(ellipse 72% 62% at 50% 50%, rgba(8,16,20,.72) 0%, rgba(8,16,20,.95) 100%),
     url('/images/sfondi/sfondo-gioca.webp') center / cover no-repeat, #050b0f; }
@@ -120,16 +120,16 @@
 .bt-attesa { flex: 1; display: flex; align-items: center; justify-content: center; gap: 12px; font-family: var(--font-display); font-size: 16px; letter-spacing: .1em; text-transform: uppercase; }
 .bt-intermezzo { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: rgba(5,11,15,.74); animation: bt-apre .35s ease-out; }
 .bt-intermezzo span { font-size: 13px; color: var(--steel-300); }
-.bt-intermezzo strong { font-family: var(--font-display); font-size: clamp(40px, 7vw, 76px); line-height: 1.1; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #EEF4F5; }
+.bt-intermezzo strong { font-family: var(--font-display); font-size: clamp(40px, calc(7vw / var(--z, 1)), 76px); line-height: 1.1; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #EEF4F5; }
 .bt-intermezzo--vittoria strong { color: var(--petrol-300); text-shadow: 0 0 22px rgba(74,166,173,.6); }
 .bt-intermezzo--sconfitta strong { color: var(--ember-500); }
 .bt-intermezzo p { margin: 0; font-size: 16px; font-variant-numeric: tabular-nums; color: var(--silver-100); }
 .bt-testa { position: relative; z-index: 21; }
 
 /* ---------- Risultato ---------- */
-.bt-esito { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: clamp(14px, 2.4vh, 26px); width: min(1120px, 100%); margin: 0 auto; padding: clamp(18px, 4vh, 40px) 24px 24px; box-sizing: border-box; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(213,225,229,.3) transparent; animation: bt-apre .5s ease-out; }
+.bt-esito { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: clamp(14px, calc(2.4vh / var(--z, 1)), 26px); width: min(1120px, 100%); margin: 0 auto; padding: clamp(18px, calc(4vh / var(--z, 1)), 40px) 24px 24px; box-sizing: border-box; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(213,225,229,.3) transparent; animation: bt-apre .5s ease-out; }
 .bt-verdetto { flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
-.bt-verdetto h2 { margin: 6px 0 0; font-family: var(--font-display); font-size: clamp(38px, 6vw, 68px); line-height: 1.08; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #EEF4F5; text-wrap: balance; }
+.bt-verdetto h2 { margin: 6px 0 0; font-family: var(--font-display); font-size: clamp(38px, calc(6vw / var(--z, 1)), 68px); line-height: 1.08; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #EEF4F5; text-wrap: balance; }
 .bt-verdetto--vittoria h2 { color: var(--petrol-300); text-shadow: 0 0 26px rgba(74,166,173,.55); }
 .bt-verdetto--sconfitta h2 { color: var(--ember-500); }
 .bt-verdetto p { margin: 0; font-size: 15px; color: var(--q-testo-tenue, #C4D2D7); font-variant-numeric: tabular-nums; }
@@ -191,7 +191,7 @@
 
 /* ---------- Telefono: carte strette, ATK e DEF scritti sotto perché nella cornice non si leggono ---------- */
 @media (max-width: 767px) {
-  .bt { --carta-w: min(calc((100dvh - 400px) / 3), calc((100vw - 16px - 4 * var(--gap)) / 5)); }
+  .bt { --carta-w: min(calc((calc(100dvh / var(--z, 1)) - 400px) / 3), calc((calc(100vw / var(--z, 1)) - 16px - 4 * var(--gap)) / 5)); }
   .bt-racconto { min-height: 62px; }
   .bt-racconto p { padding: 2px 16px; font-size: 13px; line-height: 18px; }
   .bt-tag li { font-size: 11px; line-height: 15px; padding: 2px 11px; }

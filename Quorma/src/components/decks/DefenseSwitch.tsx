@@ -3,7 +3,7 @@ import { GENERIC } from '../../lib/api'
 import { tx } from '../../lib/i18n'
 import { onRadioKeyDown } from '../../lib/radioKeys'
 import type { Deck } from '../../types/deck'
-// Gli stili play-bilancia sono in styles/play.css, caricato da App con la pagina Gioca.
+import '../../styles/play.css' // gli stili della bilancia (play-bilancia): la pagina Gioca si carica a parte, aprendo Mazzi per prima mancavano
 
 type Props = {
   deck: Pick<Deck, 'id' | 'name' | 'faction' | 'defense' | 'outdated' | 'cards' | 'maxCards'>

@@ -17,7 +17,7 @@
 /* nome della busta fra le due frecce */
 .buste-giro { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 8px; width: 100%; }
 .buste-titolo { grid-column: 2; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
-.buste-nome { margin: 0; font-family: var(--font-display); font-size: clamp(30px, 2.6vw, 42px); line-height: 1.08; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--titolo, #EEF4F5); text-wrap: balance; overflow-wrap: anywhere; }
+.buste-nome { margin: 0; font-family: var(--font-display); font-size: clamp(30px, calc(2.6vw / var(--z, 1)), 42px); line-height: 1.08; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--titolo, #EEF4F5); text-wrap: balance; overflow-wrap: anywhere; }
 .buste-fazione { font-size: 12px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--tinta-chiara, var(--petrol-300)); }
 .buste-freccia { display: flex; align-items: center; justify-content: center; width: 44px; height: 64px; padding: 0; cursor: pointer; color: var(--steel-300); transition: color .15s ease, transform .15s ease; }
 .buste-freccia:first-child { grid-column: 1; }

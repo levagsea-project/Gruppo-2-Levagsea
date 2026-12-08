@@ -1,6 +1,6 @@
 /* Backoffice (components/backoffice): uno strumento di lavoro, quindi denso e fermo. Colori e caratteri del design system
    (quorma-ds.css); l'argento a 2px (--filo) resta per pannelli e pulsanti, niente sfondi illustrati. */
-.bo { display: grid; grid-template-columns: 240px minmax(0, 1fr); min-height: 100dvh; background: var(--ground-950); color: var(--silver-100);
+.bo { display: grid; grid-template-columns: 240px minmax(0, 1fr); min-height: calc(100dvh / var(--z, 1)); background: var(--ground-950); color: var(--silver-100);
   font-family: var(--font-sans); font-size: 14px; line-height: 21px; font-variant-numeric: lining-nums; }
 :where(.bo, .bo-accesso) button { border: 0; background: none; color: inherit; font: inherit; }
 .bo ::selection { background: rgba(74,166,173,.45); color: #F1F6F7; }
@@ -8,7 +8,7 @@
 .bo :is(a, button, summary, input, select, textarea):focus-visible { outline: 2px solid var(--petrol-300); outline-offset: 2px; }
 
 /* ---------- Menu ---------- */
-.bo-navata { position: sticky; top: 0; height: 100dvh; overflow-y: auto; display: flex; flex-direction: column; gap: var(--space-6);
+.bo-navata { position: sticky; top: 0; height: calc(100dvh / var(--z, 1)); overflow-y: auto; display: flex; flex-direction: column; gap: var(--space-6);
   box-sizing: border-box; padding: 28px 20px 20px; background: var(--ground-900); border-right: 1px solid rgba(213,225,229,.14); }
 .bo-logo img { display: block; width: 160px; max-width: 100%; height: auto; }
 .bo-logo span { display: block; margin-top: 6px; font-size: 13px; color: var(--petrol-300); }
@@ -107,7 +107,7 @@ textarea.bo-input { resize: vertical; }
 .bo-numeri dd { font-size: 18px; line-height: 26px; font-weight: 600; color: #EEF4F5; }
 
 /* ---------- Accesso ---------- */
-.bo-accesso { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; min-height: 100dvh; box-sizing: border-box; padding: 24px 16px;
+.bo-accesso { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; min-height: calc(100dvh / var(--z, 1)); box-sizing: border-box; padding: 24px 16px;
   background: var(--ground-950); color: var(--silver-100); font-family: var(--font-sans); font-size: 14px; line-height: 21px; }
 .bo-accesso form .q-btn { width: 100%; }
 .bo-accesso form { width: 100%; max-width: 380px; padding: 28px; }
@@ -130,7 +130,7 @@ textarea.bo-input { resize: vertical; }
 .bo-dettagli summary { min-height: 32px; cursor: pointer; }
 .bo-dettagli ul { max-height: 260px; overflow-y: auto; padding: 4px 0 4px 18px; }
 
-.bo-avviso { position: fixed; right: 24px; bottom: 24px; z-index: 20; max-width: calc(100vw - 48px); pointer-events: none; }
+.bo-avviso { position: fixed; right: 24px; bottom: 24px; z-index: 20; max-width: calc(calc(100vw / var(--z, 1)) - 48px); pointer-events: none; }
 .bo-avviso p { padding: 12px 18px; color: var(--ground-950); font-weight: 600; background: var(--silver-100); box-shadow: var(--depth); }
 
 /* ---------- Dashboard (components/backoffice/dash.tsx) ----------
