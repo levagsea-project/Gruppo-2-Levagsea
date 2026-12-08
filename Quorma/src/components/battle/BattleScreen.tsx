@@ -187,6 +187,7 @@ export default function BattleScreen({ series, startGame, onClose, onOpenMatches
               board={shownBoard}
               impacted={impacted}
               names={{ me: myName, them: opponent }}
+              duration={beat.ms / rate}
             />
             {/* La cronaca: quello che è appena successo, dal più recente. Su schermi stretti resta solo la frase al centro */}
             <aside className="bt-cronaca" aria-label={tx('Cronaca della partita')}>

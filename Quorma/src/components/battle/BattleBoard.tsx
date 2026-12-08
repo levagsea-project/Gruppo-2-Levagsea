@@ -1,25 +1,56 @@
-import type { CSSProperties } from 'react'
+import { lazy, Suspense, useState, type CSSProperties } from 'react'
 import { factions } from '../../data/factions'
 import { baseDef, cardOn, fmt, type BattleGame, type Beat, type Board, type Float, type StoryPart } from '../../lib/battle'
 import { otherSeat, type Seat } from '../../lib/series'
 import CreatureCard from '../cards/CreatureCard'
 import { tx } from '../../lib/i18n'
 
-type Props = {
+export type Props = {
   game: BattleGame
   beat: Beat
   beatIndex: number
   board: Board // il campo da mostrare ora: prima o dopo l'impatto
   impacted: boolean
   names: { me: string; them: string }
+  duration: number // durata della battuta a schermo, già divisa per la velocità
 }
 
-function Floats({ items }: { items: Float[] }) {
+export function Floats({ items }: { items: Float[] }) {
   return items.map((f, i) => (
     <span key={`${f.text}-${i}`} className={`bt-float bt-float--${f.tone}`} style={{ '--i': i } as CSSProperties}>
       {f.text}
     </span>
   ))
+}
+
+// Lo scudo: intero quando un danno viene ridotto o un attacco impedito, spezzato quando la creatura cade.
+// La crepa divide la sagoma in due metà che si separano e cadono.
+const SHIELD = 'M24 3 L44 10 V27 C44 40 35 49 24 53 C13 49 4 40 4 27 V10 Z'
+const HALF_L = 'M24 3 L4 10 V27 C4 40 13 49 24 53 L21 39 L27 27 L20 16 Z'
+const HALF_R = 'M24 3 L44 10 V27 C44 40 35 49 24 53 L21 39 L27 27 L20 16 Z'
+export function Marks({ beat, beatIndex, impacted, side, lane }: { beat: Beat; beatIndex: number; impacted: boolean; side: Seat; lane: number }) {
+  if (!impacted) return null
+  const here = (k: { side: Seat; lane: number }) => k.side === side && k.lane === lane
+  const broken = beat.fallen.some(here)
+  const guarded = !broken && beat.guards.some(here)
+  if (!broken && !guarded) return null
+  return (
+    <span key={beatIndex} className={`bt-icona ${broken ? 'bt-icona--spezzato' : 'bt-icona--scudo'}`} aria-hidden="true">
+      <svg viewBox="0 0 48 56">
+        {broken ? (
+          <>
+            <path className="bt-icona__l" d={HALF_L} />
+            <path className="bt-icona__r" d={HALF_R} />
+          </>
+        ) : (
+          <>
+            <path d={SHIELD} />
+            <path className="bt-icona__dentro" d="M24 11 L37 15.5 V27 C37 36 31 42.5 24 45.5 C17 42.5 11 36 11 27 V15.5 Z" />
+          </>
+        )}
+      </svg>
+    </span>
+  )
 }
 
 // Una frase del racconto: i nomi hanno il colore del loro lato (petrolio io, brace l'avversario).
@@ -69,6 +100,7 @@ function Lanes({ game, beat, beatIndex, board, impacted, side }: Omit<Props, 'na
             ) : (
               <span className="bt-vuoto" aria-hidden="true" />
             )}
+            <Marks beat={beat} beatIndex={beatIndex} impacted={impacted} side={side} lane={lane} />
             {floats.length > 0 && <span key={beatIndex} className="bt-floats"><Floats items={floats} /></span>}
           </div>
         )
@@ -78,10 +110,11 @@ function Lanes({ game, beat, beatIndex, board, impacted, side }: Omit<Props, 'na
 }
 
 // La targa di un giocatore: nome, fazione, vita, mano del turno, mazzo e scarti.
-function Plate({ game, beat, beatIndex, board, impacted, side, name }: Omit<Props, 'names'> & { side: Seat; name: string }) {
+export function Plate({ game, beat, beatIndex, board, impacted, side, name }: Omit<Props, 'names'> & { side: Seat; name: string }) {
   const p = board[side]
   const life = Math.max(0, p.life)
   const pct = Math.min(100, (life / game.startingLife) * 100)
+  const low = life > 0 && pct <= 25
   const spill = impacted ? beat.strikes.filter((s) => s.to.side === side).reduce((sum, s) => sum + s.spill, 0) : 0
   const floats: Float[] = impacted ? beat.floats.filter((f) => f.side === side && f.lane === null) : []
   if (spill) floats.unshift({ side, lane: null, text: tx('−{0} Vita', fmt(spill)), tone: 'danno' })
@@ -91,9 +124,12 @@ function Plate({ game, beat, beatIndex, board, impacted, side, name }: Omit<Prop
         <strong>{name}</strong>
         <span>{factions[game.factions[side]].name}</span>
       </div>
-      <div className={`bt-vita ${spill ? 'bt-vita--colpita' : ''}`}>
-        <span className="bt-vita__num">{fmt(life)}</span>
-        <span className="bt-vita__barra"><span style={{ width: `${pct}%` }} /></span>
+      <div className={`bt-vita ${spill ? 'bt-vita--colpita' : ''} ${low ? 'bt-vita--bassa' : ''}`}>
+        {/* key: a ogni colpo il numero trema di nuovo e la targa lampeggia */}
+        <span key={spill ? `n${beatIndex}` : 'n'} className="bt-vita__num">{fmt(life)}</span>
+        {spill > 0 && <span key={`l${beatIndex}`} className="bt-vita__lampo" aria-hidden="true" />}
+        {/* la scia chiara resta indietro e poi raggiunge la barra: si vede quanto si è perso */}
+        <span className="bt-vita__barra"><span className="bt-vita__scia" style={{ width: `${pct}%` }} /><span className="bt-vita__piena" style={{ width: `${pct}%` }} /></span>
         {floats.length > 0 && <span key={beatIndex} className="bt-floats bt-floats--vita"><Floats items={floats} /></span>}
       </div>
       <div className="bt-targa__mano">{beat.hands ? tx(beat.hands[side]) : ''}</div>
@@ -105,8 +141,57 @@ function Plate({ game, beat, beatIndex, board, impacted, side, name }: Omit<Prop
   )
 }
 
-// Il campo: avversario in alto, io in basso, con turno e fase sull'asse centrale.
+// L'asse del turno: turno e fase, poi la frase di ciò che sta accadendo con gli effetti particolari.
+export function Axis({ game, beat, beatIndex, style }: { game: BattleGame; beat: Beat; beatIndex: number; style?: CSSProperties }) {
+  return (
+    <div className="bt-asse" style={style}>
+      <div className="bt-asse__riga">
+        <span className="q-divisorio" aria-hidden="true" />
+        <div className="bt-asse__testo">
+          <span className="bt-rombo" aria-hidden="true" />
+          <strong>{beat.turn ? tx('Turno {0}', beat.turn) : tx('Inizio')}</strong>
+          <span className="bt-asse__fase">{beat.label}</span>
+          <span className="bt-rombo" aria-hidden="true" />
+        </div>
+        <span className="q-divisorio" aria-hidden="true" />
+      </div>
+      <div key={beatIndex} className="bt-racconto">
+        <p><Story parts={beat.story} me={game.me} /></p>
+        {beat.tags.length > 0 && (
+          <ul className="bt-tag" aria-label={tx('Effetti particolari')}>
+            {beat.tags.map((tag) => <li key={tag}>{tag}</li>)}
+          </ul>
+        )}
+      </div>
+    </div>
+  )
+}
+
+// Il campo 3D è in un pezzo a parte, con three.js: si scarica solo quando si apre una battaglia.
+const Board3D = lazy(() => import('./Battle3D'))
+
+function webglAvailable() {
+  try {
+    const c = document.createElement('canvas')
+    return !!(c.getContext('webgl2') ?? c.getContext('webgl'))
+  } catch {
+    return false
+  }
+}
+
+// Il campo: la scena 3D se il dispositivo la regge, altrimenti (o se WebGL si perde) quello 2D.
 export default function BattleBoard(props: Props) {
+  const [mode, setMode] = useState<'3d' | '2d'>(() => (webglAvailable() ? '3d' : '2d'))
+  if (mode === '2d') return <Board2D {...props} />
+  return (
+    <Suspense fallback={<div className="bt-campo" />}>
+      <Board3D {...props} onFail={() => setMode('2d')} />
+    </Suspense>
+  )
+}
+
+// Il campo 2D: avversario in alto, io in basso, con turno e fase sull'asse centrale.
+function Board2D(props: Props) {
   const { game, beat, names } = props
   const them = otherSeat(game.me)
   // Un colpo che arriva alla vita scuote il campo; data-ritmo fa ripartire la scossa a ogni battuta.
@@ -115,26 +200,7 @@ export default function BattleBoard(props: Props) {
     <div className={`bt-campo ${beat.focus.length ? 'bt-campo--focus' : ''} ${lifeHit ? 'bt-campo--scossa' : ''}`} data-ritmo={props.beatIndex % 2}>
       <Plate {...props} side={them} name={names.them} />
       <Lanes {...props} side={them} />
-      <div className="bt-asse">
-        <div className="bt-asse__riga">
-          <span className="q-divisorio" aria-hidden="true" />
-          <div className="bt-asse__testo">
-            <span className="bt-rombo" aria-hidden="true" />
-            <strong>{beat.turn ? tx('Turno {0}', beat.turn) : tx('Inizio')}</strong>
-            <span className="bt-asse__fase">{beat.label}</span>
-            <span className="bt-rombo" aria-hidden="true" />
-          </div>
-          <span className="q-divisorio" aria-hidden="true" />
-        </div>
-        <div key={props.beatIndex} className="bt-racconto">
-          <p><Story parts={beat.story} me={game.me} /></p>
-          {beat.tags.length > 0 && (
-            <ul className="bt-tag" aria-label={tx('Effetti particolari')}>
-              {beat.tags.map((tag) => <li key={tag}>{tag}</li>)}
-            </ul>
-          )}
-        </div>
-      </div>
+      <Axis game={game} beat={beat} beatIndex={props.beatIndex} />
       <Lanes {...props} side={game.me} />
       <Plate {...props} side={game.me} name={names.me} />
     </div>

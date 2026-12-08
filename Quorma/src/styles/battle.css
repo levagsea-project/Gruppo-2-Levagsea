@@ -87,9 +87,21 @@
 .bt-targa--mia .bt-targa__chi strong { color: var(--petrol-300); }
 .bt-vita { position: relative; display: flex; flex-direction: column; gap: 3px; }
 .bt-vita__num { font-family: var(--font-display); font-size: 18px; line-height: 21px; font-weight: 700; text-align: center; color: #EEF4F5; font-variant-numeric: tabular-nums; }
-.bt-vita__barra { display: block; height: 5px; background: rgba(5,11,15,.92); box-shadow: 0 0 0 1px rgba(213,225,229,.3); }
-.bt-vita__barra span { display: block; height: 100%; background: linear-gradient(90deg, var(--ember-700), var(--ember-500) 70%, var(--ember-200)); transition: width .35s ease-out; }
-.bt-vita--colpita .bt-vita__num { animation: bt-trema calc(var(--t) * .4) linear; color: var(--ember-200); }
+.bt-vita__barra { position: relative; display: block; height: 5px; background: rgba(5,11,15,.92); box-shadow: 0 0 0 1px rgba(213,225,229,.3); }
+/* la barra piena scende subito; la scia chiara aspetta e la raggiunge: resta visibile quanto si è perso */
+.bt-vita__barra span { position: absolute; left: 0; top: 0; display: block; height: 100%; }
+.bt-vita__piena { background: linear-gradient(90deg, var(--ember-700), var(--ember-500) 70%, var(--ember-200)); transition: width .25s ease-out; }
+.bt-vita__scia { background: #F4E3D2; transition: width .7s cubic-bezier(.5, 0, .3, 1) calc(var(--t) * .3); }
+.bt-vita__lampo { position: absolute; inset: -8px -24px; z-index: -1; pointer-events: none; background: radial-gradient(closest-side, rgba(224,135,74,.55), rgba(224,135,74,0)); animation: bt-lampo calc(var(--t) * .55) ease-out both; }
+@keyframes bt-lampo { 0% { opacity: 0; transform: scale(.7); } 15% { opacity: 1; transform: scale(1.05); } 100% { opacity: 0; transform: scale(1.15); } }
+.bt-vita--colpita .bt-vita__barra { animation: bt-barra calc(var(--t) * .45) ease-out; }
+@keyframes bt-barra { 0% { box-shadow: 0 0 0 1px rgba(213,225,229,.3); } 12% { box-shadow: 0 0 0 1px var(--ember-200), 0 0 14px 2px rgba(224,135,74,.8); } 100% { box-shadow: 0 0 0 1px rgba(213,225,229,.3); } }
+/* poca vita: il numero si scalda e la barra pulsa piano */
+.bt-vita--bassa .bt-vita__num { color: var(--ember-200); }
+.bt-vita--bassa .bt-vita__piena { animation: bt-poca 1.4s ease-in-out infinite; }
+@keyframes bt-poca { 50% { filter: brightness(1.6); box-shadow: 0 0 10px rgba(224,135,74,.7); } }
+.bt-vita--colpita .bt-vita__num { animation: bt-trema calc(var(--t) * .4) linear, bt-ferito calc(var(--t) * .6) ease-out; color: var(--ember-200); }
+@keyframes bt-ferito { 0% { transform: scale(1); } 10% { transform: scale(1.22); text-shadow: 0 0 14px rgba(224,135,74,.9); } 100% { transform: scale(1); } }
 .bt-floats--vita { top: -6px; }
 .bt-targa__mano { min-width: 0; font-family: var(--font-display); font-size: 13px; line-height: 17px; font-weight: 600; letter-spacing: .06em; text-align: right; color: var(--petrol-300); }
 .bt-targa__pile { display: flex; gap: 12px; font-size: 12px; color: var(--steel-300); white-space: nowrap; }
@@ -241,7 +253,57 @@
 
 @media (prefers-reduced-motion: reduce) {
   .bt-carta--colpita::before, .bt-carta--distrutta, .bt-carta--colpita.bt-carta--distrutta, .bt-campo--scossa { animation: none; }
-  .bt[open], .bt-carta, .bt-carta--attacca, .bt-carta--colpita, .bt-carta--effetto, .bt-carta--bersaglio::before, .bt-vita--colpita .bt-vita__num, .bt-asse__fase, .bt-racconto, .bt-intermezzo, .bt-esito { animation: none; }
+  .bt[open], .bt-carta, .bt-carta--attacca, .bt-carta--colpita, .bt-carta--effetto, .bt-carta--bersaglio::before, .bt-vita--colpita .bt-vita__num, .bt-vita--colpita .bt-vita__barra, .bt-vita--bassa .bt-vita__piena, .bt-vita__lampo, .bt-icona, .bt-icona path, .bt-ferita, .bt-asse__fase, .bt-racconto, .bt-intermezzo, .bt-esito { animation: none; }
   .bt-carta--attacca { filter: drop-shadow(0 0 9px rgba(74,166,173,.9)); }
   .bt-float { animation: none; }
+}
+
+/* ---------- Campo 3D (Battle3D.tsx, lib/battle3d.ts) ----------
+   Il canvas copre il campo; sopra, in HTML: le targhe in alto e in basso, l'asse del turno dove la scena lascia lo spazio
+   tra le due file (top dal layout della scena), barra della salute, valori e numeri che salgono sulle corsie. */
+.bt-campo.bt-campo--3d { position: relative; justify-content: space-between; gap: 0; padding: 4px 16px 10px; overflow: hidden; }
+.bt-scena { position: absolute; inset: 0; z-index: 0; display: block; width: 100%; height: 100%; }
+.bt-targa-3d { position: relative; z-index: 4; display: flex; justify-content: center; width: 100%; pointer-events: none; }
+.bt-targa-3d .bt-targa { pointer-events: auto; padding: 6px 14px; background: linear-gradient(90deg, rgba(8,16,20,0), rgba(8,16,20,.78) 10%, rgba(8,16,20,.78) 90%, rgba(8,16,20,0)); }
+.bt-sovra { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.bt-slot3d { position: absolute; }
+.bt-slot3d .bt-salute { left: 8%; right: 8%; bottom: -7px; height: 3px; }
+.bt-valori--3d { position: absolute; left: 0; right: 0; top: calc(100% + 8px); display: flex; flex-direction: column; align-items: center; font-size: 11px; line-height: 13px; font-variant-numeric: tabular-nums; text-shadow: 0 1px 3px #000; }
+.bt-valori--3d b { font-weight: 600; color: var(--petrol-300); }
+.bt-valori--3d b + b { color: var(--ember-200); }
+.bt-asse-3d { position: absolute; z-index: 6; left: 50%; display: flex; justify-content: center; width: min(calc(100% - 24px), 860px); transform: translate(-50%, -50%); pointer-events: none; }
+.bt-asse-3d .bt-asse { width: 100%; min-width: 0; }
+.bt-asse-3d--attesa { visibility: hidden; }
+@media (max-width: 767px) {
+  .bt-campo.bt-campo--3d { justify-content: space-between; padding: 2px 8px 8px; }
+  .bt-targa-3d .bt-targa { padding: 4px 6px; }
+  .bt-campo--3d .bt-valori { display: flex; }
+}
+
+/* ---------- Icone sulle carte (Marks in BattleBoard.tsx) ----------
+   Scudo: un danno ridotto o un attacco impedito. Scudo spezzato: la creatura cade, le due metà si separano e cadono. */
+.bt-icona { position: absolute; left: 50%; top: 62%; z-index: 5; width: clamp(26px, calc(var(--carta-w) * .42), 76px); aspect-ratio: 48 / 56; transform: translate(-50%, -50%); pointer-events: none; }
+.bt-icona svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.bt-icona path { stroke-width: 2.5; stroke-linejoin: round; }
+.bt-icona--scudo { animation: bt-scudo max(calc(var(--t) * .62), 420ms) cubic-bezier(.22, 1, .36, 1) both; filter: drop-shadow(0 0 8px rgba(95,211,219,.85)) drop-shadow(0 3px 4px #000); }
+.bt-icona--scudo path { fill: rgba(10,38,44,.88); stroke: var(--petrol-300); }
+.bt-icona--scudo .bt-icona__dentro { fill: rgba(143,214,219,.22); stroke: rgba(143,214,219,.7); stroke-width: 1.5; }
+@keyframes bt-scudo { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.4); } 16% { opacity: 1; transform: translate(-50%, -50%) scale(1.12); } 28% { transform: translate(-50%, -50%) scale(1); } 75% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -62%) scale(.96); } }
+.bt-icona--spezzato { animation: bt-spezza-in max(calc(var(--t) * .7), 480ms) linear both; filter: drop-shadow(0 0 8px rgba(224,135,74,.8)) drop-shadow(0 3px 4px #000); }
+.bt-icona--spezzato path { fill: rgba(44,22,12,.9); stroke: var(--ember-200); transform-box: fill-box; }
+.bt-icona__l { transform-origin: 100% 100%; animation: bt-meta-l max(calc(var(--t) * .7), 480ms) cubic-bezier(.5, 0, .75, .3) both; }
+.bt-icona__r { transform-origin: 0% 100%; animation: bt-meta-r max(calc(var(--t) * .7), 480ms) cubic-bezier(.5, 0, .75, .3) both; }
+@keyframes bt-spezza-in { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.5); } 14% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); } 24% { transform: translate(-50%, -50%) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -50%); } }
+@keyframes bt-meta-l { 0%, 30% { transform: none; } 36% { transform: translate(-2px, 0) rotate(-3deg); } 100% { transform: translate(-16px, 26px) rotate(-28deg); } }
+@keyframes bt-meta-r { 0%, 30% { transform: none; } 36% { transform: translate(2px, 0) rotate(3deg); } 100% { transform: translate(16px, 30px) rotate(24deg); } }
+
+/* Campo 3D: un colpo alla vita arrossa il bordo del campo dal lato di chi lo subisce */
+.bt-ferita { position: absolute; left: 0; right: 0; z-index: 2; height: 38%; pointer-events: none; animation: bt-ferita calc(var(--t) * .6) ease-out both; }
+.bt-ferita--alto { top: 0; background: linear-gradient(180deg, rgba(224,135,74,.34), rgba(224,135,74,0)); }
+.bt-ferita--basso { bottom: 0; background: linear-gradient(0deg, rgba(224,135,74,.34), rgba(224,135,74,0)); }
+@keyframes bt-ferita { 0% { opacity: 0; } 14% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .bt-icona--scudo, .bt-icona--spezzato { opacity: 1; }
+  .bt-icona__l { transform: translate(-3px, 2px) rotate(-6deg); }
+  .bt-icona__r { transform: translate(3px, 2px) rotate(6deg); }
 }

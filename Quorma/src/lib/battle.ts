@@ -68,8 +68,11 @@ type FullLog = {
 
 // ---------- Battute ----------
 export type LaneKey = { side: Seat; lane: number } // lane da 1 a 5
-export type Strike = { from: LaneKey; to: LaneKey; damage: number; spill: number; killed: boolean }
+export type Strike = { from: LaneKey; to: LaneKey; damage: number; spill: number; killed: boolean; guarded: boolean } // guarded: uno scudo o un'abilità ha tolto parte del danno
 export type Float = { side: Seat; lane: number | null; text: string; tone: 'danno' | 'cura' | 'forza' } // lane null = sulla vita
+/** Una magia o un equipaggiamento in scena: pescato dal mazzo, tenuto in mano, poi bruciato (magia) o agganciato a una creatura (equipaggiamento).
+ *  last: l'ultima battuta di quella carta; dopo, la magia brucia. */
+export type CardPlay = { kind: 'magia' | 'equip'; side: Seat; id: string; act: 'pesca' | 'effetto' | 'equipaggia' | 'attesa' | 'perso'; to?: LaneKey; last?: boolean }
 export type StoryPart = { text: string; side?: Seat } // side = nome di una carta o di un giocatore, nel colore del suo lato
 export type Beat = {
   kind: 'schieramento' | 'mani' | 'colpi' | 'effetti' | 'rifornimento'
@@ -84,6 +87,9 @@ export type Beat = {
   strikes: Strike[]
   floats: Float[]
   focus: LaneKey[] // le carte protagoniste: le altre si abbassano
+  guards: LaneKey[] // carte protette in questa battuta (danno ridotto, attacco impedito): compare lo scudo
+  fallen: LaneKey[] // creature che cadono in questa battuta: lo scudo si spezza
+  play: CardPlay | null // la magia o l'equipaggiamento di questa battuta
 }
 
 export type SideStats = { damage: number; spill: number; kills: number; lost: number }
@@ -110,6 +116,8 @@ export type BattleGame = {
 }
 
 const BEAT_MS = { schieramento: 2200, mani: 2400, colpi: 2100, effetti: 1900, rifornimento: 1600 }
+// i modificatori che tolgono danno al bersaglio: sulla carta colpita compare lo scudo
+const GUARD = new Set(['damage_reduction_pct', 'damage_reduction_flat', 'damage_prevented'])
 const KILL_MS = 400 // un colpo mortale resta a schermo un po' di più
 const MAX_GAME_MS = 240_000 // a ×1 una partita non dura più di 4 minuti, anche se arriva a 50 turni
 
@@ -236,18 +244,27 @@ export function buildBattle(raw: MatchLog, me: Seat, n: number, names: BattleNam
   const beats: Beat[] = [
     {
       kind: 'schieramento', turn: 0, label: tx('Schieramento'), story: [{ text: tx('Le creature prendono posto nelle cinque corsie.') }, ...setupStory], tags: [],
-      ms: BEAT_MS.schieramento, board: clone(board), hands: null, attackers: NO_ATTACKERS, strikes: [], floats: [], focus: [],
+      ms: BEAT_MS.schieramento, board: clone(board), hands: null, attackers: NO_ATTACKERS, strikes: [], floats: [], focus: [], guards: [], fallen: [], play: null,
     },
   ]
 
   for (const t of log.turns) {
     const hands = { A: handName(t.evaluation.A.hand_type), B: handName(t.evaluation.B.hand_type) }
     const attackers = { A: t.evaluation.A.attacker_lanes, B: t.evaluation.B.attacker_lanes }
-    type Extra = Partial<Pick<Beat, 'strikes' | 'floats' | 'tags' | 'focus'>>
+    type Extra = Partial<Pick<Beat, 'strikes' | 'floats' | 'tags' | 'focus' | 'guards' | 'play'>>
     const push = (kind: Beat['kind'], label: string, story: StoryPart[], extra: Extra = {}) => {
       const strikes = extra.strikes ?? []
       const ms = BEAT_MS[kind] + (strikes.some((s) => s.killed) ? KILL_MS : 0)
-      beats.push({ kind, turn: t.turn, label, story, tags: extra.tags ?? [], ms, board: clone(board), hands, attackers, strikes, floats: extra.floats ?? [], focus: extra.focus ?? [] })
+      // chi cade ora: distrutta in questo campo e non in quello della battuta prima
+      const before = beats[beats.length - 1]?.board
+      const fallen: LaneKey[] = []
+      for (const side of ['A', 'B'] as Seat[]) {
+        board[side].lanes.forEach((l, i) => {
+          if (l?.destroyed && !before?.[side].lanes[i]?.destroyed) fallen.push({ side, lane: i + 1 })
+        })
+      }
+      const guards = [...(extra.guards ?? []), ...strikes.filter((x) => x.guarded).map((x) => x.to)]
+      beats.push({ kind, turn: t.turn, label, story, tags: extra.tags ?? [], ms, board: clone(board), hands, attackers, strikes, floats: extra.floats ?? [], focus: extra.focus ?? [], guards, fallen, play: extra.play ?? null })
     }
 
     const handStory = (side: Seat): StoryPart[] => {
@@ -262,14 +279,14 @@ export function buildBattle(raw: MatchLog, me: Seat, n: number, names: BattleNam
     // Legge una fase. Il Ciclo 1 è simultaneo: si mostra un colpo alla volta per capirlo, ma le creature cadono tutte insieme alla fine.
     const readPhase = (events: LogEvent[], label: string, simultaneous: boolean) => {
       let kills: CreatureRef[] = []
-      type EffectGroup = { key: string; head: StoryPart[]; tag: string; changes: StoryPart[][]; floats: Float[]; focus: LaneKey[] }
+      type EffectGroup = { key: string; head: StoryPart[]; tag: string; changes: StoryPart[][]; floats: Float[]; focus: LaneKey[]; play: CardPlay | null }
       let group = null as EffectGroup | null // effetti consecutivi della stessa abilità: una battuta sola
 
       const flushEffects = () => {
         if (group?.floats.length) {
           const shown = group.changes.slice(0, 3).flatMap((parts, i) => (i ? [{ text: ', ' }, ...parts] : parts))
           const more = group.changes.length > 3 ? [{ text: tx(' e altri {0}', group.changes.length - 3) }] : []
-          push('effetti', tx('Effetto speciale'), [...group.head, { text: ': ' }, ...shown, ...more], { floats: group.floats, tags: [group.tag], focus: group.focus })
+          push('effetti', tx('Effetto speciale'), [...group.head, { text: ': ' }, ...shown, ...more], { floats: group.floats, tags: [group.tag], focus: group.focus, play: group.play })
         }
         group = null
       }
@@ -313,7 +330,7 @@ export function buildBattle(raw: MatchLog, me: Seat, n: number, names: BattleNam
           else if (ev.killed) story.push({ text: simultaneous ? tx(' Cadrà a fine ciclo.') : tx(' Distrutta.') })
           if (ev.spill) story.push({ text: tx(' {0} traboccano sulla vita (×{1}).', fmt(ev.spill), mult(ev.spill_multiplier_permille ?? 1000)) })
           push('colpi', label, story, {
-            strikes: [{ from: { side: from.side, lane: from.lane }, to: { side: to.side, lane: to.lane }, damage: ev.damage ?? 0, spill: ev.spill ?? 0, killed: !!ev.killed }],
+            strikes: [{ from: { side: from.side, lane: from.lane }, to: { side: to.side, lane: to.lane }, damage: ev.damage ?? 0, spill: ev.spill ?? 0, killed: !!ev.killed, guarded: (ev.modifiers ?? []).some((m) => GUARD.has(m.kind)) }],
             tags: [...new Set(tags)],
             focus: [{ side: from.side, lane: from.lane }, { side: to.side, lane: to.lane }],
           })
@@ -328,6 +345,7 @@ export function buildBattle(raw: MatchLog, me: Seat, n: number, names: BattleNam
           push('effetti', tx('Effetto speciale'), [cardName(ev.attacker.side, ev.attacker.card_id), { text: tx(': attacco impedito.') }], {
             tags: [tx('Attacco impedito')],
             focus: [{ side: ev.attacker.side, lane: ev.attacker.lane }],
+            guards: [{ side: ev.attacker.side, lane: ev.attacker.lane }],
           })
         } else if (ev.type === 'creature_destroyed' && ev.creature) {
           const c = ev.creature
@@ -366,7 +384,8 @@ export function buildBattle(raw: MatchLog, me: Seat, n: number, names: BattleNam
             const tag = isCard ? (kind === 'SPELL' ? tx('Magia') : kind === 'EQUIPMENT' ? tx('Equipaggiamento') : abilityName(ev.ability_id)) : abilityName(ev.ability_id)
             const head: StoryPart[] = [cardName(sourceSide, sourceId)]
             if (tag !== tx('Abilità') && !isCard) head.push({ text: tx(' attiva {0}', tag) })
-            group = { key, head, tag, changes: [], floats: [], focus: ev.source ? [{ side: ev.source.side, lane: ev.source.lane }] : [] }
+            const play: CardPlay | null = isCard && (kind === 'SPELL' || kind === 'EQUIPMENT') ? { kind: kind === 'SPELL' ? 'magia' : 'equip', side: sourceSide, id: sourceId, act: 'effetto' } : null
+            group = { key, head, tag, changes: [], floats: [], focus: ev.source ? [{ side: ev.source.side, lane: ev.source.lane }] : [], play }
           }
           const current = group!
           for (const c of ev.changes) {
@@ -410,12 +429,13 @@ export function buildBattle(raw: MatchLog, me: Seat, n: number, names: BattleNam
           }
         } else if (ev.type === 'spell_resolved' && ev.side && ev.card_id) {
           settle()
-          push('effetti', tx('Magia pescata'), [{ text: ev.side === me ? tx('Lanci ') : tx('L’avversario lancia ') }, cardName(ev.side, ev.card_id), { text: '.' }], { tags: [tx('Magia')] })
+          push('effetti', tx('Magia pescata'), [{ text: ev.side === me ? tx('Lanci ') : tx('L’avversario lancia ') }, cardName(ev.side, ev.card_id), { text: '.' }], { tags: [tx('Magia')], play: { kind: 'magia', side: ev.side, id: ev.card_id, act: 'pesca' } })
         } else if (ev.type === 'equipment_applied' && ev.side && ev.lane && ev.equipment_id && ev.creature_id) {
           settle()
           push('effetti', tx('Equipaggiamento'), [cardName(ev.side, ev.equipment_id), { text: tx(' va a ') }, cardName(ev.side, ev.creature_id), { text: '.' }], {
             tags: [tx('Equipaggiamento')],
             focus: [{ side: ev.side, lane: ev.lane }],
+            play: { kind: 'equip', side: ev.side, id: ev.equipment_id, act: 'equipaggia', to: { side: ev.side, lane: ev.lane } },
           })
         // effect_triggered (un'abilità entra in pila) non ha una battuta: quello che fa si vede con effect_resolved.
         } else if (ev.type === 'effect_fizzled' && ev.source) {
@@ -429,10 +449,10 @@ export function buildBattle(raw: MatchLog, me: Seat, n: number, names: BattleNam
           push('effetti', tx('Effetto speciale'), [cardName(ev.side, ev.card_id), { text: ev.position === 'top' ? tx(' va in cima al mazzo.') : tx(' va in fondo al mazzo.') }], { tags: [tx('Mazzo')] })
         } else if (ev.type === 'equipment_pending' && ev.side && ev.card_id) {
           settle()
-          push('effetti', tx('Equipaggiamento'), [cardName(ev.side, ev.card_id), { text: tx(' aspetta la prossima creatura pescata.') }], { tags: [tx('Equipaggiamento')] })
+          push('effetti', tx('Equipaggiamento'), [cardName(ev.side, ev.card_id), { text: tx(' aspetta la prossima creatura pescata.') }], { tags: [tx('Equipaggiamento')], play: { kind: 'equip', side: ev.side, id: ev.card_id, act: 'attesa' } })
         } else if (ev.type === 'equipment_lost' && ev.side && ev.card_id) {
           settle()
-          push('effetti', tx('Equipaggiamento'), [cardName(ev.side, ev.card_id), { text: tx(' va perso: nessuna creatura lo riceve.') }], { tags: [tx('Equipaggiamento')] })
+          push('effetti', tx('Equipaggiamento'), [cardName(ev.side, ev.card_id), { text: tx(' va perso: nessuna creatura lo riceve.') }], { tags: [tx('Equipaggiamento')], play: { kind: 'equip', side: ev.side, id: ev.card_id, act: 'perso' } })
         } else if (ev.type === 'lane_left_empty' && ev.side && ev.lane) {
           settle()
           push('effetti', tx('Mazzo finito'), [who(ev.side), { text: tx(': nessuna carta da pescare, la corsia {0} resta vuota.', ev.lane) }], { focus: [{ side: ev.side, lane: ev.lane }] })
@@ -467,6 +487,18 @@ export function buildBattle(raw: MatchLog, me: Seat, n: number, names: BattleNam
 
   // Partite molto lunghe: il ritmo si accorcia in proporzione, così ×1 resta guardabile.
   const total = beats.reduce((sum, b) => sum + b.ms, 0)
+  // l'ultima battuta di ogni lancio di magia: finito l'effetto, la carta brucia (la stessa magia può tornare più volte)
+  const open = new Map<string, Beat>()
+  const close = (x: Beat | undefined) => {
+    if (x?.play) x.play = { ...x.play, last: true }
+  }
+  for (const b of beats) {
+    if (b.play?.kind !== 'magia') continue
+    const key = `${b.play.side}:${b.play.id}`
+    if (b.play.act === 'pesca') close(open.get(key))
+    open.set(key, b)
+  }
+  for (const x of open.values()) close(x)
   if (total > MAX_GAME_MS) for (const b of beats) b.ms = Math.round((b.ms * MAX_GAME_MS) / total)
 
   const side = (s: Seat): SideStats => {
