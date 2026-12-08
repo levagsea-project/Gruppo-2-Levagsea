@@ -121,6 +121,28 @@ def test_cache_embeds_only_what_changed(mini_vault, tmp_path):
     assert first.embed_info["embedded_now"] > 0 and second.embed_info["embedded_now"] == 0
 
 
+class DiesAfter(FakeEmbedder):
+    """Answers `ok` batches, then times out, as Ollama did on one CPU core."""
+    def __init__(self, ok):
+        super().__init__()
+        self.ok = ok
+
+    def embed(self, texts):
+        if self.calls >= self.ok:
+            raise embed.EmbedError("timed out")
+        return super().embed(texts)
+
+
+def test_batches_done_before_a_failure_stay_in_the_cache(monkeypatch, tmp_path):
+    monkeypatch.setattr(embed, "BATCH", 2)
+    texts = [f"nota {i} sul vento" for i in range(7)]
+    cache = embed.VectorCache(tmp_path / "v.sqlite")
+    with pytest.raises(embed.EmbedError):
+        embed.Vectors.build(texts, DiesAfter(ok=2), cache)       # 4 of 7 embedded, then the timeout
+    vecs, embedded = embed.Vectors.build(texts, FakeEmbedder(), cache)
+    assert embedded == 3 and len(vecs.vecs) == 7
+
+
 def test_surface_disclosure_does_not_embed_the_depth_tier(mini_vault):
     fake = FakeEmbedder()
     make(mini_vault, disclosure="surface", embedder=fake)

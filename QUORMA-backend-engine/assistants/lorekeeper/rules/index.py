@@ -37,7 +37,9 @@ serve servono quante quanta posso devo dovrei avere metto mettere esattamente re
 """.split())
 # A count written as a digit also searches the word the ruleset uses: «un 4 dello stesso seme» is the hand «Quattro
 # dello stesso seme», «le 2 coppie» the «Doppia coppia».
-NUMBER_WORDS = {"1": "uno", "2": "due", "3": "tre", "4": "quattro", "5": "cinque"}
+NUMBER_WORDS = {"1": "uno", "2": "due", "3": "tre", "4": "quattro", "5": "cinque",
+                # and the other way: the ruleset writes «la vita a 0», players write «sotto zero»
+                "zero": "0"}
 
 
 def _table_headers(text: str) -> str:
@@ -50,6 +52,23 @@ def _table_headers(text: str) -> str:
         if head.lstrip().startswith("|") and re.fullmatch(r"\s*\|[\s|:-]+\|\s*", sep):
             cells += [c.strip() for c in head.strip().strip("|").split("|")]
     return " ".join(c for c in cells if c)
+
+
+def _edits(a: str, b: str, limit: int) -> int:
+    """Edit distance with transpositions (optimal string alignment), or limit + 1 once it is over the limit."""
+    if abs(len(a) - len(b)) > limit:
+        return limit + 1
+    prev2, prev = [], list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        cur = [i] + [0] * len(b)
+        for j, cb in enumerate(b, 1):
+            cur[j] = min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (ca != cb))
+            if i > 1 and j > 1 and ca == b[j - 2] and a[i - 2] == cb:
+                cur[j] = min(cur[j], prev2[j - 2] + 1)
+        if min(cur) > limit:
+            return limit + 1
+        prev2, prev = prev, cur
+    return prev[-1]
 
 
 def _words(query: str) -> list[str]:
@@ -96,6 +115,68 @@ class RulesIndex:
                     if w:
                         self.phrases.append((w, i))
             self.coverage.append({stem(w) for w in content_words(f"{d.title} {' '.join(d.aliases)} {d.text}")})
+        # Typos (correct): a word is known when the pack has it or its stem anywhere («partite», «gioca», «superare»
+        # are real words, never corrected); an unknown word is corrected only to a name: a card's name or alias, a
+        # document's title or alias (keywords, Evolutions, synergies, rule headings such as «Mazzo», «Spill»). With
+        # every word of the rule text as a target, «oggi» became «ogni» and «accaduto» «accanto».
+        text_words = {w for d in docs for w in content_words(f"{d.title} {' '.join(d.aliases)} {d.text}")}
+        names = {w for d in docs for w in content_words(f"{d.title} {' '.join(d.aliases)}")}
+        names |= {w for phrase, _ in cards.phrases for w in phrase}
+        self.vocab = frozenset(text_words | names)
+        self.vocab_stems = frozenset(stem(w) for w in self.vocab)
+        self.by_letter: dict[str, list[str]] = {}
+        for w in sorted(names):
+            if len(w) >= 4 and not w.isdigit():
+                self.by_letter.setdefault(w[0], []).append(w)
+        # what a silence suggests («Forse intendevi …?»): the names a word belongs to, as the player reads them
+        self.owners: dict[str, list[str]] = {}
+        shown = [d.title for d in docs if d.kind in ("parola_chiave", "evoluzione", "sinergia")]
+        shown += [c.name for c in cards.by_id.values()]
+        for title in shown:
+            for w in content_words(title):
+                if len(w) >= 4 and title not in self.owners.setdefault(w, []):
+                    self.owners[w].append(title)
+
+    def correct(self, query: str) -> str:
+        """The question with its typos fixed: «Cosa fa Scuddo?» → «cosa fa scudo?». Only a word of 4 letters or more
+        that the pack does not contain anywhere, not even its stem, and only to the one name that is closest: same
+        first letter, one edit away (two from 7 letters), and no other name as close. A question with no unknown word
+        is returned as it is, so what passes today cannot change; a word near two names is left alone (2026-12-07)."""
+        out = query
+        for w in dict.fromkeys(_words(query)):
+            if len(w) < 4 or w.isdigit() or w in self.vocab or stem(w) in self.vocab_stems:
+                continue
+            limit = 1 if len(w) <= 6 else 2
+            best, ties = limit + 1, []
+            for cand in self.by_letter.get(w[0], ()):
+                d = _edits(w, cand, limit)
+                if d < best:
+                    best, ties = d, [cand]
+                elif d == best and d <= limit:
+                    ties.append(cand)
+            if best <= limit and len(ties) == 1:
+                out = re.sub(r"(?<!\w)" + re.escape(w) + r"(?!\w)", ties[0], strip_accents(fold(out)))
+        return out
+
+    def suggest(self, query: str, limit: int = 3) -> list[str]:
+        """For a silence: the keywords, Evolutions, synergies and cards whose name is close to a word of the question
+        the pack does not know. Looser than correct(): one edit up to 5 letters, two up to 7, three from 8, ties kept;
+        closest first. Nothing when every word is known (2026-12-07)."""
+        found: list[tuple[int, str]] = []
+        for w in dict.fromkeys(_words(query)):
+            if len(w) < 4 or w.isdigit() or w in self.vocab or stem(w) in self.vocab_stems:
+                continue
+            # one edit up to 5 letters: with two, «vento» suggested «Recita verso l'alto»
+            reach = 1 if len(w) <= 5 else (2 if len(w) <= 7 else 3)
+            for cand in self.by_letter.get(w[0], ()):
+                d = _edits(w, cand, reach)
+                if d <= reach:
+                    found += [(d, title) for title in self.owners.get(cand, [])]
+        out: list[str] = []
+        for _, title in sorted(found):
+            if title not in out:
+                out.append(title)
+        return out[:limit]
 
     @staticmethod
     def _searchable(aliases: list[str]) -> list[str]:
@@ -104,6 +185,7 @@ class RulesIndex:
         return [a for a in aliases if not _REF.fullmatch(a.strip())]
 
     def search(self, query: str, k: int = 4, explored: frozenset[str] = frozenset()) -> RulesSearch:
+        query = self.correct(query)
         named = self.cards.named_in(query)
         qwords = _words(query)
         if named:             # the card's own name is not a rule word: «la pietra che resta» must not find «resta»

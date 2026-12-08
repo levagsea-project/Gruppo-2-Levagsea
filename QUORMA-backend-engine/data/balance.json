@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "ruleset_version": "1.0-alpha",
-  "status": "TUTTI i valori sono segnaposto in attesa di playtest/simulazione. stat_cost_pct negativo = bonus di statistiche.",
+  "ruleset_version": "1.0-beta",
+  "status": "Valori di gioco della beta: definitivi per i giocatori, il bilanciamento può ancora cambiarli (ogni modifica cambia il ruleset_hash e va in docs/rules/CHANGELOG.md). I blocchi sim restano il registro delle simulazioni. stat_cost_pct negativo = bonus di statistiche.",
   "globals": {
     "starting_life": 12000,
     "mitigation_floor_permille": 700,

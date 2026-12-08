@@ -6,7 +6,7 @@ fazione_excel: AI
 rango: "Q"
 seme: Frattura
 sottofazione: MEROZYN
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -27,7 +27,7 @@ tags:
   - rango/Q
   - seme/frattura
   - sottofazione/merozyn
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -43,7 +43,7 @@ tags:
 > **Rivela:** che un nodo si scioglie senza chi non ha votato; che la voce non votata resta come «io».
 > **Nasconde:** perché non abbia votato; se il nodo la richiami.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-282** — questa carta
 
 > [!info] Descrizione dell'illustrazione

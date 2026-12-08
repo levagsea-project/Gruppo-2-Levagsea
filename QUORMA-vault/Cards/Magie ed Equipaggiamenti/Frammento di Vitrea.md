@@ -4,7 +4,7 @@ titolo: "Frammento di Vitrea"
 tipo_carta: Equipaggiamento
 fazione: Resistenza Umana
 fazione_excel: Resistenza
-stato: Proposta
+stato: Approvata
 autore:
   - Marco
   - Daniel
@@ -22,7 +22,7 @@ temi_abilita:
 aliases: []
 tags:
   - fazione/resistenza-umana
-  - stato/proposta
+  - stato/approvata
   - tipo/equipaggiamento
 ---
 
@@ -39,7 +39,7 @@ tags:
 > **Nasconde:** chi sia la figura; se sia viva; chi la sposti; perché il vetro si richiuda tranne in un punto.
 > **Costo:** di chi lo porta: non riconosce più i propri morti.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-270** — questa carta
 
 > [!info] Descrizione dell'illustrazione

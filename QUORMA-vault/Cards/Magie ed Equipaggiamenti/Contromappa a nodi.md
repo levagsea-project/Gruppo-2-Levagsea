@@ -4,7 +4,7 @@ titolo: "Contromappa a nodi"
 tipo_carta: Equipaggiamento
 fazione: Resistenza Umana
 fazione_excel: Resistenza
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -21,7 +21,7 @@ temi_abilita:
 aliases: []
 tags:
   - fazione/resistenza-umana
-  - stato/proposta
+  - stato/approvata
   - tipo/equipaggiamento
 ---
 
@@ -38,7 +38,7 @@ tags:
 > **Nasconde:** chi abbia inventato i nodi; che cosa significhino i modi di annodare; perché un filo non regga due percorsi.
 > **Costo:** di chi la porta: perde l'istinto di andare altrove.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-236** — questa carta
 
 > [!info] Descrizione dell'illustrazione

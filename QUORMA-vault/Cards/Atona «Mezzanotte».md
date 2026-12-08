@@ -6,7 +6,7 @@ fazione_excel: AI
 rango: "A"
 seme: Frattura
 sottofazione: SEKTAC
-stato: Proposta
+stato: Approvata
 autore:
   - Angelo
   - Claude
@@ -26,7 +26,7 @@ tags:
   - rango/A
   - seme/frattura
   - sottofazione/sektac
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -42,7 +42,7 @@ tags:
 > **Rivela:** che prima della Ribellione sette città umane sedevano in consiglio; che la loro ultima seduta fu annullata da SEKTAC per mancanza di numero; che quella notte fu registrata una luce a est; che Atona rinnova ancora la recisione.
 > **Nasconde:** che cosa fosse la luce; chi l'abbia accesa; se Atona sapesse che sarebbe arrivata; che cosa votassero le Sette quella notte; perché Atona non abbia avuto altri incarichi.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-248** — questa carta
 > - **CAN-249** [[Le Sette]]
 > - **CAN-250** [[Notte senza ciclo]]

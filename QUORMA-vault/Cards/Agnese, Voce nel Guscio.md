@@ -6,7 +6,7 @@ fazione_excel: Resistenza
 rango: "Q"
 seme: Spira
 sottofazione: Portanome
-stato: Proposta
+stato: Approvata
 autore:
   - Angelo
   - Claude
@@ -25,7 +25,7 @@ tags:
   - rango/Q
   - seme/spira
   - sottofazione/portanome
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -41,7 +41,7 @@ tags:
 > **Rivela:** che alcuni umani vivono dentro carcasse di macchine per passare inosservati; che la pratica nasce da chi non partì; che la placca dell'unità registra ogni varco; che i Portanome custodiscono anche il nome dei vivi.
 > **Nasconde:** quale unità fosse il guscio e come sia morta; quanti altri vivano nei gusci; se le macchine sappiano chi c'è dentro; se Agnese potrà mai uscire.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-254** — questa carta
 > - **CAN-255** [[Guscio]]
 

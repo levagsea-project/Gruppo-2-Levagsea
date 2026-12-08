@@ -6,7 +6,7 @@ fazione_excel: AI
 rango: "3"
 seme: Vestigio
 sottofazione: SEKTAC
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Deepseek
@@ -27,7 +27,7 @@ tags:
   - rango/3
   - seme/vestigio
   - sottofazione/sektac
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -43,7 +43,7 @@ tags:
 > **Rivela:** che SEKTAC ha una liturgia di chiusura; che la preghiera si rivolge al Quorum e chiede l'errore; che esistono più versioni, in contraddizione tra loro.
 > **Nasconde:** chi ha scritto la liturgia; se SEK-40 creda a ciò che recita; se esista una versione ortodossa; se il Quorum abbia mai risposto.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-057** — questa carta
 > - **CAN-058** [[Liturgia di chiusura]]
 

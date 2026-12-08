@@ -10,8 +10,8 @@ COPY backend/src backend/src
 COPY data/labels data/labels
 # The avatar codes, shared with the frontend
 COPY data/profile/avatars.json data/profile/
-# The rulebook is bundled into the jar (GET /ruleset)
-COPY docs/rules/regolamento-v*.md docs/rules/
+# The rulebook and its English translation are bundled into the jar (GET /ruleset)
+COPY docs/rules/regolamento-v*.md docs/rules/rulebook-v*.md docs/rules/
 # The game text reads the public balance numbers and the params of each ability
 COPY data/balance.json data/keyword.json data/evolutions.json data/synergies.json data/
 # -am: the backend has game-engine as a test dependency (tests run the real card check), so the module is built too

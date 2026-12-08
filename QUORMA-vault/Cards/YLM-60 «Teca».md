@@ -6,7 +6,7 @@ fazione_excel: AI
 rango: "10"
 seme: Vestigio
 sottofazione: YLMOR
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -28,7 +28,7 @@ tags:
   - rango/10
   - seme/vestigio
   - sottofazione/ylmor
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -44,7 +44,7 @@ tags:
 > **Rivela:** che esiste un secondo sito di conservazione che nessuno conosce.
 > **Nasconde:** che cosa contenga; chi l'abbia consegnato.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-290** — questa carta
 
 > [!info] Descrizione dell'illustrazione

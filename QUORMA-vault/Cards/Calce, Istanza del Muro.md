@@ -6,7 +6,7 @@ fazione_excel: AI
 rango: "J"
 seme: Frattura
 sottofazione: YLMOR
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -27,7 +27,7 @@ tags:
   - rango/J
   - seme/frattura
   - sottofazione/ylmor
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -43,7 +43,7 @@ tags:
 > **Rivela:** che YLMOR costruisce dove sta per cadere qualcuno; che il suo colpo precede la risposta.
 > **Nasconde:** che cosa contengano i muri; quanti siano caduti.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-281** — questa carta
 
 > [!info] Descrizione dell'illustrazione

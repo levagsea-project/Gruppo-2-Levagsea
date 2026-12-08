@@ -19,4 +19,8 @@ Hanno modificato i propri corpi con interventi biologici o biomeccanici per sopr
 
 ## Collegamenti nel ciclo delle dottrine
 
-Nel ciclo **L’Identità**, [[EFFRIX]] ha vantaggio sugli Adattati (riscrittura contro adattamento), mentre gli Adattati hanno vantaggio su [[MEROZYN]] (unità contro frammentazione).
+Gli Adattati appartengono al [[Ciclo dell'Identità|ciclo dell'Identità]], con EFFRIX, MEROZYN e i Portanome. Con gli Spezzasigilli, SEKTAC, i Segnaterra e YLMOR, dell'altro ciclo, nessuna delle due parti ha una presa particolare.
+
+Chi ha cambiato il proprio corpo teme [[EFFRIX]]: i Malscritti conservano la traccia di ciò che era prima, e possono opporla alla forma nuova. Contro [[MEROZYN]] la trasformazione è invece una difesa: corpo e mente sono stati rifatti insieme, e i Franti non trovano una frattura in cui la coscienza si possa dividere.
+
+%%Ciclo L'Identità: EFFRIX > Adattati; Adattati > MEROZYN.%%

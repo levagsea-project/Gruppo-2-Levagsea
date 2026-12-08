@@ -4,7 +4,7 @@ titolo: "Titolo di successione"
 tipo_carta: Equipaggiamento
 fazione: Potenze Artificiali
 fazione_excel: AI
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -21,7 +21,7 @@ temi_abilita:
 aliases: []
 tags:
   - fazione/potenze-artificiali
-  - stato/proposta
+  - stato/approvata
   - tipo/equipaggiamento
 ---
 
@@ -38,7 +38,7 @@ tags:
 > **Nasconde:** chi fosse il predecessore; quale condizione faccia scattare la funzione.
 > **Costo:** del predecessore: cancellato dal registro, perché due titoli sullo stesso posto non sono ammessi.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-314** — questa carta
 
 > [!info] Descrizione dell'illustrazione

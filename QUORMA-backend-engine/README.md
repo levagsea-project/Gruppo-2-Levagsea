@@ -11,8 +11,8 @@ inglese), più quello di ogni cartella.
 | `engine-service/` | Il motore via HTTP (Spring Boot, porta 8081), chiamato solo dal backend |
 | `backend/` | L'API (Spring Boot, PostgreSQL 16, JWT, porta 8080) |
 | `data/` | Le regole come dati: abilità, sinergie, numeri di bilanciamento, set di carte, etichette |
-| `docs/` | Regolamento, lore, architettura, decisioni, problemi noti |
-| `assistants/` | L'archivista della lore e l'Arbitro delle regole (Python, porta 8090), separati e rimovibili |
+| `docs/` | Regolamento (italiano e inglese), lore, glossario IT-EN, architettura, decisioni, problemi noti |
+| `assistants/` | L'archivista della lore e l'Arbitro delle regole (Python, porta 8090); la chat dell'Arbitro è anche nella pagina Regole del sito |
 | `tools/` | Script per il database e per il set base |
 
 ## Requisiti
@@ -38,7 +38,9 @@ un admin con `POST /admin/admins`; ogni admin cambia la propria password con `PU
 la reimposta un altro admin (`PUT /admin/admins/{id}/password`): conviene avere sempre almeno due admin.
 
 - API su `http://localhost:8080`, Swagger UI su `http://localhost:8080/swagger-ui.html`, documento OpenAPI su
-  `/api-docs`.
+  `/api-docs`. La stessa documentazione è pubblicata su GitHub Pages a ogni push su `SWD`:
+  [Swagger UI](https://levagsea-project.github.io/Gruppo-2-Levagsea/) e
+  [Redoc](https://levagsea-project.github.io/Gruppo-2-Levagsea/redoc.html).
 - Il set base (`data/sets/`) viene caricato nel database vuoto al primo avvio del backend.
 - La pagina di chat degli assistenti è su `http://127.0.0.1:8090`. Per la ricerca semantica si aggiunge Ollama:
   `docker compose --profile embeddings up --build` (scarica bge-m3, circa 1,2 GB, una volta sola).

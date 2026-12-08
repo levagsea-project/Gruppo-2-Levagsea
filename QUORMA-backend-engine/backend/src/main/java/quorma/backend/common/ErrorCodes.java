@@ -44,6 +44,7 @@ public final class ErrorCodes {
     public static final String ACCOUNT_DISABLED = "auth.account_disabled";
     public static final String UNAUTHORIZED = "auth.unauthorized";
     public static final String FORBIDDEN = "auth.forbidden";
+    public static final String AUDIENCE_UNKNOWN = "auth.audience_unknown";
 
     public static final String LABELS_LOCALE_UNKNOWN = "labels.locale_unknown";
 

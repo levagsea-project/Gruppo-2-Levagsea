@@ -4,7 +4,7 @@ titolo: "Revoca di esenzione"
 tipo_carta: Magia
 fazione: Potenze Artificiali
 fazione_excel: AI
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -21,7 +21,7 @@ temi_abilita:
 aliases: []
 tags:
   - fazione/potenze-artificiali
-  - stato/proposta
+  - stato/approvata
   - tipo/magia
 ---
 
@@ -38,7 +38,7 @@ tags:
 > **Nasconde:** chi possa revocare; quante esenzioni esistano; se una sia mai stata ripristinata.
 > **Costo:** di chi firma: la clausola di esenzione che avrebbe avuto e di cui non sapeva di essere titolare.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-304** — questa carta
 
 > [!info] Descrizione dell'illustrazione

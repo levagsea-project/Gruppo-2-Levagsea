@@ -4,7 +4,7 @@ titolo: "La pietra che resta"
 tipo_carta: Magia
 fazione: Resistenza Umana
 fazione_excel: Resistenza
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -21,7 +21,7 @@ temi_abilita:
 aliases: []
 tags:
   - fazione/resistenza-umana
-  - stato/proposta
+  - stato/approvata
   - tipo/magia
 ---
 
@@ -38,7 +38,7 @@ tags:
 > **Nasconde:** perché alcune pietre non tengano; che cosa le porti via; chi abbia inciso il Confine Antico.
 > **Costo:** di chi incide: non può lasciare il posto finché la pietra tiene.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-229** — questa carta
 
 > [!info] Descrizione dell'illustrazione

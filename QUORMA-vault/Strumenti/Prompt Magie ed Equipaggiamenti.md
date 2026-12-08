@@ -139,7 +139,7 @@ tags:
 > **Nasconde:** ...
 > **Costo:** ... (di chi, e che cosa)
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-xxx** — questa carta
 > - **CAN-yyy** [[Nome elemento]]
 

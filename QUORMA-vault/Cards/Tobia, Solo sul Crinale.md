@@ -6,7 +6,7 @@ fazione_excel: Resistenza
 rango: "K"
 seme: Frattura
 sottofazione: Segnaterra
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -27,7 +27,7 @@ tags:
   - rango/K
   - seme/frattura
   - sottofazione/segnaterra
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -43,7 +43,7 @@ tags:
 > **Rivela:** che un presidio ha un solo uomo rimasto; che la sua forza cresce con i posti vuoti.
 > **Nasconde:** chi fosse il presidio; perché gli altri siano scesi; se qualcuno tornerà a dargli il cambio.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-297** — questa carta
 
 > [!info] Descrizione dell'illustrazione

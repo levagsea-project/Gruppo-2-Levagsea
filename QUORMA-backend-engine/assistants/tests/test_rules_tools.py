@@ -76,8 +76,8 @@ def test_search_returns_rules_with_their_source_and_the_golden_rules(arbitro):
     r = arbitro.search_rules("Come si calcola lo spill?")
     assert r.status == "notes" and "§9.6 Fase di Combattimento" in [n.title for n in r.notes]
     n = next(n for n in r.notes if n.title.startswith("§9.6"))
-    assert n.source == "regolamento §9.6, v1.0-alpha" and n.text.startswith("<<<REGOLA") and n.text.endswith("<<<FINE REGOLA>>>")
-    assert r.version.startswith("regolamento v1.0-alpha") and "golden_rules" not in r.model_dump()
+    assert n.source == "regolamento §9.6, v1.0-beta" and n.text.startswith("<<<REGOLA") and n.text.endswith("<<<FINE REGOLA>>>")
+    assert r.version.startswith("regolamento v1.0-beta") and "golden_rules" not in r.model_dump()
     assert voice.REMINDER in r.instructions and not r.followup and voice.CALC_NOTE not in r.instructions
 
 
@@ -127,7 +127,7 @@ def test_about_is_guarded_on_its_own(arbitro):
 def test_get_rule_by_number_section_and_keyword(arbitro):
     assert [n.title for n in arbitro.get_rule("9.6").notes] == ["§9.6 Fase di Combattimento"]
     r = arbitro.get_rule("7")
-    assert len(r.notes) == 6 and r.more and r.more[0].startswith("§7.2.1")
+    assert len(r.notes) == 6 and r.more and r.more[0].startswith("§7.1.6")
     assert arbitro.get_rule("Scudo").notes[0].kind == "parola_chiave"
     assert arbitro.get_rule("99.9").silence == voice.NO_RULE_TEXT
 
@@ -158,7 +158,8 @@ def app(mini_vault, rules, monkeypatch):
 def test_the_rules_json_api(app):
     c = TestClient(server.http_app(app), base_url="http://localhost")
     body = c.get("/api/rules/tools").json()
-    assert {t["name"] for t in body["tools"]} == {"search_rules", "get_rule", "get_card"}
+    assert {t["name"] for t in body["tools"]} == {"search_rules", "get_rule", "get_card", "list_my_matches",
+                                                  "explain_game", "my_cards"}
     assert body["instructions"] == voice.SERVER_INSTRUCTIONS and "l'Arbitro" in body["prompt"] and body["version"]
     assert c.post("/api/rules/tools/get_card", json={"name": "ARACNO"}).json()["subject"] == "ARACNO «Anarco»"
     assert c.post("/api/rules/tools/search_rules", json={"query": "Chi è Lorna?"}).json()["refusal_kind"] == "lore"
@@ -211,3 +212,15 @@ def test_human_names_of_the_ai_subfactions_find_the_ruleset_name(arbitro):
         assert {"§3.4 Fazioni, sottofazioni e semi", "Vantaggio di sottofazione"} <= {n.title for n in r.notes}
     assert voice.HUMAN_NAME_NOTE.format(human="Senzaeco", ai="SEKTAC") in human.instructions
     assert "nome che gli umani danno" not in plain.instructions
+
+
+def test_a_silence_suggests_the_names_close_to_a_typo(arbitro):
+    # too far to correct on its own, close enough to suggest
+    r = arbitro.search_rules("Cosa fa Scuddu?")
+    assert r.status == "silence" and r.silence.endswith("Forse intendevi «Scudo» o «Scudo di comunità»?")
+    # a card's name with its own quotes is not quoted again
+    assert arbitro.get_card("Inqusitor").silence.endswith("Forse intendevi SEK-88 «Inquisitore»?")
+    # nothing close: the plain silence («vento» is two edits from «verso», too many for five letters)
+    for q in ("Come funzionano i draghi volanti?", "cosa fa il potere del vento"):
+        assert arbitro.search_rules(q).silence == voice.SILENCE_TEXT, q
+    assert voice.did_you_mean(["A", "B", "C"]) == "Forse intendevi «A», «B» o «C»?"

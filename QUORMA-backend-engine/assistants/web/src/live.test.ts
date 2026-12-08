@@ -1,6 +1,6 @@
 // The built-in conversations of eval/client_check.py (CHATS), run through the page's real loop: the lorekeeper on
 // LK_URL and a local Ollama model. Opt-in, it runs a model (keep runs short on Windows: see the GPU note in AGENTS.md):
-//   LK_LIVE=1 npx vitest run src/live.test.ts          (LK_URL default http://127.0.0.1:8090, LK_MODEL qwen2.5:7b-instruct,
+//   LK_LIVE=1 npx vitest run src/live.test.ts          (LK_URL default http://127.0.0.1:8090, LK_MODEL qwen3:8b,
 //                                                      LK_MODE tools | text)
 import { describe, expect, it } from "vitest";
 import { callTool, fetchTools } from "./api";
@@ -45,7 +45,7 @@ const MODE = (process.env.LK_MODE ?? "tools") as Mode;
 describe.runIf(process.env.LK_LIVE)("live: the built-in conversations through the page loop", () => {
   for (const chat of CHATS) {
     it(chat.name, async () => {
-      const settings = { ...applyPreset(defaults(), "ollama"), model: process.env.LK_MODEL ?? "qwen2.5:7b-instruct" };
+      const settings = { ...applyPreset(defaults(), "ollama"), model: process.env.LK_MODEL ?? "qwen3:8b" };
       const model = createModel(settings);
       const tools = await fetchTools(BASE);
       const history: Exchange[] = [];

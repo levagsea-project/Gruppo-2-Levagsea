@@ -6,7 +6,7 @@ fazione_excel: AI
 rango: "6"
 seme: Vestigio
 sottofazione: MEROZYN
-stato: Proposta
+stato: Approvata
 can_assorbiti:
   - CAN-202
 autore:
@@ -31,7 +31,7 @@ tags:
   - rango/6
   - seme/vestigio
   - sottofazione/merozyn
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -47,7 +47,7 @@ tags:
 > **Rivela:** che MEROZYN tiene annali della Ribellione con fonti che si citano a vicenda; che una battaglia mai documentata ha cominciato a esistere nella memoria umana.
 > **Nasconde:** se Ponte Vaio sia mai esistito o debba ancora esistere; chi abbia portato le prime pietre; perché la nota sul ponte sia sparita.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-200** — questa carta
 > - **CAN-201** [[Ponte Vaio]]
 

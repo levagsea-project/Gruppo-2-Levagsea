@@ -6,7 +6,7 @@ fazione_excel: Resistenza
 rango: "2"
 seme: Frattura
 sottofazione: Adattati
-stato: Proposta
+stato: Approvata
 can_assorbiti:
   - CAN-088
 autore:
@@ -31,7 +31,7 @@ tags:
   - rango/2
   - seme/frattura
   - sottofazione/adattati
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -47,7 +47,7 @@ tags:
 > **Rivela:** che il pellegrinaggio ha un ruolo preciso per chi accompagna; che il Portatore porta strumenti e peso del pellegrino; che a metà rotta il Portatore si accorge del peso aggiuntivo; che il pellegrino non se n'è accorto.
 > **Nasconde:** se il pellegrino stia morendo; se il Portatore abbia chiesto aiuto; se la rotta sia la stessa ogni anno; se il Portatore sia mai arrivato al sito di sutura; cosa succede a chi si spezza prima.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-086** — questa carta
 > - **CAN-087** [[Rotta del pellegrinaggio]]
 

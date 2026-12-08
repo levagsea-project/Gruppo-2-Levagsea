@@ -2,7 +2,7 @@
 
 Digital, deterministic collectible card game. Two factions (Resistenza Umana, Potenze Artificiali), eight subfactions, four suits. Players make **no decisions during a match**: same decks + same seed = same match (Regola d'Oro 0).
 
-This repo covers the Software team's perimeter (data, engine, backend, and the `assistants/` side project) plus the project docs. The frontend belongs to the Web team and talks to the backend only through the Swagger/OpenAPI contract.
+This repo covers the Software team's perimeter (data, engine, backend, and the `assistants/` service) plus the project docs. The frontend belongs to the Web team and talks to the backend only through the Swagger/OpenAPI contract.
 
 ## Repo map
 
@@ -12,17 +12,17 @@ This repo covers the Software team's perimeter (data, engine, backend, and the `
 | `game-engine/` | Pure Java 25 deterministic simulation core. **No Spring** (enforced in its pom). Tested with plain JUnit | `game-engine/AGENTS.md` |
 | `engine-service/` | Spring Boot 4.1.x HTTP wrapper around `game-engine`, runs in a Docker container (port 8081) | `engine-service/AGENTS.md` |
 | `backend/` | Spring Boot API, PostgreSQL, economy, decks, trades, replays, telemetry | `backend/AGENTS.md` |
-| `assistants/` | A separate, removable Python service (package `lorekeeper`): an archivist over the lore vault and l'Arbitro over the rules and the game text, plus a bring-your-own-key chat page in `web/`. Builds its rules pack from the backend's public endpoints; no other module depends on it | `assistants/AGENTS.md` |
+| `assistants/` | A Python service (package `lorekeeper`): an archivist over the lore vault and l'Arbitro over the rules and the game text, plus a bring-your-own-key chat page in `web/`. Builds its rules pack from the backend's public endpoints; Quorma's rules page imports its chat from `web/src` | `assistants/AGENTS.md` |
 | `docs/` | Ruleset, lore, architecture proposal, decisions, known issues | `docs/AGENTS.md` |
 
 Working in a subfolder? Its `AGENTS.md` adds to this file. `CLAUDE.md` files only import the matching `AGENTS.md` (`@AGENTS.md`) so Claude Code and other agents read the same text.
 
 ## Source of truth
 
-1. **Rules and numbers:** `docs/rules/` (ruleset v1.0-alpha) for turn structure, hands, combat and suit synergies. `data/` is the machine-readable implementation of the abilities and synergies. The two must agree. If they differ, log it in `docs/KNOWN-ISSUES.md` and ask; never silently change either one.
-2. **Names and lore:** `docs/lore/`. `data/ranks.json` is a lore *proposal* until the narrative team approves it.
+1. **Rules and numbers:** `docs/rules/` (ruleset v1.0-beta, Italian; `rulebook-v1.0-beta.md` is its English translation, and the Italian text applies) for turn structure, hands, combat and suit synergies. `data/` is the machine-readable implementation of the abilities and synergies. The two must agree. If they differ, log it in `docs/KNOWN-ISSUES.md` and ask; never silently change either one.
+2. **Names and lore:** `docs/lore/`; English names: `docs/glossario-it-en.md`. `data/ranks.json` (the rank ladder) is approved since 2026-12-07.
 3. **Architecture:** `docs/architecture/` is a proposal. Decisions taken since are in `docs/DECISIONS.md`.
-4. Every number in square brackets or marked placeholder is a playtest value, not a final one.
+4. The numbers in the rulebook and `data/` are the game's own, shown to players as they are (`2026-12-05-final-numbers`): balancing may still change them, and every change goes in `docs/rules/CHANGELOG.md`. A number in square brackets would mark a value not yet set; the rulebook has none.
 
 ## Non-negotiables
 
@@ -39,7 +39,7 @@ Every text file uses **LF**, on every OS, including Windows checkouts. `.gitattr
 
 ## Language
 
-Game text, card names, lore and faction names are **Italian**, spelled exactly as in the ruleset (SEKTAC, MEROZYN, EFFRIX, YLMOR, Adattati, Spezzasigilli, Portanome, Segnaterra). Code, identifiers, JSON keys and agent guides are **English**. Commit messages are **Italian**.
+Game text, card names, lore and faction names are **Italian**, spelled exactly as in the ruleset (SEKTAC, MEROZYN, EFFRIX, YLMOR, Adattati, Spezzasigilli, Portanome, Segnaterra). Their English forms, where the game is shown in English (`data/labels/en.json`, the cards' `texts.en`, the English rulebook), follow the team's IT/EN glossary, `docs/glossario-it-en.md` (decision `2026-12-07-english-names`): Human Resistance, Sealbreakers, Bond and so on, keywords and Evolutions translated too (Shield, First Strike); identifiers never change. Code, identifiers, JSON keys and agent guides are **English**. Commit messages are **Italian**.
 
 ## Commands
 
@@ -82,7 +82,7 @@ Maven is multi-module from the root `pom.xml` (`game-engine`, `engine-service`, 
 
 ## Do not invent canon
 
-AI subfactions are *currents*, not planetary sovereigns. No AI card may be presented as a sovereign or as the Primaria. Proper names for J/Q/K/Ace cards are not approved yet (`data/ranks.json` → `status`).
+AI subfactions are *currents*, not planetary sovereigns. No AI card may be presented as a sovereign or as the Primaria. The rank ladder and its naming rules (`data/ranks.json`) were approved on 2026-12-07.
 
 ## Known gaps
 

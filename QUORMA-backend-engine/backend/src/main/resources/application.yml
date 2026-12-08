@@ -35,6 +35,13 @@ springdoc:
     path: /api-docs
   swagger-ui:
     path: /swagger-ui.html
+    # Local use only (production turns Swagger off): keep the token of "Authorize" across reloads, sections and
+    # endpoints in alphabetical order, every endpoint ready to send, and how long each call took.
+    persist-authorization: true
+    tags-sorter: alpha
+    operations-sorter: alpha
+    try-it-out-enabled: true
+    display-request-duration: true
     
 catalogue:
   bootstrap:
@@ -76,6 +83,15 @@ admin:
     username: ${QUORMA_ADMIN_USERNAME:}
     email: ${QUORMA_ADMIN_EMAIL:}
     password: ${QUORMA_ADMIN_PASSWORD:}
+
+service-token:
+  # Short-lived, read-only tokens a player gives to a separate service (POST /auth/service-token). They open only the
+  # player's cards and matches. Services they may be issued for (empty: none):
+  audiences: ${SERVICE_TOKEN_AUDIENCES:assistants}
+  ttl: ${SERVICE_TOKEN_TTL:15m}
+  # An EC P-256 private key as a JWK (JSON, with a kid). Empty: a new key pair at every start, enough for one backend
+  # instance (a restart only ends tokens that live minutes; services fetch GET /auth/jwks.json again on an unknown kid).
+  key: ${SERVICE_TOKEN_KEY:}
 
 auth:
   # Credits a new player starts with: 200, the price of one standard pack

@@ -4,7 +4,7 @@ titolo: "Modulo di continuità"
 tipo_carta: Equipaggiamento
 fazione: Potenze Artificiali
 fazione_excel: AI
-stato: Proposta
+stato: Approvata
 autore:
   - Marco
   - Daniel
@@ -22,7 +22,7 @@ temi_abilita:
 aliases: []
 tags:
   - fazione/potenze-artificiali
-  - stato/proposta
+  - stato/approvata
   - tipo/equipaggiamento
 ---
 
@@ -39,7 +39,7 @@ tags:
 > **Nasconde:** a chi sia stato assegnato; che cosa risponda davvero la persona tenuta in servizio; chi decida chi debba continuare; che cosa accada quando il modulo si consuma.
 > **Costo:** della persona: il registro la tiene, il corpo no, e nessuno sa chi risponda.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-271** — questa carta
 
 > [!info] Descrizione dell'illustrazione

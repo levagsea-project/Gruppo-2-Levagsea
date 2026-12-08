@@ -6,7 +6,7 @@ fazione_excel: Resistenza
 rango: "4"
 seme: Spira
 sottofazione: Portanome
-stato: Proposta
+stato: Approvata
 can_assorbiti:
   - CAN-147
 autore:
@@ -29,7 +29,7 @@ tags:
   - rango/4
   - seme/spira
   - sottofazione/portanome
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -45,7 +45,7 @@ tags:
 > **Rivela:** che a Le Basse i bambini non hanno mai visto il sole; che i Portanome tramandano l'idea del sole come un nome; che la maestra l'ha visto una volta sola, da una torre sopra le nuvole.
 > **Nasconde:** chi l'abbia portata sulla torre; che cosa abbia visto lassù; perché alcuni bambini disegnino il sole nero; se il suo ricordo sia ancora vero.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-146** — questa carta
 > - **CAN-148** [[Il sole nero]]
 

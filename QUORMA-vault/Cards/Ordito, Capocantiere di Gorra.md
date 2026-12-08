@@ -6,7 +6,7 @@ fazione_excel: AI
 rango: "K"
 seme: Vincolo
 sottofazione: YLMOR
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -29,7 +29,7 @@ tags:
   - rango/K
   - seme/vincolo
   - sottofazione/ylmor
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -45,7 +45,7 @@ tags:
 > **Rivela:** che il cantiere di Gorra ha un capocantiere che sostiene lo scafo; che regge una volta sola.
 > **Nasconde:** che cosa accada all'ottavo cedimento; perché la nave non parta.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-278** — questa carta
 
 > [!info] Descrizione dell'illustrazione

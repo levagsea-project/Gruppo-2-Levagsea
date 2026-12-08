@@ -39,6 +39,8 @@ services:
       TRUSTED_PROXIES: 172.28.0.0/16                       # Caddy, on the network below: the real client IP is read from it
       ALLOWED_HOSTS: ${DOMAIN:?set DOMAIN in .env}
       CORS_ORIGINS: ""                                     # same origin as the site (/assistant): no CORS
+      PUBLIC_PATH: /assistant                              # the page's <base href>: Caddy serves it under /assistant
+      SITE_API: /api                                       # the page turns the site's login into a service token there
     mem_limit: 768m
 
   ollama:

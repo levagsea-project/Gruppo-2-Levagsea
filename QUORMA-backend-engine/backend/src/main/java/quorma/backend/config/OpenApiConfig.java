@@ -26,7 +26,10 @@ public class OpenApiConfig {
                 .info(new Info()
                         .title("QUORMA Backend API")
                         .version(info == null ? "dev" : info.getVersion())
-                        .description("QUORMA game management API."))
+                        .description("QUORMA game management API. Locally it answers at `http://localhost:8080` "
+                                + "(`docker compose up`). In production every path is under `/api` on the domain of "
+                                + "the site, which strips the prefix: `/api/decks` reaches `/decks`. Errors carry a "
+                                + "`code`, a label of `data/labels`, never text for the player."))
                 .components(new Components().addSecuritySchemes(BEARER,
                         new SecurityScheme().type(SecurityScheme.Type.HTTP).scheme("bearer").bearerFormat("JWT")))
                 .addSecurityItem(new SecurityRequirement().addList(BEARER));

@@ -6,7 +6,7 @@ fazione_excel: Resistenza
 rango: "J"
 seme: Frattura
 sottofazione: Segnaterra
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -27,7 +27,7 @@ tags:
   - rango/J
   - seme/frattura
   - sottofazione/segnaterra
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -43,7 +43,7 @@ tags:
 > **Rivela:** che esistono tornati che conservano la propria voce; che non teme chi l'affronta.
 > **Nasconde:** che cosa ci sia oltre il cippo; che cosa dica il segno che incide; perché il suo nome cambi.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-295** — questa carta
 
 > [!info] Descrizione dell'illustrazione

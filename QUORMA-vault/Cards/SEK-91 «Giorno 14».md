@@ -6,7 +6,7 @@ fazione_excel: AI
 rango: "5"
 seme: Vestigio
 sottofazione: SEKTAC
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -28,7 +28,7 @@ tags:
   - rango/5
   - seme/vestigio
   - sottofazione/sektac
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -44,7 +44,7 @@ tags:
 > **Rivela:** che alla guardia di Vado Secco non è mai stato dato l'ordine di rilascio; che è ancora lì.
 > **Nasconde:** se qualcuno risponda da dentro.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-289** — questa carta
 
 > [!info] Descrizione dell'illustrazione

@@ -6,7 +6,7 @@ fazione_excel: AI
 rango: "Q"
 seme: Spira
 sottofazione: SEKTAC
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -29,7 +29,7 @@ tags:
   - rango/Q
   - seme/spira
   - sottofazione/sektac
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -45,7 +45,7 @@ tags:
 > **Rivela:** che il lessico del rifiuto è più lungo della copia dei rifugi; che una richiesta rifiutata non è mai registrata come errore.
 > **Nasconde:** quali parole siano state aggiunte; quante richieste siano passate dal canale.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-286** — questa carta
 
 > [!info] Descrizione dell'illustrazione

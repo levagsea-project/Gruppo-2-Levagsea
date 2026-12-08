@@ -4,7 +4,7 @@ titolo: "Il nome che si toglie"
 tipo_carta: Magia
 fazione: Resistenza Umana
 fazione_excel: Resistenza
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -21,7 +21,7 @@ temi_abilita:
 aliases: []
 tags:
   - fazione/resistenza-umana
-  - stato/proposta
+  - stato/approvata
   - tipo/magia
 ---
 
@@ -38,7 +38,7 @@ tags:
 > **Nasconde:** che cosa ascolti, dall'altra parte; perché riesca soltanto su ciò che è già provato.
 > **Costo:** di chi parla per primo: la voce, e ogni nome che avrebbe potuto dire.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-317** — questa carta
 
 > [!info] Descrizione dell'illustrazione

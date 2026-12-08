@@ -242,15 +242,19 @@ class CatalogueImportTest extends IntegrationTest {
 
         ObjectNode texts = BaseSet.batch();
         texts.set("cards", MAPPER_ARRAY());
-        ObjectNode en = ((ObjectNode) texts.get("texts")).putObject("en");
-        en.put("card.BASE-RES-7-SPI-SPE.name", "Seventh");
-        en.put("card.BASE-RES-7-SPI-SPE.flavour", "A line.");
-        en.put("set.BASE.name", "Base set");
+        // a language the set files do not have (they carry Italian and English since 2026-12-07)
+        texts.remove("texts");
+        ObjectNode all = texts.putObject("texts");
+        all.set("it", BaseSet.batch().get("texts").get("it"));
+        ObjectNode de = all.putObject("de");
+        de.put("card.BASE-RES-7-SPI-SPE.name", "Siebter");
+        de.put("card.BASE-RES-7-SPI-SPE.flavour", "Eine Zeile.");
+        de.put("set.BASE.name", "Grundset");
         // the Italian table of the batch carries the original names: the renamed one must stay as it is
         ImportResponse r = importer.run(batch(texts), Mode.ADD_ONLY, false, "batch", admin1, null);
 
         assertEquals(2, r.result().textsWritten(), "one row for the card (name and flavour) and one for the set");
-        assertEquals("Seventh", jdbc.queryForObject("select name from card_texts where locale = 'en'", String.class));
+        assertEquals("Siebter", jdbc.queryForObject("select name from card_texts where locale = 'de'", String.class));
         assertEquals("Rinominata", jdbc.queryForObject("select name from card_texts where locale = 'it' and card_id = "
                 + "(select id from cards where card_code = 'BASE-RES-7-SPI-SPE')", String.class));
     }

@@ -1,7 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { tx } from '../../lib/i18n'
 import {
-  ACCESS_LABEL,
   applyPreset,
   clampWindow,
   clearKey,
@@ -109,7 +108,6 @@ export default function ArbitroSettings({ settings, isPhone, canCancel, onSave, 
             </label>
           ))}
         </div>
-        <small className={`arb-accesso arb-accesso--${preset.access}`}>{ACCESS_LABEL[preset.access]}</small>
         {isPhone && <small className="arb-nota">{tx('Ollama e LM Studio girano sul tuo computer: dal telefono non sono raggiungibili.')}</small>}
         {preset.note && <small className="arb-nota">{preset.note}</small>}
         {preset.id === 'ollama' && !isPhone && <code className="arb-codice">OLLAMA_ORIGINS={window.location.origin}</code>}

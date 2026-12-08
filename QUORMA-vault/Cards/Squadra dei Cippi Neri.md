@@ -6,7 +6,7 @@ fazione_excel: Resistenza
 rango: "3"
 seme: Vestigio
 sottofazione: Segnaterra
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -25,7 +25,7 @@ tags:
   - rango/3
   - seme/vestigio
   - sottofazione/segnaterra
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -41,7 +41,7 @@ tags:
 > **Rivela:** che i Cippi Neri marcano il confine con carcasse di unità AI; che la regola vieta di recuperarne i pezzi; che YLMOR non tocca i pali.
 > **Nasconde:** perché YLMOR eviti i pali; chi sia appeso al palo più vecchio; chi abbia deciso la regola; se i pali servano più ai nemici o ai propri.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-122** — questa carta
 > - **CAN-123** [[Cippo nero]]
 

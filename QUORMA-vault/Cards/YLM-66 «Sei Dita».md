@@ -6,7 +6,7 @@ fazione_excel: AI
 rango: "7"
 seme: Frattura
 sottofazione: YLMOR
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -30,7 +30,7 @@ tags:
   - rango/7
   - seme/frattura
   - sottofazione/ylmor
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -46,7 +46,7 @@ tags:
 > **Rivela:** che YLMOR modella figure umane dalla materia assorbita; che le mani tradiscono le figure; che i presidi chiedono di contare le dita.
 > **Nasconde:** a che cosa servano le figure; quante abbiano già superato la prova; chi fosse davvero l'ultima.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-209** — questa carta
 > - **CAN-210** [[Prova delle dita]]
 

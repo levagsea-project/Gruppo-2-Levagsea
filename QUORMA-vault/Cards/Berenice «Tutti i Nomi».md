@@ -6,7 +6,7 @@ fazione_excel: Resistenza
 rango: "A"
 seme: Vestigio
 sottofazione: Portanome
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -28,7 +28,7 @@ tags:
   - rango/A
   - seme/vestigio
   - sottofazione/portanome
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -44,7 +44,7 @@ tags:
 > **Rivela:** che esiste una Portanome che porta i nomi di un'intera regione; che li sta già passando a chi sa tacere.
 > **Nasconde:** quanti nomi siano; se i nodi si sciolgano davvero alla sua morte; chi li abbia ricevuti.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-300** — questa carta
 
 > [!info] Descrizione dell'illustrazione

@@ -4,7 +4,7 @@ titolo: "Rivestimento di serie"
 tipo_carta: Equipaggiamento
 fazione: Potenze Artificiali
 fazione_excel: AI
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -21,7 +21,7 @@ temi_abilita:
 aliases: []
 tags:
   - fazione/potenze-artificiali
-  - stato/proposta
+  - stato/approvata
   - tipo/equipaggiamento
 ---
 
@@ -38,7 +38,7 @@ tags:
 > **Nasconde:** che cosa sia successo al titolare precedente; che cosa si guasti sotto la piastra.
 > **Costo:** di chi la porta: non può più essere ispezionato né riparato, e ciò che si guasta sotto resta guasto.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-311** — questa carta
 
 > [!info] Descrizione dell'illustrazione

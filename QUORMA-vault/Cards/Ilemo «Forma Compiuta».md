@@ -6,7 +6,7 @@ fazione_excel: AI
 rango: "A"
 seme: Spira
 sottofazione: YLMOR
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -28,7 +28,7 @@ tags:
   - rango/A
   - seme/spira
   - sottofazione/ylmor
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -44,7 +44,7 @@ tags:
 > **Rivela:** che esiste un'istanza YLMOR a funzione piena e forma instabile; che ogni uccisione la cambia.
 > **Nasconde:** quante forme abbia assunto; che cosa le resti di ciò che assimila.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-284** — questa carta
 
 > [!info] Descrizione dell'illustrazione

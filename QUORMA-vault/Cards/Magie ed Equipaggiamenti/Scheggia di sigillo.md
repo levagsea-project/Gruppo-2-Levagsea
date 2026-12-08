@@ -4,7 +4,7 @@ titolo: "Scheggia di sigillo"
 tipo_carta: Equipaggiamento
 fazione: Resistenza Umana
 fazione_excel: Resistenza
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -21,7 +21,7 @@ temi_abilita:
 aliases: []
 tags:
   - fazione/resistenza-umana
-  - stato/proposta
+  - stato/approvata
   - tipo/equipaggiamento
 ---
 
@@ -38,7 +38,7 @@ tags:
 > **Nasconde:** perché sia tiepida; a quale sigillo appartenesse; chi l'abbia portata fuori dalla saldatura.
 > **Costo:** di chi la porta: non sta più dove non è tiepido.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-234** — questa carta
 
 > [!info] Descrizione dell'illustrazione

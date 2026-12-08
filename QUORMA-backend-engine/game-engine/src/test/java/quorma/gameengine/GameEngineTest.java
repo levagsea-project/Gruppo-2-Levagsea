@@ -64,7 +64,7 @@ class GameEngineTest {
      */
     @Test
     void theExampleMatch() {
-        Simulation sim = ENGINE.simulate(input(42, "1.0-alpha", ACE, KING));
+        Simulation sim = ENGINE.simulate(input(42, "1.0-beta", ACE, KING));
 
         assertEquals(12000, sim.startingLife());
         assertEquals(List.of("RU-VIN-A"), sim.drawOrder().get(Side.A));
@@ -119,7 +119,7 @@ class GameEngineTest {
         String deckA = deck("A", "VINCOLO", "ADATTATI");
         String deckB = deck("B", "SPIRA", "SEKTAC");
 
-        Simulation sim = ENGINE.simulate(input(123, "1.0-alpha", deckA, deckB));
+        Simulation sim = ENGINE.simulate(input(123, "1.0-beta", deckA, deckB));
 
         SplitMix64 rng = new SplitMix64(123);
         List<String> idsA = List.of("A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8", "A9", "A10");
@@ -130,7 +130,7 @@ class GameEngineTest {
 
     @Test
     void sameInputSameMatchAnotherSeedAnotherOrder() {
-        String json = input(99, "1.0-alpha", deck("A", "VINCOLO", "ADATTATI"), deck("B", "SPIRA", "SEKTAC"));
+        String json = input(99, "1.0-beta", deck("A", "VINCOLO", "ADATTATI"), deck("B", "SPIRA", "SEKTAC"));
         assertEquals(ENGINE.simulate(json), ENGINE.simulate(json));
         String other = json.replace("\"seed\": 99", "\"seed\": 100");
         assertTrue(!ENGINE.simulate(other).drawOrder().equals(ENGINE.simulate(json).drawOrder()));
@@ -138,21 +138,21 @@ class GameEngineTest {
 
     @Test
     void theInputIsCheckedAgainstTheRuleset() {
-        assertTrue(refused(input(1, "2.0", ACE, KING)).contains("input.ruleset_version: this engine plays 1.0-alpha, got 2.0"));
-        assertTrue(refused(input(1, "1.0-alpha", ACE + ", " + KING, KING))
+        assertTrue(refused(input(1, "2.0", ACE, KING)).contains("input.ruleset_version: this engine plays 1.0-beta, got 2.0"));
+        assertTrue(refused(input(1, "1.0-beta", ACE + ", " + KING, KING))
                 .contains("players.A.deck[1]: card PA-SPI-K is POTENZE_ARTIFICIALI, the player is RESISTENZA_UMANA"));
-        assertTrue(refused(input(1, "1.0-alpha", ACE + ", " + ACE, KING)).contains("players.A.deck[1].id: RU-VIN-A is already in this deck"));
-        assertTrue(refused(input(1, "1.0-alpha", ACE, KING.replace("K_SCUDO\", \"params\": {\"x\": 25}", "K_DOPPIO_COLPO\"")))
+        assertTrue(refused(input(1, "1.0-beta", ACE + ", " + ACE, KING)).contains("players.A.deck[1].id: RU-VIN-A is already in this deck"));
+        assertTrue(refused(input(1, "1.0-beta", ACE, KING.replace("K_SCUDO\", \"params\": {\"x\": 25}", "K_DOPPIO_COLPO\"")))
                 .contains("players.B.deck[0].abilities: card PA-SPI-K K_DOPPIO_COLPO: unknown ability"));
         String spell = "{\"id\": \"S\", \"kind\": \"SPELL\", \"faction\": \"POTENZE_ARTIFICIALI\", \"abilities\": [{\"id\": \"K_SCUDO\"}]}";
-        assertTrue(refused(input(1, "1.0-alpha", ACE, KING + ", " + spell))
+        assertTrue(refused(input(1, "1.0-beta", ACE, KING + ", " + spell))
                 .contains("players.B.deck[1].abilities: card S K_SCUDO: a spell has its effects written as expansions"));
     }
 
     @Test
     void aBlankSpellIsShuffledInAndDoesNothing() {
         String spell = "{\"id\": \"S\", \"kind\": \"SPELL\", \"faction\": \"POTENZE_ARTIFICIALI\", \"abilities\": []}";
-        Simulation sim = ENGINE.simulate(input(5, "1.0-alpha", ACE, KING + ", " + spell));
+        Simulation sim = ENGINE.simulate(input(5, "1.0-beta", ACE, KING + ", " + spell));
         assertEquals(new MatchResult(Outcome.A_WIN, EndReason.NO_CREATURES), sim.report().result());
         List<MatchEvent> all = new ArrayList<>(sim.setupEvents());
         sim.report().turns().forEach(t -> all.addAll(t.events()));

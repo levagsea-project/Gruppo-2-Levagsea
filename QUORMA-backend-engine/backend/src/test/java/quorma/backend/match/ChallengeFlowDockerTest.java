@@ -75,7 +75,7 @@ class ChallengeFlowDockerTest {
     }
 
     private static final JsonMapper MAPPER = JsonMapper.builder().build();
-    private static final String RULESET = "1.0-alpha";
+    private static final String RULESET = "1.0-beta";
     private static final Map<Faction, UUID> SNAPSHOT = new EnumMap<>(Faction.class);
     private static final String[] SUITS = {"VINCOLO", "FRATTURA", "SPIRA", "VESTIGIO"};
     private static final Map<Faction, List<UUID>> CARDS = new EnumMap<>(Faction.class);

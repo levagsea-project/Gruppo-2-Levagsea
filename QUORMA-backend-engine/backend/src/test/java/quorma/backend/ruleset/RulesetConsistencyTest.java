@@ -17,6 +17,7 @@ import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
+import quorma.backend.catalogue.PreferredLocales;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -27,7 +28,8 @@ import tools.jackson.databind.json.JsonMapper;
  * is the likeliest way for them to drift.
  *
  * <p>The passages are found by what they contain (a table's header, a phrase), not by number, so a renumbering keeps
- * them checked. A passage that cannot be found fails too: the check would otherwise silently stop checking.
+ * them checked. A passage that cannot be found fails too: the check would otherwise silently stop checking. Every
+ * language of the rulebook is checked, each with its own phrases ({@link Words}).
  */
 class RulesetConsistencyTest {
 
@@ -35,8 +37,33 @@ class RulesetConsistencyTest {
     private static final Path DATA = Path.of("..", "data");
     private static final Pattern PLAIN_NUMBER = Pattern.compile("(?<![\\d.\\[])(\\d+(?:[.,]\\d+)?)(?![\\d\\]])");
     private static final Pattern THOUSANDS_DOT = Pattern.compile("\\d+\\.\\d{3}");
+    /**
+     * A number written as a game value: {@code +600}, {@code 90%}, {@code 1,10} or {@code 1.3} (a factor), {@code 1400 DEF},
+     * {@code 1000 ATK}. Counts such as «Tier 4» or «3 creature» are not values, so they are not compared with the data.
+     */
+    private static final Pattern VALUE = Pattern.compile("(?U)\\+(\\d+)|(\\d+(?:[.,]\\d+)?)\\s*%|(\\d+[.,]\\d+)|(\\d+)\\s+(?:ATK|DEF)\\b");
+    /** A reference to a rule in parentheses: {@code (9.9)}, {@code (7.4)}, {@code (vedi 13)}, {@code (see 13)}. */
+    private static final Pattern SECTION_REF = Pattern.compile("\\((?:vedi |see )?\\d+(?:\\.\\d+)*\\)");
+    /** The factor of a hand table cell: {@code ×1,15} or {@code ×1.15}. */
+    private static final Pattern FACTOR = Pattern.compile("(\\d+(?:[.,]\\d+)?)");
 
-    private final List<Ruleset.Rule> rules = new RulesetService().rules();
+    /**
+     * What identifies each passage in one language: the labels file for the hand names, the header word of the hand,
+     * matchup and synergy tables, and the phrases of the starting life and of the subfaction advantage.
+     */
+    private record Words(String locale, String labels, String multiplierHeader, String life, String strong, String weak,
+                         String times, String matchupHeader, String suitHeader) {
+    }
+
+    private static final List<Words> LANGUAGES = List.of(
+            new Words("it", "labels/it.json", "Moltiplicatore", "punti vita", "forte contro il difensore",
+                    "debole contro il difensore", "moltiplicato per", "Forte Contro", "Seme"),
+            new Words("en", "labels/en.json", "Multiplier", "life points", "strong against the defender",
+                    "weak against the defender", "multiplied by", "Strong against", "Suit"));
+
+    private final RulesetService service = new RulesetService();
+    private List<Ruleset.Rule> rules;
+    private Words w;
     private final List<String> problems = new ArrayList<>();
 
     private static JsonNode read(String file) throws IOException {
@@ -69,11 +96,6 @@ class RulesetConsistencyTest {
         return Optional.empty();
     }
 
-    private static Integer digits(String s) {
-        String d = s.replaceAll("\\D", "");
-        return d.isEmpty() ? null : Integer.parseInt(d);
-    }
-
     /** The numbers in square brackets of a text; {@code [1.100]} is per-mille written with a thousands dot. */
     private static List<Double> bracketNumbers(String text) {
         List<Double> out = new ArrayList<>();
@@ -81,6 +103,22 @@ class RulesetConsistencyTest {
         while (m.find()) {
             String raw = m.group(1).replaceAll("(?U)\\s", "");
             out.add(THOUSANDS_DOT.matcher(raw).matches() ? Double.parseDouble(raw.replace(".", "")) : Double.parseDouble(raw.replace(",", ".")));
+        }
+        return out;
+    }
+
+    /** The game values of a text ({@link #VALUE}), and any number still written in square brackets. */
+    private static List<Double> valueNumbers(String text) {
+        List<Double> out = bracketNumbers(text);
+        // a rule reference such as «(9.9)» or «(vedi 13)» is not a value
+        String values = SECTION_REF.matcher(RulesetParser.BRACKET.matcher(text).replaceAll("")).replaceAll("");
+        Matcher m = VALUE.matcher(values);
+        while (m.find()) {
+            for (int g = 1; g <= m.groupCount(); g++) {
+                if (m.group(g) != null) {
+                    out.add(Double.parseDouble(m.group(g).replace(",", ".")));
+                }
+            }
         }
         return out;
     }
@@ -101,13 +139,13 @@ class RulesetConsistencyTest {
 
     private void compareNumbers(String text, Map<String, JsonNode> values, String where) {
         List<Double> nums = values.values().stream().filter(JsonNode::isNumber).map(JsonNode::asDouble).toList();
-        List<Double> brackets = bracketNumbers(text);
-        for (double b : brackets) {
+        List<Double> written = valueNumbers(text);
+        for (double b : written) {
             if (!matches(b, nums)) {
                 problems.add(where + " writes " + fmt(b) + " and the data have " + values);
             }
         }
-        List<Double> all = new ArrayList<>(brackets);
+        List<Double> all = new ArrayList<>(written);
         all.addAll(plainNumbers(text));
         values.forEach((k, v) -> {
             if (v.isNumber() && all.stream().noneMatch(b -> matches(b, List.of(v.asDouble())))) {
@@ -129,24 +167,37 @@ class RulesetConsistencyTest {
     @Test
     void theRulebookAgreesWithTheData() throws IOException {
         JsonNode balance = read("balance.json");
-        JsonNode labels = read("labels/it.json");
         JsonNode subfactions = read("subfactions.json").get("subfactions");
         JsonNode synergies = read("synergies.json");
 
-        checkHands(balance, labels);
-        checkLife(balance);
-        checkAdvantage(balance);
-        checkMatchups(subfactions);
-        checkSynergies(balance, synergies);
+        for (Words language : LANGUAGES) {
+            w = language;
+            Ruleset r = service.active(PreferredLocales.parse(w.locale()));
+            if (!r.locale().equals(w.locale())) {
+                problems.add("no rulebook in " + w.locale() + " for version " + r.version());
+                continue;
+            }
+            rules = r.sections().stream().flatMap(s -> s.rules().stream()).toList();
+            int before = problems.size();
+            JsonNode labels = read(w.labels());
+            checkHands(balance, labels);
+            checkLife(balance);
+            checkAdvantage(balance);
+            checkMatchups(subfactions, labels);
+            checkSynergies(balance, synergies, labels);
+            for (int i = before; i < problems.size(); i++) {
+                problems.set(i, "[" + w.locale() + "] " + problems.get(i));
+            }
+        }
 
         assertEquals(List.of(), problems, "the ruleset and the data disagree");
     }
 
     private void checkHands(JsonNode balance, JsonNode labels) {
         Map<String, JsonNode> hands = entries(balance.get("hand_multipliers_permille"));
-        var found = findTable("Moltiplicatore");
+        var found = findTable(w.multiplierHeader());
         if (found.isEmpty()) {
-            problems.add("the ruleset has no table of hand multipliers (header with «Moltiplicatore»)");
+            problems.add("the ruleset has no table of hand multipliers (header with «" + w.multiplierHeader() + "»)");
             return;
         }
         Ruleset.Rule r = found.get().getKey();
@@ -160,8 +211,9 @@ class RulesetConsistencyTest {
                 continue;
             }
             seen.add(key);
-            Integer written = digits(row.get(row.size() - 1));
-            if (written == null || written != hands.get(key).asInt()) {
+            Matcher f = FACTOR.matcher(row.get(row.size() - 1));
+            Long written = f.find() ? Math.round(Double.parseDouble(f.group(1).replace(",", ".")) * 1000) : null;
+            if (written == null || written != hands.get(key).asLong()) {
                 problems.add("§" + r.number() + " " + row.get(0) + " has " + row.get(row.size() - 1) + ", the data " + hands.get(key) + " per-mille");
             }
         }
@@ -174,27 +226,28 @@ class RulesetConsistencyTest {
 
     private void checkLife(JsonNode balance) {
         long life = balance.get("globals").get("starting_life").asLong();
-        Optional<Ruleset.Rule> rule = rules.stream().filter(r -> r.text().contains("punti vita") && RulesetParser.BRACKET.matcher(r.text()).find()).findFirst();
-        if (rule.isEmpty()) {
-            problems.add("the ruleset does not say the starting life (a rule with «punti vita» and a number in brackets)");
+        Pattern lifeNumber = Pattern.compile("(?U)\\[?(\\d[\\d\\s.,]*\\d|\\d)\\]?\\s+" + Pattern.quote(w.life()));
+        Optional<Matcher> found = rules.stream().map(r -> lifeNumber.matcher(r.text())).filter(Matcher::find).findFirst();
+        if (found.isEmpty()) {
+            problems.add("the ruleset does not say the starting life (a number followed by «" + w.life() + "»)");
             return;
         }
-        List<Double> written = bracketNumbers(rule.get().text());
-        if ((long) (double) written.get(0) != life) {
-            problems.add("§" + rule.get().number() + " writes " + fmt(written.get(0)) + " life, the data " + life);
+        long written = Long.parseLong(found.get().group(1).replaceAll("\\D", ""));
+        if (written != life) {
+            problems.add("the ruleset writes " + written + " " + w.life() + ", the data " + life);
         }
     }
 
     private void checkAdvantage(JsonNode balance) {
         Map<String, JsonNode> adv = entries(balance.get("subfaction_advantage_permille"));
-        Optional<Ruleset.Rule> rule = rules.stream().filter(r -> r.text().contains("forte contro il difensore") && r.text().contains("moltiplicato per")).findFirst();
+        Optional<Ruleset.Rule> rule = rules.stream().filter(r -> r.text().contains(w.strong()) && r.text().contains(w.times())).findFirst();
         if (rule.isEmpty()) {
-            problems.add("the ruleset does not say the subfaction advantage (a rule with «forte contro il difensore … moltiplicato per»)");
+            problems.add("the ruleset does not say the subfaction advantage (a rule with «" + w.strong() + " … " + w.times() + "»)");
             return;
         }
-        Pattern times = Pattern.compile("moltiplicato per\\s+(\\d+(?:[.,]\\d+)?)");
-        for (String[] pair : new String[][] {{"forte contro il difensore", "strong"}, {"debole contro il difensore", "weak"}}) {
-            String line = rule.get().text().lines().filter(l -> l.contains(pair[0]) && l.contains("moltiplicato per")).findFirst().orElse("");
+        Pattern times = Pattern.compile(Pattern.quote(w.times()) + "\\s+(\\d+(?:[.,]\\d+)?)");
+        for (String[] pair : new String[][] {{w.strong(), "strong"}, {w.weak(), "weak"}}) {
+            String line = rule.get().text().lines().filter(l -> l.contains(pair[0]) && l.contains(w.times())).findFirst().orElse("");
             Matcher m = times.matcher(line);
             boolean ok = m.find() && Math.round(Double.parseDouble(m.group(1).replace(",", ".")) * 1000) == adv.get(pair[1]).asLong();
             if (!ok) {
@@ -203,36 +256,49 @@ class RulesetConsistencyTest {
         }
     }
 
-    private void checkMatchups(JsonNode subfactions) {
+    /**
+     * The data id a name in the rulebook stands for: the rulebook writes the language's label ({@code game.<kind>.<id>}:
+     * «Sealbreakers» in English for the subfaction {@code Spezzasigilli}), or the id itself.
+     */
+    private static String idOf(String name, String kind, JsonNode labels) {
+        for (var e : labels.properties()) {
+            if (e.getKey().startsWith("game." + kind + ".") && fold(e.getValue().asString("")).equals(fold(name))) {
+                return fold(e.getKey().substring(kind.length() + 6));
+            }
+        }
+        return fold(name);
+    }
+
+    private void checkMatchups(JsonNode subfactions, JsonNode labels) {
         Map<String, JsonNode> subs = new LinkedHashMap<>();
         entries(subfactions).forEach((k, v) -> subs.put(fold(k), v));
-        var found = findTable("Forte Contro");
+        var found = findTable(w.matchupHeader());
         if (found.isEmpty()) {
-            problems.add("the ruleset has no table of subfaction matchups (header with «Forte contro»)");
+            problems.add("the ruleset has no table of subfaction matchups (header with «" + w.matchupHeader() + "»)");
             return;
         }
         Ruleset.Rule r = found.get().getKey();
         for (List<String> row : found.get().getValue()) {
-            JsonNode s = subs.get(fold(row.get(0)));
+            JsonNode s = subs.get(idOf(row.get(0), "subfaction", labels));
             if (s == null) {
                 problems.add("§" + r.number() + ": the subfaction «" + row.get(0) + "» is not in the data");
-            } else if (!fold(s.path("strong_against").asString("")).equals(fold(row.get(1)))
-                    || !fold(s.path("weak_against").asString("")).equals(fold(row.get(2)))) {
+            } else if (!fold(s.path("strong_against").asString("")).equals(idOf(row.get(1), "subfaction", labels))
+                    || !fold(s.path("weak_against").asString("")).equals(idOf(row.get(2), "subfaction", labels))) {
                 problems.add("§" + r.number() + " " + row.get(0) + " strong against " + row.get(1) + ", weak against " + row.get(2)
                         + "; the data " + s.path("strong_against").asString() + " and " + s.path("weak_against").asString());
             }
         }
     }
 
-    private void checkSynergies(JsonNode balance, JsonNode synergies) {
+    private void checkSynergies(JsonNode balance, JsonNode synergies, JsonNode labels) {
         Map<String, JsonNode> data = entries(synergies);
-        var found = findTable("Seme");
+        var found = findTable(w.suitHeader());
         if (found.isEmpty()) {
-            problems.add("the ruleset has no table of suit synergies (header with «Seme»)");
+            problems.add("the ruleset has no table of suit synergies (header with «" + w.suitHeader() + "»)");
         } else {
             Ruleset.Rule r = found.get().getKey();
             for (List<String> row : found.get().getValue()) {
-                String id = row.get(0).toUpperCase(Locale.ROOT) + "_" + row.get(1);
+                String id = idOf(row.get(0), "suit", labels).toUpperCase(Locale.ROOT) + "_" + row.get(1);
                 if (!data.containsKey(id)) {
                     problems.add("§" + r.number() + ": the synergy " + row.get(0) + " " + row.get(1) + " is not in the data");
                     continue;

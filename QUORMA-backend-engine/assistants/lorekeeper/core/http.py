@@ -6,8 +6,10 @@ Starlette app once for the whole service.
 """
 from __future__ import annotations
 
+import contextvars
 import ipaddress
 import os
+import re
 from collections.abc import Callable
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -18,7 +20,7 @@ from mcp.server.transport_security import TransportSecuritySettings
 from pydantic import BaseModel, ValidationError
 from starlette.exceptions import HTTPException
 from starlette.requests import Request
-from starlette.responses import JSONResponse
+from starlette.responses import HTMLResponse, JSONResponse
 from starlette.routing import Mount
 from starlette.staticfiles import StaticFiles
 
@@ -66,6 +68,32 @@ def context_key(ctx: Context | None, nets: list) -> str:
         return request_key(ctx.request_context.request, nets)      # type: ignore[union-attr]
     except Exception:
         return "local"
+
+
+# ---------------------------------------------------------------------------------------------- the player's token
+# The player's service token for the tools that read their own data, from `Authorization: Bearer` of the request: the
+# JSON API sets it around a tool call, an MCP tool reads it from its request. On stdio there is no request: a local
+# client sets QUORMA_PLAYER_TOKEN instead. Never logged.
+_BEARER: contextvars.ContextVar[str | None] = contextvars.ContextVar("bearer", default=None)
+
+
+def bearer_of(req: Request | None) -> str | None:
+    if req is None:
+        return None
+    auth = req.headers.get("authorization", "")
+    scheme, _, token = auth.partition(" ")
+    return token.strip() or None if scheme.lower() == "bearer" else None
+
+
+def current_bearer(ctx: Context | None = None) -> str | None:
+    """The token of the request being served: the JSON API's, an MCP call's, or QUORMA_PLAYER_TOKEN on stdio."""
+    token = _BEARER.get()
+    if token is None and ctx is not None:
+        try:
+            token = bearer_of(ctx.request_context.request)      # type: ignore[union-attr]
+        except Exception:
+            token = None
+    return token or os.environ.get("QUORMA_PLAYER_TOKEN") or None
 
 
 def transport_security() -> TransportSecuritySettings:
@@ -117,13 +145,18 @@ def add_json_api(mcp: FastMCP, prefix: str, runners: Runners, listing: Callable[
             return JSONResponse({"error": "invalid arguments",
                                  "fields": sorted({".".join(map(str, x["loc"])) or "body" for x in e.errors()})},
                                 status_code=400)
-        return JSONResponse(run(args, request_key(request, nets)).model_dump(mode="json"))
+        reset = _BEARER.set(bearer_of(request))
+        try:
+            return JSONResponse(run(args, request_key(request, nets)).model_dump(mode="json"))
+        finally:
+            _BEARER.reset(reset)
 
 
 # ---------------------------------------------------------------------------------------------- the web page
 # The browser calls the player's provider directly (their key never reaches us), so connect-src lists the provider
 # hosts of the page's presets, the local Ollama and LM Studio, and CSP_CONNECT_EXTRA (space-separated: a custom
-# provider, or later the QUORMA backend for the login). Keep in sync with web/src/providers.ts.
+# provider, or later the QUORMA backend for the login). Keep in sync with web/src/providers.ts. deploy/csp.mjs (the
+# repository root) reads this tuple as text for the site's CSP behind Caddy: keep it one tuple of double-quoted strings.
 PROVIDER_HOSTS = (
     "https://generativelanguage.googleapis.com", "https://api.anthropic.com", "https://api.openai.com",
     "https://openrouter.ai", "https://api.deepseek.com", "https://api.groq.com", "https://api.mistral.ai",
@@ -136,7 +169,26 @@ def content_security_policy(extra: str | None = None) -> str:
     connect = " ".join(["'self'", *PROVIDER_HOSTS, *extra.split()])
     # style 'unsafe-inline': the chat library sets inline styles; scripts stay 'self' only (the key is in the page)
     return ("default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
-            f"font-src 'self'; connect-src {connect}; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
+            f"font-src 'self'; connect-src {connect}; base-uri 'self'; form-action 'none'; frame-ancestors 'none'")
+
+
+def public_path() -> str:
+    """PUBLIC_PATH: where the page is reached from the browser when a proxy puts it under a prefix (production:
+    `/assistant`, Caddy strips it before it reaches us); empty when the page is at the root. Sent to the page as
+    `<base href>`, so its assets, API calls and routes resolve under the prefix."""
+    v = os.environ.get("PUBLIC_PATH", "").strip().rstrip("/")
+    if v and not re.fullmatch(r"(/[A-Za-z0-9_-]+)+", v):
+        raise SystemExit(f"PUBLIC_PATH must look like /assistant, got {v!r}")
+    return v
+
+
+def site_api() -> str | None:
+    """SITE_API: the game's backend as the page reaches it on the same origin (production: `/api`), to turn the
+    player's site session into a service token. Empty: the page has no login (local: another origin)."""
+    v = os.environ.get("SITE_API", "").strip().rstrip("/")
+    if v and not re.fullmatch(r"(/[A-Za-z0-9_-]+)+", v):
+        raise SystemExit(f"SITE_API must look like /api, got {v!r}")
+    return v or None
 
 
 def web_dir() -> Path | None:
@@ -155,14 +207,25 @@ class _PageFiles(StaticFiles):
 
     SERVER_PATHS = ("api", "mcp", "rules", "health", "reindex")
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # index.html with <base href>: the build's relative URLs resolve under PUBLIC_PATH from any route
+        html = (Path(str(self.directory)) / "index.html").read_text(encoding="utf-8")
+        self.index = html.replace("<head>", f'<head><base href="{public_path()}/">', 1)
+
+    def _page(self) -> HTMLResponse:
+        return HTMLResponse(self.index, headers={"cache-control": "no-cache"})
+
     async def get_response(self, path: str, scope):
+        if path.replace("\\", "/").strip("/") in ("", ".", "index.html"):
+            return self._page()
         try:
             return await super().get_response(path, scope)
         except HTTPException as e:
             first = path.replace("\\", "/").strip("/").split("/", 1)[0]
             if e.status_code != 404 or "." in path.rsplit("/", 1)[-1] or first in self.SERVER_PATHS:
                 raise
-            return await super().get_response("index.html", scope)
+            return self._page()
 
 
 class _SecurityHeaders:
@@ -210,5 +273,5 @@ def wrap_app(app):
     if origins:
         from starlette.middleware.cors import CORSMiddleware
         app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["GET", "POST"],
-                           allow_headers=["content-type"], max_age=600)
+                           allow_headers=["content-type", "authorization"], max_age=600)
     return app

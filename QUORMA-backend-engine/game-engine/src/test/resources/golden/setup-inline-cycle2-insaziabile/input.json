@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "seed": 3,
-  "ruleset_version": "1.0-alpha",
+  "ruleset_version": "1.0-beta",
   "players": {
     "A": {
       "faction": "RESISTENZA_UMANA",

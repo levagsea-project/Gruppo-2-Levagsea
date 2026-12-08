@@ -6,7 +6,7 @@ fazione_excel: AI
 rango: "5"
 seme: Spira
 sottofazione: YLMOR
-stato: Proposta
+stato: Approvata
 can_assorbiti:
   - CAN-070
   - CAN-071
@@ -30,7 +30,7 @@ tags:
   - rango/5
   - seme/spira
   - sottofazione/ylmor
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -46,7 +46,7 @@ tags:
 > **Rivela:** che YLMOR può produrre forme che non servono a nulla; che il Telaio non ha una categoria per l'inutile; che un rapporto di rilevamento è fermo da trentuno cicli in attesa di classificazione.
 > **Nasconde:** cosa sia YLM-74; se stia ancora crescendo; se il Telaio lo classificherà mai; se la forma sia un errore, una memoria o un inizio; chi o cosa l'abbia prodotta.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-069** — questa carta
 > - **CAN-072** [[Sala di riconfigurazione]]
 

@@ -6,7 +6,7 @@ fazione_excel: Resistenza
 rango: "Q"
 seme: Vincolo
 sottofazione: Adattati
-stato: Proposta
+stato: Approvata
 autore:
   - Marco
   - Daniel
@@ -28,7 +28,7 @@ tags:
   - rango/Q
   - seme/vincolo
   - sottofazione/adattati
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -44,7 +44,7 @@ tags:
 > **Rivela:** che un Adattato rispettato consegna percorsi di presidio a YLMOR in cambio di ricambi; che conta le dita come chi gli ha dato la mano; che è sopravvissuto a tre catene.
 > **Nasconde:** quali presidi abbia consegnato; se YLMOR gli abbia davvero promesso un modulo di continuità o soltanto i ricambi; se qualcuno dei suoi lo sospetti; quanto di lui sia ancora suo.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-262** — questa carta
 
 > [!note] Glossario

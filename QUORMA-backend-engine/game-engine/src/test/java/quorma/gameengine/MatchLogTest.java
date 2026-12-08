@@ -130,7 +130,7 @@ class MatchLogTest {
 
     private static String fullInput(long seed) {
         return """
-                {"schema_version": 1, "seed": %d, "ruleset_version": "1.0-alpha", "players": {
+                {"schema_version": 1, "seed": %d, "ruleset_version": "1.0-beta", "players": {
                   "A": {"faction": "RESISTENZA_UMANA", "pool_snapshot_id": "pool-a", "deck": [%s]},
                   "B": {"faction": "POTENZE_ARTIFICIALI", "deck": [%s]}}}"""
                 .formatted(seed, deck("RU", "RESISTENZA_UMANA", "PORTANOME", "VINCOLO", "FRATTURA", 21),

@@ -3,7 +3,7 @@
 > **Quick start.** Run `make validate` from the repo root (or `python3 validate.py .` in this folder). It must report 0 errors. Open design questions are in `balance.json` → `open_decisions`, decisions taken in `../docs/DECISIONS.md`.
 
 
-`data/` holds the data-driven effect system for the card game (ruleset v1.0-alpha, LEVAGSEA / QUORMA). Read this before editing or loading any JSON here.
+`data/` holds the data-driven effect system for the card game (ruleset v1.0-beta, LEVAGSEA / QUORMA). Read this before editing or loading any JSON here.
 
 All game text is in Italian. IDs, field names and this guide are in English. Every number marked as a placeholder is a playtest value, not a final one.
 
@@ -162,7 +162,7 @@ Targets (from ruleset Appendix D): every build between 44% and 56% average win r
 1. Prefer **percentage** values to flat ones (flat effects hurt low-ATK builds). Percentages are per-mille or percent as named by the param.
 2. Control power with `allowed_ranks` first, then `stat_cost_pct`, then numeric params, then rework.
 3. Run the five-build matrix (stats only, pair-heavy, straight-window, one-suit, high card) with and without the ability, per main faction, then cross-faction with the subfaction matrix on.
-4. Record the result in the entry's `sim` block (`status`, `ruleset_version`, `date`, results). `status: "untested"` means the numbers are guesses. Before 1.0 `ruleset_version` says `1.0-alpha` for every run, so it means "tested during alpha", not "tested on this exact data": write the rule pack hash in the balance notes when it matters.
+4. Record the result in the entry's `sim` block (`status`, `ruleset_version`, `date`, results). `status: "untested"` means the numbers are guesses. Before 1.0 `ruleset_version` names the stage (`1.0-alpha`, `1.0-beta`) for every run, so it means "tested during alpha" or "during beta", not "tested on this exact data": write the rule pack hash in the balance notes when it matters.
 5. Mitigation is multiplicative and floored at `globals.mitigation_floor_permille` (700 = at most 30% total).
 6. Read `balance.json` → `open_decisions` before changing related abilities. These are unresolved design questions.
 
@@ -183,7 +183,7 @@ Suits are narrative principles, not locked ability lists (lore v2.0, section 06)
 
 - `role_affinity` lists the abilities each Tier favours at pool creation (`pool_generation.role_draw_pct`). It is a bias, not a limit.
 - Each faction's Aces face the other faction's Aces in the narrative only. In play the target depends on the lane.
-- Names and characters in `ranks.json` are proposals (`status`) until the narrative team approves them.
+- The names and characters in `ranks.json` were approved on 2026-12-07 (`status`).
 
 ## 12. Conventions and gotchas
 

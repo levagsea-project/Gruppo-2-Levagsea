@@ -15,7 +15,12 @@ ARG VITE_SITE_URL=
 ENV VITE_API_URL=/api \
     VITE_SITE_URL=${VITE_SITE_URL}
 RUN cd Quorma && npm run build
+# The Content-Security-Policy, from this build's inline scripts and the assistants' provider hosts (csp.mjs).
+COPY deploy/csp.mjs deploy/
+COPY QUORMA-backend-engine/assistants/lorekeeper/core/http.py lorekeeper-http.py
+RUN node deploy/csp.mjs Quorma/build/client lorekeeper-http.py csp.caddy
 
 FROM caddy:2-alpine
 COPY deploy/Caddyfile /etc/caddy/Caddyfile
+COPY --from=web /build/csp.caddy /etc/caddy/csp.caddy
 COPY --from=web /build/Quorma/build/client /srv

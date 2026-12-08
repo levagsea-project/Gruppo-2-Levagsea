@@ -13,6 +13,7 @@ file qui lo includono e cambiano solo quello che serve in produzione.
 | `backend.demo.yml` | Il volume demo, caricato da `demo/*.sql` quando è nuovo | backend |
 | `caddy.yaml`, `Caddyfile` | Caddy: HTTPS, le rotte, cache e header | entrambi |
 | `caddy.Dockerfile` (+ `.dockerignore`) | L'immagine di Caddy con dentro la build di produzione del frontend (`VITE_API_URL=/api`) | web |
+| `csp.mjs` | Scrive la Content-Security-Policy delle pagine del frontend mentre si costruisce l'immagine di Caddy | entrambi |
 | `env.example` | Modello di `deploy/.env`, i segreti del server (mai in git) | entrambi |
 | `demo/` | Il dump demo (`quorma-demo.sql`, ignorato da git: hash delle password) | backend |
 
@@ -24,8 +25,8 @@ I percorsi in `backend.*.yml` partono da `QUORMA-backend-engine/` (la cartella d
 | Il browser chiama | Va a |
 |---|---|
 | `/api/*` | backend, prefisso tolto (`/api/decks` → `/decks`) |
-| `/assistant/*` | il servizio degli assistenti, prefisso tolto (`/assistant/api/tools` → `/api/tools`); `/assistant/reindex` è rifiutato |
-| tutto il resto | la build del frontend: `/`, `/accedi`, `/registrati` prerenderizzate, `__spa-fallback.html` per l'app, file statici |
+| `/assistant/*` | il servizio degli assistenti, prefisso tolto (`/assistant/api/tools` → `/api/tools`); `/assistant/reindex` è rifiutato. La pagina della chat sa di stare sotto `/assistant` da `PUBLIC_PATH` e usa l'accesso del sito tramite `SITE_API` (`backend.prod.yml`) |
+| tutto il resto | la build del frontend: `/`, `/accedi`, `/registrati`, `/termini`, `/privacy`, `/cookie` prerenderizzate, `__spa-fallback.html` per l'app, file statici |
 
 ## Produzione
 
@@ -109,10 +110,18 @@ AWS EC2 `t4g.large` (ARM) con Ubuntu Server LTS e un disco da 30 GB; le immagini
 - **Mettere in pausa:** `docker compose -f deploy/compose.yaml down` (tiene volumi e immagini), poi ferma la macchina.
   **Mai `down -v`**: cancella il database, il certificato HTTPS (Let's Encrypt limita i certificati nuovi) e il
   modello di Ollama.
-- **Backup:** `docker compose -f deploy/compose.yaml exec -T postgres pg_dump -U quorma --clean --if-exists --no-owner quorma > quorma-$(date +%F).sql`,
-  oppure `python3 QUORMA-backend-engine/tools/db/quorma_db.py -f deploy/compose.yaml dump` (scrive in
-  `QUORMA-backend-engine/db-export/`); copia il file fuori dalla macchina. Per ripristinarlo c'è
-  `quorma_db.py ... restore <file> --yes`, che ferma il backend e carica il dump in una transazione.
+- **Backup**, prima di ogni passo rischioso:
+  - **Dump** sulla macchina, da `~/quorma` con lo stack acceso:
+    `python3 QUORMA-backend-engine/tools/db/quorma_db.py -f deploy/compose.yaml dump` (pochi secondi; scrive
+    `QUORMA-backend-engine/db-export/quorma-<data>-<ora>.sql`, ignorato da git). Protegge dagli errori sulla macchina
+    (un volume cancellato, un aggiornamento andato male), non dalla perdita del disco.
+  - **Snapshot del disco** dalla console (EC2 → Volumes → il volume dell'istanza → Actions → Create snapshot, tag
+    `Project=quorma`), meglio con lo stack fermo (`down`) o la macchina spenta. Copre anche la perdita del disco o
+    dell'istanza; costa pochi centesimi al mese (paga solo i blocchi usati).
+  - **Ripristino:** `quorma_db.py -f deploy/compose.yaml restore <file> --yes` ferma il backend, carica il dump in una
+    transazione e lo riavvia. **Per provarlo senza toccare la produzione**, caricalo nel database demo: con
+    `compose.demo.yaml` acceso, `quorma_db.py -f deploy/compose.demo.yaml restore <file> --yes`, controlla gli utenti,
+    poi riporta la demo com'era (`compose.demo.yaml down`, `docker volume rm quorma_quorma_demo_postgres_data`, `up -d`).
 - **Password dell'admin dimenticata:** un altro admin gliene dà una nuova dal backoffice
   (`PUT /admin/admins/{id}/password`), e lui la cambia al primo accesso. Per questo, **subito dopo il primo avvio crea
   un secondo admin**: se l'unico admin dimentica la password, resta solo la via a mano sul database (una password
@@ -129,7 +138,13 @@ Da sapere:
   `deploy/.env` rimasto su un PC passa `JWT_SECRET` anche allo stack demo locale (almeno 32 byte).
 - Gli assistenti rispondono con il livello di lore di `DISCLOSURE` (`full`, `progressive` o `surface`): con `full` e
   `progressive` la lore nascosta è leggibile da chiunque usi il sito.
-- Il Caddyfile non manda ancora una Content-Security-Policy.
+- **Content-Security-Policy:** solo sulle pagine del frontend (la pagina degli assistenti sotto `/assistant` ha la
+  sua). La scrive `csp.mjs` mentre si costruisce l'immagine di Caddy: gli script inline delle pagine (quelli di React
+  Router) entrano con il loro hash, ricalcolato a ogni build, e i provider della chat sono quelli di `PROVIDER_HOSTS`
+  in `QUORMA-backend-engine/assistants/lorekeeper/core/http.py`. Permette solo questo sito, Google Fonts e immagini
+  `data:`: **un nuovo host esterno** (un CDN, un font, un'immagine, statistiche) va aggiunto in `csp.mjs`, altrimenti
+  il browser lo blocca (errore nella console). Un nuovo provider della chat va solo in `PROVIDER_HOSTS`. Gli script
+  inline nuovi non richiedono niente, basta ricostruire l'immagine (`up -d --build`).
 
 ## Database demo
 

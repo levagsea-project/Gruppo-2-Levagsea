@@ -15,23 +15,27 @@ A version of the game is three things that must always travel together:
 
 Every match records all three: `matches.ruleset_version`, `matches.ruleset_hash`, `matches.engine_version` in the backend, and the same fields in every MatchLog header.
 
-The **ruleset version string** is for people (`1.0-alpha`, `1.0`, `1.1`). The **hash** is for machines: it proves which exact data a match used, even before 1.0 when the string does not change.
+The **ruleset version string** is for people (`1.0-alpha`, `1.0-beta`, `1.0`, `1.1`). The **hash** is for machines: it proves which exact data a match used, even before 1.0 when the string does not change.
 
-## 2. Development (now, until 1.0)
+## 2. Development (now, until 1.0): alpha, then beta
 
-The version string stays **`1.0-alpha`**. It does not change with every edit.
+Before 1.0 the version string names the stage, not each edit: **`1.0-alpha`** while the game was being built, **`1.0-beta`** since 2026-12-05 (`2026-12-05-beta`). It does not change with every edit.
+
+- **Beta** means the game is complete and playable, and it is what the presentation and the hand-off run on. The rules below still apply: nothing is promised, and anything may still change. The engine is expected to stay as it is (`1.0.0-beta.1`); if it must change, it becomes `1.0.0-beta.2` by the engine rule below. The backend and the frontend may change freely: a match records only the ruleset version, the rule pack hash and the engine version, so they are not part of a version. A balance change in `data/` changes the hash, not the version string.
+- **Moving to the next stage** (alpha to beta, or beta to the release, section 3): rename the rulebook and its translation, write the version in `balance.json` → `ruleset_version` and in the root pom, and add a heading to `CHANGELOG.md`. The golden files then change only in `engine_version`, `ruleset_version`, `ruleset_hash` and `result_hash`. Pool snapshots are pinned to the ruleset version, and the backend sends a snapshot's version to the engine, so a database made before the move cannot play matches: recreate it (development) or publish new snapshots.
+- **Translations of the rulebook:** `docs/rules/rulebook-v<version>.md` is the English text of `regolamento-v<version>.md`, with the same numbering, the same bracketed numbers and the two block openings in English (`> **In short:**`, `> **Example.**`). The backend serves it for `Accept-Language: en` only when its version is the Italian one's; otherwise English falls back to Italian. The Italian text is the one that applies. A change to the Italian rulebook is made to the English one in the same pull request: `RulesetTest` fails when the two differ in numbering, and `RulesetConsistencyTest` checks the numbers of both against `data/`.
 
 - **Anything may change**, in the rulebook, `data/`, and the engine. There is no compatibility promise.
 - **Every change is logged** in `docs/rules/CHANGELOG.md` under *Unreleased*, in the same pull request that makes it: date, area (`rules`, `data`, `engine`, `erratum`), what changed, and the `DECISIONS.md` or `KNOWN-ISSUES.md` ID if there is one.
 - **Exact state** of any moment = git commit + rule pack hash. Development matches are disposable: when the rules change, old development replays may be refused or deleted.
-- **Engine version: `1.0.0-alpha.N`.** N goes up by one in the pull request that changes what the engine does with the same input: a rule implemented differently, a new or changed MatchLog field. A change in `data/` alone does not bump it (the rule pack hash already changes). Reason: a replay is refused only when the engine version or the hash differs; an engine change under the same version and hash would replay to a different result (500 `replay.result_mismatch`) instead of a clean refusal (409). The backend shares the root pom version, so its jar carries the same number.
+- **Engine version: `1.0.0-alpha.N`, then `1.0.0-beta.N`.** N goes up by one in the pull request that changes what the engine does with the same input: a rule implemented differently, a new or changed MatchLog field. A change in `data/` alone does not bump it (the rule pack hash already changes). Reason: a replay is refused only when the engine version or the hash differs; an engine change under the same version and hash would replay to a different result (500 `replay.result_mismatch`) instead of a clean refusal (409). The backend shares the root pom version, so its jar carries the same number.
 - **Balance labels `vX.Y.Z`** (`balance-changelog/` at the repository root) name balance passes for people, always next to the hash they produced. Machines use the hash. Card values (`data/sets/`) are not in the rule pack, so two labels can share a hash (v0.2.6 and v0.2.7). The labels stop at the release: a later balance pass is a ruleset version (section 4) and its notes are named after it.
 
 ## 3. Releasing a version
 
 The same steps for 1.0 and for every later version:
 
-1. The version is written in its three places: the rulebook file is renamed to `regolamento-v<version>.md` (its title and the «Stato» note say the version), `balance.json` → `ruleset_version`, and the root pom gets the engine version (section 6).
+1. The version is written in its three places: the rulebook file is renamed to `regolamento-v<version>.md` (its title and the «Stato» note say the version) and its translation to `rulebook-v<version>.md`, `balance.json` → `ruleset_version`, and the root pom gets the engine version (section 6).
 2. The *Unreleased* entries of `CHANGELOG.md` move under a heading with the version and the date.
 3. The commit is tagged `ruleset-v<version>` and `engine-v<engine version>`.
 4. The engine image is built from that tag (`make engine-image`, tagged `quorma-engine:<engine version>`) and pushed to the registry the backend pulls from.
@@ -63,10 +67,10 @@ If you are not sure whether a change alters an outcome, it does: if any golden f
 
 | Item | During development | After 1.0 |
 |---|---|---|
-| Rulebook file | `docs/rules/regolamento-v1.0-alpha.md` | named after the version it describes: `regolamento-v1.0.md` at the release, renamed to the next development version (`regolamento-v1.1-alpha.md`) with the first change after it. Older texts are read from their tags. L'Arbitro takes the highest `regolamento-v*.md`, so a rename needs no change there; links to the file in the docs are updated in the same pull request |
+| Rulebook file | `docs/rules/regolamento-v1.0-beta.md`, its English translation `rulebook-v1.0-beta.md` | named after the version it describes: `regolamento-v1.0.md` at the release, renamed to the next development version (`regolamento-v1.1-alpha.md`) with the first change after it. Older texts are read from their tags. L'Arbitro takes the highest `regolamento-v*.md`, so a rename needs no change there; links to the file in the docs are updated in the same pull request |
 | Rule pack | `data/*.json` | `data/*.json` is always the version in development; a released pack lives in its tag and its image |
 | Changelog | `docs/rules/CHANGELOG.md`, *Unreleased* | one heading per released version |
 | Balance notes | `balance-changelog/vX.Y.Z.md` (label and hash) | named after the ruleset version (`1.1`, ...) |
-| Engine version | `1.0.0-alpha.N` (section 2) | semantic versioning, independent of the ruleset version: MAJOR for a change that breaks the MatchLog or the input contract, MINOR for a new ruleset version or feature, PATCH for fixes |
+| Engine version | `1.0.0-alpha.N`, then `1.0.0-beta.N` (section 2) | semantic versioning, independent of the ruleset version: MAJOR for a change that breaks the MatchLog or the input contract, MINOR for a new ruleset version or feature, PATCH for fixes |
 | Engine image | `quorma-engine:<engine version>` | the same, one per released version, kept while matches use it |
-| Git tags | always with a prefix: `engine-v1.0.0-alpha.N` | `ruleset-vX.Y`, `engine-vX.Y.Z` |
+| Git tags | always with a prefix: `engine-v1.0.0-beta.N`, and `ruleset-v1.0-beta` on the commit the presentation runs on | `ruleset-vX.Y`, `engine-vX.Y.Z` |

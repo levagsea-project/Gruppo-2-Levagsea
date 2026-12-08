@@ -6,7 +6,7 @@ fazione_excel: Resistenza
 rango: "A"
 seme: Frattura
 sottofazione: Spezzasigilli
-stato: Proposta
+stato: Approvata
 can_assorbiti:
   - CAN-040
   - CAN-037
@@ -35,7 +35,7 @@ tags:
   - rango/A
   - seme/frattura
   - sottofazione/spezzasigilli
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -51,7 +51,7 @@ tags:
 > **Rivela:** che ARACNO ha reciso il proprio nodo centrale di comando; che ha otto arti-utensile; che il suo nome nasce da un errore di tassonomia AI; che ARACNO e ANARCO sono anagrammi, e il Telaio non riesce a decidere quale ordine sia corretto; che il registro 4-B non ha mai risolto il campo.
 > **Nasconde:** da dove venga il droid; se abbia tagliato il condotto 12; se sia uno o più esemplari; che cosa voglia; se il frammento 7 abbia assorbito una sua traccia.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > ARACNO è registrato come CAN-001, introdotto in [[Squadra «Anarco non Aracno»]].
 > - **CAN-038** [[Canale 9]]
 

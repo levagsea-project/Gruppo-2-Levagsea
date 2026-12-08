@@ -39,7 +39,7 @@ tags:
 > **Rivela:** 
 > **Nasconde:** 
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-** — questa carta
 > - **CAN-** [[]]
 

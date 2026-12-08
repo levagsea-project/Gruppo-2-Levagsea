@@ -6,7 +6,7 @@ fazione_excel: AI
 rango: "4"
 seme: Vincolo
 sottofazione: SEKTAC
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Deepseek
@@ -29,7 +29,7 @@ tags:
   - rango/4
   - seme/vincolo
   - sottofazione/sektac
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -45,7 +45,7 @@ tags:
 > **Rivela:** che SEKTAC isola i nodi contaminati; che il condotto 12 è sotto esame; che lo stesso evento ha due classificazioni incompatibili («infestazione aracnide» e «sabotaggio anarchico»); che esiste un registro 4-B.
 > **Nasconde:** chi ha tagliato il condotto 12, se [[ARACNO «Anarco»|ARACNO]], la [[Squadra «Anarco non Aracno»|squadra]] o un errore interno; se SEK-12 sigillerà davvero; chi ha scritto la designazione «anarchico» nel registro 4-B; se l'unità abbia già agito senza autorizzazione.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-014** — questa carta
 > - **CAN-015** [[Registro 4-B]]
 > - **CAN-016** [[Protocollo di isolamento]]

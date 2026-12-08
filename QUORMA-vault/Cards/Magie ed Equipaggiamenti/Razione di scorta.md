@@ -4,7 +4,7 @@ titolo: "Razione di scorta"
 tipo_carta: Equipaggiamento
 fazione: Resistenza Umana
 fazione_excel: Resistenza
-stato: Proposta
+stato: Approvata
 autore:
   - Marco
   - Daniel
@@ -22,7 +22,7 @@ temi_abilita:
 aliases: []
 tags:
   - fazione/resistenza-umana
-  - stato/proposta
+  - stato/approvata
   - tipo/equipaggiamento
 ---
 
@@ -39,7 +39,7 @@ tags:
 > **Nasconde:** di chi fossero; quanti non siano tornati; perché sciogliere il nodo prima del tempo porti sfortuna.
 > **Costo:** di chi la mangia: eredita la fame di chi non l'ha finita.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-268** — questa carta
 
 > [!info] Descrizione dell'illustrazione

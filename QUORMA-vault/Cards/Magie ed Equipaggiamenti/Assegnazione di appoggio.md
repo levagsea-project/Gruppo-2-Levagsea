@@ -4,7 +4,7 @@ titolo: "Assegnazione di appoggio"
 tipo_carta: Equipaggiamento
 fazione: Potenze Artificiali
 fazione_excel: AI
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -21,7 +21,7 @@ temi_abilita:
 aliases: []
 tags:
   - fazione/potenze-artificiali
-  - stato/proposta
+  - stato/approvata
   - tipo/equipaggiamento
 ---
 
@@ -38,7 +38,7 @@ tags:
 > **Nasconde:** che cosa reggesse il titolare precedente; perché non sia più al suo posto.
 > **Costo:** dell'unità che lo riceve: smette di colpire da sola e il suo colpo perde forza.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-315** — questa carta
 
 > [!info] Descrizione dell'illustrazione

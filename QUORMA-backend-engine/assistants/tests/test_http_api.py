@@ -90,7 +90,8 @@ def test_cors_only_for_listed_origins(mini_vault, monkeypatch):
 @pytest.fixture()
 def page(tmp_path, monkeypatch):
     (tmp_path / "assets").mkdir()
-    (tmp_path / "index.html").write_text("<!doctype html><title>Archivio</title>", encoding="utf-8")
+    (tmp_path / "index.html").write_text("<!doctype html><html><head><title>Archivio</title></head></html>",
+                                         encoding="utf-8")
     (tmp_path / "assets" / "app.js").write_text("console.log(1)", encoding="utf-8")
     monkeypatch.setenv("WEB_DIR", str(tmp_path))
     monkeypatch.setenv("CSP_CONNECT_EXTRA", "https://quorma.example")
@@ -115,3 +116,24 @@ def test_no_page_when_not_built(app, monkeypatch):
     monkeypatch.setenv("WEB_DIR", "off")
     c = client(app)
     assert c.get("/").status_code == 404 and c.get("/health").status_code == 200
+
+
+def test_the_page_gets_its_base_and_the_login_setting(app, page, monkeypatch):
+    c = client(app)
+    assert '<base href="/">' in c.get("/").text and '<base href="/">' in c.get("/regole/testo").text
+    assert c.get("/health").json()["player"] == {"login": None}
+    monkeypatch.setenv("PUBLIC_PATH", "/assistant/")
+    monkeypatch.setenv("SITE_API", "/api")
+    c = client(app)                                         # the page is read again: a new app
+    assert '<base href="/assistant/">' in c.get("/regole").text
+    assert c.get("/health").json()["player"] == {"login": "/api"}
+    assert "base-uri 'self'" in c.get("/").headers["content-security-policy"]
+
+
+@pytest.mark.parametrize("name,value", [("PUBLIC_PATH", "assistant"), ("PUBLIC_PATH", "/a b"),
+                                        ("SITE_API", "https://evil.example/api"), ("SITE_API", "/api\">")])
+def test_bad_prefixes_stop_the_server(name, value, monkeypatch):
+    from lorekeeper.core import http
+    monkeypatch.setenv(name, value)
+    with pytest.raises(SystemExit):
+        http.public_path() if name == "PUBLIC_PATH" else http.site_api()

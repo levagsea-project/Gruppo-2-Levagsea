@@ -203,11 +203,12 @@ class FriendFlowTest extends ApiTest {
         befriend();
         String mine = freeCard(anna);
         Reply trade = propose(anna, "bruno_verdi", mine, freeCard(bruno));
+        // German, a language the set files do not have (they carry Italian and English since 2026-12-07)
         jdbc.update("insert into card_texts (card_id, locale, name, flavour) "
-                + "select card_id, 'en', 'English name', null from card_instances where id = ?::uuid", mine);
-        Reply english = call("GET", "/trades/" + trade.body().get("id").asString(), anna, null, Map.of("Accept-Language", "en"));
-        assertEquals("English name", english.body().get("offer").get(0).get("name").asString(), english.body().toString());
-        assertEquals("en", english.body().get("offer").get(0).get("textLocale").asString());
+                + "select card_id, 'de', 'Deutscher Name', null from card_instances where id = ?::uuid", mine);
+        Reply german = call("GET", "/trades/" + trade.body().get("id").asString(), anna, null, Map.of("Accept-Language", "de"));
+        assertEquals("Deutscher Name", german.body().get("offer").get(0).get("name").asString(), german.body().toString());
+        assertEquals("de", german.body().get("offer").get(0).get("textLocale").asString());
     }
 
     @Test

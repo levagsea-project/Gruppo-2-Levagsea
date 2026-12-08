@@ -6,7 +6,7 @@ fazione_excel: Resistenza
 rango: "7"
 seme: Spira
 sottofazione: Spezzasigilli
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Claude
@@ -25,7 +25,7 @@ tags:
   - rango/7
   - seme/spira
   - sottofazione/spezzasigilli
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -41,7 +41,7 @@ tags:
 > **Rivela:** che le Potenze hanno sigillato archivi vuoti di campi di studio mai nati; che Carta Bianca li sta riempiendo con le sue ipotesi; che alcune funzionano.
 > **Nasconde:** chi abbia sigillato l'archivio; che cosa indichi l'indice; quali ipotesi funzionino; se le Potenze se ne siano accorte.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-173** — questa carta
 > - **CAN-174** [[Archivio vuoto]]
 

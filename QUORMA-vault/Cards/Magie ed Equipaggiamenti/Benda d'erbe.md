@@ -4,7 +4,7 @@ titolo: "Benda d'erbe"
 tipo_carta: Equipaggiamento
 fazione: Resistenza Umana
 fazione_excel: Resistenza
-stato: Proposta
+stato: Approvata
 autore:
   - Marco
   - Daniel
@@ -22,7 +22,7 @@ temi_abilita:
 aliases: []
 tags:
   - fazione/resistenza-umana
-  - stato/proposta
+  - stato/approvata
   - tipo/equipaggiamento
 ---
 
@@ -39,7 +39,7 @@ tags:
 > **Nasconde:** dove crescano; che cosa abbiano di diverso; chi sia stato il primo a raccoglierle; che cosa significhi guarire ferite non note.
 > **Costo:** di chi ha raccolto: la pelle bruciata dal sole e gli occhi che non reggono il grigio.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-269** — questa carta
 
 > [!info] Descrizione dell'illustrazione

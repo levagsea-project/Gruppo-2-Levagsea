@@ -12,7 +12,7 @@ from typing import Any
 
 from .backend import GameText
 
-# A value in square brackets is a playtest value: the model reads «12 000 (provvisorio)».
+# A value in square brackets is one not yet set (the current rulebook has none): the model reads «12 000 (provvisorio)».
 PLACEHOLDER = re.compile(r"\[(\d[\d.,\s]*)\](%?)")
 
 
@@ -21,7 +21,7 @@ class RuleDoc:
     id: str                 # unique and stable: "§7.8", "K_SCUDO", "VINCOLO_3", "valori:mani"
     title: str
     kind: str
-    source: str             # what the answer cites: "regolamento §7.8, v1.0-alpha"
+    source: str             # what the answer cites: "regolamento §7.8, v1.0-beta"
     text: str
     aliases: list[str] = field(default_factory=list)
     ref: str | None = None  # the rule number, for §-lookups
@@ -109,10 +109,10 @@ def glossary_docs(gt: GameText) -> list[RuleDoc]:
             if a.get("resolutionClass"):
                 c = a["resolutionClass"]
                 lines.append(f"Tipo: {gt.label(f'game.resolution_class.{c}.name')}. {gt.label(f'game.resolution_class.{c}.text')}")
-            lines.append("I valori sono quelli di base (provvisori): una carta può scriverne altri, e vale quello "
+            lines.append("I valori sono quelli di base: una carta può scriverne altri, e vale quello "
                          "della carta.")
             docs.append(RuleDoc(a["id"], name, kind, f"{label} (dati di gioco)", "\n".join(lines),
-                                [a["id"], name, f"{label} {name}"], provisional=True))
+                                [a["id"], name, f"{label} {name}"]))
     for s in gt.glossary["suitSynergies"]:
         suit = gt.label(f"game.suit.{s['suit'].lower()}")
         title = f"{suit} {s['tier']}"
@@ -121,7 +121,7 @@ def glossary_docs(gt: GameText) -> list[RuleDoc]:
         if replaced:
             text += f"\nMentre è attiva, {', '.join(replaced)} smette di applicarsi."
         docs.append(RuleDoc(s["id"], f"Sinergia {title}", "sinergia", "sinergia dei semi (dati di gioco)", text,
-                            [s["id"], title, f"{suit} Tier {s['tier']}", f"sinergia {title}"], provisional=True))
+                            [s["id"], title, f"{suit} Tier {s['tier']}", f"sinergia {title}"]))
     return docs
 
 
@@ -130,7 +130,7 @@ def values_docs(gt: GameText) -> list[RuleDoc]:
     """The public balance values of the glossary: the hands, the subfaction advantage, the starting life and the floor."""
     g = gt.glossary
     docs: list[RuleDoc] = []
-    src_label = "valori dei dati di gioco (provvisori)"
+    src_label = "valori dei dati di gioco"
     if g["handTypes"]:
         lines = []
         for h in g["handTypes"]:
@@ -139,17 +139,17 @@ def values_docs(gt: GameText) -> list[RuleDoc]:
             lines.append(f"- {name}: {_times(pm)} ({pm} per-mille)" if pm else f"- {name}: nessuno spill (moltiplicatore 0)")
         docs.append(RuleDoc("valori:mani", "Moltiplicatori dello spill per mano", "valori", src_label,
                             "Moltiplicatore del danno da traboccamento (spill) per mano di poker:\n" + "\n".join(lines),
-                            ["moltiplicatori", "moltiplicatore spill"], provisional=True))
+                            ["moltiplicatori", "moltiplicatore spill"]))
     if g["subfactionAdvantage"]:
         names = {"strong": "forte contro il difensore", "weak": "debole contro il difensore"}
         lines = [f"- {names.get(k, k)}: ATK effettivo {_times(v)}" for k, v in g["subfactionAdvantage"].items()]
         docs.append(RuleDoc("valori:vantaggio", "Vantaggio di sottofazione", "valori", src_label,
                             "Modificatore dell'attacco in base alle sottofazioni:\n" + "\n".join(lines),
-                            ["vantaggio", "forte contro", "debole contro"], provisional=True))
+                            ["vantaggio", "forte contro", "debole contro"]))
     pm = g["mitigationFloorPermille"]
     lines = [f"- Vita iniziale di ogni giocatore: {g['startingLife']}",
              f"- Le riduzioni del danno non portano mai il danno sotto {_times(pm)} (al massimo "
              f"{_num((1000 - pm) / 10)}% di riduzione in tutto)"]
     docs.append(RuleDoc("valori:generali", "Vita iniziale e riduzioni del danno", "valori", src_label, "\n".join(lines),
-                        ["vita iniziale", "punti vita", "riduzione del danno"], provisional=True))
+                        ["vita iniziale", "punti vita", "riduzione del danno"]))
     return docs

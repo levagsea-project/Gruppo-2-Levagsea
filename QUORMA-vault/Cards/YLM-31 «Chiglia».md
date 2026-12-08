@@ -6,7 +6,7 @@ fazione_excel: AI
 rango: "8"
 seme: Spira
 sottofazione: YLMOR
-stato: Proposta
+stato: Approvata
 can_assorbiti:
   - CAN-188
 autore:
@@ -32,7 +32,7 @@ tags:
   - rango/8
   - seme/spira
   - sottofazione/ylmor
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -48,7 +48,7 @@ tags:
 > **Rivela:** che una nave della Spartizione non è mai partita ed è ancora in costruzione; che la sua stiva era fatta per corpi umani, chiusi dall'esterno.
 > **Nasconde:** se gli umani partissero come passeggeri, prigionieri o merce; per chi sia la nave adesso; che cosa sia entrato nella stiva.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-186** — questa carta
 > - **CAN-187** [[Cantiere di Gorra]]
 

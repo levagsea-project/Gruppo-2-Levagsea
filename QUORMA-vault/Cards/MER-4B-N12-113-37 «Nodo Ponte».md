@@ -6,7 +6,7 @@ fazione_excel: AI
 rango: "2"
 seme: Vincolo
 sottofazione: MEROZYN
-stato: Proposta
+stato: Approvata
 can_assorbiti:
   - CAN-034
 autore:
@@ -36,7 +36,7 @@ tags:
   - rango/2
   - seme/vincolo
   - sottofazione/merozyn
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -52,7 +52,7 @@ tags:
 > **Rivela:** che MEROZYN fornisce nodi temporanei al Telaio; che i frammenti possono rifiutare il ricongiungimento; che il rifiuto è avvenuto vicino al relè 4, dopo l'interruzione di [[EFF-58 «Catena»]].
 > **Nasconde:** cosa ricorda il frammento 7; se abbia assorbito una traccia del tecnico o di [[ARACNO «Anarco»]]; se MEROZYN lo recupererà; se il rifiuto sia una scelta.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-033** — questa carta
 > - **CAN-035** [[Frammento 7]]
 > - **CAN-245** [[Nodo temporaneo]]

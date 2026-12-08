@@ -36,6 +36,11 @@ def build(gt: GameText) -> dict:
         "golden_rules": golden,
         "documents": [d.to_dict() for d in docs],
         "cards": card_entries(gt),
+        # the log's hand codes (PAIR) with the names players read: for the replays of the player's games
+        "hand_names": {k.rsplit(".", 1)[1].upper(): v for k, v in sorted(gt.labels.items())
+                       if k.startswith("game.hand_type.")},
+        "faction_names": {k.rsplit(".", 1)[1].upper(): v for k, v in sorted(gt.labels.items())
+                          if k.startswith("game.faction.")},
         "inputs": dict(gt.revisions),
     }
 

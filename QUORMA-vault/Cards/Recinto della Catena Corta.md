@@ -6,7 +6,7 @@ fazione_excel: AI
 rango: "6"
 seme: Vincolo
 sottofazione: YLMOR
-stato: Proposta
+stato: Approvata
 autore:
   - Angelo
   - Claude
@@ -29,7 +29,7 @@ tags:
   - rango/6
   - seme/vincolo
   - sottofazione/ylmor
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -45,7 +45,7 @@ tags:
 > **Rivela:** che YLMOR fa combattere umani incatenati a coppie; che chi resta riceve un pezzo di chi cade; che sono umani a portare i combattenti e a scommettere; che chi vince tre catene viene lasciato andare.
 > **Nasconde:** che cosa YLMOR faccia dei risultati; quanti recinti esistano; chi sia la comunità che porta i combattenti; se un braccio vinto alla catena porti con sé qualcosa del caduto.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-252** — questa carta
 > - **CAN-253** [[Prova di compatibilità]]
 

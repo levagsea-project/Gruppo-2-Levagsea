@@ -6,14 +6,15 @@
 //
 // Qui cambia solo l'indirizzo: il sito raggiunge il servizio sotto /assistant (proxy di Vite in sviluppo, Caddy in
 // produzione, che tolgono il prefisso), mentre la pagina del servizio lo chiama dalla radice.
-import type { Health } from '../../../../QUORMA-backend-engine/assistants/web/src/api'
+import { setAuthProvider, type Health } from '../../../../QUORMA-backend-engine/assistants/web/src/api'
+import { serviceTokenProvider } from '../../../../QUORMA-backend-engine/assistants/web/src/session'
 import { DOMAINS, type DomainConfig } from '../../../../QUORMA-backend-engine/assistants/web/src/domains'
 import { RULESET_PATH } from '../../../../QUORMA-backend-engine/assistants/web/src/ruleLinks'
 
 export { makeAdapter } from '../../../../QUORMA-backend-engine/assistants/web/src/adapter'
 export type { TurnMeta } from '../../../../QUORMA-backend-engine/assistants/web/src/loop'
 export { explain, listModels, testConnection, type CheckResult } from '../../../../QUORMA-backend-engine/assistants/web/src/models'
-export { ACCESS_LABEL, PRESETS, presetById } from '../../../../QUORMA-backend-engine/assistants/web/src/providers'
+export { PRESETS, presetById } from '../../../../QUORMA-backend-engine/assistants/web/src/providers'
 export { refOfTitle, remarkRuleLinks } from '../../../../QUORMA-backend-engine/assistants/web/src/ruleLinks'
 export {
   applyPreset,
@@ -28,6 +29,12 @@ export {
 export type { Health }
 
 const ASSISTANT_BASE = '/assistant'
+
+// Le partite e le carte del giocatore: l'Arbitro le legge con un token di servizio che il backend dà al giocatore
+// collegato (POST /auth/service-token). Il bot lo chiede da sé con la sessione di Quorma («quorma.session», stessa
+// origine) e lo rinnova prima che scada; senza sessione non manda nulla e l'Arbitro risponde di accedere.
+const SITE_API = (import.meta.env.VITE_API_URL || '/api').replace(/\/+$/, '')
+setAuthProvider(serviceTokenProvider(SITE_API))
 
 /** L'Arbitro com'è configurato nel servizio, con l'indirizzo dell'API visto dal sito. */
 export const ARBITRO: DomainConfig = { ...DOMAINS.rules, apiBase: `${ASSISTANT_BASE}${DOMAINS.rules.apiBase}` }

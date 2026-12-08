@@ -4,7 +4,7 @@ titolo: "Il colpo secco"
 tipo_carta: Magia
 fazione: Resistenza Umana
 fazione_excel: Resistenza
-stato: Proposta
+stato: Approvata
 autore:
   - Marco
   - Daniel
@@ -22,7 +22,7 @@ temi_abilita:
 aliases: []
 tags:
   - fazione/resistenza-umana
-  - stato/proposta
+  - stato/approvata
   - tipo/magia
 ---
 
@@ -39,7 +39,7 @@ tags:
 > **Nasconde:** perché funzioni; quanto duri davvero il respiro; chi per primo abbia contato fino a tre; che cosa accada alle unità fermate quando riprendono.
 > **Costo:** dei nostri: innesti e radio si fermano con le macchine.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-266** — questa carta
 
 > [!info] Descrizione dell'illustrazione

@@ -7,7 +7,7 @@
     <parent>
         <groupId>quorma</groupId>
         <artifactId>quorma-parent</artifactId>
-        <version>1.0.0-alpha.3</version>
+        <version>1.0.0-beta.1</version>
     </parent>
 
     <artifactId>backend</artifactId>
@@ -88,7 +88,7 @@
         <dependency>
             <groupId>org.springdoc</groupId>
             <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
-            <version>3.2.0</version>
+            <version>3.2.1</version>
         </dependency>
         <!-- Boilerplate (getters/setters) on JPA entities only. Version managed by the Boot BOM. -->
         <dependency>
@@ -125,12 +125,13 @@
                     <include>avatars.json</include>
                 </includes>
             </resource>
-            <!-- The rulebook (every version; the service serves the highest), served by GET /ruleset. -->
+            <!-- The rulebook (every version; the service serves the highest) and its English translation, served by GET /ruleset. -->
             <resource>
                 <directory>../docs/rules</directory>
                 <targetPath>ruleset</targetPath>
                 <includes>
                     <include>regolamento-v*.md</include>
+                    <include>rulebook-v*.md</include>
                 </includes>
             </resource>
             <!-- The three data files the game text reads (the public balance numbers and the shape of each ability's

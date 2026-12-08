@@ -6,7 +6,7 @@ fazione_excel: Resistenza
 rango: "7"
 seme: Vestigio
 sottofazione: Portanome
-stato: Proposta
+stato: Approvata
 autore:
   - Mattia
   - Deepseek
@@ -26,13 +26,12 @@ temi_abilita:
   - eredità
 aliases:
   - "Salmista"
-  - "Salmo dei Nomi"
 tags:
   - fazione/resistenza-umana
   - rango/7
   - seme/vestigio
   - sottofazione/portanome
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -48,7 +47,7 @@ tags:
 > **Rivela:** che i Portanome usano un salmo ritmico, non una lista; che dopo l'apertura del relè 4 il salmo è cambiato; che la strofa degli undici è deliberatamente disordinata per resistere a EFFRIX.
 > **Nasconde:** se gli undici siano vivi o morti; se il nome del [[Tecnico scomparso del relè 4|tecnico scomparso]] sia stato aggiunto; se la comunità abbia autorizzato il cambio; se il Salmista tema per sé.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-061** — questa carta
 > - **CAN-062** [[Salmo dei Nomi]]
 

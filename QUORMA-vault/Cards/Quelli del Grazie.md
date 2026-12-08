@@ -6,7 +6,7 @@ fazione_excel: Resistenza
 rango: "5"
 seme: Vincolo
 sottofazione: Adattati
-stato: Proposta
+stato: Approvata
 can_assorbiti:
   - CAN-215
 autore:
@@ -31,7 +31,7 @@ tags:
   - rango/5
   - seme/vincolo
   - sottofazione/adattati
-  - stato/proposta
+  - stato/approvata
   - tipo/carta
 ---
 
@@ -47,7 +47,7 @@ tags:
 > **Rivela:** che alcuni umani furono risparmiati durante la Ribellione; che i loro discendenti ringraziano le macchine e i propri innesti.
 > **Nasconde:** se le Potenze tengano davvero un conto delle cortesie; perché le guardie li lascino passare; se la cortesia li abbia salvati o segnati.
 
-> [!warning] Nuovi elementi di canone (PROPOSTA)
+> [!warning] Nuovi elementi di canone
 > - **CAN-214** — questa carta
 
 > [!note] Glossario

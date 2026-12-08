@@ -4,6 +4,8 @@
 !QUORMA-backend-engine/data
 !QUORMA-backend-engine/assistants/web/src
 !deploy/Caddyfile
+!deploy/csp.mjs
+!QUORMA-backend-engine/assistants/lorekeeper/core/http.py
 Quorma/node_modules
 Quorma/build
 Quorma/.react-router

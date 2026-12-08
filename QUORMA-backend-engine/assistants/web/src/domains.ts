@@ -31,6 +31,10 @@ export type DomainConfig = {
   emptyText: string;
   placeholder: string;
   suggestions: string[];
+  /** Shown instead of the first suggestion when the player is logged in (questions about their own games). */
+  playerSuggestion?: string;
+  /** Sends `match` (the game the conversation is about) with the prefetch: l'Arbitro only. */
+  matchAware?: boolean;
 };
 
 export const DOMAINS: Record<DomainId, DomainConfig> = {
@@ -70,6 +74,8 @@ export const DOMAINS: Record<DomainId, DomainConfig> = {
     emptyText: "Chiedi una regola, una parola chiave o una carta: ti dico cosa dice il regolamento, e dove.",
     placeholder: "Chiedi una regola…",
     suggestions: ["Come si calcola lo spill?", "Cosa fa Scudo?", "Quante carte deve avere un mazzo?"],
+    playerSuggestion: "Com'è andata la mia ultima partita?",
+    matchAware: true,
   },
 };
 

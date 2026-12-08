@@ -1,7 +1,7 @@
 
-# Regolamento Base (v1.0-alpha)
+# Regolamento Base (v1.0-beta)
 
-> **Stato: in sviluppo, non rilasciato.** La versione 1.0 sarà la versione di rilascio: fino ad allora regole, dati e motore possono cambiare. Dopo il rilascio ogni versione resterà immutabile (vedi 13). I numeri tra parentesi quadre sono provvisori: verranno fissati con il playtesting.
+> **Stato: beta, non ancora rilasciato.** Il gioco è completo e giocabile. La versione 1.0 sarà la versione di rilascio: fino ad allora regole, dati e motore possono ancora cambiare. Dopo il rilascio ogni versione resterà immutabile (vedi 13). I numeri sono quelli in gioco: il bilanciamento può ancora cambiarli, e ogni cambiamento viene registrato.
 
 ## 0. Regole d'Oro
 
@@ -130,7 +130,7 @@
 > **In breve:** si mescolano i mazzi e si riempiono le 5 corsie di creature. Le magie e gli equipaggiamenti pescati ora tornano nel mazzo.
 
 1. Ogni mazzo viene mescolato.
-2. Ogni giocatore inizia con [12 000] punti vita.
+2. Ogni giocatore inizia con 12 000 punti vita.
 3. Ogni giocatore pesca dalla cima del proprio mazzo finché ognuna delle sue 5 corsie contiene una creatura.
 4. Durante la Preparazione nelle corsie vanno solo le creature. Le magie e gli equipaggiamenti pescati vengono messi da parte senza effetto e, alla fine della Preparazione, rimescolati nel mazzo.
 
@@ -163,17 +163,17 @@
 
 1. La classifica delle mani di poker, dalla migliore alla peggiore:
     1. Five of a kind (5 creature dello stesso rango)
-    2. Scala reale
-    3. Scala colore
+    2. Scala reale (10, J, Q, K e Asso dello stesso seme)
+    3. Scala colore (5 creature di ranghi consecutivi, tutte dello stesso seme)
     4. Poker (4 creature dello stesso rango)
-    5. Full
-    6. Colore
-    7. Scala
-    8. Tris
+    5. Full (un Tris e una Coppia: 3 creature di un rango e 2 di un altro)
+    6. Colore (5 creature dello stesso seme)
+    7. Scala (5 creature di ranghi consecutivi, di semi qualsiasi)
+    8. Tris (3 creature dello stesso rango)
     9. Quattro dello stesso seme (4 creature dello stesso seme)
-    10. Doppia coppia
-    11. Coppia
-    12. Carta alta
+    10. Doppia coppia (2 creature di un rango e 2 di un altro)
+    11. Coppia (2 creature dello stesso rango)
+    12. Carta alta (nessuna delle mani sopra: conta la creatura di rango più alto)
 2. Due mani dello stesso tipo si confrontano con le regole del poker: prima i ranghi dei gruppi (per esempio il rango della coppia), poi i kicker (le altre creature) dal più alto al più basso. I ranghi dei gruppi si confrontano sempre prima dei kicker.
 3. Nei confronti l'Asso conta come carta alta, tranne nella scala A-2-3-4-5, che ha il 5 come carta più alta. Una scala si confronta per la sua carta più alta.
 4. Un Quattro dello stesso seme si confronta per i ranghi delle sue quattro creature, dal più alto al più basso, poi per il rango della quinta creatura (il kicker), se c'è. Un Five of a kind si confronta per il suo rango.
@@ -186,18 +186,18 @@
 
 | Mano | Attaccanti | Moltiplicatore |
 |---|---|---|
-| Carta alta | La creatura con il rango più alto (l'Asso conta come alto) | ×[1,000] |
-| Coppia | Le 2 creature della coppia | ×[1,150] |
-| Doppia coppia | Le 4 creature delle due coppie | ×[1,340] |
-| Quattro dello stesso seme | Le 3 creature del seme con il rango più alto (a parità di rango, quella nella corsia più bassa); la quarta e la quinta creatura non attaccano | ×[1,280] |
-| Tris | Le 3 creature del tris | ×[1,500] |
-| Scala | Tutte e 5 | ×[1,600] |
-| Colore | Tutte e 5 | ×[1,700] |
-| Full | Tutte e 5 | ×[1,800] |
-| Poker | Le 4 creature del poker | ×[2,200] |
-| Scala colore | Tutte e 5 | ×[2,600] |
-| Scala reale | Tutte e 5 | ×[3,000] |
-| Five of a kind | Tutte e 5 | ×[3,500] |
+| Carta alta | La creatura con il rango più alto (l'Asso conta come alto) | ×1,00 |
+| Coppia | Le 2 creature della coppia | ×1,15 |
+| Doppia coppia | Le 4 creature delle due coppie | ×1,34 |
+| Quattro dello stesso seme | Le 3 creature del seme con il rango più alto (a parità di rango, quella nella corsia più bassa); la quarta e la quinta creatura non attaccano | ×1,28 |
+| Tris | Le 3 creature del tris | ×1,50 |
+| Scala | Tutte e 5 | ×1,60 |
+| Colore | Tutte e 5 | ×1,70 |
+| Full | Tutte e 5 | ×1,80 |
+| Poker | Le 4 creature del poker | ×2,20 |
+| Scala colore | Tutte e 5 | ×2,60 |
+| Scala reale | Tutte e 5 | ×3,00 |
+| Five of a kind | Tutte e 5 | ×3,50 |
 
 2. La mano e il moltiplicatore restano fissi per tutto il turno. Una creatura distrutta durante il combattimento conta ancora come parte della mano fino alla Valutazione successiva.
 
@@ -211,17 +211,17 @@
 
 | Seme | Creature | Effetto |
 |---|---|---|
-| Vincolo | 3 | Ogni creatura Vincolo guadagna +[600] ATK mentre è adiacente a un'altra creatura Vincolo. |
-| Vincolo | 4 | Ogni creatura Vincolo concede +[400] ATK a ogni attaccante adiacente, anche se è a sua volta un attaccante. |
-| Vincolo | 5 | Ogni creatura Vincolo guadagna +[1000] ATK. Le creature Vincolo sono sempre considerate adiacenti tra loro per gli effetti delle carte. |
-| Frattura | 3 | Un attaccante Frattura guadagna +[800] ATK quando attacca un bersaglio la cui DEF attuale è superiore all'ATK attuale dell'attaccante (senza questo bonus). Entrambi i valori vengono presi all'inizio del ciclo in cui si risolve l'attacco. |
-| Frattura | 4 | Quando un attaccante Frattura uccide un bersaglio, il moltiplicatore della mano usato per il suo spill viene moltiplicato per [1,10] per quell'attacco, e il suo spill considera la DEF del bersaglio prima del colpo mortale come il [90]% del suo valore. |
-| Frattura | 5 | Quando un attaccante Frattura uccide un bersaglio, il moltiplicatore della mano usato per il suo spill viene moltiplicato per [1,2] per quell'attacco, e il suo spill considera la DEF del bersaglio prima del colpo mortale come il [70]% del suo valore. L'ATK attuale delle creature Frattura non può essere ridotto dagli effetti. Sostituisce l'effetto del Tier 4. |
-| Spira | 3 | Per ogni Evoluzione innescata su una tua creatura, ogni tua creatura Spira guadagna +[350] ATK. |
-| Spira | 4 | Ogni valore numerico degli effetti Evoluzione delle creature Spira viene moltiplicato per [1,3] prima di essere usato. |
+| Vincolo | 3 | Ogni creatura Vincolo guadagna +600 ATK mentre è adiacente a un'altra creatura Vincolo. |
+| Vincolo | 4 | Ogni creatura Vincolo concede +400 ATK a ogni attaccante adiacente, anche se è a sua volta un attaccante. |
+| Vincolo | 5 | Ogni creatura Vincolo guadagna +1000 ATK. Le creature Vincolo sono sempre considerate adiacenti tra loro per gli effetti delle carte. |
+| Frattura | 3 | Un attaccante Frattura guadagna +800 ATK quando attacca un bersaglio la cui DEF attuale è superiore all'ATK attuale dell'attaccante (senza questo bonus). Entrambi i valori vengono presi all'inizio del ciclo in cui si risolve l'attacco. |
+| Frattura | 4 | Quando un attaccante Frattura uccide un bersaglio, il moltiplicatore della mano usato per il suo spill viene moltiplicato per 1,10 per quell'attacco, e il suo spill considera la DEF del bersaglio prima del colpo mortale come il 90% del suo valore. |
+| Frattura | 5 | Quando un attaccante Frattura uccide un bersaglio, il moltiplicatore della mano usato per il suo spill viene moltiplicato per 1,2 per quell'attacco, e il suo spill considera la DEF del bersaglio prima del colpo mortale come il 70% del suo valore. L'ATK attuale delle creature Frattura non può essere ridotto dagli effetti. Sostituisce l'effetto del Tier 4. |
+| Spira | 3 | Per ogni Evoluzione innescata su una tua creatura, ogni tua creatura Spira guadagna +350 ATK. |
+| Spira | 4 | Ogni valore numerico degli effetti Evoluzione delle creature Spira viene moltiplicato per 1,3 prima di essere usato. |
 | Spira | 5 | L'Evoluzione di ogni creatura Spira viene innescata anche se la sua condizione di innesco non è soddisfatta. |
-| Vestigio | 3 | Quando una delle tue creature Vestigio viene distrutta, la creatura (di qualsiasi seme) che la sostituisce in quella corsia durante il Rifornimento guadagna +[1000] ATK finché non uccide una creatura (9.9). |
-| Vestigio | 4 | All'inizio di ogni Rifornimento, ognuna delle tue creature Vestigio cura [1400] DEF, fino alla sua DEF base. Le creature distrutte non vengono curate. |
+| Vestigio | 3 | Quando una delle tue creature Vestigio viene distrutta, la creatura (di qualsiasi seme) che la sostituisce in quella corsia durante il Rifornimento guadagna +1000 ATK finché non uccide una creatura (9.9). |
+| Vestigio | 4 | All'inizio di ogni Rifornimento, ognuna delle tue creature Vestigio cura 1400 DEF, fino alla sua DEF base. Le creature distrutte non vengono curate. |
 | Vestigio | 5 | Quando una delle tue creature Vestigio sta per essere distrutta, non viene distrutta e torna alla DEF piena. Durante il Rifornimento, se la carta è ancora nella sua corsia, viene distrutta. L'effetto resta poi disattivato finché, dopo un Rifornimento, non hai di nuovo meno di 5 creature Vestigio in gioco. Sostituisce l'effetto del Tier 3. |
 
 ## 8. Fase di Dichiarazione
@@ -245,7 +245,7 @@
     L'ATK effettivo non è mai sotto 0: una creatura senza ATK non infligge danni e non cura il bersaglio.
 2. Un attaccante infligge al difensore un danno pari al suo ATK effettivo, diminuito dalle riduzioni del danno del difensore (per esempio Scudo). La DEF del difensore scende della quantità di danno inflitto. Le riduzioni si applicano in quest'ordine:
     - prima quelle fisse, che tolgono un numero dal danno;
-    - poi quelle in percentuale, che si moltiplicano tra loro e in tutto non tolgono mai più del [30]% del danno;
+    - poi quelle in percentuale, che si moltiplicano tra loro e in tutto non tolgono mai più del 30% del danno;
     - infine il risultato si arrotonda per difetto.
 3. All'inizio e alla fine del combattimento si risolvono gli effetti che si innescano in quei momenti.
 4. **Ciclo 1.** Ogni attaccante il cui bersaglio è nella corsia opposta colpisce, tutti nello stesso momento. Prima dei colpi si risolvono tutti gli effetti «quando attacca» e «quando è attaccata» degli attacchi del ciclo, quindi il bonus che un attaccante dà a un'altra creatura vale già per tutti i colpi del ciclo, e nessun colpo vede gli effetti di un altro colpo. Ogni colpo si calcola dalla situazione all'inizio del ciclo, quindi una creatura distrutta in questo ciclo infligge comunque il suo colpo. In questo ciclo una creatura può essere attaccata una sola volta.
