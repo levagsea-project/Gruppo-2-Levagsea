@@ -2,6 +2,7 @@ package quorma.backend.match;
 
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Supplier;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import quorma.backend.common.ErrorCodes;
@@ -9,6 +10,7 @@ import quorma.backend.engine.EngineInfo;
 import quorma.backend.engine.EngineInfoSource;
 import quorma.backend.engine.EngineRouter;
 import quorma.backend.engine.EngineUnavailableException;
+import quorma.backend.engine.HttpGameEngine;
 
 /**
  * Replay safety: a match is stored as a recipe (decks, seed, ruleset and engine versions, the SHA-256 of the result), and
@@ -18,13 +20,13 @@ import quorma.backend.engine.EngineUnavailableException;
  *
  * <p>Two refusals, so a player knows whether to wait (docs/rules/VERSIONING.md, section 5):
  * <ul>
- *   <li><b>The engine is down</b>: {@link EngineUnavailableException} (503 {@code engine.unavailable}), only when the
- *       match is of the current version, or of a version the backend cannot place because the current engine has not
- *       answered since startup.</li>
- *   <li><b>An older version that is not active now</b>: 409 {@code replay.engine_version_mismatch}, when the engine kept
- *       for that version is stopped, when no engine is kept for it and the current engine is another version (even if
- *       the current one is down: its last known version tells), or when the address kept for it answers as another
- *       version. Another rule pack on the right engine version is 409 {@code replay.ruleset_mismatch}.</li>
+ *   <li><b>The engine is down</b>: {@link EngineUnavailableException} (503 {@code engine.unavailable}) when the engine
+ *       that does not answer is the current one: a match of the current version, or any match while the current
+ *       version is unknown (the current engine has not answered since startup).</li>
+ *   <li><b>Another version, not active now</b>: 409 {@code replay.engine_version_mismatch} when the engine of an older
+ *       version does not answer (its container is stopped or was never started), also while the current engine is down,
+ *       or when the engine that answers is another version. Another rule pack on the right engine version is 409
+ *       {@code replay.ruleset_mismatch}.</li>
  * </ul>
  * The engine enforces the same from its side (an input naming {@code engine_version} and {@code ruleset_hash} that are
  * not its own is refused), so this check is the clear error, not the only protection.
@@ -32,14 +34,13 @@ import quorma.backend.engine.EngineUnavailableException;
 @Component
 public class ReplayGuard {
 
+    /** The engine that would replay a version: how to ask what it is, and whether it is the current engine. */
+    record Target(Supplier<EngineInfo> info, boolean current) {
+    }
+
     /** What the guard needs to know about the engines. */
     interface Engines {
-        boolean keeps(String engineVersion);
-
-        EngineInfoSource kept(String engineVersion);
-
-        /** @throws EngineUnavailableException if the current engine does not answer */
-        EngineInfo currentInfo();
+        Target target(String engineVersion);
 
         Optional<String> currentVersion();
     }
@@ -49,16 +50,9 @@ public class ReplayGuard {
     @Autowired
     public ReplayGuard(EngineRouter router) {
         this(new Engines() {
-            public boolean keeps(String v) {
-                return router.keeps(v);
-            }
-
-            public EngineInfoSource kept(String v) {
-                return router.forReplay(v);
-            }
-
-            public EngineInfo currentInfo() {
-                return router.currentInfo();
+            public Target target(String v) {
+                HttpGameEngine engine = router.forReplay(v);
+                return engine == router.current() ? new Target(router::currentInfo, true) : new Target(engine::info, false);
             }
 
             public Optional<String> currentVersion() {
@@ -67,23 +61,17 @@ public class ReplayGuard {
         });
     }
 
-    /** One engine for every version, as with no engine kept for replays. */
+    /** One engine for every version, as with a single engine. */
     ReplayGuard(EngineInfoSource engine) {
         this(new Engines() {
             private volatile String last;
 
-            public boolean keeps(String v) {
-                return false;
-            }
-
-            public EngineInfoSource kept(String v) {
-                throw new IllegalStateException("no engine kept");
-            }
-
-            public EngineInfo currentInfo() {
-                EngineInfo info = engine.info();
-                last = info.engineVersion();
-                return info;
+            public Target target(String v) {
+                return new Target(() -> {
+                    EngineInfo info = engine.info();
+                    last = info.engineVersion();
+                    return info;
+                }, true);
             }
 
             public Optional<String> currentVersion() {
@@ -99,7 +87,7 @@ public class ReplayGuard {
     /**
      * @param match the stored match (its engine version, ruleset version and rule pack hash)
      * @throws ReplayUnavailableException 409 {@code replay.engine_version_mismatch} or {@code replay.ruleset_mismatch}
-     * @throws EngineUnavailableException if the engine of the current version cannot say what it is
+     * @throws EngineUnavailableException if the current engine is the one to ask and it does not answer
      */
     public void requireSameEngine(Match match) {
         requireSameEngine(match.getEngineVersion(), match.getRulesetVersion(), match.getRulesetHash());
@@ -109,23 +97,16 @@ public class ReplayGuard {
     public void requireSameEngine(String engineVersion, String rulesetVersion, String rulesetHash) {
         Map<String, String> stored = Map.of("engineVersion", engineVersion, "rulesetVersion", rulesetVersion,
                 "rulesetHash", rulesetHash);
+        Target target = engines.target(engineVersion);
         EngineInfo running;
-        if (engines.keeps(engineVersion)) {
-            try {
-                running = engines.kept(engineVersion).info();
-            } catch (EngineUnavailableException e) {
-                throw notActive(stored); // kept for replays but stopped now: a choice, not a fault
+        try {
+            running = target.info().get();
+        } catch (EngineUnavailableException e) {
+            if (target.current()) {
+                throw e; // the current engine is down: wait and retry
             }
-        } else {
-            try {
-                running = engines.currentInfo();
-            } catch (EngineUnavailableException e) {
-                Optional<String> current = engines.currentVersion();
-                if (current.isPresent() && !current.get().equals(engineVersion)) {
-                    throw notActive(stored); // an older version with no engine kept: down or not, never replayable
-                }
-                throw e; // the current version, or one the backend cannot place yet: the engine is down
-            }
+            Map<String, String> now = engines.currentVersion().map(v -> Map.of("engineVersion", v)).orElse(Map.of());
+            throw new ReplayUnavailableException(ErrorCodes.REPLAY_ENGINE_VERSION_MISMATCH, stored, now, true);
         }
         Map<String, String> now = Map.of("engineVersion", running.engineVersion(), "rulesetVersion", running.rulesetVersion(),
                 "rulesetHash", running.rulesetHash());
@@ -135,11 +116,5 @@ public class ReplayGuard {
         if (!rulesetVersion.equals(running.rulesetVersion()) || !rulesetHash.equals(running.rulesetHash())) {
             throw new ReplayUnavailableException(ErrorCodes.REPLAY_RULESET_MISMATCH, stored, now);
         }
-    }
-
-    /** 409 for a version that is not active now; {@code running} names the current version when it is known. */
-    private ReplayUnavailableException notActive(Map<String, String> stored) {
-        Map<String, String> running = engines.currentVersion().map(v -> Map.of("engineVersion", v)).orElse(Map.of());
-        return new ReplayUnavailableException(ErrorCodes.REPLAY_ENGINE_VERSION_MISMATCH, stored, running, true);
     }
 }

@@ -50,8 +50,8 @@ services:
       SPRING_DATASOURCE_USERNAME: quorma
       SPRING_DATASOURCE_PASSWORD: quorma
       ENGINE_SERVICE_URL: http://engine:8081
-      # Older engines kept only for replays: <engine version>=<address>, comma separated (empty: none, every replay on
-      # the engine above). See EngineRouter and docs/rules/VERSIONING.md, section 5.
+      # Replays of another version go to http://engine-<version with dashes>:8081, the engine deploy/engine.sh starts;
+      # exceptions to that address: <engine version>=<address>, comma separated (EngineRouter, VERSIONING.md section 5).
       ENGINE_REPLAY_SERVICES: ${ENGINE_REPLAY_SERVICES:-}
       JWT_SECRET: ${JWT_SECRET:-quorma-dev-secret-change-in-production}
       JWT_EXPIRATION: 86400000

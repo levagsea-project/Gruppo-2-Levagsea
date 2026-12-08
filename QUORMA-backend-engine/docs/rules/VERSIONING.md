@@ -39,7 +39,7 @@ The same steps for 1.0 and for every later version:
 2. The *Unreleased* entries of `CHANGELOG.md` move under a heading with the version and the date.
 3. The commit is tagged `ruleset-v<version>` and `engine-v<engine version>`.
 4. Pushing the `engine-v<engine version>` tag publishes the engine image (`.github/workflows/engine-image.yml`: `ghcr.io/levagsea-project/quorma-engine:<engine version>`, amd64 and arm64, refused if that version is already published). Locally, `make engine-image` builds the same image as `quorma-engine:<engine version>`.
-5. The new engine starts real matches, and the version it replaces is added to the kept engines (`deploy/engines.yml`) in the same pull request (section 5).
+5. The new engine starts real matches; the version it replaces stays replayable by starting its engine (`deploy/engine.sh up <version>`, section 5), nothing else to configure.
 
 ## 4. After a release
 
@@ -58,18 +58,18 @@ If you are not sure whether a change alters an outcome, it does: if any golden f
 ## 5. Replays: one engine image per version
 
 1. **Each released version keeps its own engine image**, built from its tag. The code that played a match is the code that replays it, so the engine needs no version checks inside, and the tests run on the current code only.
-2. **The backend sends a replay to the engine of the match's `engine_version`, and a new match only to the current engine** (`EngineRouter`, `2026-12-08-engine-per-version`). The current engine is `engine.service.url`; older ones are listed in `engine.replay-services` (`ENGINE_REPLAY_SERVICES`, `<engine version>=<address>`), in production by `deploy/engines.yml`, one container per version from its published image. Every released version is listed once, at its release; its container is started and stopped at will (a grace period after an update, an event), without restarting the backend. What a player gets:
+2. **The backend sends a replay to the engine of the match's `engine_version`, and a new match only to the current engine** (`EngineRouter`, `2026-12-08-engine-per-version`). The current engine is `engine.service.url`. The engine of any other version is reached by name, `http://engine-<version with dashes>:8081` (`engine.replay-url`; `engine.replay-services` lists exceptions), the container `deploy/engine.sh up <version>` starts from its published image. Nothing is configured per version and the backend is never restarted for it: an old version is brought up for a grace period after an update or for an event, and brought down again, with that script alone. What a player gets:
 
    | Situation | Answer |
    |---|---|
    | New match, current engine up | played on the current engine, never on an older one |
    | New match, current engine down | 503 `engine.unavailable`, nothing is stored or charged |
    | Replay of the current version, its engine down | 503 `engine.unavailable` (wait and retry) |
-   | Replay of an older version whose engine is up | replayed there and checked against the stored hash |
-   | Replay of an older version whose engine is stopped or not listed | 409 `replay.engine_version_mismatch` (not active now: retrying does not help), also while the current engine is down |
-   | The listed address answers as another version, or another rule pack | 409 `replay.engine_version_mismatch` or `replay.ruleset_mismatch` |
+   | Replay of another version whose engine is up | replayed there and checked against the stored hash |
+   | Replay of another version whose engine is not running | 409 `replay.engine_version_mismatch` (not active now: retrying does not help), also while the current engine is down |
+   | The engine that answers is another version, or another rule pack | 409 `replay.engine_version_mismatch` or `replay.ruleset_mismatch` |
 
-   To place a version while the current engine is down, the backend remembers the version that engine reported when it last answered; if it has not answered since the backend started, the answer is 503.
+   The backend asks the current engine its version before every replay, and remembers the last answer for when it is down; if the current engine has not answered since the backend started, every replay gets the honest 503.
 3. **The engine still checks what it is given:** an input whose ruleset version or hash is not its own is refused, never played "close enough".
 4. **Bug fixes after a release** go into the next version; the released image keeps its old behaviour. A bug that must be fixed in a released version anyway is a decision for `DECISIONS.md`, and the affected stored matches are marked as played on a faulty version, not rewritten.
 5. **Card pools follow the version:** a pool snapshot is pinned to a ruleset version (`pool_snapshots.ruleset_version`), and a new ruleset version needs a new snapshot (what happens to existing decks: `2026-11-19-decks-migrate-at-login`).

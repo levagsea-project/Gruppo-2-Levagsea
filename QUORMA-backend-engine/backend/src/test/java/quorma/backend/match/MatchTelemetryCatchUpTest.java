@@ -16,13 +16,12 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.data.domain.Pageable;
 import quorma.backend.common.ErrorCodes;
-import quorma.backend.engine.EngineRouter;
 import quorma.backend.engine.EngineUnavailableException;
 import quorma.backend.telemetry.TelemetryAggregator;
 
 /**
- * The telemetry catch-up with several engines: a series whose kept engine is stopped waits (not marked, tried again
- * once the engine is up); a series no engine can ever replay is marked handled; the current engine down stops the run.
+ * The telemetry catch-up with several engines: a series whose engine is not running waits (not marked, tried again
+ * once that engine is started); a series no engine can replay is marked handled; the current engine down stops the run.
  */
 class MatchTelemetryCatchUpTest {
 
@@ -31,9 +30,8 @@ class MatchTelemetryCatchUpTest {
     private final MatchRepository matches = mock(MatchRepository.class);
     private final MatchSeriesRepository seriesRepo = mock(MatchSeriesRepository.class);
     private final ReplayService replays = mock(ReplayService.class);
-    private final EngineRouter engines = mock(EngineRouter.class);
     private final TelemetryAggregator aggregator = mock(TelemetryAggregator.class);
-    private final MatchTelemetryCatchUp catchUp = new MatchTelemetryCatchUp(matches, seriesRepo, replays, engines, aggregator,
+    private final MatchTelemetryCatchUp catchUp = new MatchTelemetryCatchUp(matches, seriesRepo, replays, aggregator,
             Duration.ofMinutes(2), 10);
 
     private final UUID seriesId = UUID.randomUUID();
@@ -55,8 +53,7 @@ class MatchTelemetryCatchUpTest {
     }
 
     @Test
-    void aSeriesWhoseKeptEngineIsStoppedWaitsForIt() {
-        when(engines.keeps(OLD)).thenReturn(true);
+    void aSeriesWhoseEngineIsNotRunningWaitsForIt() {
         when(replays.rebuild(game)).thenThrow(refusal(true));
 
         catchUp.catchUp(seriesId);
@@ -65,19 +62,8 @@ class MatchTelemetryCatchUpTest {
     }
 
     @Test
-    void aSeriesOfAVersionWithNoEngineKeptIsMarkedHandled() {
-        when(engines.keeps(OLD)).thenReturn(false);
-        when(replays.rebuild(game)).thenThrow(refusal(true));
-
-        catchUp.catchUp(seriesId);
-
-        verify(aggregator).markSkipped(List.of(game.getId()));
-    }
-
-    @Test
-    void aKeptEngineThatAnswersAsAnotherBuildIsMarkedHandledNotWaitedFor() {
-        when(engines.keeps(OLD)).thenReturn(true);
-        when(replays.rebuild(game)).thenThrow(refusal(false)); // up, but another rule pack: starting it again would not help
+    void aSeriesNoEngineCanReplayIsMarkedHandled() {
+        when(replays.rebuild(game)).thenThrow(refusal(false)); // an engine answered, as another build: waiting would not help
 
         catchUp.catchUp(seriesId);
 

@@ -25,9 +25,10 @@ CADDY_PATHS='^(Quorma/|deploy/(caddy\.Dockerfile|caddy\.Dockerfile\.dockerignore
 BACKEND_PATHS='^QUORMA-backend-engine/(backend/|data/)'
 LOREKEEPER_PATHS='^QUORMA-backend-engine/assistants/(Dockerfile|pyproject\.toml|lorekeeper/|eval/|rules_data/|web/)'
 VAULT_PATHS='^QUORMA-vault/'
-# Not a routine redeploy: a new engine version or rule pack (docs/rules/VERSIONING.md), or a change to the services
-ENGINE_PATHS='^QUORMA-backend-engine/(pom\.xml|game-engine/|engine-service/|data/(vocab|keyword|evolutions|synergies|balance|invalid-combinations|subfactions)\.json$)'
-COMPOSE_PATHS='^(QUORMA-backend-engine/docker-compose\.yml|deploy/(compose[^/]*\.yaml|backend\.[^/]*\.yml|engines\.yml|env\.example))$'
+# Not a routine redeploy: a new engine version or rule pack (docs/rules/VERSIONING.md; the engine's code and build,
+# not its tests or guides), or a change to the services
+ENGINE_PATHS='^QUORMA-backend-engine/(pom\.xml|game-engine/(pom\.xml|src/main/)|engine-service/(pom\.xml|Dockerfile|src/main/)|data/(vocab|keyword|evolutions|synergies|balance|invalid-combinations|subfactions)\.json$)'
+COMPOSE_PATHS='^(QUORMA-backend-engine/docker-compose\.yml|deploy/(compose[^/]*\.yaml|backend\.[^/]*\.yml|env\.example))$'
 
 MODE=changed   # changed | auto | all
 DRY=0

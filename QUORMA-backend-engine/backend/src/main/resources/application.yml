@@ -30,8 +30,10 @@ engine:
     url: ${ENGINE_SERVICE_URL:http://localhost:8081}
     timeout: ${ENGINE_SERVICE_TIMEOUT:30s}
     connect-timeout: ${ENGINE_SERVICE_CONNECT_TIMEOUT:2s}
-  # Older engines kept only to replay the matches they played (EngineRouter): <engine version>=<address>, comma
-  # separated, e.g. 1.0.0-beta.1=http://engine-1-0-0-beta-1:8081. Empty: every replay goes to the current engine.
+  # Replays of another version go to that version's engine (EngineRouter) at this address, {version} written with
+  # dashes (1.0.0-beta.1 -> engine-1-0-0-beta-1): the name deploy/engine.sh gives the container. Not running: 409.
+  replay-url: ${ENGINE_REPLAY_URL:http://engine-{version}:8081}
+  # Optional exceptions to that address: <engine version>=<address>, comma separated. Usually empty.
   replay-services: ${ENGINE_REPLAY_SERVICES:}
 
 cors:

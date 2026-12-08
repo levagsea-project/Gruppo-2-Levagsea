@@ -9,7 +9,6 @@ include:
   - path:
       - ../QUORMA-backend-engine/docker-compose.yml
       - backend.prod.yml
-      - engines.yml
     project_directory: ../QUORMA-backend-engine
     env_file: .env
   - caddy.yaml
