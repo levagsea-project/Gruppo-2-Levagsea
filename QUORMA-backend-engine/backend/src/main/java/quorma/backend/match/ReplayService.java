@@ -8,7 +8,7 @@ import org.springframework.stereotype.Service;
 import quorma.backend.catalogue.Faction;
 import quorma.backend.catalogue.PoolSnapshotRepository;
 import quorma.backend.common.ErrorCodes;
-import quorma.backend.engine.HttpGameEngine;
+import quorma.backend.engine.EngineRouter;
 import quorma.backend.engine.MatchLog;
 import tools.jackson.databind.node.ObjectNode;
 
@@ -17,9 +17,10 @@ import tools.jackson.databind.node.ObjectNode;
  * the recipe is, and the engine rebuilds the log from it. The steps, in this order:
  * <ol>
  *   <li>only a player of the series can ask (404 for anyone else);</li>
- *   <li>{@link ReplayGuard} refuses with 409 if the running engine is not the build and the rule pack that played the
- *       game, before any match is run;</li>
- *   <li>the engine plays the stored input again (the same builder the series used, plus the stored engine version and
+ *   <li>{@link ReplayGuard} refuses with 409 if the engine that would replay it ({@link EngineRouter#forReplay}: the one
+ *       kept for the game's engine version, or the current one) is not the build and the rule pack that played the game,
+ *       before any match is run;</li>
+ *   <li>that engine plays the stored input again (the same builder the series used, plus the stored engine version and
  *       rule pack hash, which the engine itself checks too);</li>
  *   <li>the {@code result_hash} of the new log must equal the stored one.</li>
  * </ol>
@@ -34,15 +35,15 @@ public class ReplayService {
     private final MatchRepository matches;
     private final PoolSnapshotRepository snapshots;
     private final ReplayGuard guard;
-    private final HttpGameEngine engine;
+    private final EngineRouter engines;
 
     public ReplayService(MatchService matchService, MatchRepository matches, PoolSnapshotRepository snapshots,
-                         ReplayGuard guard, HttpGameEngine engine) {
+                         ReplayGuard guard, EngineRouter engines) {
         this.matchService = matchService;
         this.matches = matches;
         this.snapshots = snapshots;
         this.guard = guard;
-        this.engine = engine;
+        this.engines = engines;
     }
 
     public ReplayResponse replay(UUID userId, UUID seriesId, int gameNumber) {
@@ -73,7 +74,7 @@ public class ReplayService {
         input.put("engine_version", match.getEngineVersion());
         input.put("ruleset_hash", match.getRulesetHash());
 
-        MatchLog replayed = engine.simulate(input);
+        MatchLog replayed = engines.forReplay(match.getEngineVersion()).simulate(input);
         PlayedGame played = PlayedGame.parse(replayed, match.getSeed());
         if (!played.resultHash().equals(match.getResultHash()) || played.outcome() != match.getOutcome()) {
             // Same engine and same rule pack, yet another game: a determinism bug or a damaged recipe. Never hide it.

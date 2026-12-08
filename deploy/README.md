@@ -15,6 +15,7 @@ file qui lo includono e cambiano solo quello che serve in produzione.
 | `caddy.Dockerfile` (+ `.dockerignore`) | L'immagine di Caddy con dentro la build di produzione del frontend (`VITE_API_URL=/api`) | web |
 | `csp.mjs` | Scrive la Content-Security-Policy delle pagine del frontend mentre si costruisce l'immagine di Caddy | entrambi |
 | `env.example` | Modello di `deploy/.env`, i segreti del server (mai in git) | entrambi |
+| `engine.sh` | Accende, spegne e cancella i motori delle versioni precedenti, per i replay | backend |
 | `redeploy.sh` | Aggiorna il server dopo un merge su `main` tenendo il database: i servizi cambiati, tutto lo stack (`--all`) o, dal timer, solo il frontend (`--auto`) | backend |
 | `systemd/` | Il timer che lancia `redeploy.sh --auto` ogni due minuti | backend |
 | `demo/` | Il dump demo (`quorma-demo.sql`, ignorato da git: hash delle password) | backend |
@@ -137,7 +138,8 @@ AWS EC2 `t4g.large` (ARM) con Ubuntu Server LTS e un disco da 30 GB; le immagini
 - **Aggiornare senza lo script** (se servisse): `git pull`, la riga `export ENGINE_VERSION`,
   `docker compose -f deploy/compose.yaml up -d --build`, poi `docker builder prune -f && docker image prune -f` (ogni
   build lascia vecchi layer; controlla con `df -h`).
-- **Mettere in pausa:** `docker compose -f deploy/compose.yaml down` (tiene volumi e immagini), poi ferma la macchina.
+- **Mettere in pausa:** `bash deploy/engine.sh down-all` (i motori delle versioni precedenti, se ce ne sono accesi),
+  poi `docker compose -f deploy/compose.yaml down` (tiene volumi e immagini), poi ferma la macchina.
   **Mai `down -v`**: cancella il database, il certificato HTTPS (Let's Encrypt limita i certificati nuovi) e il
   modello di Ollama.
 - **Backup**, prima di ogni passo rischioso:
@@ -161,8 +163,9 @@ AWS EC2 `t4g.large` (ARM) con Ubuntu Server LTS e un disco da 30 GB; le immagini
 Da sapere:
 
 - **Tutto fermo quando esiste il database vero:** una modifica allo schema è una nuova migrazione `V<n>__*.sql`, mai
-  la modifica di una già applicata (Flyway non parte su nessun database esistente), e una nuova versione del motore o
-  delle regole in `data/` fa fallire il replay delle partite salvate.
+  la modifica di una già applicata (Flyway non parte su nessun database esistente), e una modifica al motore o
+  alle regole in `data/` è una nuova versione del motore: le partite salvate si rigiocano solo sul motore della loro
+  versione, tenuto e acceso (sezione «Motori delle versioni precedenti»).
 - `POSTGRES_PASSWORD` si usa solo quando il volume del database viene creato: cambiarla dopo non cambia niente.
 - Compose si ferma se manca `deploy/.env` o se `DOMAIN`, `POSTGRES_PASSWORD` o `JWT_SECRET` sono vuoti. Un
   `deploy/.env` rimasto su un PC passa `JWT_SECRET` anche allo stack demo locale (almeno 32 byte).
@@ -175,6 +178,31 @@ Da sapere:
   `data:`: **un nuovo host esterno** (un CDN, un font, un'immagine, statistiche) va aggiunto in `csp.mjs`, altrimenti
   il browser lo blocca (errore nella console). Un nuovo provider della chat va solo in `PROVIDER_HOSTS`. Gli script
   inline nuovi non richiedono niente, basta ricostruire l'immagine (`up -d --build`).
+
+## Motori delle versioni precedenti
+
+Le partite nuove si giocano solo sul motore attuale (`engine`, quello dello stack). Il replay di una partita di
+un'altra versione va al motore di quella versione, all'indirizzo `http://engine-<versione con i trattini>:8081`
+(`engine-1-0-0-beta-1`): se è acceso il replay funziona, se no risponde 409 «versione precedente non attiva» (il sito lo
+spiega al giocatore). Se il motore attuale è giù: 503 «motore non disponibile, riprova tra poco», per le partite nuove
+e per i replay della versione attuale. Niente da configurare per versione e nessun riavvio del backend: basta accendere
+o spegnere il motore. Regole complete: `QUORMA-backend-engine/docs/rules/VERSIONING.md`, sezione 5.
+
+| Cosa | Comando (da `~/quorma`) | Interruzione |
+|---|---|---|
+| Accendere una versione | `bash deploy/engine.sh up 1.0.0-beta.1` (scarica l'immagine da GHCR se manca) | Nessuna. I suoi replay rispondono 409 per i ~6-15 s dell'avvio |
+| Spegnerla | `bash deploy/engine.sh down 1.0.0-beta.1` | Nessuna. I suoi replay tornano al 409 |
+| Liberare spazio | `bash deploy/engine.sh rm 1.0.0-beta.1` (spegne e cancella l'immagine) | Nessuna. Si riscarica alla prossima accensione |
+| Vedere cosa c'è | `bash deploy/engine.sh list` (motori accesi e immagini su disco) | |
+| Nuova versione del motore (rilascio) | Niente per i motori vecchi: il tag di ogni versione ha già pubblicato la sua immagine. Il nuovo motore attuale parte con `bash deploy/redeploy.sh --all` (chiede `yes`); per tenere rivedibili le partite della versione appena sostituita, `bash deploy/engine.sh up <quella versione>` | ~15 s senza partite nuove (503) mentre parte il motore nuovo, ~1 minuto senza API mentre riparte il backend |
+
+- Lo script rifiuta la versione attuale (è il motore dello stack) e ciò che non è una versione. Il container si chiama
+  `quorma-engine-<versione>`, ha 512 MB al massimo e riparte da solo dopo un riavvio della macchina; uno spento con
+  `down` resta spento.
+- Lo spazio costa poco: le immagini dei motori condividono i layer di Java, ogni versione in più aggiunge solo il suo
+  jar. La memoria conta: ogni motore acceso usa 250-400 MB, quindi sul `t4g.large` uno o due vecchi alla volta.
+- `redeploy.sh` e `docker compose` non toccano i motori delle versioni precedenti: né `up --build` né `down` li fermano
+  né cancellano le loro immagini. Per fermarli tutti: `bash deploy/engine.sh down-all`.
 
 ## Database demo
 

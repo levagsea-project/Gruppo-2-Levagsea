@@ -26,9 +26,12 @@ import quorma.backend.telemetry.TelemetryExtractor;
  * <p>Not one transaction: the engine calls must not hold a connection (the aggregator opens its own). Aggregating is
  * idempotent, so running at the same time as the live path, or on two instances, never counts a game twice.
  * <ul>
- *   <li>A game played by another engine build or rule pack can never be replayed: the series is marked handled with
+ *   <li>A series of an older version whose engine is not running is skipped without marking: it is tried again at
+ *       every run and aggregated once that engine is started ({@code deploy/engine.sh up <version>}). Older versions
+ *       are older series, and the newest come first, so they never hold back the current ones.</li>
+ *   <li>A series no engine can replay (the engine that answers is another build or rule pack) is marked handled with
  *       no figures, so it is not tried again every run.</li>
- *   <li>The engine being down stops the run; the next run tries again.</li>
+ *   <li>The current engine being down stops the run; the next run tries again.</li>
  *   <li>Any other failure skips the series and is logged; the newest series come first so one bad series never
  *       starves the others.</li>
  * </ul>
@@ -88,6 +91,11 @@ public class MatchTelemetryCatchUp {
                             replays.rebuild(m).log()))
                     .toList();
         } catch (ReplayUnavailableException e) {
+            if (e.engineStopped()) {
+                LOG.debug("telemetry catch-up: series {} waits for the engine of {}", seriesId,
+                        games.getFirst().getEngineVersion());
+                return;
+            }
             LOG.info("telemetry catch-up: series {} was played by another engine build or rule pack ({}), marked as handled",
                     seriesId, e.code());
             aggregator.markSkipped(games.stream().map(Match::getId).toList());

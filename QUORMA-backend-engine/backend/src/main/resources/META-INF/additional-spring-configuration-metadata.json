@@ -19,6 +19,18 @@
       "defaultValue": "2s"
     },
     {
+      "name": "engine.replay-services",
+      "type": "java.lang.String",
+      "description": "Exceptions to engine.replay-url (EngineRouter): <engine version>=<address> pairs, comma separated. Usually empty.",
+      "defaultValue": ""
+    },
+    {
+      "name": "engine.replay-url",
+      "type": "java.lang.String",
+      "description": "Address of the engine of another version for its replays; {version} is the version with dashes (1-0-0-beta-1), the container name deploy/engine.sh uses.",
+      "defaultValue": "http://engine-{version}:8081"
+    },
+    {
       "name": "cors.allowed-origins",
       "type": "java.util.List<java.lang.String>",
       "description": "Origins the browser frontend may call the API from (comma separated).",
