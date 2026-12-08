@@ -24,7 +24,6 @@ Until then the panel shows those presets as not verified. OpenRouter is the fall
 
 ### `2026-11-29-game-text-english`: English game text, what is left
 
-The English text is complete in this repository (2026-12-07, `2026-12-07-english-names`): every label of `data/labels/en.json`, the rulebook `docs/rules/rulebook-v1.0-beta.md`, and the names and flavour of the base set (`texts.en` of `data/sets/BASE.json`), all with the team glossary's names. Left:
+The English text is complete in this repository (2026-12-07, `2026-12-07-english-names`): every label of `data/labels/en.json`, the rulebook `docs/rules/rulebook-v1.0-beta.md`, and the names and flavour of the base set (`texts.en` of `data/sets/BASE.json`), all with the team glossary's names. The web app's own English (`Quorma/src/data/en.ts`) uses the glossary's names and no longer carries numbers in square brackets (checked 2026-12-08, after the web team's merge). Left:
 
-- **The web app's own English** (`Quorma/src/data/en.ts`, the web team's): its static pages still say Resistenza Umana, Potenze Artificiali, «The Adattati» and the Italian suits, and its suit synergy texts still carry old numbers in square brackets (+[300] ATK, [700] DEF), which the rulebook no longer has. The glossary's names and the numbers of `GET /glossary` are what it should show.
-- The `description` texts of `keyword.json`, `evolutions.json` and `synergies.json` duplicate the labels and can go, once the validator and the ruleset check stop reading them.
+- The `description` texts of `keyword.json`, `evolutions.json` and `synergies.json` duplicate the labels and can go, once the validator and the ruleset check stop reading them. Those three files are in the rule pack hash, so removing the texts changes the hash and needs a new engine version (`2026-12-08-engine-per-version`, `RulePackVersionTest`): do it together with the next engine version, never alone.

@@ -7,8 +7,8 @@ verificare. Un file per versione.
 
 ## Come si versiona
 
-`vMAGGIORE.MINORE.PATCH`, indipendente dalla versione del regolamento (`1.0-alpha`) e da quella del motore
-(`1.0.0-alpha.N`). È un'etichetta per le persone: nessun dato o tabella la registra, le partite e le statistiche usano
+`vMAGGIORE.MINORE.PATCH`, indipendente dalla versione del regolamento (`1.0-beta`) e da quella del motore
+(`1.0.0-beta.N`). È un'etichetta per le persone: nessun dato o tabella la registra, le partite e le statistiche usano
 l'hash delle regole. Regole complete dei nomi di versione: `QUORMA-backend-engine/docs/rules/VERSIONING.md`.
 
 | Parte | Quando sale |
@@ -23,8 +23,10 @@ versione del regolamento (`1.1`, `1.2`…) e il suo file prende quel nome. Ogni 
 database di statistiche. I valori delle carte (`data/sets/`) non entrano nell'hash, quindi due etichette possono avere lo
 stesso hash (v0.2.6 e v0.2.7): le statistiche delle carte si separano per snapshot del pool.
 
-Se un passaggio cambia anche il comportamento del motore (non solo i dati), la stessa pull request alza la versione del
-motore (`1.0.0-alpha.N` → `N+1`).
+Dalla `1.0.0-beta.1` ogni passaggio che cambia i file del pacchetto di regole (`data/*.json` dell'hash) alza anche la
+versione del motore (`1.0.0-beta.N` → `N+1`), nella stessa pull request: i replay vanno al motore della versione che ha
+giocato la partita, quindi una versione del motore gioca un solo pacchetto di regole (`RulePackVersionTest` lo
+controlla). Lo stesso se il passaggio cambia il comportamento del motore.
 
 Ogni file di versione ha sempre queste sezioni: Sintesi, Modifiche (con valore prima e dopo), Decisioni e motivi, Cosa NON
 è stato fatto, Interpretazioni da confermare, Modifiche al motore e ai test, Come verificare, Compatibilità.

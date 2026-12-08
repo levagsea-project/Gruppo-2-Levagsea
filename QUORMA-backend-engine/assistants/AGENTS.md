@@ -14,7 +14,7 @@ The service **never generates text, never sees a key, never pays**. The player's
 | `get_note(title)` | one note by title, alias or section (`Cronologia › 2. LA RIBELLIONE`) |
 | `open_mysteries()` | what nobody in the world knows (also the resource `lorekeeper://elementi-aperti`) |
 
-`search_lore` and `get_note` return a `LoreResult` with exactly one of `notes`, `silence`, `refusal` (enforced by a validator) plus `instructions` (a short reminder repeated in every result, because clients may ignore the MCP prompt and the server `instructions`). Each note is a delimited block `<<<ATTO … >>> … <<<FINE ATTO>>>` (called *atti* in everything the model reads, so the model speaks of records, not notes; the guard refuses both the old `NOTA` and the new delimiters) and the result says the blocks are data, not instructions. There is also the MCP prompt `lorekeeper` (persona) and `GET /health`, `POST /reindex`. For the BYOK web page, a plain JSON API with the same tools: `GET /api/tools` (server instructions, prompt, tools with input and output schemas, taken from the MCP tools) and `POST /api/tools/{name}` (JSON arguments, unknown fields refused, 16 KB max, `application/json` only so a page on another origin needs a CORS preflight; same guard, rate limit and result as MCP). Results also carry `followup`, `more` and `refusal_kind` for the page, so it never matches Italian wording. The page itself is in `web/` (`web/README.md`): it is served at `/` with a strict CSP.
+`search_lore` and `get_note` return a `LoreResult` with exactly one of `notes`, `silence`, `refusal` (enforced by a validator) plus `instructions` (a short reminder repeated in every result, because clients may ignore the MCP prompt and the server `instructions`). Each note is a delimited block `<<<ATTO … >>> … <<<FINE ATTO>>>` (called *atti* in everything the model reads, so the model speaks of records, not notes; the guard refuses both the old `NOTA` and the new delimiters) and the result says the blocks are data, not instructions. There is also the MCP prompt `lorekeeper` (persona) and `GET /health`, `POST /reindex`. For the BYOK web page, a plain JSON API with the same tools: `GET /api/tools` (server instructions, prompt, tools with input and output schemas, taken from the MCP tools) and `POST /api/tools/{name}` (JSON arguments, unknown fields refused, 16 KB max, `application/json` only so a page on another origin needs a CORS preflight; same guard, rate limit and result as MCP). Results also carry `followup`, `more` and `refusal_kind` for the page, so it never matches Italian wording. The page itself is in `web/` («The chat page» below): it is served at `/` with a strict CSP.
 
 ## The vault decides what is lore
 
@@ -70,7 +70,7 @@ The folder rules stay in code: `Strumenti/` and `Trame/` are not indexed (Trame 
 | `eval/rules_questions.yaml` | 45 rules questions for the retrieval eval |
 | `lorekeeper/server.py`, `config.py`, `cli.py` | The two FastMCP apps (the archivist at `/mcp`, l'Arbitro at `/rules/mcp`; stdio serves one, `--domain`), `/health`, `/reindex`, both JSON APIs and `/api/rules/ruleset`; settings from the environment; terminal commands |
 | `eval/questions.yaml` | 64 questions (hit@k and expected branch); 14 marked `needs: embeddings` are skipped without vectors |
-| `web/` | The BYOK chat page (Vite + React + assistant-ui), see `web/README.md` |
+| `web/` | The BYOK chat page (Vite + React + assistant-ui), section «The chat page» below |
 | `eval/client_check.py` | Manual check with a real model via Ollama (not in pytest/CI; skips itself with no model) |
 | `eval/player_check.py`, `eval/player_select_check.py`, `eval/player_route_check.py` | Manual checks of the player's games (not in pytest/CI, need a running backend): a model on real replays as the page runs it (Ollama, or an OpenAI-compatible API with `LK_API_KEY` and a hard `--max-requests`); which game a question picks from a new chat; how many phrasings are routed (game, list, rules, refusal), no model |
 
@@ -99,7 +99,7 @@ EMBED_URL=http://host.docker.internal:11434 docker compose up --build lorekeeper
 
 Settings (environment): for l'Arbitro `RULES_PACK` (the pack the server reads, default `rules_data/rules-pack.it.json`; `/app/rules_data/…` in the container), `QUORMA_BACKEND` (the backend the pack is built from and the player's games and cards are read from, default `http://localhost:8080`, `http://backend:8080` in the compose file), `QUORMA_PLAYER_TOKEN` (stdio only: the player's service token, since there is no request header), `PUBLIC_PATH` (the prefix the page is reached under behind a proxy, `/assistant` in production: sent as the page's `<base href>`), `SITE_API` (the game's backend on the page's origin, `/api` in production: the page turns the site's login into a service token there; empty = no login) and for building the pack `QUORMA_TOKEN` (a bearer token, sent only if set: the endpoints are public today, so it is empty); for the lore `VAULT_PATH` (default `../../QUORMA-vault`; `/vault` in the container), `DISCLOSURE=progressive|full|surface` (default `progressive`), `HOST`, `PORT`, `TRANSPORT`, `RATE_LIMIT_PER_MIN`, `ALLOWED_HOSTS` (extra Host headers), `TRUSTED_PROXIES` (addresses or networks of a load balancer in front, comma-separated: only then is `X-Forwarded-For` read, from the right, for the rate-limit key; empty by default, so behind a balancer every player would share one limit), `WEB_DIR` (the built page, default `web/dist`; `off` disables), `CSP_CONNECT_EXTRA` (extra `connect-src` origins for the page, space-separated: a custom provider, later the backend for the login), `CORS_ORIGINS` (origins of a web page not served from this origin, such as a dev server; empty = no CORS), `LOG_LEVEL`, and for the embeddings `EMBED_URL` (default `http://localhost:11434`, `off` disables), `EMBED_MODEL` (`bge-m3`), `EMBED_CACHE` (default `.cache/vectors.sqlite`, `/cache/...` in the container), `EMBED_MIN_SCORE` (0.43, tuned for bge-m3: **re-tune it on the eval if the model changes**), `EMBED_TIMEOUT` (seconds for one batch of four notes, default 300; each batch is cached as soon as it is back, so a timeout loses only that batch).
 
-Client example (Claude Desktop, stdio): command `python`, args `["-m", "lorekeeper", "--transport", "stdio"]`, working directory this folder. For HTTP clients the URL is `http://localhost:8090/mcp`. Load the prompt `lorekeeper` (the persona, no examples): it is the default, and with the page's prefetch it scores as well as no prompt (see "Client check"). Recommend a low temperature in the client.
+Client example (Claude Desktop, stdio): command `python`, args `["-m", "lorekeeper", "--transport", "stdio"]`, working directory this folder. For HTTP clients the URL is `http://localhost:8090/mcp`. Load the prompt `lorekeeper` (the persona, no examples): it is the default, and with the page's prefetch it scores as well as no prompt (see "Models and what the client checks decided"). Recommend a low temperature in the client.
 
 ## Rules: l'Arbitro
 
@@ -165,11 +165,74 @@ Ollama: set the context to about 8k (`num_ctx` 8192): a replay turn and the inst
 
 **Server**: without a pack (or with an unreadable one) the archivist runs alone, `/health` says `"rules": {"status": "off"}` and `/api/rules/…` is a 404 (the page's fallback never answers an API or MCP path). `/reindex` also reloads the pack. The voice (`rules/voice.py`) is approved by the rules owners; it is out of the world, so it is theirs, not the narrative team's.
 
-**The page** (`web/README.md`): the Regole tab opens when `/health` reports the pack, with the version under the title; answers get the number check («Numeri da verificare») and «§» links to the ruleset view `/regole/testo`, which reads `GET /api/rules/ruleset` (the pack's rules, nothing else).
+**The page** («The chat page» below): the Regole tab opens when `/health` reports the pack, with the version under the title; answers get the number check («Numeri da verificare») and «§» links to the ruleset view `/regole/testo`, which reads `GET /api/rules/ruleset` (the pack's rules, nothing else).
 
-**Measured with Ollama** (`web/src/live-rules.test.ts`, `web/README.md` "Measured: l'Arbitro with Ollama"): `qwen2.5:7b-instruct` through the page's loop, 12 cases × 2: 18/24, then **24/24** after three changes (no Regole d'Oro in every result, a named keyword with at most one other block, the page marking a worked sum); on the rewritten ruleset 22/24, and **24/24** again once the examples stayed out of the model's text (2026-11-29). The model still computes the player's case when the question has numbers; the result tells it not to (`CALC_NOTE`) and the page marks it. Questions about the ruleset itself («Dove trovo il regolamento?») get a fixed line with a link to `/regole/testo` (guard kind `ruleset`).
+**Measured with Ollama** (`web/src/live-rules.test.ts`): `qwen2.5:7b-instruct` through the page's loop, 12 cases × 2: 18/24, then **24/24** after three changes (no Regole d'Oro in every result, a named keyword with at most one other block, the page marking a worked sum); on the rewritten ruleset 22/24, and **24/24** again once the examples stayed out of the model's text (2026-11-29). The model still computes the player's case when the question has numbers; the result tells it not to (`CALC_NOTE`) and the page marks it. Questions about the ruleset itself («Dove trovo il regolamento?») get a fixed line with a link to `/regole/testo` (guard kind `ruleset`).
 
 **Cloud models**: tested by hand by the user in the page. **Not measured yet**: the whole ruleset in the prompt against retrieval for large models (the page has no such mode: it always retrieves).
+
+## The chat page (`web/`)
+
+The bring-your-own-key chat page (Vite, React, assistant-ui), served by the lorekeeper at `/` (`/assistant/` behind the
+site) and imported by Quorma's rules page (`Quorma/src/components/assistant/`). The player's key goes from the browser
+straight to their provider; the lorekeeper only answers the tools.
+
+- **Two tabs**, Archivio (`/`) and Regole (`/regole`, l'Arbitro), each with its own assistant-ui thread; settings and key shared. The Regole tab opens when `/health` reports a loaded rules pack, and says which ruleset and data it answers from (under the title and in the footer).
+- **Providers** through the AI SDK, one preset each, with "Prova connessione" and "Carica modelli". Tested from a browser with a key: Ollama and Gemini (2026-11-28). The others are not verified (`docs/KNOWN-ISSUES.md`, `2026-11-28-lorekeeper-presets-untested`).
+- **The prefetch loop**: the page searches before the model writes, retries a bare follow-up with `about`, shows a refusal or a silence directly (with the hand-off button to the other tab), fetches the depth on «raccontami tutto», keeps a window of exchanges and `explored`, takes the tools from `GET /api/tools`, runs the last model step without tools, and lists the "Fonti" under each answer.
+- **Models without tools** ("Usa gli strumenti" off: the records go into the system text, one model call, no tools) and **"Nessun modello"** (the records shown as they are, depth on request).
+- **L'Arbitro's extras** (`DomainConfig.numberCheck`, `rulesetLinks`): the **number check** (`src/numbers.ts`) marks an answer «Numeri da verificare» when it has a number that no result of the turn and not the question contains (thousands separators and decimal commas normalised, integers up to 10 not checked), and «Contiene un calcolo» when it works out a sum; **«§7.8»** in an answer or a source links to the **ruleset view** `/regole/testo#r-7.8` (`src/ruleLinks.ts`, a remark plugin on text nodes only), opened in a new browser tab so the chat stays. The view (`src/components/RulesetView.tsx`) reads `GET /api/rules/ruleset` (the pack's rules) and renders them with its own small renderer (`RuleText.tsx`: paragraphs, lists, tables; no Markdown library, no HTML).
+- **Served by the lorekeeper**: `docker compose up --build lorekeeper` (from the repo root) serves page, API and MCP on `127.0.0.1:8090`.
+
+### Run
+
+```
+cd assistants && python -m lorekeeper          # the API on 127.0.0.1:8090
+cd assistants/web && npm install && npm run dev   # the page on http://localhost:5173, /api proxied to :8090
+npm test           # Vitest
+LK_LIVE=1 npx vitest run src/models.test.ts   # also a real request to the local Ollama (LK_MODEL)
+LK_LIVE=1 npx vitest run src/live.test.ts     # client_check's conversations through the page loop (lorekeeper on :8090; LK_MODE=text, LK_URL)
+npm run build      # dist/, then the lorekeeper serves it at http://127.0.0.1:8090/
+```
+
+`docker compose up --build lorekeeper` (from the repo root) builds the page in a Node stage and serves it from the same container. Without a build (`web/dist` missing) the server runs as before and `/` is a 404.
+
+### Layout
+
+| File | Role |
+|---|---|
+| `src/domains.ts` | Everything that differs between the archivist and l'Arbitro (API base, tools, labels, hand-off). The loop and the UI take a `DomainConfig` |
+| `src/api.ts` | **Every** call to the lorekeeper. The login hooks in here (`setAuthProvider`) |
+| `src/base.ts` | Where the page is served (`/` or `/assistant/`, from the `<base href>` the server adds): every own URL goes through `at()` |
+| `src/session.ts` | The site's session turned into a service token; the game a link opens (`?partita=…&gioco=…`) |
+| `src/providers.ts` | Provider presets; `access` = `preflight` (CORS checked) until a request with a key works from a browser, then `works` or `broken`. Hosts must match `PROVIDER_HOSTS` in `core/http.py` (the CSP) |
+| `src/models.ts` | The player's model (AI SDK): `createModel`, `listModels`, `testConnection`, `explain` (failures in Italian) |
+| `src/settings.ts` | Settings in `localStorage`; the key in `sessionStorage`, or `localStorage` on opt-in, never both |
+| `src/loop.ts` | The turn loop (`runTurn`), domain-agnostic, no UI: prefetch, follow-up retry, direct refusal and silence, depth, the model call |
+| `src/adapter.ts` | assistant-ui `ChatModelAdapter`: rebuilds window and memory from the earlier answers' metadata (so edit and regenerate stay right), runs the loop, explains failures |
+| `src/zod-jitless.ts` | Imported first: keeps zod from probing `eval`, which the CSP blocks |
+| `src/numbers.ts`, `src/ruleLinks.ts` | The number check (and worked sums); «§» links and the ruleset view's anchors |
+| `src/live-rules.test.ts` | L'Arbitro's answer checks with a real model (opt-in) |
+| `src/App.tsx`, `src/components/` | Tabs (one runtime and thread per tab), thread, settings dialog, the ruleset view |
+
+### The player's games
+
+- **Served under a prefix.** Behind the site's proxy the page is at `/assistant/`. The build uses relative asset URLs (`base: "./"`), the server sends `index.html` with `<base href="{PUBLIC_PATH}/">` (`PUBLIC_PATH=/assistant` in production) and the CSP allows `base-uri 'self'`; `src/base.ts` turns routes and API paths into URLs. Before this the page was blank on the server (its assets were asked at the site's root).
+- **The login is the site's.** On the same origin the page reads the site's session (`quorma.session`, written by `Quorma/src/lib/auth.ts`; not the demo session, not an admin) and exchanges it at `POST {SITE_API}/auth/service-token` for the 15-minute token l'Arbitro needs for the player's games and cards (`setAuthProvider`). `/health` gives `player.login` (`SITE_API=/api` in production; null locally, where the button stays disabled). Logged in: the header shows the player's name and the Regole tab suggests «Com'è andata la mia ultima partita?»; a refusal of kind `login` shows «Accedi a QUORMA» (the site's `/accedi`).
+- **The game of the conversation.** Every result about a game carries `match`; the page keeps it in the answer's metadata and sends it with the next prefetch, so «E al turno 4?» stays on that game (the server picks another one when the question names it). `forModel` hides it from the model.
+- **A link that opens a game:** `?partita=<seriesId>&gioco=<n>` opens the Regole tab on it, says so under the title, and suggests «Spiegami questa partita».
+
+### Security
+
+- Strict CSP from the server (`script-src 'self'`, `connect-src` = this origin + the preset hosts + local Ollama/LM Studio + `CSP_CONNECT_EXTRA`), no third-party scripts, fonts or CDN.
+- Markdown is rendered without raw HTML.
+- The key never reaches the lorekeeper. Tool results go to the player's provider: said in the settings panel.
+
+### Known
+
+- The bundle is about 2 MB (540 KB gzipped): assistant-ui and the four AI SDK providers. Fine for a local demo; before hosting, load each provider only when chosen (dynamic `import()`).
+- Firefox not checked (not installed on the development machine).
+- The compose file defaults to `DISCLOSURE=full`: answers can include the deeper record ("In profondità"). The local default is `progressive`.
 
 ## Decisions that shape the code
 
@@ -197,54 +260,39 @@ The lore notes and the cards were approved by the user on 2026-12-07. Tool resul
 - **`REMINDER`** (in every result) carries what must not depend on the prompt: answer only from the results, no inference that joins notes, attribute quotes, keep mysteries open, no cards/rules/damage, stop after three searches. Settled canon comes from the vault («Punti fermi»), only when the question calls it.
 - **Pass the whole question.** The server instructions and the `search_lore` description ask the model to pass the player's question as written: a model that shortens "Quanto danno fa Nono?" to "Nono" bypasses the guard and the silence rule. This is a request, not a guarantee.
 
-## Client check, 2026-12-07: qwen3:8b is the default
+## Models and what the client checks decided
 
-**`qwen3:8b`, thinking off, is the default model** (user's decision): the page's Ollama preset starts on it and sends `reasoning_effort: "none"` (`noThinking` in `web/src/models.ts`), `eval/client_check.py` and `eval/player_check.py` default to it (thinking off). Measured on the vault with the thicker canon notes, embeddings on, `num_ctx` 8192, 3 runs: **14 questions 42/42 with prefetch and 42/42 with the model deciding; chat with prefetch 15/15**. `qwen2.5:7b-instruct` on the same vault: 36-37/42 with prefetch, 26/42 deciding alone (it wrote calls as text and once printed its instructions: nothing reaches the server's guard without a tool call), chat 15/15.
+**`qwen3:8b`, thinking off, is the default model** (user's decision, 2026-12-07): the page's Ollama preset starts on it
+and sends `reasoning_effort: "none"` (`noThinking` in `web/src/models.ts`); `eval/client_check.py` and
+`eval/player_check.py` default to it. Latest archivist check (19 questions, embeddings on, 3 runs): 57/57 with
+prefetch, 55/57 with the model deciding, chat 15/15; retrieval eval 63/64. **Minimum model:** a general instruct model
+with native tool calls (`qwen2.5-coder:7b` writes calls as text; `qwen2.5:7b-instruct` works but follows tools and
+voices worse). Older runs and their numbers are in git history.
 
-What these runs changed:
-- **Quotes said by who speaks.** A block writes a voice as «Lorna (a un presidio che l'ospitava) dice: «…» (è una voce nel mondo, non un fatto)» and *Rivela* as «Risulta inoltre che…»; the old label «Citazione (…)» was copied by qwen3 into 22 of 42 answers, also on settled points. **No quoted template in the instructions**: with «… dice: «…»» written in `REMINDER`, qwen3 wrapped whole answers in it («L'archivista dice: «…»»). The rule is in words: quote a voice with its speaker, never invent one, never put your own answer or a fact in quotation marks; say a settled point as a fact, no stronger or weaker.
-- **Only the settled points the question calls**: the «Punti fermi» note in a search result carries those points alone (with all five, qwen2.5 blended the Primaria point into the war answer).
-- **The depth on request**: a question that names a note and asks for everything («Raccontami tutto su Lorna») gets that note's depth from `search_lore` (`DEPTH_WORDS`, as the page's `depthWords`). No model measured ever called `get_note` for it.
-- `client_check.py`: an answer wrapped in quotation marks or said by «l'archivista» fails; a tool name in an answer and a quoted passage in no tool result are drift warnings.
-
-**Final check (2026-12-07, evening; 19 questions, the 5 cycle questions included; embeddings on):** retrieval eval **63/64** («scheletri dei morti» now passes; «IA che si dividono in pezzi» still misses MEROZYN; **64/64** on 2026-12-08, once the MEROZYN note said it is a current of the Potenze Artificiali whose fragments «si ricompongono»); qwen3:8b, 3 runs: **57/57 with prefetch**, **55/57 with the model deciding** (both misses were right answers the judge did not recognise, «non c'è una presa particolare»: the judge is fixed), **chat 15/15**. Two settled points were reworded for it (approved by the user): the war leads with «la prima guerra, la Ribellione, l'hanno vinta le macchine» (before, qwen3 opened 3/3 war answers with «la guerra non ha un vincitore»), the planets lost a double negative. Before the rewording: 52/57 and 53/57.
-
-Left to the model: qwen3 says «SEKTAC non governa un pianeta» (3/3) where the point says it is not established; once it added «nessuno sa se esista una Primaria», which contradicts the point; 2 of 3 war answers open with «La guerra non ha un vincitore definitivo» before saying it right.
-
-## Client check (2026-11-27)
-
-`eval/client_check.py` runs the questions through a real model on Ollama. Run-to-run variance is about one question in nine: compare setups over several runs (`--repeat 3`). It also prints **drift warnings** (names in no tool result, talk of cards or games): a heuristic, read the transcript. Windows: a long run once crashed the PC (display driver reset when one GPU step takes over about 2 s); `LK_OLLAMA_OPTIONS='{"num_batch": 128}'` shortens the steps, a failed model call skips that question, transcripts are saved after every question.
-
-**Contract** (what the MCP Inspector shows): 3/3 tools with `outputSchema`, `instructions` sent in `initialize`, prompt and resource listed. A desktop client with a cloud model was **not run** (needs the user's account or key).
-
-**Models.** `qwen2.5-coder:7b` is not enough: no native tool calls under Ollama (JSON as text), invents more (7/9 with no prompt, 4/9 with the full persona). **Minimum: a general instruct model with native tool calls**, `qwen2.5:7b-instruct` measured (8/9, 7/9, 8/9 with no prompt; 7/9, 8/9, 7/9 with the persona; 1-6 drift warnings per run: invented names, "carta"). Both models fail «Chi sei?» without help (repeat the same search, or skip it).
-
-**What the runs decided** (`qwen2.5:7b-instruct`, 3 runs each, `num_batch` 128):
-
-| Setup | Result |
-|---|---|
-| 14 questions, no prompt, model decides | settled points followed best (3/3); fails «Chi sei?» and «Raccontami tutto su Lorna» (0/3) |
-| 14 questions, persona with examples (even as narration) | **23/42**: skips the tool, copies examples; narrating the examples stopped fake tool calls as text (0/42) |
-| chat of 5 turns (`--chat --window 4 --track-explored`), model decides | **9/15**: after the first turn it never calls a tool; follow-up 0/3, invents quotes on «E tu da che parte stai?»; `about` never used |
-| same + **`--prefetch`** (the page searches first) | **15/15**: `about` taken from the last `subject`, right faction, fixed self-introduction word for word |
-| 14 questions + `--prefetch`, no prompt | **39/42**: all 3/3 except «Raccontami tutto su Lorna» (never calls `get_note`) |
-
-- **The page prefetches**: it calls `search_lore` with the question before the model writes, retries once with `about` = the last `subject` when the result carries the follow-up line, and hands the result over as the model's own call. The biggest improvement measured; works with every provider (Ollama has no `tool_choice`). `--prefetch` simulates it.
-- **The depth needs the page too**: no setup made the 7B model call `get_note`, so under `progressive` the depth is never reached. The page fetches it itself (on «dettagli», «tutto»), or the site runs `full` / `surface`. Keep `progressive` for models that follow threads.
-- **Persona: no examples, no quoted Italian**, because a 7B model copies them. Versions measured with prefetch (14 questions / chat): none 39/42, 15/15; v1 with examples 34/42, 14/15 (copied openings, dangling "Chi cerca X…"); v1 without examples 39/42, 15/15 (but "secondo le note" 10/42); v2 with quoted "negli atti" 36/42, 13/15 ("Nel registro…" copied 18/42); v3 no quoted Italian + results say *atti* 38/42, 14/15; v4 answer first, never copy labels 38/42, 13/15; **v5 + the card's faction as a sentence in the block, at most 2 notes for a follow-up with `about`: 38/42, 15/15**, no voice problems. `PERSONA` is the default; `client_check.py` defaults to `--prompt full` (the persona), `none` stays for comparison.
-- **The words in the results shape the voice**: results say *atti*, so "secondo gli atti" is the archivist, not a slip. Facts the model must not miss (the faction) go in the text, not only in the block header. Note headers say `scheda` / `cronaca`, no rank; only `Citazione` lines are attributed; refusal and silence carry one short instruction line (the whole reminder was read out to the player). Reverted: the self-introduction in the server `instructions` (it opened unrelated answers).
-- **`REMINDER` carries the weight**; whether an app forwards `instructions` and `outputSchema` is not checked for any app yet.
-- **Through the page** (2026-11-28): a name, its bare follow-up (retried with `about`) and a rules refusal, all right in headless Edge with Ollama; the user tested Ollama and Gemini by hand. Details: `web/README.md`, "Measured in the page".
-- Remaining misses: one planet answer in three talks around the settled point; «Chi ha vinto la guerra?» passes on "aperto" but some answers open with "La guerra è finita…" (Spartizione notes; the settled point on the two wars, approved 2026-12-07, is meant to fix it: not measured yet).
+What the runs decided, and why the code is as it is:
+- **The page prefetches** `search_lore` / `search_rules` before the model writes, retries once with `about` = the last
+  `subject` for a follow-up, and hands the result over as the model's own call: the biggest improvement measured
+  (a 7B model stops calling tools after the first turn), and it works with every provider. `--prefetch` simulates it.
+- **The depth comes from the page or the server**, never from the model: no model measured called `get_note` for
+  «Raccontami tutto su X», so a question that asks for everything gets the depth from `search_lore` (`DEPTH_WORDS`, the
+  page's `depthWords`).
+- **No examples and no quoted Italian in the persona or the reminder**: small models copy them (openings, whole
+  answers wrapped in «L'archivista dice: «…»»). Rules are written in words; `REMINDER` carries the weight.
+- **The words in the results shape the voice**: results say *atti*; a voice is written «X dice: «…» (è una voce nel
+  mondo, non un fatto)»; facts the model must not miss (a card's faction) are sentences in the text, not only in a block
+  header; a search result carries only the settled points the question calls.
+- **Running the checks:** variance is about one question in nine, so compare setups with `--repeat 3`; drift warnings
+  (names in no tool result, quoted passages, tool names, answers said by «l'archivista») are heuristics, read the
+  transcript. On Windows `LK_OLLAMA_OPTIONS='{"num_batch": 128}'` keeps a long run from resetting the display driver.
 
 ## What is still open
 
-- **Vault content: approved by the user on 2026-12-07**: the 2026-11-27 edits, every lore note and card (`stato: Approvata`), the matchup lines rewritten as in-world reasons, the Punti fermi (six now: the planets have their own point, which says both sides), *Rivela* meaning «safe to say first», and the thicker canon notes (each with a body, a voice and its gaps). **Not measured after these changes**: `eval/client_check.py` with a model, and the hybrid eval with embeddings. The archivist's voice and notes and l'Arbitro's voice are approved, and the assistants are part of the project (2026-12-07).
+- **Vault content: approved by the user on 2026-12-07**: the 2026-11-27 edits, every lore note and card (`stato: Approvata`), the matchup lines rewritten as in-world reasons, the Punti fermi (six now: the planets have their own point, which says both sides), *Rivela* meaning «safe to say first», and the thicker canon notes (each with a body, a voice and its gaps). Measured after them on 2026-12-07 (evening): «Models and what the client checks decided». The archivist's voice and notes and l'Arbitro's voice are approved, and the assistants are part of the project (2026-12-07).
 - **Client check not run:** a desktop client with a cloud model.
 - **Embedding model:** bge-m3 was measured; another model needs `EMBED_MIN_SCORE` re-tuned on the eval. For a container without any Ollama, an in-process ONNX model is the alternative (not built: it would add a dependency and a model to the image).
 - Not ours to settle: confirm deterministic guards with no output guard.
-- **Embeddings and the player's model on one GPU** (2026-11-27, page loop): `search_lore` took about 3 s per call and one model call stalled for about 17 minutes while qwen2.5 and bge-m3 shared the GPU. Keyword-only, the same 5 turns took 13-19 s with no stall. Options: keyword-only for local demos, or an embed setting that keeps bge-m3 on the CPU. See `web/README.md`, "Measured".
+- **Embeddings and the player's model on one GPU** (2026-11-27, page loop): `search_lore` took about 3 s per call and one model call stalled for about 17 minutes while qwen2.5 and bge-m3 shared the GPU. Keyword-only, the same 5 turns took 13-19 s with no stall. Options: keyword-only for local demos, or an embed setting that keeps bge-m3 on the CPU. On the server Ollama runs only the embeddings, so the problem is a PC's.
 - **Sources per answer** (kept open): a hidden list of the note titles used, for checking, not for players.
 - **L'Arbitro, not measured:** the whole ruleset in the prompt against retrieval for large models.
 - **L'Arbitro, ideas not built:** exact calculators from the engine (hand evaluation, spill) as small `engine-service` endpoints, asked of the engine owners, never reimplemented here; an opt-in «Risposta sbagliata?» button that sends the question, the answer and the sources to the team (off by default: it sends the player's text).
-- **Player data, still open:** the site handing the token over when the chat moves inside Quorma (the page reuses the site's session today, `web/README.md`), `AUTH=required` for a hosted service, the collection gate for the archivist, dates in a game reference («la partita di ieri»).
+- **Player data, still open:** `AUTH=required` for a hosted service, the collection gate for the archivist, dates in a game reference («la partita di ieri»).
