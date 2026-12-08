@@ -1,0 +1,86 @@
+name: Service images
+
+# The images the server runs, built here instead of on the server: every push to main publishes
+# ghcr.io/<owner>/quorma-backend, quorma-lorekeeper and quorma-caddy tagged sha-<commit> (and main), for arm64 (the
+# server is a t4g). All three on every push, so the server finds the images of any commit it moves to; an image whose
+# files did not change rebuilds from the cache in about a minute. deploy/redeploy.sh pulls them; the engine has its own
+# workflow (engine-image.yml, one image per engine version).
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.service }}
+    runs-on: ubuntu-26.04-arm
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - service: backend
+            context: QUORMA-backend-engine
+            file: QUORMA-backend-engine/backend/Dockerfile
+          - service: lorekeeper
+            context: QUORMA-backend-engine/assistants
+            file: QUORMA-backend-engine/assistants/Dockerfile
+          - service: caddy
+            context: .
+            file: deploy/caddy.Dockerfile
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # The site's address is written into the pages at build time (canonical URL, sitemap): a repository variable
+      - id: site
+        name: Site address
+        if: matrix.service == 'caddy'
+        env:
+          DOMAIN: ${{ vars.QUORMA_DOMAIN }}
+        run: |
+          if [ -z "$DOMAIN" ]; then
+            echo "Set the repository variable QUORMA_DOMAIN (Settings > Secrets and variables > Actions > Variables)" >&2; exit 1
+          fi
+          echo "args=VITE_SITE_URL=https://$DOMAIN" >> "$GITHUB_OUTPUT"
+
+      - id: image
+        name: Image name
+        run: echo "name=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/quorma-${{ matrix.service }}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v4
+
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v7
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.file }}
+          platforms: linux/arm64
+          push: true
+          build-args: ${{ steps.site.outputs.args }}
+          tags: |
+            ${{ steps.image.outputs.name }}:sha-${{ github.sha }}
+            ${{ steps.image.outputs.name }}:main
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          cache-from: type=gha,scope=${{ matrix.service }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.service }}
+          provenance: false

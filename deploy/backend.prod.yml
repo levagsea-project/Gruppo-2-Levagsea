@@ -1,6 +1,10 @@
 # Production settings of the backend's services: only Caddy (caddy.yaml) is reachable, secrets come from deploy/.env.
 # Not used alone: compose.yaml and compose.demo.yaml include it on top of QUORMA-backend-engine/docker-compose.yml,
 # whose folder stays the base of every relative path here.
+#
+# backend and lorekeeper are named after their images on GHCR (.github/workflows/images.yml, one per commit of main):
+# deploy/redeploy.sh sets QUORMA_IMAGE_TAG=sha-<commit> and pulls them. Without it the tag is `local`, and
+# `up --build` builds them here as before.
 
 services:
   postgres:
@@ -17,6 +21,7 @@ services:
     restart: unless-stopped
 
   backend:
+    image: ghcr.io/levagsea-project/quorma-backend:${QUORMA_IMAGE_TAG:-local}
     ports: !reset []
     environment:
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
@@ -31,6 +36,7 @@ services:
     restart: unless-stopped
 
   lorekeeper:
+    image: ghcr.io/levagsea-project/quorma-lorekeeper:${QUORMA_IMAGE_TAG:-local}
     ports: !reset []
     environment:
       # full: every answer may use the hidden lore (Lore interna); progressive: only when a note is opened; surface: never

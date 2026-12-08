@@ -1,8 +1,8 @@
-# Started by quorma-redeploy.timer: deploys frontend changes from origin/main (deploy/redeploy.sh --auto).
+# Started by quorma-redeploy.timer: deploys frontend and assistants changes from origin/main (deploy/redeploy.sh --auto).
 # Install and use: deploy/README.md, «Gestione». Output: journalctl -u quorma-redeploy
 
 [Unit]
-Description=QUORMA: deploy frontend changes from origin/main
+Description=QUORMA: deploy frontend and assistants changes from origin/main
 After=docker.service network-online.target
 Wants=network-online.target
 

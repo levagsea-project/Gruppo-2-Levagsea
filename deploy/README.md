@@ -16,7 +16,7 @@ file qui lo includono e cambiano solo quello che serve in produzione.
 | `csp.mjs` | Scrive la Content-Security-Policy delle pagine del frontend mentre si costruisce l'immagine di Caddy | entrambi |
 | `env.example` | Modello di `deploy/.env`, i segreti del server (mai in git) | entrambi |
 | `engine.sh` | Accende, spegne e cancella i motori delle versioni precedenti, per i replay | backend |
-| `redeploy.sh` | Aggiorna il server dopo un merge su `main` tenendo il database: i servizi cambiati, tutto lo stack (`--all`) o, dal timer, solo il frontend (`--auto`) | backend |
+| `redeploy.sh` | Aggiorna il server dopo un merge su `main` tenendo il database: i servizi cambiati, tutto lo stack (`--all`) o, dal timer, frontend e assistenti (`--auto`), con le immagini da GHCR | backend |
 | `systemd/` | Il timer che lancia `redeploy.sh --auto` ogni due minuti | backend |
 | `demo/` | Il dump demo (`quorma-demo.sql`, ignorato da git: hash delle password) | backend |
 
@@ -112,15 +112,26 @@ AWS EC2 `t4g.large` (ARM) con Ubuntu Server LTS e un disco da 30 GB; le immagini
   rifà alla volta dopo. Il database si salva (dump) prima di ogni ricostruzione del backend; Caddy e `lorekeeper` non
   lo toccano. Dopo ogni deploy controlla il sito attraverso Caddy (`/`, `/api/news`, `/assistant/health` se gli
   assistenti sono cambiati).
+- **Da dove vengono le immagini:** `backend`, `lorekeeper` e `caddy` le costruisce GitHub a ogni push su `main`
+  (workflow `images.yml`, `ghcr.io/levagsea-project/quorma-<servizio>:sha-<commit>`), e lo script le scarica: sul server
+  non si costruisce niente e il cambio dura pochi secondi. Se le immagini del commit non ci sono ancora, entro 20 minuti
+  dal commit lo script aspetta la CI (`--auto` riprova da solo, a mano dice di rilanciare); dopo, o con `--build`, le
+  costruisce sul server come prima (serve anche se i pacchetti su GHCR non sono leggibili). Il motore attuale si
+  costruisce sempre sul server dalla sua versione. Dopo ogni deploy lo script scrive in `deploy/.env` `QUORMA_IMAGE_TAG`
+  (il tag messo in produzione) ed `ENGINE_VERSION`: un comando `docker compose` dato a mano dopo usa le stesse immagini
+  e il motore giusto, senza `export`. Su GHCR restano le ultime 20 versioni di ogni servizio (`images-cleanup.yml`, ogni
+  lunedì e a mano dalla scheda Actions): per tornare più indietro si ricostruisce con `--build`. Le immagini del motore
+  restano tutte.
 
   | Comando | Cosa fa |
   |---|---|
-  | `bash deploy/redeploy.sh` | Ricostruisce solo i servizi cambiati: `caddy` per il frontend, `backend`, `lorekeeper`; un cambio al vault riavvia `lorekeeper`. Si ferma se cambiano il motore, il pacchetto di regole o i file compose (allora `--all`) |
-  | `bash deploy/redeploy.sh caddy` (o `backend`, `lorekeeper`, anche più d'uno) | Ricostruisce questi servizi anche senza commit nuovi; rifiuta di lasciare fuori un servizio cambiato |
-  | `bash deploy/redeploy.sh --all` | Tutto lo stack, al posto dei comandi a mano: dump, pull, `ENGINE_VERSION`, `up -d --build`, controllo, pulizia. Se cambiano motore o regole, o i file compose (mostra il diff di `env.example`), chiede `yes` prima di toccare qualcosa |
-  | `bash deploy/redeploy.sh --auto` | Per il timer: pubblica da solo i cambi del frontend (e quelli che non toccano servizi). Se è cambiato altro aspetta un deploy a mano, senza saltarlo: un commit del frontend può dipendere da uno del backend arrivato prima |
+  | `bash deploy/redeploy.sh` | Aggiorna solo i servizi cambiati: `caddy` per il frontend, `backend`, `lorekeeper`; un cambio al vault riavvia `lorekeeper`. Si ferma se cambiano il motore, il pacchetto di regole o i file compose (allora `--all`) |
+  | `bash deploy/redeploy.sh caddy` (o `backend`, `lorekeeper`, anche più d'uno) | Aggiorna questi servizi anche senza commit nuovi; rifiuta di lasciare fuori un servizio cambiato |
+  | `bash deploy/redeploy.sh --all` | Tutto lo stack, al posto dei comandi a mano: dump, pull, immagini da GHCR, motore costruito dalla sua versione, `up -d`, controllo, pulizia. Se cambiano motore o regole, o i file compose (mostra il diff di `env.example`), chiede `yes` prima di toccare qualcosa |
+  | `bash deploy/redeploy.sh --auto` | Per il timer: pubblica da solo i cambi del frontend e del codice degli assistenti (e quelli che non toccano servizi). Se è cambiato altro (backend, vault, motore, compose) aspetta un deploy a mano, senza saltarlo: un commit del frontend può dipendere da uno del backend arrivato prima. Il vault resta a mano perché il riavvio ricalcola gli embedding delle note cambiate, sulla CPU del server |
+  | aggiungere `--build` (tranne a `--auto`) | Costruisce le immagini sul server invece di scaricarle |
 
-- **Aggiornamento automatico del frontend:** un timer di systemd lancia `redeploy.sh --auto` due minuti dopo la fine
+- **Aggiornamento automatico (frontend e assistenti):** un timer di systemd lancia `redeploy.sh --auto` due minuti dopo la fine
   della corsa precedente (mai due insieme, neanche con una corsa a mano). Installazione, una volta (il checkout deve
   essere in `/home/ubuntu/quorma` e `git fetch` deve funzionare senza password, come con un clone HTTPS del
   repository pubblico):
@@ -135,9 +146,13 @@ AWS EC2 `t4g.large` (ARM) con Ubuntu Server LTS e un disco da 30 GB; le immagini
   fermano finché una corsa a mano non va a buon fine. Toglierlo: `sudo systemctl disable --now quorma-redeploy.timer`.
 - **Il giorno dell'evento:** `touch deploy/.freeze` blocca ogni aggiornamento, automatico e a mano; `rm deploy/.freeze`
   li riapre.
-- **Aggiornare senza lo script** (se servisse): `git pull`, la riga `export ENGINE_VERSION`,
-  `docker compose -f deploy/compose.yaml up -d --build`, poi `docker builder prune -f && docker image prune -f` (ogni
-  build lascia vecchi layer; controlla con `df -h`).
+- **Tornare indietro:** `git checkout <commit precedente>`, poi, con `QUORMA_IMAGE_TAG=sha-<commit precedente>`,
+  `docker compose -f deploy/compose.yaml pull <servizi>` e `docker compose -f deploy/compose.yaml up -d --no-build
+  --no-deps <servizi>` (lo script tiene sul disco le immagini del deploy attuale e del precedente, e alla fine stampa i
+  comandi con il commit giusto). Poi `git switch main` prima del deploy successivo.
+- **Aggiornare senza lo script** (se servisse): `git pull`, poi `docker compose -f deploy/compose.yaml up -d --build`
+  (costruisce tutto sul server con il tag `local`; `ENGINE_VERSION` lo legge da `deploy/.env`, scritto dallo script, o
+  dalla riga `export ENGINE_VERSION` di «Un server nuovo»), poi `docker builder prune -f && docker image prune -f`.
 - **Mettere in pausa:** `bash deploy/engine.sh down-all` (i motori delle versioni precedenti, se ce ne sono accesi),
   poi `docker compose -f deploy/compose.yaml down` (tiene volumi e immagini), poi ferma la macchina.
   **Mai `down -v`**: cancella il database, il certificato HTTPS (Let's Encrypt limita i certificati nuovi) e il
