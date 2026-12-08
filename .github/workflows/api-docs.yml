@@ -2,9 +2,18 @@ name: API docs
 
 on:
   push:
-    branches: [SWD]
+    branches: [main]
+    paths: &docs-paths
+      - QUORMA-backend-engine/pom.xml
+      - QUORMA-backend-engine/game-engine/**
+      - QUORMA-backend-engine/engine-service/**
+      - QUORMA-backend-engine/backend/**
+      - QUORMA-backend-engine/data/**
+      - QUORMA-backend-engine/redocly.yaml
+      - .github/workflows/api-docs.yml
   pull_request:
-    branches: [SWD]
+    branches: [main]
+    paths: *docs-paths
   workflow_dispatch:
 
 concurrency:
