@@ -6,7 +6,15 @@ spring:
     username: ${SPRING_DATASOURCE_USERNAME:quorma}
     password: ${SPRING_DATASOURCE_PASSWORD:quorma}
     driver-class-name: org.postgresql.Driver
+    hikari:
+      # A series holds its connection while the engine plays it (a few seconds), so a room starting series together
+      # needs more than the default 10. PostgreSQL allows 100.
+      maximum-pool-size: ${DB_POOL_SIZE:20}
   jpa:
+    # No connection held for a whole request: a request that touched the database would keep its connection while
+    # waiting for another (a transaction of its own), which runs the pool dry under load. Entities have no lazy
+    # associations, so nothing is read after the service returns.
+    open-in-view: false
     hibernate:
       ddl-auto: validate
     show-sql: false

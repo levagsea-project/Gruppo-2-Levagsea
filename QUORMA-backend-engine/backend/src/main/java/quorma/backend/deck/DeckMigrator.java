@@ -2,7 +2,10 @@ package quorma.backend.deck;
 
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -73,7 +76,20 @@ public class DeckMigrator {
         int moved = 0;
         int flagged = 0;
         int unchanged = 0;
-        List<UUID> deckIds = decks.findByOwnerIdOrderByUpdatedAtDesc(ownerId).stream().map(Deck::getId).toList();
+        List<Deck> owned = decks.findByOwnerIdOrderByUpdatedAtDesc(ownerId);
+        // Only a deck off the active snapshot, or flagged outdated, gets a transaction of its own: the callers (a login,
+        // the start of a series) may hold a connection already, and an extra one for every deck at every call would
+        // run the pool dry under a burst. With every deck on the active snapshot no connection is taken.
+        Map<String, Optional<UUID>> active = new HashMap<>();
+        List<UUID> deckIds = new ArrayList<>();
+        for (Deck deck : owned) {
+            UUID activeId = active.computeIfAbsent(deck.getFaction(), activeSnapshots::activeId).orElse(null);
+            if (activeId == null || (activeId.equals(deck.getSnapshotId()) && !deck.isOutdated())) {
+                unchanged++;
+            } else {
+                deckIds.add(deck.getId());
+            }
+        }
         for (UUID deckId : deckIds) {
             Outcome outcome;
             try {
