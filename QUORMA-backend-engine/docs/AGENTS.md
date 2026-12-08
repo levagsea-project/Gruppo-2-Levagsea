@@ -8,7 +8,7 @@
 | `lore/` | LEVAGSEA lore dossier v2.0 as Markdown | Put the original source here when available. |
 | `architecture/` | Architecture proposal (`Proposta Architettura.md`) | Same. |
 | `pdf/` | External PDF exports for humans to share | **Read-only.** Never edit. Not an export copy of a `.md` in this folder. |
-| `rules/VERSIONING.md` | How versions work: development until 1.0, the release steps, immutable releases after it, one engine image per version for replays | **Approved** 2026-11-29 (`2026-11-29-versioning-policy`). |
+| `rules/VERSIONING.md` | How versions work: development until 1.0, the release steps, immutable releases after it, one engine image per version for replays | **Approved** 2026-11-29 (`2026-11-29-versioning-policy`); the engine per version is built since 2026-12-08 (`2026-12-08-engine-per-version`). |
 | `rules/CHANGELOG.md` | Short list of every change to rules, data and engine behaviour | Add a line with every rule change. |
 | `cards/card-effects.json` | The base set's cards and abilities: the source `tools/base-set/export_cards.py` turns into `data/sets/BASE.json` | Edit it, then rerun the exporter. |
 | `glossario-it-en.md` | The team's official IT/EN glossary and localisation rules (Italian): the English names of factions, subfactions, suits, keywords, Evolutions and some card titles | **Authoritative** for every English name the game shows (`data/labels/en.json`, the cards' `texts.en`, `rules/rulebook-*.md`). A new or changed English name goes here first, agreed with the team, then into those files together. |

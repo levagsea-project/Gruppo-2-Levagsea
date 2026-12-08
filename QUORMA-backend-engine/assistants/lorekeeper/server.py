@@ -5,7 +5,7 @@ The plumbing shared by the domains (proxy key, JSON API, page, CSP, CORS) is in 
 Also a plain JSON API for the BYOK web page, so the browser needs no MCP library: `GET /api/tools` and
 `GET /api/rules/tools` give the server instructions, the prompt and the tools with their schemas (taken from the MCP
 tools: one source); `POST /api/tools/{name}` and `POST /api/rules/tools/{name}` run a tool with the same guard, rate
-limit and result as over MCP. The built page (`web/dist`, see `web/README.md`) is served at `/` with a strict
+limit and result as over MCP. The built page (`web/dist`, see «The chat page» in `AGENTS.md`) is served at `/` with a strict
 Content Security Policy. Without a rules pack the server runs the archivist alone.
 
 Run: python -m lorekeeper            (streamable HTTP on :8090, or TRANSPORT=stdio for a local client)
