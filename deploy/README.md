@@ -119,7 +119,9 @@ AWS EC2 `t4g.large` (ARM) con Ubuntu Server LTS e un disco da 30 GB; le immagini
   costruisce sul server come prima (serve anche se i pacchetti su GHCR non sono leggibili). Il motore attuale si
   costruisce sempre sul server dalla sua versione. Dopo ogni deploy lo script scrive in `deploy/.env` `QUORMA_IMAGE_TAG`
   (il tag messo in produzione) ed `ENGINE_VERSION`: un comando `docker compose` dato a mano dopo usa le stesse immagini
-  e il motore giusto, senza `export`.
+  e il motore giusto, senza `export`. Su GHCR restano le ultime 20 versioni di ogni servizio (`images-cleanup.yml`, ogni
+  lunedì e a mano dalla scheda Actions): per tornare più indietro si ricostruisce con `--build`. Le immagini del motore
+  restano tutte.
 
   | Comando | Cosa fa |
   |---|---|

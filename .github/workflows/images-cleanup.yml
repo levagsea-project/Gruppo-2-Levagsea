@@ -1,0 +1,31 @@
+name: Service images cleanup
+
+# Keeps the latest 20 versions of each service image (images.yml publishes one per push to main): enough to go back a
+# few deploys, since the server may jump several merges at once. quorma-engine is not listed and is never touched:
+# every engine version stays, to replay the matches it played (docs/rules/VERSIONING.md, section 5).
+
+on:
+  schedule:
+    - cron: '30 3 * * 1'   # Mondays 03:30 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cleanup:
+    name: ${{ matrix.service }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [backend, lorekeeper, caddy]
+    steps:
+      - uses: actions/delete-package-versions@v5
+        with:
+          package-name: quorma-${{ matrix.service }}
+          package-type: container
+          min-versions-to-keep: 20
