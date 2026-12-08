@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { useNavigate, useSearchParams } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { enBackoffice } from '../../data/enBackoffice'
 import { loginAdmin } from '../../lib/adminAuth'
 import { formErrors, validateLogin, type FieldErrors } from '../../lib/auth'
@@ -57,6 +57,9 @@ export default function AdminLoginPage() {
         {message && <p className="bo-errore" role="alert">{message}</p>}
         <Btn main type="submit" disabled={sending}>{sending ? tx('Attendi…') : tx('Accedi')}</Btn>
       </form>
+      <Link className="q-btn q-btn--acciaio bo-accesso__sito" to="/">
+        <span className="q-btn__in">{tx('← Torna al sito')}</span>
+      </Link>
       <label className="bo-lingua">
         <span>{tx('Lingua')}</span>
         <select className="bo-input" value={lang} onChange={(e) => setLang(e.target.value as typeof lang)}>
