@@ -212,10 +212,14 @@ class PlayerTools:
         if asked.kind == "list":
             return self.list_my_matches(token, client, query=query)
         linked = None
+        linked_turn = None
         if match:
-            sid, _, n = match.strip().partition(":")
+            # `<series_id>`, `<series_id>:<game>` or `<series_id>:<game>:<turn>` (the last result was a turn)
+            sid, _, rest = match.strip().partition(":")
+            n, _, t = rest.partition(":")
             if sid:
                 linked = (sid, int(n) if n.isdigit() else None)
+                linked_turn = int(t) if t.isdigit() else None
         ref = select.read(query)
         cards = []
         if asked.turn is None and self.engine.index:
@@ -234,7 +238,13 @@ class PlayerTools:
             # an opponent named without «contro»: «no, dico pc_b78799883 partita 2» (the agent's correction was ignored)
             ref.opponent = select.opponent_named(query, history)
         if not ref.says_anything and linked:
-            return self.explain_game(token, linked[0], asked.game or linked[1], asked.turn, client, cards=cards,
+            turn = asked.turn
+            same_game = not asked.game or asked.game == linked[1]
+            if (turn is None and not cards and not asked.last_turn and linked_turn is not None and same_game
+                    and intent.keeps_turn(query)):
+                turn = linked_turn
+            return self.explain_game(token, linked[0], asked.game or linked[1], turn, client, cards=cards,
+                                     last_turn=asked.last_turn,
                                      fallback=True, abilities=self._asked_abilities(query), ranks=_asked_ranks(query),
                                  query=query)
         chosen = select.choose(ref, history, linked)
@@ -244,7 +254,7 @@ class PlayerTools:
             return self._refusal("unavailable", voice.NO_SUCH_GAME_TEXT.format(what=", ".join(chosen.missing)))
         series = chosen.series or {}
         return self.explain_game(token, str(series.get("id")), chosen.game, asked.turn, client, cards=cards,
-                                 fallback=True, series=series if series.get("games") else None,
+                                 last_turn=asked.last_turn, fallback=True, series=series if series.get("games") else None,
                                  abilities=self._asked_abilities(query), ranks=_asked_ranks(query),
                                  query=query)
 
@@ -258,7 +268,7 @@ class PlayerTools:
                      turn: int | None = None, client: str = "local", cards: list[str] | None = None,
                      fallback: bool = False, series: dict | None = None,
                      abilities: list[str] | None = None, ranks: list[int] | None = None,
-                     query: str | None = None) -> RulesResult | None:
+                     query: str | None = None, last_turn: bool = False) -> RulesResult | None:
         """A game of the player's: the summary (one line per turn), or one turn in full with the rules it follows.
         No series_id: the latest series. No game: the last game of the series. `cards`: no turn asked, but the
         question names these cards: the turn where the first of them was destroyed (else attacked). `fallback`: a
@@ -295,6 +305,8 @@ class PlayerTools:
         ref = f"{series['id']}:{number}"
         if turn is None and cards:
             turn = _turn_of(log_, cards)
+        if turn is None and last_turn and log_.get("turns"):
+            turn = log_["turns"][-1].get("turn")
         if turn is not None and fallback and not any(t.get("turn") == int(turn) for t in log_.get("turns", [])):
             # a personal question about a turn the game does not have («il mio asso al turno 10 della partita 1», six
             # turns): say how long it lasted. Otherwise it is a rule («cosa succede al turno 50?»): the rules answer.
@@ -342,7 +354,7 @@ class PlayerTools:
                     views.append(doc_view(idx.docs[i]))
         out = self._notes(views, voice.GAME_HOW + " " + voice.TURN_HOW)
         out.subject = f"{head}, turno {turn}"
-        out.match = ref
+        out.match = f"{ref}:{turn}"      # a follow-up that points back («in quel turno») stays on this turn
         _metrics("explain_game", t0, "notes")
         return out
 

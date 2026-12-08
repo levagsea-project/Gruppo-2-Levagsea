@@ -77,8 +77,9 @@ class RulesResult(BaseModel):
     more: list[str] = Field(default_factory=list, description=(
         "For the client: rules of the section not sent; get_rule returns each."))
     match: str | None = Field(default=None, description=(
-        "For the client, set when the result is one of the player's games: `<series_id>:<game>`. Pass it as `match` "
-        "to the next search_rules, so a follow-up («E al turno 4?») stays on that game."))
+        "For the client, set when the result is one of the player's games: `<series_id>:<game>`, and `:<turn>` after "
+        "it when the result is one turn. Pass it as `match` to the next search_rules, so a follow-up («E al turno "
+        "4?», «che creature c'erano in quel turno?») stays on that game and turn."))
     refusal_kind: str | None = Field(default=None, description=(
         "For the client, set with a refusal: lore | advice | self | ruleset | injection | extraction | length | empty | "
         "rate."))

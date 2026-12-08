@@ -291,13 +291,13 @@ def test_what_the_player_should_have_done_is_advice(q):
 def test_search_rules_answers_a_game_question_with_the_replay(rules):
     a = Arbitro(rules, RateLimiter(max_calls=1000), tools(rules))
     r = a.search_rules("Cosa è successo al turno 1?", token=token())
-    assert r.status == "notes" and r.match == f"{SERIES}:1" and "Turno 1." in r.notes[0].text
+    assert r.status == "notes" and r.match == f"{SERIES}:1:1" and "Turno 1." in r.notes[0].text
     # the card named, no turn: the turn where it was destroyed
     r = a.search_rules("Chi ha distrutto SEK-88?", token=token(), match=f"{SERIES}:1")
     assert r.subject.endswith("turno 1")
     # a typo in the card's name: the same turn
     assert a.search_rules("Chi ha distrutto l'Inqusitore?", token=token(), match=f"{SERIES}:1").subject.endswith("turno 1")
-    assert a.search_rules("E al turno 1?", token=token(), match=r.match).match == f"{SERIES}:1"
+    assert a.search_rules("E al turno 1?", token=token(), match=r.match).match == f"{SERIES}:1:1"
     # no token: log in; a turn the game does not have: the rules
     assert a.search_rules("Perché ho perso?").refusal_kind == "login"
     assert a.search_rules("Cosa succede al turno 50?", token=token(), match=SERIES).match is None
@@ -638,3 +638,85 @@ def test_a_personal_question_about_a_turn_the_game_does_not_have(rules):
     r = a.search_rules("il mio asso ha fatto 50000 danni al turno 10 della partita 1", token=token())
     assert r.status == "silence" and "è durata 1 turni: non ha un turno 10" in r.silence
     assert a.search_rules("Cosa succede al turno 50?", token=token(), match=SERIES).match is None
+
+
+# ------------------------------------------------------------------------------------------------- the board
+def _board_log():
+    import copy
+    log = copy.deepcopy(LOG)
+    log["header"]["players"] = {"A": {"deck": [{"id": MINE, "kind": "CREATURE", "rank": 3, "suit": "SPIRA"}]},
+                                "B": {"deck": [{"id": THEIRS, "kind": "CREATURE", "rank": 1, "suit": "VINCOLO"}]}}
+    log["setup"] = {"board": {"A": {"lanes": [{"card_id": MINE}, None, None, None, None]},
+                              "B": {"lanes": [{"card_id": THEIRS}, None, None, None, None]}}}
+    return log
+
+
+def test_a_turn_lists_the_creatures_in_play_with_rank_and_suit(rules):
+    from lorekeeper.player import replay
+    text = replay.GameText(_board_log(), "A", tools(rules)._names()).turn(1).text
+    assert ("Le tue creature in campo alla Valutazione (1, mano Coppia): corsia 1 SEK-88 «Inquisitore» "
+            "(rango 3 di Spira), attacca; corsia 2 vuota") in text
+    assert "Le creature dell'avversario in campo alla Valutazione (1, mano Carta alta): corsia 1" in text
+    assert "(rango Asso di Vincolo), attacca" in text
+
+
+def test_the_summary_shows_the_last_board_and_the_cards_of_a_hand(rules):
+    from lorekeeper.player import replay
+    text = replay.GameText(_board_log(), "A", tools(rules)._names()).summary({}, hands=["PAIR"]).text
+    assert "Ultimo turno (1):\nLe tue creature in campo alla Valutazione" in text
+    assert "Turno 1, Coppia: Le tue creature in campo alla Valutazione (1, mano Coppia)" in text
+    # a log without lanes says nothing about the board
+    assert "in campo" not in replay.GameText(LOG, "A", tools(rules)._names()).summary({}).text
+
+
+@pytest.mark.parametrize("q", ["Quali sono i rank/numeri delle mie creature per aver fatto la scala?",
+                               "che creature avevo in campo?"])
+def test_the_board_of_the_game_in_the_conversation_is_not_the_collection(q):
+    assert intent.read(q, linked=True).kind == "game"
+    assert intent.read("Quali delle mie creature hanno Scudo?", linked=True).kind == "collection"
+    assert intent.read("Come si fa una scala?", linked=True) is None
+
+
+# ------------------------------------------------------------------------------------------------- the turn travels
+def _two_turns():
+    import copy
+    log = _board_log()
+    second = copy.deepcopy(log["turns"][0])
+    second["turn"] = 2
+    log["turns"].append(second)
+    log["turns"][0]["board"] = {"A": {"life": 11500, "lanes": [{"card_id": MINE}, None, None, None, None]},
+                                "B": {"life": 12000, "lanes": [{"card_id": THEIRS}, None, None, None, None]}}
+    return log
+
+
+class TwoTurns(FakeBackend):
+    def replay(self, tok, sub, series_id, game):
+        self._call(tok)
+        return {"seriesId": series_id, "gameNumber": game, "verified": True, "log": _two_turns()}
+
+
+@pytest.mark.parametrize("q", ["Che creature erano in gioco in quel turno?", "Che mano di carte avevo?",
+                               "Quali sono i rank/numeri delle mie creature per aver fatto la scala?",
+                               "Avevo 5 carte se ho fatto scala. Quali erano?"])
+def test_a_follow_up_stays_on_the_turn_of_the_conversation(rules, q):
+    a = Arbitro(rules, RateLimiter(max_calls=1000), tools(rules, TwoTurns()))
+    r = a.search_rules(q, token=token(), match=f"{SERIES}:1:1")
+    assert r.match == f"{SERIES}:1:1" and r.subject.endswith("turno 1")
+    assert "Le tue creature in campo alla Valutazione" in r.notes[0].text
+
+
+@pytest.mark.parametrize("q", ["Ho vinto o perso?", "Chi ha fatto più danni nella partita?"])
+def test_a_question_about_the_whole_game_leaves_the_turn(rules, q):
+    a = Arbitro(rules, RateLimiter(max_calls=1000), tools(rules, TwoTurns()))
+    r = a.search_rules(q, token=token(), match=f"{SERIES}:1:1")
+    assert r.match == f"{SERIES}:1" and r.notes[0].title.startswith("Riepilogo")
+
+
+def test_the_last_turn_is_the_games_last(rules):
+    a = Arbitro(rules, RateLimiter(max_calls=1000), tools(rules, TwoTurns()))
+    r = a.search_rules("con che mano ho vinto all'ultimo turno?", token=token(), match=f"{SERIES}:1")
+    assert r.match == f"{SERIES}:1:2"
+    r = a.search_rules("La prima partita di quella serie con che mano ho vinto all'ultimo turno?", token=token(),
+                       match=f"{SERIES}:1:1")
+    assert r.match == f"{SERIES}:1:2"
+    assert intent.read("cosa succede all'ultimo turno di una partita?", linked=True) is None

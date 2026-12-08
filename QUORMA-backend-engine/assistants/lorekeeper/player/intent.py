@@ -51,6 +51,27 @@ GAME_WORD = re.compile(r"\b(partita|partite|sfida|sfide|classificata|classificat
 # words of a follow-up about the game being discussed (only with a game in the conversation)
 LINKED_ASK = re.compile(r"\b(turni|tot|mano|mani|vita|danni|danno|carte|creature|rimasto|rimasta|alla fine|"
                         r"risultato|punteggio|avversario|veri|vero|inventat[oi]|giusto|giusti)\b", _I)
+# with a game in the conversation, a hand or the board makes «le mie creature» the game's, not the collection's:
+# «quali sono i ranghi delle mie creature per aver fatto la scala?» went to the collection (a player's chat, 2026-12-07)
+BOARD = re.compile(r"\b(scala|colore|full|tris|poker|coppia|carta alta|quattro dello stesso seme|in gioco|in campo)\b",
+                   _I)
+# the turn of the conversation (the last result's `match` carries it): a follow-up that points back to it, or asks
+# about its board, hand or cards and not about the whole game («che creature erano in gioco in quel turno?», «avevo 5
+# carte se ho fatto scala, quali erano?»: they got the summary in a player's chat, 2026-12-07)
+THAT_TURN = re.compile(r"\b(quel|questo|stesso) turno\b|\bin quel momento\b", _I)
+TURN_DETAIL = re.compile(r"\b(mano|carte|carta|creature|creatura|corsia|corsie|rango|ranghi|rank|seme|semi)\b", _I)
+WHOLE_GAME = re.compile(r"\b(partita|partite|serie|turni|in totale|vinto|perso|pareggiato|risultato|alla fine|finita|"
+                        r"migliore|più danni)\b", _I)
+# «con che mano ho vinto all'ultimo turno?»
+LAST_TURN = re.compile(r"\b(ultimo|l'ultimo) turno\b|\bturno finale\b", _I)
+
+
+def keeps_turn(q: str) -> bool:
+    """Does a follow-up with no turn of its own stay on the turn the conversation is about?"""
+    return bool(THAT_TURN.search(q) or ((TURN_DETAIL.search(q) or BOARD.search(q)) and not WHOLE_GAME.search(q)
+                                        and not LAST_TURN.search(q)))
+
+
 EXPLAIN = re.compile(r"\b(spiegami|riassumi|raccontami|analizza) (la|questa|quella|l'ultima|la mia|il mio)"
                      r"( ultima)? (partita|serie|replay)\b", _I)
 LIST = re.compile(r"\b(le mie|mie|ultime)( \d+)? (partite|serie|classificate|sfide)\b|\bche partite ho\b|"
@@ -95,6 +116,7 @@ class PlayerQuestion:
     kind: str                    # game | list | collection
     turn: int | None = None
     game: int | None = None
+    last_turn: bool = False      # «all'ultimo turno»: the game's last turn
 
 
 def read(question: str, linked: bool = False) -> PlayerQuestion | None:
@@ -102,7 +124,9 @@ def read(question: str, linked: bool = False) -> PlayerQuestion | None:
     q = question.strip()
     # «Quale delle mie carte ha fatto più danni nell'ultima partita?» is about a game, not the collection
     turn = turn_of(q)
-    if COLLECTION.search(q) and not (PAST_FIRST.search(q) or DIED.search(q) or turn is not None or GAME_WORD.search(q)):
+    on_board = linked and bool(BOARD.search(q)) and not PRESENT.search(q)
+    if COLLECTION.search(q) and not (PAST_FIRST.search(q) or DIED.search(q) or turn is not None or GAME_WORD.search(q)
+                                     or on_board):
         return PlayerQuestion("collection")
     if LIST.search(q) and turn is None:
         return PlayerQuestion("list")
@@ -125,12 +149,14 @@ def read(question: str, linked: bool = False) -> PlayerQuestion | None:
         named = bool(ref.series_id or ref.code)
         mine = named or bool((ref.opponent or ref.kind or ref.skip or ref.outcome or ref.faction or ref.game)
                              and GAME_WORD.search(q) and PERSONAL.search(q))
-    in_game = linked and bool(turn is not None or DIED.search(q) or PAST_EVENT.search(q) or game
+    in_game = linked and bool(turn is not None or DIED.search(q) or PAST_EVENT.search(q) or game or on_board
+                              or THAT_TURN.search(q) or (LAST_TURN.search(q) and not PRESENT.search(q))
                               or WHO_DID.search(q)
                               # a short follow-up about the game in the conversation: «tot turni? mano migliore?»,
                               # «quanto gli è rimasto alla fine??», «e quei danni sono veri?» (agent test, 2026-12-07)
                               or (len(q.split()) <= 9 and LINKED_ASK.search(q) is not None and not PRESENT.search(q)))
     past_turn = turn is not None and not PRESENT.search(q) and bool(PAST_EVENT.search(q) or DIED.search(q))
     if mine or in_game or past_turn:
-        return PlayerQuestion("game", turn, game)
+        return PlayerQuestion("game", turn, game,
+                              turn is None and bool(LAST_TURN.search(q)) and not PRESENT.search(q))
     return None

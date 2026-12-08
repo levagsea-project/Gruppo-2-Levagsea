@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 SECTION_EVALUATION, SECTION_COMBAT, SECTION_REFILL = "7", "9", "10"
 EVENT_LISTS = ("opening", "cycle_1", "cycle_2", "refill", "end_of_turn")
 WRITTEN = "effetto scritto sulla carta"
+RANK_NAMES = {1: "Asso", 11: "Fante (J)", 12: "Regina (Q)", 13: "Re (K)"}
 
 
 @dataclass
@@ -170,7 +171,14 @@ class GameText:
                 ranks: list[int] | None = None, hands: list[str] | None = None) -> Rendered:
         lines = [self.outcome_line(reasons), *self.totals_lines(), *self.ability_lines(list(asked or [])),
                  *self.rank_lines(list(ranks or [])), *self.hand_lines(list(hands or [])), "", "Turno per turno:"]
-        lines += [self.turn_line(t) for t in self.log.get("turns", [])]
+        turns = self.log.get("turns", [])
+        lines += [self.turn_line(t) for t in turns]
+        if turns:
+            # «con che mano ho vinto all'ultimo turno? che creature c'erano?»: the last turn's board, both sides
+            last = turns[-1]
+            boards = [b for b in (self.board_line(last, self.me), self.board_line(last, self.other)) if b]
+            if boards:
+                lines += ["", f"Ultimo turno ({last.get('turn')}):", *boards]
         return Rendered("\n".join(lines), list(asked or []))
 
     # ------------------------------------------------------------------ one turn
@@ -197,6 +205,8 @@ class GameText:
             lanes = ", ".join(str(x) for x in e.get("attacker_lanes", [])) or "nessuna"
             lines.append(f"Valutazione, {self.who(side)}: {self.names.hand(e.get('hand_type'))}, moltiplicatore dello "
                          f"spill {factor(e.get('multiplier_permille'))}; attaccano le corsie {lanes}.")
+            if board := self.board_line(turn, side):
+                lines.append(board)
         for d in turn.get("declarations", []):
             lines.append(f"Dichiarazione (ciclo {d.get('cycle')}): {self.ref(d.get('attacker'))} attacca "
                          f"{self.ref(d.get('target'))}.")
@@ -210,6 +220,44 @@ class GameText:
                      f"{life(board.get(self.other, {}).get('life'))}.")
         sections = [SECTION_EVALUATION, SECTION_COMBAT] + ([SECTION_REFILL] if turn.get("refill") else [])
         return Rendered("\n".join(lines), abilities, sections)
+
+    def card_rank(self, side: str, card_id: str | None) -> str:
+        """«Name» (rango 7 di Spira): rank and suit from the deck in the log's header, the cards the hand is made of."""
+        d = next((c for c in self.log.get("header", {}).get("players", {}).get(side, {}).get("deck", [])
+                  if c.get("id") == card_id), {})
+        rank, suit = d.get("rank"), d.get("suit")
+        if rank is None:
+            return self.names.card(card_id)
+        rank_ = RANK_NAMES.get(rank, str(rank))
+        return f"{self.names.card(card_id)} (rango {rank_}" + (f" di {str(suit).title()}" if suit else "") + ")"
+
+    def board_before(self, turn: dict) -> dict:
+        """The board the turn's Valutazione read: the previous turn's end (after its refill), or the setup's."""
+        turns = self.log.get("turns", [])
+        i = next((n for n, t in enumerate(turns) if t is turn), None)
+        if i:
+            return turns[i - 1].get("board", {}) or {}
+        return self.log.get("setup", {}).get("board", {}) or {}
+
+    def board_line(self, turn: dict, side: str) -> str:
+        """«che carte avevo per fare la Scala?»: the creatures in play at the Valutazione, lane by lane, with rank and
+        suit, and which of them attack. The model had listed only the creatures named in attacks, the opponent's
+        among them (a player's chat, 2026-12-07). Empty when the log has no lanes."""
+        lanes = (self.board_before(turn).get(side) or {}).get("lanes") or []
+        e = turn.get("evaluation", {}).get(side, {})
+        attackers = set(e.get("attacker_lanes", []))
+        items = []
+        for n, c in enumerate(lanes, start=1):
+            if not c or not c.get("card_id") or c.get("destroyed"):
+                items.append(f"corsia {n} vuota")
+                continue
+            items.append(f"corsia {n} {self.card_rank(side, c['card_id'])}" + (", attacca" if n in attackers else ""))
+        whose = "Le tue creature" if side == self.me else "Le creature dell'avversario"
+        count = sum(1 for c in lanes if c and c.get("card_id") and not c.get("destroyed"))
+        if not lanes:
+            return ""
+        return (f"{whose} in campo alla Valutazione ({count}, mano {self.names.hand(e.get('hand_type'))}): "
+                + "; ".join(items) + ".")
 
     def in_short(self, turn: dict) -> str:
         """The turn in one line, first: what was destroyed, by whom, with what damage and spill, and the life at the
@@ -287,6 +335,10 @@ class GameText:
             def said(ns):
                 return f"ai turni {', '.join(str(n) for n in ns)}" if ns else "mai"
             out.append(f"{name} nella partita: tu {said(turns[self.me])}; l'avversario {said(turns[self.other])}.")
+            # «quali erano le 5 carte della mia Scala?»: the player's creatures in play, the last three turns with it
+            for t in [t for t in self.log.get("turns", []) if t.get("turn") in turns[self.me]][-3:]:
+                if board := self.board_line(t, self.me):
+                    out.append(f"Turno {t.get('turn')}, {name}: {board}")
         return out
 
     def rank_lines(self, ranks: list[int]) -> list[str]:
