@@ -31,9 +31,11 @@ CANDIDATES = 25
 _REF = re.compile(r"(?:§\s*)?(\d+(?:\.\d+)*)")
 # How players ask about rules, beyond the common stopwords: words that say nothing about which rule. Without them
 # «Come si calcola lo spill?» finds §13.1 (calcoli) before the spill rule.
+# «ce» is «c'è» typed in a rush: «ce un limite di turni?» was silence (a test on the site, 2026-12-08)
 QUESTION_WORDS = frozenset(strip_accents(w) for w in """
 calcola calcolano calcolo calcolare funziona funzionano funzionare succede succedono significa significano vuol dire
 serve servono quante quanta posso devo dovrei avere metto mettere esattamente regola regole spiegare spieghi
+ce
 """.split())
 # A count written as a digit also searches the word the ruleset uses: «un 4 dello stesso seme» is the hand «Quattro
 # dello stesso seme», «le 2 coppie» the «Doppia coppia».

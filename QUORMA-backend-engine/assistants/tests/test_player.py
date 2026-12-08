@@ -590,6 +590,18 @@ def test_short_follow_ups_about_the_game_in_the_conversation(q):
     assert intent.read("Quanti turni dura una partita?", linked=True) is None
 
 
+# with a game linked these got the replay and no rule (a test on the site, 2026-12-08)
+@pytest.mark.parametrize("q", ["quante carte ha il mazzo", "quante carte nel mazzo??",
+                               "quante carte deve avere un mazzo?", "ce un limite di turni?",
+                               "c'è un massimo di turni?"])
+def test_a_rule_in_general_stays_a_rule_with_a_game_linked(q):
+    assert intent.read(q, linked=True) is None
+
+
+def test_the_own_deck_in_the_game_is_still_the_game():
+    assert intent.read("quante carte avevo in campo?", linked=True).kind == "game"
+
+
 def test_ultima_classifica_is_the_ranked_game():
     assert select.read("tornando alla mia ultima classifica: avversario e risultato?").kind == "RANKED"
     assert intent.read("tornando alla mia ultima classifica: avversario e risultato?").kind == "game"
