@@ -96,7 +96,12 @@ OWN = re.compile(r"\b(mio|mia|miei|mie)\b", _I)
 # a turn and a word that asks for it: «turno 5??», «porca miseria il turno 5, spiegami», «turn 5 explain pls»
 # a rule asked in the present («cosa succede al turno 50?», «what happens on turn 3 if…»): never a short game question
 PRESENT = re.compile(r"\b(succede|succedono|accade|accadono|funziona|funzionano|si fa|dura|durano|vale|valgono|"
-                     r"serve|servono|bisogna|si calcola|si vince|si perde|può|possono)\b|"
+                     r"serve|servono|bisogna|si calcola|si vince|si perde|può|possono|"
+                     # a rule in general, not the game: «quante carte deve avere un mazzo?», «c'è un limite di
+                     # turni?» (with a game linked they got the replay and no rule, and a model said 52 cards and
+                     # no turn limit: a test on the site, 2026-12-08)
+                     r"deve|devono|esiste|esistono|massimo|minimo|limite|limiti)\b|"
+                     r"\b(un|il|nel|ogni) mazzo\b|"
                      r"\bse\b.{0,30}\b(ho|hai|ha)\b", _I)
 ASK_TURN = re.compile(r"\b(spiegami|spiega|dimmi|raccontami|perch[eé])\b", _I)
 

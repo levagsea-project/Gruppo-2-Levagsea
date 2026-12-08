@@ -132,3 +132,6 @@ questions:
     text: "danno da spill si calcola"
   - q: "quante carte deve avere un mazo?"
     text: "esattamente 32 carte"
+  # rushed typing (a test on the site, 2026-12-08): «ce» for «c'è»
+  - q: "ce un limite di turni?"
+    text: "al massimo 50 turni"
