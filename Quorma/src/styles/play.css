@@ -51,7 +51,7 @@
 .play-mini__vuoto { margin: 0; font-size: 13px; line-height: 18px; color: var(--q-testo-tenue, #A9BCC3); }
 /* il padding lascia spazio a pila e dorso a ventaglio delle scatole (che sporge a sinistra), sollevamento al passaggio
    e anello di focus, che overflow taglierebbe. Lo spazio a sinistra cresce con la scatola (il dorso sporge di più se è alta): così il dorso non viene tagliato e non arriva alla barra laterale */
-.play-mazzi { display: flex; gap: 22px; margin: -14px -10px -10px -4px; padding: 14px 10px 10px calc(var(--mazzo-k-w) * .17 + 6px); overflow-x: auto;
+.play-mazzi { display: flex; gap: 22px; margin: -14px -10px -10px -4px; padding: 14px 10px 10px calc(var(--mazzo-k-w) * .25 + 6px); overflow-x: auto; /* .25: il dorso aperto a -9° */
   scrollbar-width: thin; scrollbar-color: rgba(213,225,229,.3) transparent; }
 /* scatole del mazzo (k-*, decks.css): la copertina è la parte che si riconosce. La larghezza cresce con l'altezza
    della finestra, così tutta la pagina resta in una schermata; il fuoco del ritaglio è in data/factions.ts (coverFocus) */
@@ -69,9 +69,9 @@
 .play-k[aria-checked="false"]:not([aria-disabled="true"]) .k-targa { opacity: .78; }
 .play-k[aria-checked="false"]:not([aria-disabled="true"]):is(:hover, :focus-visible) .k-arte { filter: none; }
 .play-k[aria-checked="false"]:not([aria-disabled="true"]):is(:hover, :focus-visible) .k-targa { opacity: 1; }
-/* qui il dorso a ventaglio non si apre di più al passaggio: la fila scorre di lato e taglierebbe ciò che sporge a sinistra.
-   Il padding sinistro della fila (proporzionale alla scatola) basta per il dorso a riposo, a -6° */
-.play-mazzi .play-k:hover .k-scatola::after { transform: rotate(-6deg); }
+/* il dorso a ventaglio si apre al passaggio (-9°, decks.css) e sporge a sinistra: ogni mazzo sta sopra quello alla sua destra
+   (z-index scritto da PlayPage), così il dorso che si apre passa dietro il mazzo vicino invece di coprirlo */
+.play-mazzi > .play-k { position: relative; }
 /* la firma del mazzo: creature per seme e composizione; lo spazio è riservato mentre i conteggi arrivano */
 .play-firma { display: block; width: 100%; min-height: 18px; margin-top: 4px; font-size: 12.5px; line-height: 18px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--q-testo-tenue, #A9BCC3); text-wrap: balance; }
 .play-firma__voce { white-space: nowrap; }

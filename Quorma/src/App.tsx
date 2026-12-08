@@ -5,6 +5,7 @@ import { APP_BASE, pagePath, pathFor, routeOf, type AppRoute } from './lib/appPa
 import { useDecks } from './hooks/useDecks'
 import { useTradeAlert } from './hooks/useTradeAlert'
 import { rememberDeckStats } from './hooks/useDeckStats'
+import { rememberDeckCards } from './lib/deckCover'
 import { usePlayStatus } from './hooks/usePlayStatus'
 import { useMatchNews } from './hooks/useMatchNews'
 import { useWalletSync } from './lib/balance'
@@ -258,6 +259,7 @@ export default function App() {
   // Dopo il salvataggio: la lista dei mazzi e "posso giocare?" cambiano, il mazzo salvato diventa quello scelto.
   const onSaved = (deck: DeckDetail) => {
     rememberDeckStats(deck)
+    rememberDeckCards(deck) // la copertina segue le carte nuove
     reloadDecks()
     reloadPlayStatus()
     setSelectedId(deck.id)
@@ -270,6 +272,7 @@ export default function App() {
   // La copia diventa il mazzo scelto, così si vede subito nel pannello.
   const copyDeck = async (deck: { id: string }) => {
     const copy = await duplicateDeck(deck.id, decks.map((d) => d.name))
+    rememberDeckCards(copy)
     reloadDecks()
     reloadPlayStatus()
     setSelectedId(copy.id)

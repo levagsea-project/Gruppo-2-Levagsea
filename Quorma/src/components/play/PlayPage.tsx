@@ -25,6 +25,7 @@ import '../../styles/play.css'
 import '../../styles/stendardo.css'
 import { tx } from '../../lib/i18n'
 import { uiZoom } from '../../lib/zoom'
+import DeckCover from '../decks/DeckCover'
 
 const Star = () => (
   <svg className="q-stella" aria-hidden="true" viewBox="0 0 20 28">
@@ -468,7 +469,7 @@ export default function PlayPage({ decks, decksState, playStatus, playStatusFail
                               {/* la scatola del mazzo, come nella pagina Mazzi, in piccolo */}
                               <span className="k-scatola" aria-hidden="true">
                                 <span className="k-fronte">
-                                  <span className="k-arte" style={{ backgroundImage: `url(${faction.coverSmall})`, backgroundPosition: faction.coverFocus }} />
+                                  <DeckCover deckId={d.id} faction={d.faction} sizes="160px" />
                                   {d.defense && <span className="play-mini__difesa">{tx('Difesa')}</span>}
                                 </span>
                               </span>
@@ -484,7 +485,7 @@ export default function PlayPage({ decks, decksState, playStatus, playStatusFail
                     )
                   ) : (
                     <div role="radiogroup" aria-labelledby={groupId} className="play-mazzi" onKeyDown={onRadioKeyDown}>
-                      {own.map((d) => {
+                      {own.map((d, i) => {
                         const ok = usable(d) && !waiting
                         // a stanza aperta i mazzi in gioco sono quelli dell'apertura: nessuna carta risulta scelta qui
                         const on = !waiting && d.id === picked[f]?.id
@@ -497,13 +498,14 @@ export default function PlayPage({ decks, decksState, playStatus, playStatusFail
                             aria-disabled={!ok}
                             tabIndex={d.id === tabStop ? 0 : -1}
                             className="k-mazzo play-k"
-                            style={{ '--f': faction.tint, '--ft': faction.tintText } as CSSProperties}
+                            // ogni mazzo sopra quello alla sua destra: il dorso a ventaglio che si apre passa dietro il vicino (play.css)
+                            style={{ '--f': faction.tint, '--ft': faction.tintText, zIndex: own.length - i } as CSSProperties}
                             onClick={() => ok && setChosen((c) => ({ ...c, [f]: d.id }))}
                           >
                             {/* la scatola del mazzo, come nella pagina Mazzi (k-*, decks.css) */}
                             <span className="k-scatola" aria-hidden="true">
                               <span className="k-fronte">
-                                <span className="k-arte" style={{ backgroundImage: `url(${faction.coverSmall})`, backgroundPosition: faction.coverFocus }} />
+                                <DeckCover deckId={d.id} faction={d.faction} sizes="160px" />
                               </span>
                             </span>
                             <span className="k-targa">

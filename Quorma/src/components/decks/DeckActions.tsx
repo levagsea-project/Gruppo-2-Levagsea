@@ -5,6 +5,7 @@ type Props = {
   onEdit: () => void
   onDuplicate: () => void
   onDelete: () => void
+  onCover: () => void // sceglie la carta di copertina (DeckCoverPicker)
   canPlay: boolean
   canDelete: boolean
   editLabel: string
@@ -21,10 +22,10 @@ const Star = () => (
 )
 
 // I pulsanti in fondo al pannello, come nel design: sigillo GIOCA (solo se il mazzo è usabile),
-// Modifica (argento, apre l'editor), poi Duplica ed Elimina come semplici voci di testo.
+// Modifica (argento, apre l'editor), poi Copertina, Duplica ed Elimina come semplici voci di testo.
 // Elimina chiede conferma qui, al posto delle due voci: non con confirm() del browser, che ha un altro aspetto e che
 // alcuni browser integrati respingono senza mostrarlo.
-export default function DeckActions({ onPlay, onEdit, onDuplicate, onDelete, canPlay, canDelete, editLabel, duplicating, busy, deleteHint, deleteQuestion }: Props) {
+export default function DeckActions({ onPlay, onEdit, onDuplicate, onDelete, onCover, canPlay, canDelete, editLabel, duplicating, busy, deleteHint, deleteQuestion }: Props) {
   const [asking, setAsking] = useState(false)
   const cancel = useRef<HTMLButtonElement>(null)
   const del = useRef<HTMLButtonElement>(null)
@@ -62,6 +63,7 @@ export default function DeckActions({ onPlay, onEdit, onDuplicate, onDelete, can
         </div>
       ) : (
         <div className="d-azioni">
+          <button type="button" onClick={onCover} aria-haspopup="dialog">{tx('Copertina')}</button>
           <button type="button" onClick={onDuplicate} disabled={busy} aria-busy={duplicating}>
             {duplicating ? tx('Copia…') : tx('Duplica')}
           </button>
