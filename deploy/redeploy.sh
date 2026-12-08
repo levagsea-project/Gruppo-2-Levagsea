@@ -27,7 +27,7 @@ LOREKEEPER_PATHS='^QUORMA-backend-engine/assistants/(Dockerfile|pyproject\.toml|
 VAULT_PATHS='^QUORMA-vault/'
 # Not a routine redeploy: a new engine version or rule pack (docs/rules/VERSIONING.md), or a change to the services
 ENGINE_PATHS='^QUORMA-backend-engine/(pom\.xml|game-engine/|engine-service/|data/(vocab|keyword|evolutions|synergies|balance|invalid-combinations|subfactions)\.json$)'
-COMPOSE_PATHS='^(QUORMA-backend-engine/docker-compose\.yml|deploy/(compose[^/]*\.yaml|backend\.[^/]*\.yml|env\.example))$'
+COMPOSE_PATHS='^(QUORMA-backend-engine/docker-compose\.yml|deploy/(compose[^/]*\.yaml|backend\.[^/]*\.yml|engines\.yml|env\.example))$'
 
 MODE=changed   # changed | auto | all
 DRY=0

@@ -21,14 +21,14 @@ The **ruleset version string** is for people (`1.0-alpha`, `1.0-beta`, `1.0`, `1
 
 Before 1.0 the version string names the stage, not each edit: **`1.0-alpha`** while the game was being built, **`1.0-beta`** since 2026-12-05 (`2026-12-05-beta`). It does not change with every edit.
 
-- **Beta** means the game is complete and playable, and it is what the presentation and the hand-off run on. The rules below still apply: nothing is promised, and anything may still change. The engine is expected to stay as it is (`1.0.0-beta.1`); if it must change, it becomes `1.0.0-beta.2` by the engine rule below. The backend and the frontend may change freely: a match records only the ruleset version, the rule pack hash and the engine version, so they are not part of a version. A balance change in `data/` changes the hash, not the version string.
+- **Beta** means the game is complete and playable, and it is what the presentation and the hand-off run on. The rules below still apply: nothing is promised, and anything may still change. The engine is expected to stay as it is (`1.0.0-beta.1`); if it must change, it becomes `1.0.0-beta.2` by the engine rule below. The backend and the frontend may change freely: a match records only the ruleset version, the rule pack hash and the engine version, so they are not part of a version. A balance change in `data/` changes the hash, not the version string, and it bumps the engine version (engine rule below).
 - **Moving to the next stage** (alpha to beta, or beta to the release, section 3): rename the rulebook and its translation, write the version in `balance.json` → `ruleset_version` and in the root pom, and add a heading to `CHANGELOG.md`. The golden files then change only in `engine_version`, `ruleset_version`, `ruleset_hash` and `result_hash`. Pool snapshots are pinned to the ruleset version, and the backend sends a snapshot's version to the engine, so a database made before the move cannot play matches: recreate it (development) or publish new snapshots.
 - **Translations of the rulebook:** `docs/rules/rulebook-v<version>.md` is the English text of `regolamento-v<version>.md`, with the same numbering, the same bracketed numbers and the two block openings in English (`> **In short:**`, `> **Example.**`). The backend serves it for `Accept-Language: en` only when its version is the Italian one's; otherwise English falls back to Italian. The Italian text is the one that applies. A change to the Italian rulebook is made to the English one in the same pull request: `RulesetTest` fails when the two differ in numbering, and `RulesetConsistencyTest` checks the numbers of both against `data/`.
 
 - **Anything may change**, in the rulebook, `data/`, and the engine. There is no compatibility promise.
 - **Every change is logged** in `docs/rules/CHANGELOG.md` under *Unreleased*, in the same pull request that makes it: date, area (`rules`, `data`, `engine`, `erratum`), what changed, and the `DECISIONS.md` or `KNOWN-ISSUES.md` ID if there is one.
 - **Exact state** of any moment = git commit + rule pack hash. Development matches are disposable: when the rules change, old development replays may be refused or deleted.
-- **Engine version: `1.0.0-alpha.N`, then `1.0.0-beta.N`.** N goes up by one in the pull request that changes what the engine does with the same input: a rule implemented differently, a new or changed MatchLog field. A change in `data/` alone does not bump it (the rule pack hash already changes). Reason: a replay is refused only when the engine version or the hash differs; an engine change under the same version and hash would replay to a different result (500 `replay.result_mismatch`) instead of a clean refusal (409). The backend shares the root pom version, so its jar carries the same number.
+- **Engine version: `1.0.0-alpha.N`, then `1.0.0-beta.N`.** N goes up by one in the pull request that changes what the engine does with the same input: a rule implemented differently, a new or changed MatchLog field, and, since `1.0.0-beta.1`, any change to the rule pack (the `data/*.json` files of the hash; `2026-12-08-engine-per-version`). Replays are routed by engine version only (section 5), so one engine version plays exactly one rule pack: `RulePackVersionTest` (`game-engine`) fails when the hash changes and the version does not, and `game-engine/src/test/resources/rule-packs-by-engine-version.json` records one line per version, only ever added. Before beta a change in `data/` alone did not bump it. Reason for the bump on engine changes: a replay is refused only when the engine version or the hash differs; an engine change under the same version and hash would replay to a different result (500 `replay.result_mismatch`) instead of a clean refusal (409). The backend shares the root pom version, so its jar carries the same number.
 - **Balance labels `vX.Y.Z`** (`balance-changelog/` at the repository root) name balance passes for people, always next to the hash they produced. Machines use the hash. Card values (`data/sets/`) are not in the rule pack, so two labels can share a hash (v0.2.6 and v0.2.7). The labels stop at the release: a later balance pass is a ruleset version (section 4) and its notes are named after it.
 
 ## 3. Releasing a version
@@ -38,8 +38,8 @@ The same steps for 1.0 and for every later version:
 1. The version is written in its three places: the rulebook file is renamed to `regolamento-v<version>.md` (its title and the «Stato» note say the version) and its translation to `rulebook-v<version>.md`, `balance.json` → `ruleset_version`, and the root pom gets the engine version (section 6).
 2. The *Unreleased* entries of `CHANGELOG.md` move under a heading with the version and the date.
 3. The commit is tagged `ruleset-v<version>` and `engine-v<engine version>`.
-4. The engine image is built from that tag (`make engine-image`, tagged `quorma-engine:<engine version>`) and pushed to the registry the backend pulls from.
-5. The backend gets the new image as the one that starts real matches, and keeps every earlier released image for replays (section 5).
+4. Pushing the `engine-v<engine version>` tag publishes the engine image (`.github/workflows/engine-image.yml`: `ghcr.io/levagsea-project/quorma-engine:<engine version>`, amd64 and arm64, refused if that version is already published). Locally, `make engine-image` builds the same image as `quorma-engine:<engine version>`.
+5. The new engine starts real matches, and the version it replaces is added to the kept engines (`deploy/engines.yml`) in the same pull request (section 5).
 
 ## 4. After a release
 
@@ -58,7 +58,18 @@ If you are not sure whether a change alters an outcome, it does: if any golden f
 ## 5. Replays: one engine image per version
 
 1. **Each released version keeps its own engine image**, built from its tag. The code that played a match is the code that replays it, so the engine needs no version checks inside, and the tests run on the current code only.
-2. **The backend sends a replay to the image named by the match's `engine_version`**; a new real match goes to the current released image. To build before the first release after 1.0: today the backend knows one engine (`engine.service.url`) and refuses a replay recorded on another version (409 `replay.engine_version_mismatch`, `ReplayGuard`); it needs a map from engine version to service address, with one `engine-service` container per supported version.
+2. **The backend sends a replay to the engine of the match's `engine_version`, and a new match only to the current engine** (`EngineRouter`, `2026-12-08-engine-per-version`). The current engine is `engine.service.url`; older ones are listed in `engine.replay-services` (`ENGINE_REPLAY_SERVICES`, `<engine version>=<address>`), in production by `deploy/engines.yml`, one container per version from its published image. Every released version is listed once, at its release; its container is started and stopped at will (a grace period after an update, an event), without restarting the backend. What a player gets:
+
+   | Situation | Answer |
+   |---|---|
+   | New match, current engine up | played on the current engine, never on an older one |
+   | New match, current engine down | 503 `engine.unavailable`, nothing is stored or charged |
+   | Replay of the current version, its engine down | 503 `engine.unavailable` (wait and retry) |
+   | Replay of an older version whose engine is up | replayed there and checked against the stored hash |
+   | Replay of an older version whose engine is stopped or not listed | 409 `replay.engine_version_mismatch` (not active now: retrying does not help), also while the current engine is down |
+   | The listed address answers as another version, or another rule pack | 409 `replay.engine_version_mismatch` or `replay.ruleset_mismatch` |
+
+   To place a version while the current engine is down, the backend remembers the version that engine reported when it last answered; if it has not answered since the backend started, the answer is 503.
 3. **The engine still checks what it is given:** an input whose ruleset version or hash is not its own is refused, never played "close enough".
 4. **Bug fixes after a release** go into the next version; the released image keeps its old behaviour. A bug that must be fixed in a released version anyway is a decision for `DECISIONS.md`, and the affected stored matches are marked as played on a faulty version, not rewritten.
 5. **Card pools follow the version:** a pool snapshot is pinned to a ruleset version (`pool_snapshots.ruleset_version`), and a new ruleset version needs a new snapshot (what happens to existing decks: `2026-11-19-decks-migrate-at-login`).
@@ -72,5 +83,5 @@ If you are not sure whether a change alters an outcome, it does: if any golden f
 | Changelog | `docs/rules/CHANGELOG.md`, *Unreleased* | one heading per released version |
 | Balance notes | `balance-changelog/vX.Y.Z.md` (label and hash) | named after the ruleset version (`1.1`, ...) |
 | Engine version | `1.0.0-alpha.N`, then `1.0.0-beta.N` (section 2) | semantic versioning, independent of the ruleset version: MAJOR for a change that breaks the MatchLog or the input contract, MINOR for a new ruleset version or feature, PATCH for fixes |
-| Engine image | `quorma-engine:<engine version>` | the same, one per released version, kept while matches use it |
+| Engine image | `ghcr.io/levagsea-project/quorma-engine:<engine version>` (locally `quorma-engine:<engine version>`) | the same, one per released version, kept while matches use it |
 | Git tags | always with a prefix: `engine-v1.0.0-beta.N`, and `ruleset-v1.0-beta` on the commit the presentation runs on | `ruleset-vX.Y`, `engine-vX.Y.Z` |
