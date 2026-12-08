@@ -2,10 +2,11 @@ import type { CSSProperties } from 'react'
 import type { Deck } from '../../types/deck'
 import { factions } from '../../data/factions'
 import { tx } from '../../lib/i18n'
+import DeckCover from './DeckCover'
 
 type Props = { deck: Deck; selected: boolean; onSelect: () => void }
 
-// Un mazzo come scatola di carte (design "Pagina-Mazzi"): fronte con l'arte della fazione, pila e dorso a ventaglio
+// Un mazzo come scatola di carte (design "Pagina-Mazzi"): fronte con la carta di copertina (DeckCover), pila e dorso a ventaglio
 // dietro, sotto nome e fazione. Scelto = bordo chiaro acceso.
 export default function DeckCard({ deck, selected, onSelect }: Props) {
   const faction = factions[deck.faction]
@@ -20,7 +21,7 @@ export default function DeckCard({ deck, selected, onSelect }: Props) {
       style={{ '--f': faction.tint, '--ft': faction.tintText } as CSSProperties}>
       <span className="k-scatola" aria-hidden="true">
         <span className="k-fronte">
-          <span className="k-arte" style={{ backgroundImage: `url(${faction.coverSmall})`, backgroundPosition: faction.coverFocus }} />
+          <DeckCover deckId={deck.id} faction={deck.faction} />
         </span>
       </span>
       <span className="k-targa" aria-hidden="true">

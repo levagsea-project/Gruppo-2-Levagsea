@@ -8,6 +8,7 @@ import CurrencyBar from '../layout/CurrencyBar'
 import PageTitle from '../layout/PageTitle'
 import '../../styles/editor.css'
 import { tx } from '../../lib/i18n'
+import DeckCover from '../decks/DeckCover'
 
 type Props = {
   deckId: string
@@ -74,7 +75,7 @@ export default function DeckSavedPage({ deckId, saved, onPlay, onEdit, onBack, d
           <div className="k-mazzo" style={{ '--f': faction.tint, '--ft': faction.tintText } as CSSProperties}>
             <span className="k-scatola" role="img" aria-label={tx('{0}, {1}: copertina del mazzo', deck.name, faction.name)}>
               <span className="k-fronte">
-                <span className="k-arte" style={{ backgroundImage: `url(${faction.coverSmall})`, backgroundPosition: faction.coverFocus }} />
+                <DeckCover deckId={deck.id} faction={deck.faction} sizes="300px" />
               </span>
             </span>
             <span className="k-targa">

@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { useLocation } from 'react-router'
 import { handName } from '../../data/profile'
 import { label } from '../../lib/api'
 import { DECK_SIZE } from '../../lib/cards'
@@ -182,6 +183,16 @@ export default function RulesPage() {
     if (!chatLoaded) void loadChat().then(() => setChatLoaded(true))
   }
 
+  // «Spiega questa partita» (dettaglio di una partita nel profilo) arriva con ?partita=<seriesId>&gioco=<n>: la chat si apre
+  // sull'Arbitro con quella partita collegata.
+  const { search } = useLocation()
+  const matchQuery = new URLSearchParams(search).has('partita') ? search : ''
+  useEffect(() => {
+    if (matchQuery) openChat()
+    // solo quando cambia la partita: openChat cambia a ogni disegno
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [matchQuery])
+
   const open = (i: number) => {
     setIndex(i)
     setTarget('')
@@ -291,7 +302,7 @@ export default function RulesPage() {
 
       {rules.state === 'ready' && <ArbitroMascot open={chatOpen} onOpen={openChat} onIntent={prepareChat} />}
       <Suspense fallback={null}>
-        {chatLoaded && <ArbitroChat open={chatOpen} onClose={() => setChatOpen(false)} onRule={openRule} />}
+        {chatLoaded && <ArbitroChat open={chatOpen} onClose={() => setChatOpen(false)} onRule={openRule} matchQuery={matchQuery} />}
       </Suspense>
     </main>
   )

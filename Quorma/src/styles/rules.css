@@ -86,13 +86,13 @@
   .rules-tela { grid-area: testo; }
   .r-rapido { grid-area: rapido; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; gap: 24px; overflow: visible;
     padding-top: 14px; border-top: 1px solid rgba(213,225,229,.12); }
-  .r-rapido .r-gruppo:first-child { max-height: max(150px, 50dvh - 300px); /* tutte le 12 mani solo se lo schermo è alto */ overflow-y: auto; padding-right: 6px; scrollbar-width: thin; scrollbar-color: rgba(213,225,229,.3) transparent; }
+  .r-rapido .r-gruppo:first-child { max-height: max(150px, calc(50dvh / var(--z, 1)) - 300px); /* tutte le 12 mani solo se lo schermo è alto */ overflow-y: auto; padding-right: 6px; scrollbar-width: thin; scrollbar-color: rgba(213,225,229,.3) transparent; }
 }
 
 /* Sotto i 1024px: la pagina scorre tutta intera (niente riquadri con scroll interno),
    l'indice diventa una striscia fissa in alto e il riferimento rapido va in fondo, a colonne. */
 @media (max-width: 1023px) {
-  .app:has(.rules-page) { height: auto; min-height: 100dvh; overflow: visible; }
+  .app:has(.rules-page) { height: auto; min-height: calc(100dvh / var(--z, 1)); overflow: visible; }
   .page.rules-page { overflow: visible; padding: 24px 24px 32px; }
   .rules-body { display: flex; flex-direction: column; gap: 20px; }
   .rules-alpha { max-width: none; margin-top: 0; text-align: left; }
@@ -174,10 +174,19 @@
 /* spazio per il mascot: il riferimento rapido e la fine della pagina non finiscono sotto il sigillo */
 @media (min-width: 1280px) {
   .rules-page:not(.rules-page--chat) .r-rapido { padding-bottom: 84px; }
+  /* finché c'è il fumetto la colonna finisce sopra di lui (e scorre): su un laptop basso copriva le mani di poker */
+  .rules-page:not(.rules-page--chat):has(.arb-mascot__fumetto) .r-rapido { padding-bottom: 0; margin-bottom: 190px; }
 }
 @media (min-width: 1440px) { .arb-mascot .arb-mascot__apri .arb-mascot__nome { display: block; } } /* il nome sta nella colonna del riferimento rapido solo da qui */
 @media (min-width: 1024px) and (max-width: 1279px) {
   .rules-page .r-rapido { padding-right: 78px; }
+  /* qui il riferimento rapido è una fascia sotto il testo: il fumetto si mette basso, a sinistra del sigillo,
+     e finché c'è la fascia lascia libera solo una striscia in fondo */
+  .arb-mascot { flex-direction: row; align-items: center; }
+  .arb-mascot__fumetto { width: 330px; }
+  .arb-mascot__fumetto > .q-tela__in { padding: 10px 38px 10px 14px; }
+  .arb-mascot__fumetto::after { right: -7px; bottom: auto; top: 50%; margin-top: -6px; transform: rotate(-45deg); } /* la punta verso il sigillo, a destra */
+  .rules-page:has(.arb-mascot__fumetto) .r-rapido { padding-bottom: 72px; }
 }
 
 /* Dai 1280px il pannello non copre il testo: la pagina gli lascia spazio e il riferimento rapido si ritira */
@@ -208,5 +217,5 @@
 @media (max-width: 767px) {
   .arb-mascot { right: 18px; bottom: calc(90px + env(safe-area-inset-bottom)); } /* sopra le schede in basso */
   .arb-mascot__sigillo { width: 48px; height: 48px; }
-  .arb-mascot__fumetto { width: min(252px, calc(100vw - 36px)); }
+  .arb-mascot__fumetto { width: min(252px, calc(calc(100vw / var(--z, 1)) - 36px)); }
 }

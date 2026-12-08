@@ -38,6 +38,11 @@ setAuthProvider(serviceTokenProvider(SITE_API))
 
 /** L'Arbitro com'è configurato nel servizio, con l'indirizzo dell'API visto dal sito. */
 export const ARBITRO: DomainConfig = { ...DOMAINS.rules, apiBase: `${ASSISTANT_BASE}${DOMAINS.rules.apiBase}` }
+/** L'archivista della lore, la seconda scheda dello stesso pannello: stesso servizio, stesse impostazioni. */
+export const ARCHIVIO: DomainConfig = { ...DOMAINS.lore, apiBase: `${ASSISTANT_BASE}${DOMAINS.lore.apiBase}` }
+export type { DomainConfig, DomainId } from '../../../../QUORMA-backend-engine/assistants/web/src/domains'
+export type { HandOff } from '../../../../QUORMA-backend-engine/assistants/web/src/loop'
+export { linkedMatch } from '../../../../QUORMA-backend-engine/assistants/web/src/session'
 
 /** Stato del servizio: l'Arbitro risponde solo se ha caricato il regolamento (health.rules.status = "ok"). */
 export async function fetchAssistantHealth(signal?: AbortSignal): Promise<Health> {

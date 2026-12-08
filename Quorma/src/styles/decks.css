@@ -43,6 +43,37 @@
   background: linear-gradient(0deg, color-mix(in srgb, var(--f, #081014) 22%, rgba(8,16,20,.92)) 0%, rgba(8,16,20,0) 38%);
   box-shadow: inset 0 0 0 4px #0A1317, inset 0 0 0 5px color-mix(in srgb, var(--f, #D5E1E5) 45%, transparent); }
 .k-arte { position: absolute; inset: 0; background-size: cover; background-repeat: no-repeat; transition: transform .3s ease; }
+/* copertina = una carta del mazzo, intera (DeckCover). La cornice ha gli angoli smussati (e magie ed equipaggiamenti
+   una sagoma loro): fronte, pila e anello di selezione non sono più rettangoli ma ombre (drop-shadow) che seguono la
+   sagoma della carta, così negli angoli non restano triangoli scuri. */
+.k-carta { display: block; }
+.k-carta__sagoma { position: relative; display: block; width: 100%; height: 100%; }
+.k-carta__sagoma > * { position: relative; width: 100%; height: 100%; }
+/* fondo con gli angoli della cornice delle creature (26px su 800 × 1200): per le creature coincide con la carta,
+   per magie ed equipaggiamenti (bordi sfumati, margini trasparenti) dà una sagoma netta da carta vera */
+.k-carta__sagoma::before { content: ""; position: absolute; inset: 0; background: #0A1317;
+  clip-path: polygon(3.25% 0, 96.75% 0, 100% 2.17%, 100% 97.83%, 96.75% 100%, 3.25% 100%, 0 97.83%, 0 2.17%); }
+.k-scatola:has(.k-carta)::before { display: none; } /* la pila rettangolare: la rifà il filtro del fronte */
+.k-fronte:has(> .k-carta) { overflow: visible; background: none; box-shadow: none;
+  /* la pila sotto la carta, in basso a destra: righe scure e del colore della fazione, come la pila rettangolare */
+  filter: drop-shadow(2px 2px 0 #0A1317) drop-shadow(1px 1px 0 color-mix(in srgb, var(--f, #D5E1E5) 75%, #0A1317))
+    drop-shadow(2px 2px 0 #0A1317) drop-shadow(1px 1px 0 color-mix(in srgb, var(--f, #D5E1E5) 58%, #0A1317))
+    drop-shadow(2px 2px 0 #0A1317) drop-shadow(1px 1px 0 color-mix(in srgb, var(--f, #D5E1E5) 42%, #0A1317))
+    drop-shadow(2px 2px 0 #0A1317) drop-shadow(1px 1px 0 color-mix(in srgb, var(--f, #D5E1E5) 28%, #0A1317))
+    drop-shadow(2px 6px 10px rgba(0,0,0,.65)); }
+.k-fronte:has(> .k-carta)::after { display: none; }
+/* il filo del colore della fazione attorno alla carta; scelta = filo d'argento di 2px e alone */
+.k-carta__sagoma { filter: drop-shadow(1px 0 0 var(--f, #D5E1E5)) drop-shadow(-1px 0 0 var(--f, #D5E1E5)) drop-shadow(0 1px 0 var(--f, #D5E1E5)) drop-shadow(0 -1px 0 var(--f, #D5E1E5)); transition: filter .18s ease; }
+.k-mazzo:is([aria-pressed="true"], [aria-checked="true"]) .k-carta__sagoma { filter: drop-shadow(2px 0 0 #EEF4F5) drop-shadow(-2px 0 0 #EEF4F5) drop-shadow(0 2px 0 #EEF4F5) drop-shadow(0 -2px 0 #EEF4F5); }
+/* il mazzo scelto: niente rettangolo, l'alone va in fondo alla catena (dopo la pila), sennò la pila lo copierebbe in scuro */
+.k-mazzo:is([aria-pressed="true"], [aria-checked="true"]) .k-fronte:has(> .k-carta) { box-shadow: none;
+  filter: drop-shadow(2px 2px 0 #0A1317) drop-shadow(1px 1px 0 color-mix(in srgb, var(--f, #D5E1E5) 75%, #0A1317))
+    drop-shadow(2px 2px 0 #0A1317) drop-shadow(1px 1px 0 color-mix(in srgb, var(--f, #D5E1E5) 58%, #0A1317))
+    drop-shadow(2px 2px 0 #0A1317) drop-shadow(1px 1px 0 color-mix(in srgb, var(--f, #D5E1E5) 42%, #0A1317))
+    drop-shadow(2px 2px 0 #0A1317) drop-shadow(1px 1px 0 color-mix(in srgb, var(--f, #D5E1E5) 28%, #0A1317))
+    drop-shadow(2px 6px 10px rgba(0,0,0,.65)) drop-shadow(0 0 10px rgba(238,244,245,.3)); }
+/* la carta a ventaglio dietro: stessi angoli smussati della cornice (26px su 800 × 1200) */
+.k-scatola:has(.k-carta)::after { clip-path: polygon(3.25% 0, 96.75% 0, 100% 2.17%, 100% 97.83%, 96.75% 100%, 3.25% 100%, 0 97.83%, 0 2.17%); }
 /* scelta: aria-pressed nella pagina Mazzi, aria-checked nei radio della pagina Gioca */
 .k-mazzo:is([aria-pressed="true"], [aria-checked="true"]) .k-fronte { box-shadow: 0 0 0 2px #EEF4F5, 0 0 20px rgba(238,244,245,.4); }
 .k-targa { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 84%; padding-bottom: 10px;
@@ -66,7 +97,10 @@
   button.k-mazzo:not([aria-disabled="true"]):hover .k-scatola { transform: translateY(-3px); }
   button.k-mazzo:not([aria-disabled="true"]):hover .k-scatola::after { transform: rotate(-9deg); }
   button.k-mazzo:not([aria-disabled="true"]):hover .k-arte { transform: scale(1.04); }
+  button.k-mazzo:not([aria-disabled="true"]):hover .k-arte.k-carta { transform: none; } /* ingrandita, la carta perderebbe i bordi della cornice */
   button.k-mazzo:not([aria-disabled="true"], [aria-pressed="true"], [aria-checked="true"]):hover .k-fronte { box-shadow: 0 0 0 2px var(--f, rgba(143,214,219,.85)); }
+  button.k-mazzo:not([aria-disabled="true"], [aria-pressed="true"], [aria-checked="true"]):hover .k-fronte:has(> .k-carta) { box-shadow: none; }
+  button.k-mazzo:not([aria-disabled="true"], [aria-pressed="true"], [aria-checked="true"]):hover .k-carta__sagoma { filter: drop-shadow(2px 0 0 var(--f, #8FD6DB)) drop-shadow(-2px 0 0 var(--f, #8FD6DB)) drop-shadow(0 2px 0 var(--f, #8FD6DB)) drop-shadow(0 -2px 0 var(--f, #8FD6DB)); }
   button.k-mazzo:hover .k-vuota .k-fronte { background: rgba(74,166,173,.12); box-shadow: inset 0 0 0 1px var(--petrol-300); }
 }
 /* Al tocco: la scatola si abbassa appena mentre il dito è giù, così la scelta si sente */
@@ -152,3 +186,35 @@ button.k-mazzo:not([aria-disabled="true"]):active .k-scatola { transform: transl
 .mazzo-ruolo__scelta button:focus-visible { outline: 2px solid var(--petrol-300); outline-offset: 2px; }
 .mazzo-ruolo__scelta .mazzo-ruolo__annulla { background: none; box-shadow: none; color: var(--steel-300); }
 @media (max-width: 767px) { .mazzo-ruolo__scelta button { min-height: 44px; } }
+
+/* ---------- Copertina del mazzo (DeckCoverPicker) ---------- */
+.k-copertine { width: min(880px, calc(100% - 32px)); max-width: none; max-height: calc(100% - 48px); margin: auto; padding: 0; border: 0; overflow: visible; background: transparent; color: var(--silver-100); }
+.k-copertine::backdrop { background: rgba(5,10,13,.84); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.k-copertine[open] { display: flex; }
+.k-copertine__tela { flex: 1; min-height: 0; max-height: calc(calc(100dvh / var(--z, 1)) - 48px); filter: drop-shadow(0 18px 40px rgba(0,0,0,.6)); }
+.k-copertine__tela > .q-tela__in { display: flex; flex-direction: column; min-height: 0; padding: 24px 26px 26px; background: linear-gradient(160deg, #13232A, #0A1418 70%); }
+.k-copertine__testa { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+.k-copertine__testa h2 { margin: 0; font-family: var(--font-display); font-size: 21px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #EEF4F5; }
+.k-copertine__testa p { margin: 6px 0 0; font-size: 13.5px; line-height: 1.45; color: var(--steel-300); }
+.k-copertine__chiudi { flex: none; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; border: 0; cursor: pointer; color: var(--silver-100); background: rgba(213,225,229,.06); }
+.k-copertine__chiudi:hover { color: #EEF4F5; background: rgba(213,225,229,.12); }
+.k-copertine__chiudi:focus-visible { outline: 2px solid var(--petrol-300); outline-offset: 2px; }
+.k-copertine__attesa { margin: 8px 0; font-size: 13.5px; color: var(--steel-300); }
+.k-copertine__griglia { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 18px 14px; min-height: 0; margin: 0; padding: 4px 6px 4px 4px; list-style: none; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(213,225,229,.3) transparent; }
+.k-copertina { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; padding: 0; border: 0; cursor: pointer; text-align: center; color: var(--silver-100); background: none; }
+/* come sulla scatola: sagoma netta sotto la carta e anelli fatti con drop-shadow, che seguono gli angoli smussati */
+.k-copertina__carta { position: relative; display: block; width: 100%; transition: transform .18s ease, filter .18s ease; filter: drop-shadow(0 6px 8px rgba(0,0,0,.5)); }
+.k-copertina__carta::before { content: ""; position: absolute; inset: 0; background: #0A1317; clip-path: polygon(3.25% 0, 96.75% 0, 100% 2.17%, 100% 97.83%, 96.75% 100%, 3.25% 100%, 0 97.83%, 0 2.17%); }
+.k-copertina__carta > * { position: relative; }
+.k-copertina__nome { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; font-size: 12px; line-height: 1.3; font-weight: 600; }
+.k-copertina__nota { margin-top: -4px; font-size: 11px; color: var(--steel-300); }
+.k-copertina:hover .k-copertina__carta { transform: translateY(-3px); }
+.k-copertina:focus-visible { outline: none; }
+.k-copertina:focus-visible .k-copertina__carta { filter: drop-shadow(2px 0 0 var(--petrol-300)) drop-shadow(-2px 0 0 var(--petrol-300)) drop-shadow(0 2px 0 var(--petrol-300)) drop-shadow(0 -2px 0 var(--petrol-300)); }
+.k-copertina[aria-pressed="true"] .k-copertina__carta { filter: drop-shadow(2px 0 0 #EEF4F5) drop-shadow(-2px 0 0 #EEF4F5) drop-shadow(0 2px 0 #EEF4F5) drop-shadow(0 -2px 0 #EEF4F5) drop-shadow(0 0 10px rgba(238,244,245,.35)); }
+.k-copertina[aria-pressed="true"] .k-copertina__nome { color: #EEF4F5; }
+@media (prefers-reduced-motion: reduce) { .k-copertina__carta { transition: none; } .k-copertina:hover .k-copertina__carta { transform: none; } }
+@media (max-width: 767px) {
+  .k-copertine__tela > .q-tela__in { padding: 18px 16px 18px; }
+  .k-copertine__griglia { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 14px 10px; }
+}

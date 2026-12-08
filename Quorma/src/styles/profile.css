@@ -1,7 +1,8 @@
 /* Pagina Profilo: Panoramica, Partite, Impostazioni */
 .q-profilo { text-decoration: none; }
 button.mb-avatar { padding: 0; border: 0; background: none; cursor: pointer; }
-.profile-page { gap: 18px; }
+/* scorre se la finestra è bassa (laptop): Panoramica e Impostazioni crescono quanto il loro contenuto */
+.page.profile-page { gap: 18px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(213,225,229,.3) transparent; }
 .pf-head { display: flex; flex-direction: column; gap: 14px; }
 
 /* schede e filtri */
@@ -30,7 +31,7 @@ button.mb-avatar { padding: 0; border: 0; background: none; cursor: pointer; }
 .pf-result.is-pareggio { color: var(--silver-50); }
 
 /* ---------- Panoramica ---------- */
-.pf-overview { grid-template-columns: 286px minmax(0, 1fr) 340px; }
+.pf-overview { grid-template-columns: 286px minmax(0, 1fr) 340px; min-height: auto; }
 .pf-player { align-self: start; text-align: center; }
 .pf-player > .q-tela__in { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 38px 20px 20px; }
 .pf-avatar { display: grid; place-items: center; width: 92px; height: 112px; overflow: hidden; padding-bottom: 12px; font-family: var(--font-display); font-size: 32px; font-weight: 700; color: var(--silver-50); background: radial-gradient(circle at 50% 75%, #2A6A70 0%, #12262D 75%); border: 2px solid var(--petrol-300); border-radius: 50% 50% 6px 6px / 38% 38% 6px 6px; box-shadow: 0 0 18px rgba(74,166,173,.55); }
@@ -48,9 +49,11 @@ button.mb-avatar { padding: 0; border: 0; background: none; cursor: pointer; }
 .pf-xp { display: block; width: 100%; }
 .pf-since { margin: 2px 0 6px; font-size: 12px; color: var(--steel-300); }
 .pf-player .q-btn, .pf-recent .q-btn, .pf-detail .q-btn { display: flex; width: 100%; }
+.pf-detail .pf-spiega { margin-top: 10px; }
 
 .pf-stats { min-width: 0; }
-.pf-numbers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding-bottom: 14px; margin-bottom: 20px; border-bottom: 1px solid rgba(74,166,173,.35); }
+/* quattro numeri in fila se ci stanno («145.670» a 32px vuole circa 136px), altrimenti due per riga */
+.pf-numbers { display: grid; grid-template-columns: repeat(auto-fit, minmax(136px, 1fr)); gap: 10px; padding-bottom: 14px; margin-bottom: 20px; border-bottom: 1px solid rgba(74,166,173,.35); }
 .pf-numbers b { display: block; font-family: var(--font-display); font-size: 32px; line-height: 1.1; font-weight: 700; color: #EEF4F5; }
 .pf-numbers span { display: block; margin-top: 4px; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--steel-300); }
 .pf-numbers small { display: block; font-size: 11px; color: var(--steel-300); }
@@ -103,7 +106,8 @@ button.mb-avatar { padding: 0; border: 0; background: none; cursor: pointer; }
 .pf-empty { margin: 8px 14px; font-size: 13px; color: var(--steel-300); }
 
 .pf-detail { min-height: 0; }
-.pf-detail > .q-tela__in { display: flex; flex-direction: column; min-height: 0; padding: 22px 24px 20px; }
+/* con la finestra bassa (laptop) il dettaglio non ci sta: scorre dentro il riquadro invece di uscirne */
+.pf-detail > .q-tela__in { display: flex; flex-direction: column; min-height: 0; padding: 22px 24px 20px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(213,225,229,.3) transparent; }
 .pf-detail-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 14px; }
 .pf-detail-result { font-family: var(--font-display); font-size: 26px; letter-spacing: .08em; }
 .pf-detail-head time { font-size: 12px; color: var(--steel-300); }
@@ -128,7 +132,7 @@ button.mb-avatar { padding: 0; border: 0; background: none; cursor: pointer; }
 .pf-code button:hover { color: var(--petrol-300); }
 
 /* ---------- Impostazioni ---------- */
-.pf-settings { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 18px; }
+.pf-settings { flex: 1 0 auto; min-height: auto; display: flex; flex-direction: column; gap: 18px; }
 .pf-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
 .pf-col { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
 .pf-card > .q-tela__in { padding: 18px 22px 8px; }
@@ -171,8 +175,8 @@ button.mb-avatar { padding: 0; border: 0; background: none; cursor: pointer; }
 .pf-actions { margin-top: auto; display: flex; align-items: center; justify-content: flex-end; gap: 14px; }
 .pf-saved { margin-right: auto; font-size: 12.5px; color: var(--petrol-300); }
 
-/* sotto i 1280px: colonne un po' più strette */
-@media (max-width: 1279px) {
+/* sotto i 1440px (laptop): colonne laterali un po' più strette, più posto alle statistiche */
+@media (max-width: 1439px) {
   .pf-overview { grid-template-columns: 260px minmax(0, 1fr) 300px; gap: 20px; }
   .pf-matches { grid-template-columns: minmax(0, 1fr) 400px; gap: 20px; }
 }

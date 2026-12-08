@@ -2,7 +2,7 @@
 import type { CardKind, FactionId, OwnedCard, SuitId } from '../types/deck'
 import { cardAbilityTexts, type CardAbility } from './cardAbilities'
 import { authedRequest } from './auth'
-import { tx } from './i18n'
+import { tx, txAll } from './i18n'
 
 // ---------- Fazioni: nomi del backend <-> nomi del frontend ----------
 const TO_FRONT: Record<string, FactionId> = { RESISTENZA_UMANA: 'umani', POTENZE_ARTIFICIALI: 'artificiali' }
@@ -20,7 +20,8 @@ export const spellLimits = (f: FactionId) => ({ min: DECK_SIZE - CREATURE_LIMITS
 
 // ---------- Semi e ranghi ----------
 export const SUITS: SuitId[] = ['VINCOLO', 'FRATTURA', 'SPIRA', 'VESTIGIO']
-export const SUIT_NAMES: Record<SuitId, string> = { VINCOLO: 'Vincolo', FRATTURA: 'Frattura', SPIRA: 'Spira', VESTIGIO: 'Vestigio' }
+/** Nome del seme nella lingua del sito (in inglese Bond, Fracture, Spiral, Vestige: glossario ufficiale). */
+export const SUIT_NAMES: Record<SuitId, string> = txAll({ VINCOLO: 'Vincolo', FRATTURA: 'Frattura', SPIRA: 'Spira', VESTIGIO: 'Vestigio' })
 const RANKS: Record<number, string> = { 1: 'A', 11: 'J', 12: 'Q', 13: 'K' }
 /** Rango da mostrare: 1 → "A", 11 → "J", 7 → "7". */
 export const rankLabel = (rank: number | null) => (rank === null ? '' : RANKS[rank] ?? String(rank))

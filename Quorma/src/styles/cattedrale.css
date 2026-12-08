@@ -58,6 +58,11 @@
 /* Guglie: l'interno ha le punte un po' più corte, così il filo resta parallelo anche sui lati obliqui */
 .q-btn__in, .q-tela--guglia > .q-tela__in {
   clip-path: polygon(14.5px 0, calc(100% - 14.5px) 0, 100% 50%, calc(100% - 14.5px) 100%, 14.5px 100%, 0 50%); }
+/* Pulsante d'argento: il filo del design system è un gradiente a 160°, che su un pulsante largo e basso cambia colore lungo
+   il lato di sotto (chiaro, scuro, chiaro). Accanto all'ombra scura interna il filo sembrava una riga storta: si alzava a
+   sinistra, scendeva al centro e risaliva alla fine. Qui il gradiente è verticale, la luce viene dall'alto e ogni lato
+   ha lo stesso colore per tutta la lunghezza. */
+.q-btn--argento::before { background: linear-gradient(180deg, #F2F7F8 0%, #D5E1E5 30%, #A8C4C8 55%, #7C9098 80%, #5E727A 100%); }
 
 /* ---------- Tela doppia e ornata (design system Cattedrale, componente Tela) ----------
    Rettangolo ad angoli incisi (intaglio di 10px), un secondo filo a 12px dal bordo e gli angoli di traforo d'argento.

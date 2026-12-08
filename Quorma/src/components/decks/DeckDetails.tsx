@@ -6,6 +6,7 @@ import { GENERIC } from '../../lib/api'
 import { deckErrorMessages } from '../../lib/decks'
 import DeckActions from './DeckActions'
 import DefenseSwitch from './DefenseSwitch'
+import DeckCoverPicker from './DeckCoverPicker'
 import { tx } from '../../lib/i18n'
 
 type Props = {
@@ -31,12 +32,14 @@ export default function DeckDetails({ deck, decks, onPlay, onEdit, onDuplicate, 
   const [deleting, setDeleting] = useState(false)
   const [duplicating, setDuplicating] = useState(false)
   const [error, setError] = useState('')
+  const [picking, setPicking] = useState(false) // finestra della copertina aperta
   const [shownFor, setShownFor] = useState(deck?.id)
 
   // Cambiando mazzo, l'errore del mazzo precedente non vale più.
   if (shownFor !== deck?.id) {
     setShownFor(deck?.id)
     setError('')
+    setPicking(false)
   }
 
   if (!deck) {
@@ -101,6 +104,7 @@ export default function DeckDetails({ deck, decks, onPlay, onEdit, onDuplicate, 
           onEdit={() => onEdit(deck)}
           onDuplicate={() => duplicate(deck)}
           onDelete={() => remove(deck)}
+          onCover={() => setPicking(true)}
           canPlay={!deck.outdated && !incomplete}
           editLabel={incomplete ? tx('Completa il mazzo') : tx('Modifica')}
           duplicating={duplicating}
@@ -111,6 +115,8 @@ export default function DeckDetails({ deck, decks, onPlay, onEdit, onDuplicate, 
           deleteQuestion={tx('Eliminare "{0}"? Non si può annullare.', deck.name)}
         />
       </div>
+      {/* fuori dalla zona aria-live: la finestra non va letta come un aggiornamento del pannello */}
+      {picking && <DeckCoverPicker deck={deck} onClose={() => setPicking(false)} />}
     </section>
   )
 }

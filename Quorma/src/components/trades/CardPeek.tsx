@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type FocusEvent, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { tx } from '../../lib/i18n'
+import { uiZoom } from '../../lib/zoom'
 import type { OwnedCard } from '../../types/deck'
 import AbilityList from '../cards/AbilityList'
 import CardFace from '../cards/CardFace'
@@ -52,11 +53,16 @@ export function useCardPeek(actionFor?: (card: OwnedCard) => PeekAction | undefi
 
   // La carta grande accanto all'elemento: a destra se c'è posto, altrimenti a sinistra; mai fuori dallo schermo.
   const place = (card: OwnedCard, el: Element) => {
-    const r = el.getBoundingClientRect()
+    // tutto in pixel della pagina: sugli schermi grandi la pagina è ingrandita (lib/zoom.ts)
+    const z = uiZoom()
+    const b = el.getBoundingClientRect()
+    const r = { left: b.left / z, right: b.right / z, top: b.top / z, height: b.height / z }
+    const vw = window.innerWidth / z
+    const vh = window.innerHeight / z
     const h = (PEEK_W * 7) / 5 + 44
-    const right = r.right + 14 + PEEK_W <= window.innerWidth - 8
+    const right = r.right + 14 + PEEK_W <= vw - 8
     const x = right ? r.right + 14 : Math.max(8, r.left - 14 - PEEK_W)
-    const y = Math.min(Math.max(8, r.top + r.height / 2 - h / 2), window.innerHeight - h - 8)
+    const y = Math.min(Math.max(8, r.top + r.height / 2 - h / 2), vh - h - 8)
     setFloating({ card, x, y })
   }
 

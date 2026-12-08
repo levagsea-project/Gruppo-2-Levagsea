@@ -2,8 +2,8 @@
    Tutto usa i materiali del design system (guglie, archi, rombi, fili di luce); la luce resta su ciò che è scelto.
    Su desktop sta in una schermata: le carte si stringono con l'altezza della finestra (vh) e l'elenco
    delle stanze scorre nella colonna. overflow-y resta come ripiego per finestre molto basse. */
-.page.play-page { gap: clamp(20px, 3.4vh, 36px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(213,225,229,.3) transparent; }
-.play-step { display: flex; flex-direction: column; gap: clamp(10px, 1.5vh, 14px); }
+.page.play-page { gap: clamp(20px, calc(3.4vh / var(--z, 1)), 36px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(213,225,229,.3) transparent; }
+.play-step { display: flex; flex-direction: column; gap: clamp(10px, calc(1.5vh / var(--z, 1)), 14px); }
 
 /* scelta cliccabile (modalità o mazzo) */
 .pick { display: block; width: 100%; padding: 0; text-align: left; cursor: pointer; transition: transform .15s ease; }
@@ -16,7 +16,7 @@
 .play-page { --stendardo-h: 98px; --punta: 26px; }
 .play-testa { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
 .play-testa > section { min-width: 0; }
-.play-modi { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; gap: clamp(14px, 1.6vw, 26px); height: calc(var(--stendardo-h) + 26px); }
+.play-modi { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; gap: clamp(14px, calc(1.6vw / var(--z, 1)), 26px); height: calc(var(--stendardo-h) + 26px); }
 /* intestazione: titolo a sinistra; Gestisci mazzi e valute sulla stessa riga, a destra (le valute qui non sono sovrapposte alla pagina) */
 .play-intestazione { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px 24px; }
 .play-intestazione .page-title { min-width: 0; }
@@ -29,7 +29,7 @@
 /* corpo: due colonne. A sinistra modalità sopra e mazzi sotto; a destra il leggìo, per tutta l'altezza.
    min-height: 0 lascia che il corpo si stringa nella finestra invece di farla scorrere */
 .play-corpo { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 36px; }
-.play-sinistra { display: flex; flex-direction: column; gap: clamp(20px, 3.4vh, 36px); min-width: 0; min-height: 0; }
+.play-sinistra { display: flex; flex-direction: column; gap: clamp(20px, calc(3.4vh / var(--z, 1)), 36px); min-width: 0; min-height: 0; }
 .play-step--mazzi { flex: 1; min-width: 0; min-height: 0; }
 /* come funziona la serie: il testo dentro «Come funziona la serie» (.play-guida) */
 .play-serie p { margin: 0; font-size: 13px; line-height: 19px; color: var(--q-testo-tenue, #C4D2D7); text-wrap: pretty; }
@@ -40,8 +40,8 @@
 .play-step--lato { flex: 1; }
 
 /* mazzi: le due fazioni affiancate, in ognuna i mazzi in fila (scorrono di lato se sono tanti) */
-.play-fazioni { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; margin-top: clamp(4px, 1.4vh, 16px); } /* un po' d'aria sotto gli stendardi */
-.play-fazione { display: flex; flex-direction: column; gap: clamp(14px, 2.2vh, 22px); min-width: 0; }
+.play-fazioni { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; margin-top: clamp(4px, calc(1.4vh / var(--z, 1)), 16px); } /* un po' d'aria sotto gli stendardi */
+.play-fazione { display: flex; flex-direction: column; gap: clamp(14px, calc(2.2vh / var(--z, 1)), 22px); min-width: 0; }
 .play-fazione__testa { gap: 10px; }
 .play-rombo { flex: none; width: 9px; height: 9px; transform: rotate(45deg); background: linear-gradient(180deg, #15242C, #0C161B); box-shadow: 0 0 0 1px rgba(213,225,229,.6), 0 0 6px rgba(74,166,173,.45); }
 .play-fazione__nome { margin: 0; font-family: var(--font-display); font-size: 13px; line-height: 18px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--silver-100); }
@@ -51,11 +51,11 @@
 .play-mini__vuoto { margin: 0; font-size: 13px; line-height: 18px; color: var(--q-testo-tenue, #A9BCC3); }
 /* il padding lascia spazio a pila e dorso a ventaglio delle scatole (che sporge a sinistra), sollevamento al passaggio
    e anello di focus, che overflow taglierebbe. Lo spazio a sinistra cresce con la scatola (il dorso sporge di più se è alta): così il dorso non viene tagliato e non arriva alla barra laterale */
-.play-mazzi { display: flex; gap: 22px; margin: -14px -10px -10px -4px; padding: 14px 10px 10px calc(var(--mazzo-k-w) * .17 + 6px); overflow-x: auto;
+.play-mazzi { display: flex; gap: 22px; margin: -14px -10px -10px -4px; padding: 14px 10px 10px calc(var(--mazzo-k-w) * .25 + 6px); overflow-x: auto; /* .25: il dorso aperto a -9° */
   scrollbar-width: thin; scrollbar-color: rgba(213,225,229,.3) transparent; }
 /* scatole del mazzo (k-*, decks.css): la copertina è la parte che si riconosce. La larghezza cresce con l'altezza
    della finestra, così tutta la pagina resta in una schermata; il fuoco del ritaglio è in data/factions.ts (coverFocus) */
-.play-page { --mazzo-k-w: clamp(132px, min(19vh, 10.5vw), 205px); } /* due scatole per fazione stanno intere nella colonna */
+.play-page { --mazzo-k-w: clamp(132px, min(calc(19vh / var(--z, 1)), calc(10.5vw / var(--z, 1))), 205px); } /* due scatole per fazione stanno intere nella colonna */
 .play-mazzi > .play-k { flex: none; width: var(--mazzo-k-w); gap: 14px; }
 .play-k .k-targa { width: 100%; gap: 2px; padding-bottom: 8px; }
 /* il nome intero, su due righe al massimo: «Iniziale Potenze» non diventa «Iniziale Pote…» */
@@ -69,9 +69,9 @@
 .play-k[aria-checked="false"]:not([aria-disabled="true"]) .k-targa { opacity: .78; }
 .play-k[aria-checked="false"]:not([aria-disabled="true"]):is(:hover, :focus-visible) .k-arte { filter: none; }
 .play-k[aria-checked="false"]:not([aria-disabled="true"]):is(:hover, :focus-visible) .k-targa { opacity: 1; }
-/* qui il dorso a ventaglio non si apre di più al passaggio: la fila scorre di lato e taglierebbe ciò che sporge a sinistra.
-   Il padding sinistro della fila (proporzionale alla scatola) basta per il dorso a riposo, a -6° */
-.play-mazzi .play-k:hover .k-scatola::after { transform: rotate(-6deg); }
+/* il dorso a ventaglio si apre al passaggio (-9°, decks.css) e sporge a sinistra: ogni mazzo sta sopra quello alla sua destra
+   (z-index scritto da PlayPage), così il dorso che si apre passa dietro il mazzo vicino invece di coprirlo */
+.play-mazzi > .play-k { position: relative; }
 /* la firma del mazzo: creature per seme e composizione; lo spazio è riservato mentre i conteggi arrivano */
 .play-firma { display: block; width: 100%; min-height: 18px; margin-top: 4px; font-size: 12.5px; line-height: 18px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--q-testo-tenue, #A9BCC3); text-wrap: balance; }
 .play-firma__voce { white-space: nowrap; }
@@ -176,7 +176,7 @@
 
 /* schermi grandi: scatole più grandi e più aria nel leggìo */
 @media (min-width: 1600px) and (min-height: 900px) {
-  .play-page { --mazzo-k-w: clamp(180px, min(11vw, 22vh), 240px); }
+  .play-page { --mazzo-k-w: clamp(180px, min(calc(11vw / var(--z, 1)), calc(22vh / var(--z, 1))), 240px); }
   .play-leggio__desc { font-size: 15px; line-height: 23px; }
   .play-stanze { min-height: 150px; }
 }

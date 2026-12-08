@@ -17,13 +17,14 @@
 .q-stendardo__asta::before { left: -8px; transform: rotate(-90deg); }
 .q-stendardo__asta::after { right: -8px; transform: rotate(90deg); }
 /* il telo: filo d'argento brunito di 1px attorno al panno */
-.q-stendardo__telo { position: relative; isolation: isolate; width: 100%; height: var(--stendardo-h, 98px); padding: 1px; box-sizing: border-box; transition: height .22s cubic-bezier(.22, 1, .36, 1); }
+.q-stendardo__telo { position: relative; isolation: isolate; container-type: inline-size; width: 100%; height: var(--stendardo-h, 98px); padding: 1px; box-sizing: border-box; transition: height .22s cubic-bezier(.22, 1, .36, 1); }
 .q-stendardo__telo::before { content: ""; position: absolute; inset: 0; z-index: -1; clip-path: var(--telo);
   background: linear-gradient(160deg, rgba(242,247,248,.75) 0%, rgba(124,144,152,.5) 26%, rgba(213,225,229,.65) 50%, rgba(62,80,88,.55) 76%, rgba(168,196,200,.7) 100%); }
 .q-stendardo__in { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; box-sizing: border-box; padding: 14px 10px 0; clip-path: var(--telo);
   background: linear-gradient(180deg, rgba(18,58,63,.95), rgba(10,18,23,.97) 70%), var(--traforo-velato) center / 48px; }
 .q-stendardo__ico { flex: none; width: 24px; height: 24px; color: var(--silver-100); transition: color .2s ease; }
-.q-stendardo__nome { font-family: var(--font-display); font-size: clamp(13px, 1.12vw, 20px); line-height: 1.15; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--steel-300); white-space: nowrap; transition: color .15s ease; }
+/* il nome cresce con lo schermo ma non oltre il suo telo (100cqi): su un laptop «Partita libera» resta dentro il bordo */
+.q-stendardo__nome { --spazio-lettere: 10.2; font-family: var(--font-display); font-size: min(clamp(13px, calc(1.12vw / var(--z, 1)), 20px), calc((100cqi - 24px) / var(--spazio-lettere))); line-height: 1.15; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--steel-300); white-space: nowrap; transition: color .15s ease; }
 
 .q-stendardo:hover { transform: translateY(2px); }
 .q-stendardo:hover .q-stendardo__nome { color: var(--silver-50); }
@@ -36,7 +37,7 @@
 .q-stendardo[aria-checked="true"] .q-stendardo__ico { color: var(--petrol-300); filter: drop-shadow(0 0 6px rgba(74,166,173,.8)); }
 .q-stendardo[aria-checked="true"] .q-stendardo__nome { color: var(--titolo, #EEF4F5); }
 
-@media (max-width: 1279px) { .q-stendardo__nome { letter-spacing: .06em; } }
+@media (max-width: 1535px) { .q-stendardo__nome { --spazio-lettere: 9; letter-spacing: .05em; } }
 @media (max-width: 767px) {
   .q-stendardo__asta::before, .q-stendardo__asta::after { display: none; } /* fra stendardi vicini i pinnacoli si toccherebbero */
   .q-stendardo__in { gap: 4px; padding: 12px 4px 0; }

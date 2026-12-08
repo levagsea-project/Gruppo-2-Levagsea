@@ -2,7 +2,7 @@
 .away { margin: auto; padding: 14px 0 0; width: 460px; max-width: calc(100% - 32px); max-height: calc(100% - 32px); overflow: visible;
   border: 0; background: transparent; color: var(--silver-100); }
 .away::backdrop { background: rgba(5,10,13,.8); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
-.away > .q-tela { max-height: calc(100dvh - 48px); }
+.away > .q-tela { max-height: calc(calc(100dvh / var(--z, 1)) - 48px); }
 .away .q-tela__in { display: flex; flex-direction: column; gap: 14px; padding: 40px 28px 24px; overflow-y: auto; }
 .away h2 { margin: 0; text-align: center; font-family: var(--font-display); font-size: 22px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #EEF4F5; }
 .away__lead { margin: 0; text-align: center; font-size: 14px; line-height: 1.5; color: var(--q-testo-tenue, #A9BCC3); text-wrap: pretty; }

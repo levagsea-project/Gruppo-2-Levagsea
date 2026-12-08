@@ -198,7 +198,9 @@
 .patto--componi .patto__azioni { flex: none; padding-top: 2px; }
 .patto--componi .patto__scelta { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 20px; }
 
-@media (min-width: 768px) {
+/* Solo su schermi alti: sotto i 1000px di altezza alle collezioni restava una fessura di 90-210px e le carte in fondo
+   non si raggiungevano; lì la pagina scorre e ogni collezione scorre nel suo riquadro da 560px (regole di base). */
+@media (min-width: 768px) and (min-height: 1000px) {
   .page.patti-page--componi { overflow: hidden; }
   .patti-page--componi .patti { flex: 1 1 auto; min-height: 0; grid-template-rows: minmax(0, 1fr); align-items: stretch; }
   .patti-page--componi .patti > .scambi-amici { min-height: 0; }
@@ -226,7 +228,7 @@
 
 /* telefono: il patto occupa lo spazio tra la barra in alto (56px) e le schede in basso; una collezione alla volta */
 @media (max-width: 767px) {
-  .page.patti-page--componi { height: calc(100dvh - 56px - 76px - env(safe-area-inset-bottom)); min-height: 0; padding: 10px 12px; gap: 10px; overflow: hidden; }
+  .page.patti-page--componi { height: calc(calc(100dvh / var(--z, 1)) - 56px - 76px - env(safe-area-inset-bottom)); min-height: 0; padding: 10px 12px; gap: 10px; overflow: hidden; }
   .patti-page--componi .page-title, .patti-page--componi .currency-bar, .patti-page--componi .filo, .patti-page--componi .patti > .scambi-amici { display: none; }
   .patti-page--componi .patti { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; }
   .patti-page--componi .patti__centro, .patti-page--componi .patti__tavolo { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; }

@@ -1,17 +1,15 @@
 import { locale } from '../lib/i18n'
 
-// News del gioco. Il backend non ha ancora una chiamata per le news: la lista è vuota e la card
-// mostra lo stato vuoto. Quando arriverà (es. GET /news), basta riempire questa lista con lo stesso formato,
-// oppure sostituirla con un hook che la legge dal backend: NewsCard non cambia.
+// News del gioco: le scrivono gli admin (/admin/news) e il sito le legge con GET /news (lib/news.ts, useNews).
+// Finché non ce n'è nessuna, la Home non mostra la card.
 
 export type NewsItem = {
   id: string
   title: string // titolo breve, una riga
-  date: string // data di pubblicazione in formato ISO, es. "2026-11-19"
+  date: string // data di pubblicazione in formato ISO, es. "2026-11-19" o "2026-11-19T10:00:00Z"
   summary?: string // una frase di riassunto (facoltativa)
+  lang?: string // lingua del testo (il backend ripiega sull'italiano se manca quella chiesta)
 }
-
-export const news: NewsItem[] = []
 
 // Data per esteso: "19 novembre 2026", "November 19, 2026". Se la data non è valida si mostra com'è.
 export function formatNewsDate(iso: string) {

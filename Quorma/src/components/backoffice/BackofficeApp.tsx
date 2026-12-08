@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
-import { SECTIONS } from '../../data/backoffice'
+import { MENU } from '../../data/backoffice'
 import { enBackoffice } from '../../data/enBackoffice'
 import { useCatalogue, type PageProps } from '../../hooks/useBackoffice'
 import { cardRows, packRows, setRows } from '../../lib/admin'
@@ -12,8 +12,10 @@ import CardPage from './CardPage'
 import CardsPage from './CardsPage'
 import DraftPage from './DraftPage'
 import ImportPage from './ImportPage'
+import { AuditPage, ContactPage, NewsPage, PublicationsPage, StatsPage, SupportPage } from './OpsPages'
 import OverviewPage from './OverviewPage'
 import { PackPage, PacksPage } from './PackPages'
+import { PlayerPage, PlayersPage } from './PlayersPages'
 import { SetPage, SetsPage } from './SetPages'
 import SimulationPage from './SimulationPage'
 import { Btn, ErrorBox, Head } from './parts'
@@ -101,6 +103,20 @@ export default function BackofficeApp() {
         return <SimulationPage {...props} />
       case 'amministratori':
         return <AdminsPage {...props} />
+      case 'statistiche':
+        return <StatsPage />
+      case 'giocatori':
+        return second ? <PlayerPage key={second} {...props} id={second} /> : <PlayersPage />
+      case 'supporto':
+        return !second || second === 'partite' ? <SupportPage tab={second ? 'partite' : 'scambi'} /> : missing
+      case 'messaggi':
+        return <ContactPage {...props} />
+      case 'news':
+        return <NewsPage {...props} />
+      case 'pubblicazioni':
+        return <PublicationsPage />
+      case 'registro':
+        return <AuditPage />
       default:
         return <Head title={tx('Pagina non trovata')} lead={tx('Scegli una sezione dal menu.')} />
     }
@@ -114,16 +130,21 @@ export default function BackofficeApp() {
           <span>Backoffice</span>
         </Link>
         <nav className="bo-menu" aria-label={tx('Sezioni del backoffice')}>
-          {SECTIONS.map((s) => (
-            <Link key={s.path} to={`/backoffice${s.path && `/${s.path}`}`} aria-current={s.path === first || s.related?.includes(first) ? 'page' : undefined}>
-              {tx(s.label)}
-              {s.path === 'bozza' && draftCount !== undefined && (
-                <b className="bo-conto">
-                  {draftCount}
-                  <span className="sr-only"> {tx('elementi in bozza')}</span>
-                </b>
-              )}
-            </Link>
+          {MENU.map((g) => (
+            <div key={g.label} className="bo-menu__gruppo">
+              <span className="bo-menu__titolo">{tx(g.label)}</span>
+              {g.sections.map((s) => (
+                <Link key={s.path} to={`/backoffice${s.path && `/${s.path}`}`} aria-current={s.path === first || s.related?.includes(first) ? 'page' : undefined}>
+                  {tx(s.label)}
+                  {s.path === 'bozza' && draftCount !== undefined && (
+                    <b className="bo-conto">
+                      {draftCount}
+                      <span className="sr-only"> {tx('elementi in bozza')}</span>
+                    </b>
+                  )}
+                </Link>
+              ))}
+            </div>
           ))}
         </nav>
         <div className="bo-piede">

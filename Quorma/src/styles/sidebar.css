@@ -113,7 +113,7 @@
 
 /* Pagina più alta dello schermo (es. Regole su tablet): la navata resta ferma mentre la pagina scorre */
 @media (min-width:768px) and (max-width:1279px){
-  .q-navata{position:sticky;top:0;height:100dvh}
+  .q-navata{position:sticky;top:0;height:calc(100dvh / var(--z, 1))}
 }
 
 /* Telefono: la navata sparisce, al suo posto barra in alto e schede in basso (styles/mobile.css) */
