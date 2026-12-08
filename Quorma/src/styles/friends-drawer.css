@@ -11,7 +11,9 @@
 .amici-pulsante__telo::before { content: ""; position: absolute; inset: 0; z-index: -1; clip-path: var(--forma); background: linear-gradient(160deg, rgba(242,247,248,.75) 0%, rgba(124,144,152,.5) 26%, rgba(213,225,229,.65) 50%, rgba(62,80,88,.55) 76%, rgba(168,196,200,.7) 100%); }
 .amici-pulsante__in { position: relative; display: grid; grid-template-columns: auto auto; align-items: center; column-gap: 12px; padding: 0 18px 0 30px;
   clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 11.4px 75%, 0 50%, 11.4px 25%); background: linear-gradient(270deg, rgba(18,58,63,.95), rgba(10,18,23,.97) 85%); }
-.amici-pulsante__in svg { grid-row: span 2; width: 20px; height: 20px; }
+/* senza richieste «Amici» sta al centro accanto all'icona; con una richiesta sale e sotto compare lo stato */
+.amici-pulsante__in svg { width: 20px; height: 20px; }
+.amici-pulsante[data-pending] .amici-pulsante__in svg { grid-row: span 2; }
 .amici-pulsante__nome { font-family: var(--font-display); font-size: 13px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--silver-50); line-height: 1.2; }
 .amici-pulsante__stato { font-family: var(--font-sans); font-size: 11px; font-weight: 600; letter-spacing: .04em; color: var(--ember-200); line-height: 1.2; }
 .amici-pulsante:hover .amici-pulsante__in, .amici-pulsante[aria-expanded="true"] .amici-pulsante__in { background: linear-gradient(270deg, rgba(31,92,98,.95), rgba(12,26,32,.97) 85%); }
