@@ -1,0 +1,15 @@
+# Started by quorma-redeploy.timer: deploys frontend changes from origin/main (deploy/redeploy.sh --auto).
+# Install and use: deploy/README.md, «Gestione». Output: journalctl -u quorma-redeploy
+
+[Unit]
+Description=QUORMA: deploy frontend changes from origin/main
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=ubuntu
+WorkingDirectory=/home/ubuntu/quorma
+ExecStart=/usr/bin/bash deploy/redeploy.sh --auto
+# a Caddy build takes a few minutes; past this it is stopped and the next run starts over
+TimeoutStartSec=30min
