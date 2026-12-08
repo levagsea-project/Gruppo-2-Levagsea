@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router'
 import { useCurrentPlayer } from '../../data/player'
 import { factions } from '../../data/factions'
 import { resultLabel } from '../../data/profile'
 import type { Game, Series } from '../../data/profile'
 import { ApiError, GENERIC } from '../../lib/api'
+import { pagePath } from '../../lib/appPaths'
 import { formatWhen, modeLabel } from '../../lib/matches'
 import { getSeries, type SeriesResponse } from '../../lib/series'
 import BattleScreen from '../battle/BattleScreen'
@@ -25,6 +27,7 @@ export default function MatchDetail({ series, onLoadDetail }: Props) {
   const [replayLoading, setReplayLoading] = useState(false)
   const [replayError, setReplayError] = useState('')
   const player = useCurrentPlayer()
+  const navigate = useNavigate()
   const game = series.games.find((g) => g.n === n) ?? series.games[0]
   const missing = !!game && !game.detail
 
@@ -66,6 +69,12 @@ export default function MatchDetail({ series, onLoadDetail }: Props) {
     } finally {
       setReplayLoading(false)
     }
+  }
+
+  // «Spiega questa partita»: la chat dell'Arbitro nelle Regole, con questa partita collegata (il bot la manda come match)
+  const explain = () => {
+    const q = new URLSearchParams({ partita: series.id, gioco: String(game?.n ?? 1) })
+    navigate(`${pagePath('regole')}?${q}`)
   }
 
   return (
@@ -161,6 +170,9 @@ export default function MatchDetail({ series, onLoadDetail }: Props) {
         {replayError && <p className="pf-avviso pf-avviso--errore" role="alert">{replayError}</p>}
         <button type="button" className="q-btn q-btn--argento" disabled={replayLoading} aria-busy={replayLoading} onClick={() => void openReplay()}>
           <span className="q-btn__in">{replayLoading ? tx('Preparo il replay…') : tx('Guarda il replay · Partita {0}', game?.n ?? 1)}</span>
+        </button>
+        <button type="button" className="q-btn q-btn--acciaio pf-spiega" onClick={explain}>
+          <span className="q-btn__in">{tx('Spiega questa partita')}</span>
         </button>
       </div>
       {replay && <BattleScreen key={replay.id} series={replay} startGame={game?.n} onClose={() => setReplay(null)} onOpenMatches={() => {}} />}

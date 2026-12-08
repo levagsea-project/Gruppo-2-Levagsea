@@ -5,7 +5,7 @@ import { tx } from '../../lib/i18n'
 const MAX_ITEMS = 3 // nella Home bastano le ultime tre: le altre andranno nella pagina News
 
 type Props = {
-  items: NewsItem[] // dalla più recente; vuota finché il backend non fornisce le news
+  items: NewsItem[] // da GET /news (lib/news.ts); la Home mostra la card solo se ce n'è almeno una
   onOpenAll?: () => void // pagina "Tutte le news": senza, il pulsante non c'è
 }
 
@@ -28,8 +28,8 @@ export default function NewsCard({ items, onOpenAll }: Props) {
           {latest.map((n) => (
             <li key={n.id} className="news__voce">
               <time className="news__data" dateTime={n.date}>{formatNewsDate(n.date)}</time>
-              <span className="news__titolo">{n.title}</span>
-              {n.summary && <span className="news__riassunto">{n.summary}</span>}
+              <span className="news__titolo" lang={n.lang}>{n.title}</span>
+              {n.summary && <span className="news__riassunto" lang={n.lang}>{n.summary}</span>}
             </li>
           ))}
         </ul>

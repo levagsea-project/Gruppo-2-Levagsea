@@ -122,8 +122,6 @@ const REASONS: Record<string, string> = txAll({
   TURN_50_DRAW: 'Turno 50, parità',
 })
 
-const SUIT_BY_ID: Record<string, string> = { VINCOLO: 'Vincolo', FRATTURA: 'Frattura', SPIRA: 'Spira', VESTIGIO: 'Vestigio' }
-
 export const fmt = (n: number) => n.toLocaleString(locale())
 const mult = (permille: number) => (permille / 1000).toLocaleString(locale(), { maximumFractionDigits: 2 })
 const clone = (b: Board): Board => structuredClone(b)
@@ -193,7 +191,7 @@ export function buildBattle(raw: MatchLog, me: Seat, n: number, names: BattleNam
     const known = names.abilities.get(id)
     if (known) return known
     const synergy = /^(VINCOLO|FRATTURA|SPIRA|VESTIGIO)_(\d)$/.exec(id)
-    if (synergy) return tx('Sinergia {0} {1}', SUIT_BY_ID[synergy[1]], synergy[2])
+    if (synergy) return tx('Sinergia {0} {1}', SUIT_NAMES[synergy[1] as keyof typeof SUIT_NAMES], synergy[2])
     return tx('Abilità')
   }
   const modifierTag = (m: Modifier) => {

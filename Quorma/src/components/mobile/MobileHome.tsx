@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 import { factions } from '../../data/factions'
-import { formatNewsDate, news } from '../../data/news'
+import { formatNewsDate } from '../../data/news'
+import { useNews } from '../../lib/news'
 import { DefenseList } from '../home/DefenseCard'
 import { defenseMeta, defenseRows } from '../../lib/defense'
 import type { Page } from '../../data/navItems'
@@ -47,6 +48,7 @@ const ACTION_LABEL: Record<NonNullable<PlayNotice['action']>, string> = txAll({ 
 export default function MobileHome({ decks, lastDeck, decksState, onRetry, notice, onNoticeAction, onNavigate, latestSeries, onOpenMatches }: Props) {
   const action = notice.action
   const player = useCurrentPlayer()
+  const news = useNews()
   const faction = lastDeck ? factions[lastDeck.faction] : factions.artificiali
   const ready = decksState === 'ready'
   const defense = defenseRows(decks)
@@ -174,7 +176,7 @@ export default function MobileHome({ decks, lastDeck, decksState, onRetry, notic
               {[...news].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3).map((n) => (
                 <li key={n.id} className="news__voce">
                   <time className="news__data" dateTime={n.date}>{formatNewsDate(n.date)}</time>
-                  <span className="news__titolo">{n.title}</span>
+                  <span className="news__titolo" lang={n.lang}>{n.title}</span>
                 </li>
               ))}
             </ul>

@@ -198,7 +198,9 @@
 .patto--componi .patto__azioni { flex: none; padding-top: 2px; }
 .patto--componi .patto__scelta { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 20px; }
 
-@media (min-width: 768px) {
+/* Solo su schermi alti: sotto i 1000px di altezza alle collezioni restava una fessura di 90-210px e le carte in fondo
+   non si raggiungevano; lì la pagina scorre e ogni collezione scorre nel suo riquadro da 560px (regole di base). */
+@media (min-width: 768px) and (min-height: 1000px) {
   .page.patti-page--componi { overflow: hidden; }
   .patti-page--componi .patti { flex: 1 1 auto; min-height: 0; grid-template-rows: minmax(0, 1fr); align-items: stretch; }
   .patti-page--componi .patti > .scambi-amici { min-height: 0; }

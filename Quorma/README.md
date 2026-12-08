@@ -64,7 +64,7 @@ Con `VITE_AUTH_DEMO=false` il frontend usa il backend:
 | `admin` (backoffice) | `Quorma-044474dd-4d0a` | `admin@quorma.test` |
 | `admin2` (backoffice) | `Quorma-fc8a4de7-87a4` | `admin2@quorma.test` |
 
-- Valgono solo per il database Docker locale creato il 5 dicembre 2026: se il volume viene cancellato, vanno registrati di nuovo. Non usarli in produzione.
+- Valgono solo per il database Docker locale creato l'8 dicembre 2026: se il volume viene cancellato, vanno registrati di nuovo. Non usarli in produzione.
 - Ogni account ha i due mazzi iniziali (64 carte) e può giocare subito. Per provare sfide e stanze usa il secondo account in una finestra in incognito.
 - Partono con **200 crediti**, il prezzo di un pacchetto standard (bonus di registrazione `auth.registration-bonus`, di default 200).
 - Tutte le 64 carte iniziali stanno nei mazzi di difesa, che non si scambiano: per provare gli Scambi apri prima un pacchetto.
@@ -170,7 +170,7 @@ Quorma/
 2. aggiungi `route('regole', 'routes/regole.tsx')` in `src/routes.ts`
 3. aggiungi `'/regole'` a `PUBLIC_PAGES` in `react-router.config.ts`
 
-**Testi della landing:** sono tutti in `src/data/landing.ts`. Le fonti sono il regolamento v1.0-alpha e il dossier lore v2.0
+**Testi della landing:** sono tutti in `src/data/landing.ts`. Le fonti sono il regolamento v1.0-beta e il dossier lore v2.0
 in `QUORMA-backend-engine/docs`: nomi di fazioni e sottofazioni vanno scritti esattamente come lì
 (SEKTAC, MEROZYN, EFFRIX, YLMOR, Adattati, Spezzasigilli, Portanome, Segnaterra).
 

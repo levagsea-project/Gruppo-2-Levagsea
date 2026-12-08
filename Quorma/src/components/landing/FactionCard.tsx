@@ -6,7 +6,7 @@ import { tx } from '../../lib/i18n'
 type Faction = (typeof factions)[number]
 
 // Luce che segue il puntatore sull'illustrazione: torcia calda per gli umani, ciano degli occhi delle IA.
-const LUCE: Record<string, string> = { 'Resistenza Umana': '224,135,74', 'Potenze Artificiali': '74,166,173' }
+const LUCE: Record<string, string> = { umani: '224,135,74', artificiali: '74,166,173' }
 const MOLLA = { stiffness: 170, damping: 24, mass: 0.6 }
 
 // Carta di una fazione. Con il mouse sopra, una luce segue il puntatore e l'illustrazione si sposta appena in
@@ -23,7 +23,7 @@ export default function FactionCard({ f }: { f: Faction }) {
   const luce = useSpring(acceso, { stiffness: 120, damping: 22 })
   const lx = useTransform(sx, (v) => `${v * 100}%`)
   const ly = useTransform(sy, (v) => `${v * 100}%`)
-  const rgb = LUCE[f.name] ?? LUCE['Potenze Artificiali']
+  const rgb = LUCE[f.id] ?? LUCE.artificiali
   const alone = useMotionTemplate`radial-gradient(240px circle at ${lx} ${ly}, rgba(${rgb},.42), rgba(${rgb},.12) 45%, rgba(${rgb},0) 75%)`
   const imgX = useTransform(sx, [0, 1], [9, -9])
   const imgY = useTransform(sy, [0, 1], [5, -5])

@@ -48,6 +48,7 @@ button.mb-avatar { padding: 0; border: 0; background: none; cursor: pointer; }
 .pf-xp { display: block; width: 100%; }
 .pf-since { margin: 2px 0 6px; font-size: 12px; color: var(--steel-300); }
 .pf-player .q-btn, .pf-recent .q-btn, .pf-detail .q-btn { display: flex; width: 100%; }
+.pf-detail .pf-spiega { margin-top: 10px; }
 
 .pf-stats { min-width: 0; }
 .pf-numbers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding-bottom: 14px; margin-bottom: 20px; border-bottom: 1px solid rgba(74,166,173,.35); }

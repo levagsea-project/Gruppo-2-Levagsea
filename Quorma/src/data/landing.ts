@@ -1,4 +1,4 @@
-// Testi della landing. Fonti: regolamento v1.0-alpha e dossier lore v2.0
+// Testi della landing. Fonti: regolamento v1.0-beta e dossier lore v2.0
 // (QUORMA-backend-engine/docs). Per cambiare un testo della pagina basta modificarlo qui.
 import { txAll } from '../lib/i18n'
 
@@ -48,6 +48,7 @@ export type Subfaction = { name: string; short: string; color: string; deep: str
 
 export const factions = txAll([
   {
+    id: 'umani',
     name: 'Resistenza Umana',
     image: '/images/sfondi/fazione-umana.webp',
     alt: 'Sopravvissuti incappucciati con le torce attorno a un fuoco nella navata di una cattedrale in rovina',
@@ -60,6 +61,7 @@ export const factions = txAll([
     ] as Subfaction[],
   },
   {
+    id: 'artificiali',
     name: 'Potenze Artificiali',
     image: '/images/sfondi/fazione-ia.webp',
     alt: 'Una fila di costrutti di pietra e metallo arrugginito con giunture e occhi ciano tra archi gotici in rovina',

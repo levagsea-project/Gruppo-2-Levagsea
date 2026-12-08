@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import type { Page } from '../../data/navItems'
 import { footerLinks } from '../../data/navItems'
@@ -7,6 +8,7 @@ import NavIcon from '../layout/NavIcon'
 import Arch from './Arch'
 import MobileRow from './MobileRow'
 import { tx } from '../../lib/i18n'
+import { getGlossary } from '../../lib/rules'
 
 // Un gruppo dell'elenco: titoletto + riquadro con le righe.
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
@@ -38,6 +40,15 @@ const SettingsIcon = () => (
 export default function MorePage({ onNavigate, onOpenSettings, challengeAlert, packAlert, tradeAlert }: { onNavigate: (page: Page) => void; onOpenSettings: () => void; challengeAlert?: string; packAlert?: string; tradeAlert?: string }) {
   const navigate = useNavigate()
   const player = useCurrentPlayer()
+  // la versione del regolamento la dice il backend (GET /glossary, più leggero di /ruleset); finché non arriva, niente numero
+  const [version, setVersion] = useState<string | null>(null)
+  useEffect(() => {
+    let current = true
+    getGlossary().then((g) => current && setVersion(g.rulesetVersion), () => {})
+    return () => {
+      current = false
+    }
+  }, [])
 
   const logout = () => {
     clearSession()
@@ -58,7 +69,7 @@ export default function MorePage({ onNavigate, onOpenSettings, challengeAlert, p
         <MobileRow title={tx('Pacchetti')} detail={packAlert ?? tx('Apri i pacchetti comprati')} icon={<Arch alert={!!packAlert}><NavIcon name="buste" /></Arch>} onClick={() => onNavigate('buste')} />
         <MobileRow
           title={tx('Regole')}
-          detail={tx('Regolamento base · v1.0-alpha')}
+          detail={version ? tx('Regolamento base · v{0}', version) : tx('Regolamento base')}
           icon={<Arch><NavIcon name="regole" /></Arch>}
           onClick={() => onNavigate('regole')}
         />
