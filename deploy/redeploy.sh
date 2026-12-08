@@ -98,11 +98,13 @@ set_env() {
 }
 
 # Deletes the GHCR images of older commits that no container uses; the deployed and the previous ones stay (a quick way
-# back), and so do the engines
+# back), and so do the engines. None to delete is fine: with images built here there are no sha- tags, and grep finding
+# nothing must not fail the run (pipefail)
 clean_old_images() {
   local keep=$1 previous=$2 ref
   docker image ls --format '{{.Repository}}:{{.Tag}}' \
-    | grep -E "^$REGISTRY/quorma-(backend|lorekeeper|caddy):sha-" | grep -v -e ":$keep\$" -e ":$previous\$" \
+    | { grep -E "^$REGISTRY/quorma-(backend|lorekeeper|caddy):sha-" || true; } \
+    | { grep -v -e ":$keep\$" -e ":$previous\$" || true; } \
     | while read -r ref; do docker image rm "$ref" > /dev/null 2>&1 || true; done
 }
 
