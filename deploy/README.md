@@ -116,8 +116,8 @@ AWS EC2 `t4g.large` (ARM) con Ubuntu Server LTS e un disco da 30 GB; le immagini
   (workflow `images.yml`, `ghcr.io/levagsea-project/quorma-<servizio>:sha-<commit>`), e lo script le scarica: sul server
   non si costruisce niente e il cambio dura pochi secondi. Se le immagini del commit non ci sono ancora, entro 20 minuti
   dal commit lo script aspetta la CI (`--auto` riprova da solo, a mano dice di rilanciare); dopo, o con `--build`, le
-  costruisce sul server come prima (serve anche se i pacchetti su GHCR non sono leggibili). Il motore attuale si
-  costruisce sempre sul server dalla sua versione. Dopo ogni deploy lo script scrive in `deploy/.env` `QUORMA_IMAGE_TAG`
+  costruisce sul server con lo stesso nome e tag (serve anche se i pacchetti su GHCR non sono leggibili). Il motore
+  attuale si costruisce sempre sul server dalla sua versione, con il nome della sua immagine su GHCR. Dopo ogni deploy lo script scrive in `deploy/.env` `QUORMA_IMAGE_TAG`
   (il tag messo in produzione) ed `ENGINE_VERSION`: un comando `docker compose` dato a mano dopo usa le stesse immagini
   e il motore giusto, senza `export`. Su GHCR restano le ultime 20 versioni di ogni servizio (`images-cleanup.yml`, ogni
   lunedì e a mano dalla scheda Actions): per tornare più indietro si ricostruisce con `--build`. Le immagini del motore
@@ -218,6 +218,10 @@ o spegnere il motore. Regole complete: `QUORMA-backend-engine/docs/rules/VERSION
   jar. La memoria conta: ogni motore acceso usa 250-400 MB, quindi sul `t4g.large` uno o due vecchi alla volta.
 - `redeploy.sh` e `docker compose` non toccano i motori delle versioni precedenti: né `up --build` né `down` li fermano
   né cancellano le loro immagini. Per fermarli tutti: `bash deploy/engine.sh down-all`.
+- Un'immagine ha lo stesso nome costruita o scaricata: il motore è sempre `ghcr.io/levagsea-project/quorma-engine:<versione>`,
+  gli altri servizi `ghcr.io/levagsea-project/quorma-<servizio>:sha-<commit>` anche con `--build`. Quando una versione
+  del motore viene sostituita, la sua immagine è già sul disco con il nome che `engine.sh` cerca; su un server nuovo la
+  scarica da GHCR.
 
 ## Database demo
 

@@ -3,7 +3,6 @@
     "name": "Vendicativo",
     "class": "T",
     "balance_ref": "K_VENDICATIVO",
-    "description": "Quando questa creatura viene distrutta: una creatura alleata adiacente guadagna +{bonus_pct}% del suo ATK base fino alla fine del turno.",
     "expands_to": [
       {
         "trigger_id": "T10",
@@ -25,7 +24,6 @@
     "name": "Doppio Colpo",
     "class": "C",
     "balance_ref": "K_DOPPIO_COLPO",
-    "description": "Se questa creatura sopravvive al Ciclo 1 dopo aver attaccato, nel Ciclo 2 attacca di nuovo il suo bersaglio.",
     "expands_to": [
       {
         "trigger_id": "T0",

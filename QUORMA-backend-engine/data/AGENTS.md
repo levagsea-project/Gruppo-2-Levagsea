@@ -1,6 +1,6 @@
 # data/: how to use the card-effect data files
 
-> **Quick start.** Run `make validate` from the repo root (or `python3 validate.py .` in this folder). It must report 0 errors. Open design questions are in `balance.json` → `open_decisions`, decisions taken in `../docs/DECISIONS.md`.
+> **Quick start.** Run `make validate` from the repo root (or `python3 validate.py .` in this folder). It must report 0 errors. Open balance questions are in `../docs/OPEN-DECISIONS.md` (not in the data: the rule pack files are hashed), decisions taken in `../docs/DECISIONS.md`.
 
 
 `data/` holds the data-driven effect system for the card game (ruleset v1.0-beta, LEVAGSEA / QUORMA). Read this before editing or loading any JSON here.
@@ -15,7 +15,7 @@ All game text is in Italian (English in `labels/en.json` and the cards' `texts.e
 | `keyword.json` | Keywords (Scudo, Perforante, …) as expansions into vocab pieces. Structure only, no balance numbers. | You add or change a keyword. |
 | `evolutions.json` | Evolutions: one-shot wrappers that give a creature a keyword or an effect when a trigger fires. | You add or change an evolution. |
 | `synergies.json` | The 12 suit-tier effects of ruleset 7.4 (3 / 4 / 5 creatures of a suit). | The ruleset's suit synergies change. |
-| `balance.json` | All tunable numbers, rank eligibility, stat costs, simulation status, testing protocol, open decisions. | You tune balance. |
+| `balance.json` | All tunable numbers, rank eligibility, stat costs, simulation status, testing protocol. | You tune balance. |
 | `subfactions.json` | The subfaction matrix (ruleset 3.4, lore section 08): faction, cycle, who each subfaction is strong and weak against. Structure only: the x1.1 and x0.9 numbers are in `balance.json` → `subfaction_advantage_permille`. | The matrix changes. |
 | `ranks.json` | The rank ladder (Tier names, roles per rank and faction, naming rules) and `role_affinity`. Lore plus pool-generation hints, no rules. | You change the lore of the ranks. |
 | `invalid-combinations.json` | Class rules per trigger, a description of the derived rules, and the few hand-written exceptions. | You find a combination that should be illegal. |
@@ -63,7 +63,7 @@ String values in params can point elsewhere. Resolve them before the engine uses
 | `$tune.synergies.<TIER>.<name>` | `balance.json` → `synergies[TIER][name]`. |
 | `-$param.<name>`, `-$tune.<KEY>.<name>` | The resolved integer, negated: a malus written with the number of a bonus (Slancio's DEF cost). |
 
-Text placeholders such as `{reduction_pct}` or `{x}` in descriptions are filled from the keyword's card params or from `balance.json` → `display`.
+Text placeholders such as `{reduction_pct}` or `{x}` in the labels (`labels/<locale>.json`, `game.keyword.*`, `game.evolution.*`) are filled from the keyword's card params or from `balance.json` → `display`. The structure files carry no player text.
 
 ## 4. Cards reference abilities
 
@@ -79,7 +79,7 @@ The cards are in the set files (`sets/<CODE>.json`, see section 1). The ability 
 - Slots (`balance.globals.card_ability_slots`): at most `keyword` (currently 3) distinct keywords and exactly one evolution per card. Keywords granted by an evolution don't use a slot. Several keywords on one card resolve in list order; each keeps its own `params`. The `evolutions` array holds at most one entry.
 - **There are no copy limits; scarcity is per rank.** A deck has at most one creature per rank and suit, so any single rank appears at most 4 times in a deck. Every keyword and evolution has a `cap_class` in `balance.json`: `capped`, `limited` or `open`.
   - `capped` abilities (swingy ones such as Letale and Doppio Colpo, or ones that scale with copies such as Muro, Provocazione, Flessibile, Camaleonte) have exactly one `allowed_ranks` entry and `max_built_in` 4. Several capped abilities may share a rank (Letale, Doppio Colpo and Carnefice all sit on the Ace): the 4-card limit then applies to them combined, so a deck can have four Letale Aces, four Doppio Colpo Aces or any mix.
-  - `limited` abilities are bounded by their own effect, so they may sit on 2 to `globals.limited_max_ranks` (3) ranks, normally within one Tier (Provocazione 7-8, Custode Q-K). `max_built_in` is then 8 or 12. Promote an ability from `capped` to `limited` only when its effect is conditional, one-shot or bounded; `balance.json` → `open_decisions` lists the candidates.
+  - `limited` abilities are bounded by their own effect, so they may sit on 2 to `globals.limited_max_ranks` (3) ranks, normally within one Tier (Provocazione 7-8, Custode Q-K). `max_built_in` is then 8 or 12. Promote an ability from `capped` to `limited` only when its effect is conditional, one-shot or bounded; `../docs/OPEN-DECISIONS.md` lists the candidates.
   - `open` abilities have more than 3 allowed ranks (in practice all 13). Each carries an `intrinsic_limit` note explaining why it cannot be spammed (stacking mode, `max_stacks`, mitigation floor, adjacency, once-per-game).
   - An evolution that grants a capped or limited keyword inherits its ranks (Carnefice A, Vendetta J, Sentinella 7-8, Maturazione 3, Mimetico 2). Otherwise the cap could be bypassed.
 - Rank does not decide the ability. An Ace may carry any open ability, and each (faction, rank, suit) has several versions (`pool_generation.variants_per_rank_suit`) with different abilities.
@@ -122,7 +122,7 @@ Repeatable growth is **not** an evolution. Use a normal trigger plus `max_stacks
 6. **Class `I` only effects** never appear in creature abilities.
 7. **`combination_rules`**: a rule matches when all its non-null fields match (`null` means any, a list means any of). Rules with `allowed_triggers` or `allowed_classes` are whitelists: the effect is legal only with those triggers or classes. `with_param` limits a rule to expansions that write that effect param (IC014: E1 `scale_by` only in class C). A match means the expansion is invalid.
 8. **Keyword grants**: an `E14` must name an existing keyword, include its required params, and not include unknown ones.
-9. **References**: every `$tune.*` resolves in `balance.json`, every `balance_ref` exists, every description placeholder can be filled.
+9. **References**: every `$tune.*` resolves in `balance.json` and every `balance_ref` exists.
 10. **No keyword uses `T_EVO`.**
 11. **Reach**: a creature target must be found in the class of the expansion, `targets[target].reach_classes`: `C` if a continuous effect reaches it, `T` if a triggered effect chooses it when it resolves. The engine checks the same at bind time, for the abilities cards write inline, and a test keeps `reach_classes` in step with the `Target` classes.
 
@@ -138,7 +138,7 @@ The structure files are meant to pass all the checks with zero errors. Run the v
 
 **New keyword**
 1. Reuse existing vocab where possible; otherwise add vocab first (below).
-2. Add the entry to `keyword.json` with `name`, `class`, `balance_ref`, optional `params`, `description`, `expands_to`.
+2. Add the entry to `keyword.json` with `name`, `class`, `balance_ref`, optional `params`, `expands_to`, and its labels `game.keyword.<id>.name|text|short` in `labels/it.json` (and `en.json`).
 3. Add the matching entry to `balance.json` → `keywords` with `allowed_ranks`, `max_built_in`, `stat_cost_pct`, `family`, `favours`, `params`, `display`, `sim`.
 4. Validate.
 
@@ -164,7 +164,7 @@ Targets (from ruleset Appendix D): every build between 44% and 56% average win r
 3. Run the five-build matrix (stats only, pair-heavy, straight-window, one-suit, high card) with and without the ability, per main faction, then cross-faction with the subfaction matrix on.
 4. Record the result in the entry's `sim` block (`status`, `ruleset_version`, `date`, results). `status: "untested"` means the numbers are guesses. Before 1.0 `ruleset_version` names the stage (`1.0-alpha`, `1.0-beta`) for every run, so it means "tested during alpha" or "during beta", not "tested on this exact data": write the rule pack hash in the balance notes when it matters.
 5. Mitigation is multiplicative and floored at `globals.mitigation_floor_permille` (700 = at most 30% total).
-6. Read `balance.json` → `open_decisions` before changing related abilities. These are unresolved design questions.
+6. Read `../docs/OPEN-DECISIONS.md` before changing related abilities. These are unresolved design questions.
 
 ## 10. Suit themes and pool generation
 
@@ -207,12 +207,12 @@ Only what the engine resolves is live. Everything else waits in `parked/`, uncha
 | File | Holds |
 |---|---|
 | `parked/keyword.json`, `parked/evolutions.json` | The parked abilities, same shape as the live files. |
-| `parked/balance.json` | Their `keywords` / `evolutions` entries (numbers untouched) and the `open_decisions` that only concern them. |
+| `parked/balance.json` | Their `keywords` / `evolutions` entries (numbers untouched). |
 | `parked/vocab.json` | Vocab entries no live expansion reaches, per section; whole sections that only serve parked features (`evolution_rules`, `evolution_schema`, `card_contexts`); `_original_section_text` with the full wording of live notes that were trimmed because they named parked IDs. |
 | `parked/invalid-combinations.json` | Class rules of parked triggers and the combination rules that can only match parked IDs. |
 | `parked/ranks.json` | The parked `role_affinity` entries per Tier. |
 
 - **IDs stay reserved.** A parked ID keeps its number and is never reused. New IDs continue after the highest live or parked one (`make validate` prints them).
 - **Never shipped.** The engine reads only the top-level `data/*.json`, and `game-engine/pom.xml` excludes `parked/**` from the jar.
-- **Restoring an ability:** move its entry from `parked/keyword.json` (or `evolutions.json`) and its `parked/balance.json` entry back; move back every vocab entry it uses, following nested references (for example `E56` uses `E28`, `E12` uses `C24`), and for each restored trigger its `class_rules` line; move back any combination rule, open decision or role affinity that applies again; restore the original section text if the trimmed note becomes true again. Then `make validate`: a missing piece fails check 1 and names the parked file it is in. Add a `DECISIONS.md` and `CHANGELOG.md` line.
+- **Restoring an ability:** move its entry from `parked/keyword.json` (or `evolutions.json`) and its `parked/balance.json` entry back; move back every vocab entry it uses, following nested references (for example `E56` uses `E28`, `E12` uses `C24`), and for each restored trigger its `class_rules` line; move back any combination rule or role affinity that applies again (and any open question about it into `../docs/OPEN-DECISIONS.md`); restore the original section text if the trimmed note becomes true again. Then `make validate`: a missing piece fails check 1 and names the parked file it is in. Add a `DECISIONS.md` and `CHANGELOG.md` line.
 - **Parking an ability:** the reverse. Move only vocab entries that no live keyword, evolution or synergy still reaches.

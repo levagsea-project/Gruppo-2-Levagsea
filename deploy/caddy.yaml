@@ -3,7 +3,7 @@
 
 services:
   caddy:
-    # On GHCR, one per commit of main (images.yml): redeploy.sh sets QUORMA_IMAGE_TAG and pulls it; `local` = built here
+    # On GHCR, one per commit of main (images.yml): redeploy.sh sets QUORMA_IMAGE_TAG and pulls it or builds it under that tag; `local` = compose by hand
     image: ghcr.io/levagsea-project/quorma-caddy:${QUORMA_IMAGE_TAG:-local}
     build:
       context: ..                                          # the repository root: the image builds Quorma/

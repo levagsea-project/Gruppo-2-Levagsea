@@ -24,8 +24,9 @@ services:
 
   engine:
     # Tagged with the engine version (make up sets ENGINE_VERSION from the pom): a replay needs the engine that played the
-    # match. The build refuses a tag that is not the version the engine reports. Without it the image is quorma-engine:dev.
-    image: quorma-engine:${ENGINE_VERSION:-dev}
+    # match. The build refuses a tag that is not the version the engine reports. Without it the tag is dev. The name is
+    # the one the engine-image workflow publishes on GHCR: built here or pulled, a version is the same image name.
+    image: ghcr.io/levagsea-project/quorma-engine:${ENGINE_VERSION:-dev}
     build:
       context: .
       dockerfile: engine-service/Dockerfile

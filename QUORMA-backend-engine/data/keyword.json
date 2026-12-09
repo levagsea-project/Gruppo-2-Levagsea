@@ -19,7 +19,6 @@
         "description": "pct: X% di riduzione. flat: X danni sottratti a ogni colpo (minimo 1). Il flat è ammesso solo se la carta lo indica."
       }
     },
-    "description": "Scudo (X): il danno subito da questa creatura è ridotto di X% in modo permanente (Scudo flat: di X per colpo, minimo 1).",
     "expands_to": [
       {
         "trigger_id": "T0",
@@ -72,7 +71,6 @@
     "name": "Traboccante",
     "class": "R",
     "balance_ref": "K_TRABOCCANTE",
-    "description": "Quando questa creatura uccide un bersaglio, il moltiplicatore della mano usato per il suo spill viene moltiplicato per {multiplier} per quell'attacco.",
     "expands_to": [
       {
         "trigger_id": "T34",
@@ -93,7 +91,6 @@
     "name": "Insaziabile",
     "class": "T",
     "balance_ref": "K_INSAZIABILE",
-    "description": "Quando questa creatura uccide in combattimento una creatura avversaria: guadagna +{bonus_pct_per_stack}% del suo ATK base in modo permanente, fino a {max_stacks} volte.",
     "expands_to": [
       {
         "trigger_id": "T19",
@@ -123,7 +120,6 @@
         "required": true
       }
     },
-    "description": "Perforante (X): il danno da combattimento di questa creatura ignora X% delle riduzioni di danno del bersaglio.",
     "expands_to": [
       {
         "trigger_id": "T0",
@@ -144,7 +140,6 @@
     "name": "Camaleonte",
     "class": "C",
     "balance_ref": "K_CAMALEONTE",
-    "description": "Per i colori e il quattro dello stesso seme, questa creatura conta come qualsiasi seme. Non conta come altro seme per le sinergie di seme.",
     "expands_to": [
       {
         "trigger_id": "T0",
@@ -163,7 +158,6 @@
     "name": "Letale",
     "class": "C",
     "balance_ref": "K_LETALE",
-    "description": "Qualsiasi danno da combattimento inflitto da questa creatura distrugge la creatura danneggiata. Il suo spill tratta la DEF del bersaglio come il {spill_def_pct}% del suo valore.",
     "expands_to": [
       {
         "trigger_id": "T0",
@@ -201,7 +195,6 @@
         "required": true
       }
     },
-    "description": "Sostegno (X): se questa creatura non attacca, ogni attaccante adiacente guadagna +X% del suo ATK base.",
     "expands_to": [
       {
         "trigger_id": "T0",
@@ -231,7 +224,6 @@
     "name": "Provocazione",
     "class": "T",
     "balance_ref": "K_PROVOCAZIONE",
-    "description": "Quando un attaccante dichiara come bersaglio una creatura alleata adiacente, l'attacco viene reindirizzato a questa creatura.",
     "expands_to": [
       {
         "trigger_id": "T35",
@@ -252,7 +244,6 @@
     "name": "Custode",
     "class": "R",
     "balance_ref": "K_CUSTODE",
-    "description": "La prima volta che questa creatura sta per essere distrutta, non viene distrutta e rientra in gioco con DEF completa. Al prossimo Rifornimento, se è ancora nella sua corsia, viene distrutta.",
     "expands_to": [
       {
         "trigger_id": "T20",
@@ -274,7 +265,6 @@
     "name": "Rigenerante",
     "class": "T",
     "balance_ref": "K_RIGENERANTE",
-    "description": "All'inizio di ogni fase di Rifornimento, questa creatura cura il {heal_pct_base_def}% della sua DEF base, fino alla DEF base. Non cumulativo con Vestigio 4: si applica la cura maggiore.",
     "stacking": {
       "mode": "max_with",
       "with": [
@@ -304,7 +294,6 @@
     "name": "Flessibile",
     "class": "C",
     "balance_ref": "K_FLESSIBILE",
-    "description": "Per formare scale, questa creatura può contare come il rango adiacente (±1).",
     "expands_to": [
       {
         "trigger_id": "T0",
@@ -325,7 +314,6 @@
     "name": "Primo Colpo",
     "class": "R",
     "balance_ref": "K_PRIMO_COLPO",
-    "description": "Nel Ciclo 1, se questa creatura distruggerebbe il suo bersaglio, il bersaglio non infligge danno da combattimento alla sorgente.",
     "expands_to": [
       {
         "trigger_id": "T22",
@@ -351,7 +339,6 @@
     "name": "Muro",
     "class": "C",
     "balance_ref": "K_MURO",
-    "description": "Questa creatura riduce il danno subito del {reduction_pct}% e, quando un attaccante dichiara come bersaglio una creatura alleata adiacente, l'attacco viene reindirizzato a lei.",
     "expands_to": [
       {
         "trigger_id": "T0",
@@ -387,7 +374,6 @@
     "class": "T",
     "balance_ref": "K_LASCITO_DIFESA",
     "params": {},
-    "description": "Quando questa creatura viene distrutta: le creature alleate adiacenti guadagnano +{bonus_pct}% della loro DEF base in modo permanente.",
     "expands_to": [
       {
         "trigger_id": "T10",
@@ -419,7 +405,6 @@
         "default": "adjacent"
       }
     },
-    "description": "L'ATK di questa creatura (scope self_adjacent) e delle creature alleate adiacenti non puo' essere ridotto dagli effetti.",
     "expands_to": [
       {
         "trigger_id": "T0",
@@ -458,7 +443,6 @@
     "class": "T",
     "balance_ref": "K_ACCUMULO",
     "params": {},
-    "description": "Alla fine di ogni turno: questa creatura guadagna +{bonus_pct}% del suo ATK base in modo permanente, fino a {max_stacks} volte.",
     "expands_to": [
       {
         "trigger_id": "T26",
@@ -483,7 +467,6 @@
     "class": "T",
     "balance_ref": "K_ECO",
     "params": {},
-    "description": "Quando questa creatura subisce danno da combattimento: la creatura che l'ha inflitto subisce il {pct}% di quel danno.",
     "expands_to": [
       {
         "trigger_id": "T13",
@@ -508,7 +491,6 @@
     "class": "C",
     "balance_ref": "K_SCUDO_COMUNITA",
     "params": {},
-    "description": "Questa creatura riduce il danno subito di {x}% per ogni creatura alleata adiacente (massimo due).",
     "expands_to": [
       {
         "trigger_id": "T0",
@@ -559,7 +541,6 @@
     "class": "T",
     "balance_ref": "K_LASCITO_CURA",
     "params": {},
-    "description": "Quando questa creatura viene distrutta: le creature alleate adiacenti curano {heal_pct}% della loro DEF base.",
     "expands_to": [
       {
         "trigger_id": "T10",
@@ -591,7 +572,6 @@
         "default": "hit"
       }
     },
-    "description": "Quando questa creatura infligge danno da combattimento (modo kill: quando uccide): le creature avversarie adiacenti al bersaglio subiscono il {pct}% di quel danno. Si ferma alla prima corsia vuota.",
     "expands_to": [
       {
         "trigger_id": "T38",
@@ -647,7 +627,6 @@
     "class": "T",
     "balance_ref": "K_CONFORMITA",
     "params": {},
-    "description": "Quando questa creatura attacca: il bersaglio perde i bonus di ATK e DEF e le keyword ed Evoluzioni date da effetti (restano quelli dei suoi equipaggiamenti).",
     "expands_to": [
       {
         "trigger_id": "T6",
@@ -687,7 +666,6 @@
         "default": "Q"
       }
     },
-    "description": "Per la mano di poker questa creatura conta anche come il rango {rank}, ma solo per coppia, doppia coppia, tris, full e poker. Si applica al massimo una sostituzione di rango per mano: se ce ne sono piu' d'una, vale quella che da' la mano migliore.",
     "expands_to": [
       {
         "trigger_id": "T0",
@@ -731,7 +709,6 @@
         "default": "attack"
       }
     },
-    "description": "Quando questa creatura attacca (on=attack) o e' attaccata (on=attacked): le creature alleate adiacenti perdono {pct}% del loro ATK base fino alla fine del turno.",
     "expands_to": [
       {
         "trigger_id": "T6",
@@ -784,7 +761,6 @@
     "class": "C",
     "balance_ref": "K_SCUDO_ADIACENTI",
     "params": {},
-    "description": "Le creature alleate adiacenti riducono il danno subito di {x}% finche' questa creatura e' in gioco.",
     "expands_to": [
       {
         "trigger_id": "T0",
@@ -807,7 +783,6 @@
     "class": "C",
     "balance_ref": "K_CONFINE",
     "params": {},
-    "description": "Le creature avversarie nelle due corsie adiacenti a quella di questa creatura non ricevono bonus di ATK o DEF e perdono per sempre i bonus di DEF che avevano.",
     "expands_to": [
       {
         "trigger_id": "T0",
@@ -837,7 +812,6 @@
         "default": "allies"
       }
     },
-    "description": "Quando una creatura alleata viene distrutta (scope any: o una creatura avversaria): questa creatura guadagna +{bonus_pct}% del suo ATK base in modo permanente, fino a {max_stacks} volte. Scope adjacent: solo quando cade una creatura alleata adiacente.",
     "expands_to": [
       {
         "trigger_id": "T36",
@@ -945,7 +919,6 @@
     "class": "T",
     "balance_ref": "K_ULTIMO_GESTO",
     "params": {},
-    "description": "Quando questa creatura viene distrutta: la creatura avversaria nella sua corsia subisce il {pct}% dell'ATK di questa creatura.",
     "expands_to": [
       {
         "trigger_id": "T10",
@@ -968,7 +941,6 @@
     "class": "T",
     "balance_ref": "K_INDURISCE",
     "params": {},
-    "description": "Quando una creatura alleata viene distrutta: questa creatura guadagna +{bonus_pct}% della sua DEF base in modo permanente, fino a 3 volte.",
     "expands_to": [
       {
         "trigger_id": "T36",
@@ -993,7 +965,6 @@
     "class": "C",
     "balance_ref": "K_CAMPI_VUOTI",
     "params": {},
-    "description": "Se questa creatura attacca: guadagna +{bonus_pct}% del suo ATK base per ogni tua creatura che non attacca.",
     "expands_to": [
       {
         "trigger_id": "T0",
@@ -1021,7 +992,6 @@
     "class": "C",
     "balance_ref": "K_ISOLA",
     "params": {},
-    "description": "La creatura avversaria nella corsia di questa creatura non e' considerata adiacente alle sue alleate.",
     "expands_to": [
       {
         "trigger_id": "T0",
@@ -1041,7 +1011,6 @@
     "class": "T",
     "balance_ref": "K_APRI_STRADA",
     "params": {},
-    "description": "Quando questa creatura uccide in combattimento una creatura avversaria: le creature alleate adiacenti guadagnano +{bonus_pct}% del loro ATK base fino alla fine del turno.",
     "expands_to": [
       {
         "trigger_id": "T19",
@@ -1064,7 +1033,6 @@
     "class": "T",
     "balance_ref": "K_PORTA_AVANTI",
     "params": {},
-    "description": "Quando una creatura alleata viene distrutta: questa creatura cura {heal_pct}% della sua DEF base.",
     "expands_to": [
       {
         "trigger_id": "T36",
@@ -1087,7 +1055,6 @@
     "class": "T",
     "balance_ref": "K_SALITA",
     "params": {},
-    "description": "Alla fine di ogni turno: questa creatura guadagna +{bonus_pct}% del suo ATK base e perde {cost_pct}% della sua DEF base in modo permanente, fino a 4 volte.",
     "expands_to": [
       {
         "trigger_id": "T26",
@@ -1128,7 +1095,6 @@
     "class": "T",
     "balance_ref": "K_SLANCIO",
     "params": {},
-    "description": "Quando questa creatura attacca: le creature alleate adiacenti guadagnano +{bonus_pct}% del loro ATK base fino alla fine del turno; questa creatura perde {cost_pct}% della sua DEF base in modo permanente (massimo 3 volte).",
     "expands_to": [
       {
         "trigger_id": "T6",
@@ -1167,7 +1133,6 @@
     "class": "R",
     "balance_ref": "K_GUSCIO",
     "params": {},
-    "description": "Questa creatura non puo' essere curata.",
     "expands_to": [
       {
         "trigger_id": "T23",

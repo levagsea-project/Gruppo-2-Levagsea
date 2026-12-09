@@ -270,7 +270,7 @@ class AbilityBinderTest {
 
     /** Binds a card with keyword {@code K_TEST}, made of one expansion over the real ruleset; returns the refusal. */
     private static String refusedKeyword(ExpansionDef expansion) {
-        KeywordDef k = new KeywordDef("K_TEST", "Test", expansion.cls(), "K_TEST", Map.of(), "", List.of(expansion));
+        KeywordDef k = new KeywordDef("K_TEST", "Test", expansion.cls(), "K_TEST", Map.of(), List.of(expansion));
         Ruleset rules = new Ruleset(RULES.vocab(), Map.of("K_TEST", k), RULES.subfactions(), RULES.balance(), RULES.synergies(), RULES.evolutions());
         CreatureCard card = card(new AbilityRef("K_TEST"));
         return assertThrows(AbilityException.class, () -> new AbilityBinder(rules).bind(card)).getMessage();

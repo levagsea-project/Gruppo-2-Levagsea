@@ -3,8 +3,8 @@
 # whose folder stays the base of every relative path here.
 #
 # backend and lorekeeper are named after their images on GHCR (.github/workflows/images.yml, one per commit of main):
-# deploy/redeploy.sh sets QUORMA_IMAGE_TAG=sha-<commit> and pulls them. Without it the tag is `local`, and
-# `up --build` builds them here as before.
+# deploy/redeploy.sh sets QUORMA_IMAGE_TAG=sha-<commit> and pulls them, or builds them here under the same tag, so
+# built and pulled images of a commit have the same name. Without it (compose run by hand) the tag is `local`.
 
 services:
   postgres:

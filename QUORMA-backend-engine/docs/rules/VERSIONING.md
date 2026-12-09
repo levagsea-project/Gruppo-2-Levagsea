@@ -11,7 +11,7 @@ A version of the game is three things that must always travel together:
 |---|---|---|
 | Rulebook | `docs/rules/regolamento-v<version>.md` | the ruleset version string |
 | Rule pack | `data/*.json` (`vocab`, `keyword`, `evolutions`, `synergies`, `balance`, `invalid-combinations`, `subfactions`) | **rule pack hash**: SHA-256 of the canonical JSON of those files, in a fixed order (`RulesetLoader.HASHED_FILES` in `game-engine`) |
-| Engine | `game-engine` code, built into the image `quorma-engine:<engine version>` | **engine version**: the Maven version of the root pom |
+| Engine | `game-engine` code, built into the image `ghcr.io/levagsea-project/quorma-engine:<engine version>` | **engine version**: the Maven version of the root pom |
 
 Every match records all three: `matches.ruleset_version`, `matches.ruleset_hash`, `matches.engine_version` in the backend, and the same fields in every MatchLog header.
 
@@ -21,7 +21,7 @@ The **ruleset version string** is for people (`1.0-alpha`, `1.0-beta`, `1.0`, `1
 
 Before 1.0 the version string names the stage, not each edit: **`1.0-alpha`** while the game was being built, **`1.0-beta`** since 2026-12-05 (`2026-12-05-beta`). It does not change with every edit.
 
-- **Beta** means the game is complete and playable, and it is what the presentation and the hand-off run on. The rules below still apply: nothing is promised, and anything may still change. The engine is expected to stay as it is (`1.0.0-beta.1`); if it must change, it becomes `1.0.0-beta.2` by the engine rule below. The backend and the frontend may change freely: a match records only the ruleset version, the rule pack hash and the engine version, so they are not part of a version. A balance change in `data/` changes the hash, not the version string, and it bumps the engine version (engine rule below).
+- **Beta** means the game is complete and playable, and it is what the presentation and the hand-off run on. The rules below still apply: nothing is promised, and anything may still change. The engine is `1.0.0-beta.2` since 2026-12-09 (the same behaviour as `1.0.0-beta.1`, a new rule pack: `2026-12-09-balance-questions-out-of-the-rule-pack`); the next change makes it `1.0.0-beta.3` by the engine rule below. The backend and the frontend may change freely: a match records only the ruleset version, the rule pack hash and the engine version, so they are not part of a version. A balance change in `data/` changes the hash, not the version string, and it bumps the engine version (engine rule below).
 - **Moving to the next stage** (alpha to beta, or beta to the release, section 3): rename the rulebook and its translation, write the version in `balance.json` → `ruleset_version` and in the root pom, and add a heading to `CHANGELOG.md`. The golden files then change only in `engine_version`, `ruleset_version`, `ruleset_hash` and `result_hash`. Pool snapshots are pinned to the ruleset version, and the backend sends a snapshot's version to the engine, so a database made before the move cannot play matches: recreate it (development) or publish new snapshots.
 - **Translations of the rulebook:** `docs/rules/rulebook-v<version>.md` is the English text of `regolamento-v<version>.md`, with the same numbering, the same bracketed numbers and the two block openings in English (`> **In short:**`, `> **Example.**`). The backend serves it for `Accept-Language: en` only when its version is the Italian one's; otherwise English falls back to Italian. The Italian text is the one that applies. A change to the Italian rulebook is made to the English one in the same pull request: `RulesetTest` fails when the two differ in numbering, and `RulesetConsistencyTest` checks the numbers of both against `data/`.
 
@@ -38,7 +38,7 @@ The same steps for 1.0 and for every later version:
 1. The version is written in its three places: the rulebook file is renamed to `regolamento-v<version>.md` (its title and the «Stato» note say the version) and its translation to `rulebook-v<version>.md`, `balance.json` → `ruleset_version`, and the root pom gets the engine version (section 6).
 2. The *Unreleased* entries of `CHANGELOG.md` move under a heading with the version and the date.
 3. The commit is tagged `ruleset-v<version>` and `engine-v<engine version>`.
-4. Pushing the `engine-v<engine version>` tag publishes the engine image (`.github/workflows/engine-image.yml`: `ghcr.io/levagsea-project/quorma-engine:<engine version>`, amd64 and arm64, refused if that version is already published). Locally, `make engine-image` builds the same image as `quorma-engine:<engine version>`.
+4. Pushing the `engine-v<engine version>` tag publishes the engine image (`.github/workflows/engine-image.yml`: `ghcr.io/levagsea-project/quorma-engine:<engine version>`, the name a local build gets too, amd64 and arm64, refused if that version is already published). Locally, `make engine-image` builds the same image under the same name.
 5. The new engine starts real matches; the version it replaces stays replayable by starting its engine (`deploy/engine.sh up <version>`, section 5), nothing else to configure.
 
 ## 4. After a release
@@ -83,5 +83,5 @@ If you are not sure whether a change alters an outcome, it does: if any golden f
 | Changelog | `docs/rules/CHANGELOG.md`, *Unreleased* | one heading per released version |
 | Balance notes | `balance-changelog/vX.Y.Z.md` (label and hash) | named after the ruleset version (`1.1`, ...) |
 | Engine version | `1.0.0-alpha.N`, then `1.0.0-beta.N` (section 2) | semantic versioning, independent of the ruleset version: MAJOR for a change that breaks the MatchLog or the input contract, MINOR for a new ruleset version or feature, PATCH for fixes |
-| Engine image | `ghcr.io/levagsea-project/quorma-engine:<engine version>` (locally `quorma-engine:<engine version>`) | the same, one per released version, kept while matches use it |
+| Engine image | `ghcr.io/levagsea-project/quorma-engine:<engine version>`, the same name built locally or pulled | the same, one per released version, kept while matches use it |
 | Git tags | always with a prefix: `engine-v1.0.0-beta.N`, and `ruleset-v1.0-beta` on the commit the presentation runs on | `ruleset-vX.Y`, `engine-vX.Y.Z` |

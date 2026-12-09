@@ -10,6 +10,8 @@ Anything may change until 1.0 is released. Changes before this log started are i
 
 | Date | Area | Change | Reference |
 |---|---|---|---|
+| 2026-12-09 | data | The `description` texts removed from `keyword.json`, `evolutions.json` and `synergies.json` (the labels hold the text players read), and `balance.json` → `open_decisions` moved to `docs/OPEN-DECISIONS.md`. New `ruleset_hash`; no value changed. | `2026-12-09-balance-questions-out-of-the-rule-pack` |
+| 2026-12-09 | engine | Engine version 1.0.0-beta.2 for the new rule pack, same behaviour: `KeywordDef` and `EvolutionDef` lose the unused `description`. The goldens changed only in `engine_version`, `ruleset_hash` and `result_hash`. | `2026-12-08-engine-per-version` |
 | 2026-12-07 | erratum | 7.2.1 says what every poker hand is (Scala reale, Scala colore, Full, Colore, Scala, Tris, Doppia coppia, Coppia, Carta alta), in both rulebooks: only Five of a kind, Poker and Quattro dello stesso seme were defined. The definitions are those the engine already applies; no outcome changes. | — |
 | 2026-12-07 | erratum | English rulebook: factions, subfactions, AI epithets and suits named as in the team glossary (Human Resistance, Sealbreakers, Bond…); keyword names in English (Shield, Lethal, Guardian, Border, Conformity). No rule or number changed. | `2026-12-07-english-names` |
 | 2026-12-07 | data | English game text complete: every `game.*` label in `data/labels/en.json` (keywords, Evolutions, synergies, written abilities, resolution classes) and the English names and flavour of the 150 base set cards (`texts.en` in `data/sets/BASE.json`), with the glossary names. Not part of the `ruleset_hash`. | `2026-12-07-english-names` |

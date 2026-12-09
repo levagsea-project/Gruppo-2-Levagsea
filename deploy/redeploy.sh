@@ -97,8 +97,8 @@ set_env() {
   rm -f "$tmp"
 }
 
-# Deletes the GHCR images of older commits that no container uses; the deployed and the previous ones stay (a quick way
-# back), and so do the engines. None to delete is fine: with images built here there are no sha- tags, and grep finding
+# Deletes the images of older commits (pulled or built here, both tagged sha-<commit>) that no container uses; the
+# deployed and the previous ones stay (a quick way back), and so do the engines. None to delete is fine: grep finding
 # nothing must not fail the run (pipefail)
 clean_old_images() {
   local keep=$1 previous=$2 ref
@@ -278,7 +278,7 @@ main() {
 
   ENGINE_VERSION=$(grep -m1 '<version>' QUORMA-backend-engine/pom.xml | sed 's:.*<version>\(.*\)</version>.*:\1:')
   [ -n "$ENGINE_VERSION" ] || fail "no version found in QUORMA-backend-engine/pom.xml"
-  if [ $source = ghcr ]; then QUORMA_IMAGE_TAG=$tag; else QUORMA_IMAGE_TAG=local; fi
+  QUORMA_IMAGE_TAG=$tag   # pulled or built here, the images of a commit have the same name and tag
   export ENGINE_VERSION QUORMA_IMAGE_TAG
 
   local assistants=no

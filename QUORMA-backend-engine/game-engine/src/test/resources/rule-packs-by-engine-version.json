@@ -1,6 +1,7 @@
 {
   "_about": "One line per engine version: the SHA-256 of the rule pack it plays (docs/rules/VERSIONING.md, section 5). Lines are only added, never changed: a rule pack change bumps the engine version and adds a line. RulePackVersionTest checks the current pair.",
   "versions": {
-    "1.0.0-beta.1": "8ae56dd8af24180b8dd40913f71f1b77331b94e17c7ac607c0921e23c5f0c842"
+    "1.0.0-beta.1": "8ae56dd8af24180b8dd40913f71f1b77331b94e17c7ac607c0921e23c5f0c842",
+    "1.0.0-beta.2": "b772631d0e890bdd97e569fdfbe991534d1f4b6d30394d56dc9012ce5a620955"
   }
 }

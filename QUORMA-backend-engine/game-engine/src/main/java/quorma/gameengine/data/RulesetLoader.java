@@ -161,8 +161,7 @@ public final class RulesetLoader {
 
             out.put(id, new KeywordDef(
                     id, optString(k, "name"), resClass(requireString(k, "class", path), path + ".class"),
-                    optString(k, "balance_ref"), Map.copyOf(params), optString(k, "description"),
-                    List.copyOf(expansions)));
+                    optString(k, "balance_ref"), Map.copyOf(params), List.copyOf(expansions)));
         }
         return java.util.Collections.unmodifiableMap(out);
     }
@@ -228,7 +227,7 @@ public final class RulesetLoader {
                         path + ".expands_to[" + i + "]"));
             }
             out.put(e.getKey(), new EvolutionDef(e.getKey(), optString(evo, "name"), optString(evo, "balance_ref"),
-                    optString(evo, "description"), expansions));
+                    expansions));
         }
         return java.util.Collections.unmodifiableMap(out);
     }

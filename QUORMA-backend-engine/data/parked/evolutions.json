@@ -2,7 +2,6 @@
   "EVO_SACCHEGGIO": {
     "name": "Saccheggio",
     "balance_ref": "EVO_SACCHEGGIO",
-    "description": "Evoluzione — Quando questa creatura uccide una creatura: l'avversario perde {life} punti vita.",
     "expands_to": [
       {
         "trigger_id": "T_EVO",
