@@ -1,7 +1,7 @@
 // Testi delle pagine "Informazioni": Chi siamo, FAQ, Glossario, Contatti, Privacy, Cookie, Termini.
 // Tutti i testi stanno qui: per correggerli non serve toccare i componenti.
 //
-// Prima di una pubblicazione vera mancano: titolare del trattamento, un canale di contatto e i nomi reali della squadra.
+// Prima di una pubblicazione vera mancano: titolare del trattamento e un canale di contatto.
 // Finché non esistono, i testi lo dicono invece di mostrare dati inventati.
 import type { Page } from './navItems'
 import { txAll } from '../lib/i18n'
@@ -24,17 +24,17 @@ const NO_CHANNEL = 'Il sito non ha un canale attivo per ricevere richieste'
 // CHI SIAMO
 // ======================================================================
 
-/** La squadra. NOMI PROVVISORI E GENERICI: sostituirli con quelli reali prima della pubblicazione. */
+/** La squadra: il Team Levagsea (Gruppo 2), come nel README della radice del repository. */
 export const team: { name: string; role: string }[] = txAll([
-  { name: 'Marco Rossi', role: 'Web developer' },
-  { name: 'Giulia Bianchi', role: 'Web developer' },
-  { name: 'Luca Ferrari', role: 'Web developer' },
-  { name: 'Sara Romano', role: 'Software developer' },
-  { name: 'Andrea Colombo', role: 'Software developer' },
-  { name: 'Elena Ricci', role: 'Software developer' },
-  { name: 'Davide Marino', role: 'Software developer' },
-  { name: 'Chiara Greco', role: 'Digital marketing' },
-  { name: 'Matteo Conti', role: 'Digital marketing' },
+  { name: 'Luca Daniel Iosipescu', role: 'Software developer' },
+  { name: 'Angelo Jimenez', role: 'Software developer' },
+  { name: 'Mattia Viada', role: 'Software developer' },
+  { name: 'Marco Zhu', role: 'Software developer' },
+  { name: 'Fabio Gentile', role: 'Web developer' },
+  { name: 'Pietro Rondolino', role: 'Web developer' },
+  { name: 'Zheng Wen Jie', role: 'Web developer' },
+  { name: 'Matteo Muraca', role: 'Digital strategist' },
+  { name: 'Ornella Picciau', role: 'Digital strategist' },
 ])
 
 /** Le sezioni della pagina Chi siamo. */
@@ -44,7 +44,7 @@ export const aboutSections: Section[] = txAll([
     title: 'Lo studio',
     blocks: [
       {
-        p: 'LEVAGSEA è lo studio che ha creato QUORMA, dal mondo narrativo fino all’ultima riga del motore di gioco. Lavoriamo in tre gruppi affiancati: i web developer curano il sito e l’interfaccia che usi per giocare, i software developer i dati delle carte, il motore che risolve le partite e i server che custodiscono account, collezioni e mazzi, e il digital marketing racconta il gioco e lo fa conoscere ai giocatori.',
+        p: 'LEVAGSEA è lo studio che ha creato QUORMA, dal mondo narrativo fino all’ultima riga del motore di gioco. Lavoriamo in tre gruppi affiancati: i web developer curano il sito e l’interfaccia che usi per giocare, i software developer i dati delle carte, il motore che risolve le partite e i server che custodiscono account, collezioni e mazzi, e i digital strategist raccontano il gioco e lo fanno conoscere ai giocatori.',
       },
       {
         p: 'Ogni scelta passa da due documenti condivisi: il regolamento, che stabilisce come si gioca, e il dossier narrativo, che racconta il mondo, le fazioni e le loro dottrine. Quando i due non coincidono ci fermiamo e decidiamo insieme, invece di correggere uno dei due di nascosto.',
