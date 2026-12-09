@@ -174,7 +174,7 @@ public final class AbilityBinder {
             throw new AbilityException(where + ": unknown ability (not a live keyword or evolution)");
         }
         KeywordDef asKeyword = new KeywordDef(evolution.id(), evolution.name(), ResClass.T, evolution.balanceRef(),
-                Map.of(), evolution.description(), evolution.expandsTo());
+                Map.of(), evolution.expandsTo());
         Map<String, Value> params = cardParams(where, asKeyword, allowedCardParams(asKeyword), given);
 
         List<BoundExpansion> out = new ArrayList<>();

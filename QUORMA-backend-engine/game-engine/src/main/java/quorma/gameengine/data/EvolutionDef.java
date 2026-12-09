@@ -7,7 +7,7 @@ import java.util.List;
  * trigger in {@code trigger_params.trigger_id}. It fires at most once per card instance (ruleset 7.4, vocab
  * {@code evolution_rules}).
  */
-public record EvolutionDef(String id, String name, String balanceRef, String description, List<ExpansionDef> expandsTo) {
+public record EvolutionDef(String id, String name, String balanceRef, List<ExpansionDef> expandsTo) {
 
     public EvolutionDef {
         expandsTo = List.copyOf(expandsTo);

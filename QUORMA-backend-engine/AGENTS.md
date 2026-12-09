@@ -74,7 +74,7 @@ Maven is multi-module from the root `pom.xml` (`game-engine`, `engine-service`, 
 ## Workflow
 
 1. Read the `AGENTS.md` of the folder you work in.
-2. Check `docs/KNOWN-ISSUES.md` and `data/balance.json` → `open_decisions` before touching related mechanics.
+2. Check `docs/KNOWN-ISSUES.md` and `docs/OPEN-DECISIONS.md` (open balance and design questions) before touching related mechanics.
 3. If the rules are ambiguous, **do not guess**: add an entry to `docs/KNOWN-ISSUES.md` and ask.
 4. After a design change, add an entry to `docs/DECISIONS.md` (one row per topic, with the reason; not what the rulebook, a guide or the code already says) and a line to `docs/rules/CHANGELOG.md` when rules, data or engine behaviour changed, and run `make validate`. Balance passes are also told, step by step, in `balance-changelog/` at the git root.
 5. Do not edit `docs/pdf/`.

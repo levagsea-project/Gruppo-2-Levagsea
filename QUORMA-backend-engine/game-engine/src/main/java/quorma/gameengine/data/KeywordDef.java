@@ -5,5 +5,5 @@ import java.util.Map;
 
 public record KeywordDef(
         String id, String name, ResClass cls, String balanceRef,
-        Map<String, ParamSpec> params, String description,
+        Map<String, ParamSpec> params,
         List<ExpansionDef> expandsTo) {}

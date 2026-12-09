@@ -23,8 +23,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * The numbers the ruleset writes in its tables and rules agree with the game data: hand multipliers, starting life,
- * subfaction advantage and matchups, suit synergies, and the synergy descriptions in the data against the balance
- * values. A mismatch fails the build: the rulebook and the data are two copies of one rule, and a rewrite of either
+ * subfaction advantage and matchups, and suit synergies. A mismatch fails the build: the rulebook and the data are two copies of one rule, and a rewrite of either
  * is the likeliest way for them to drift.
  *
  * <p>The passages are found by what they contain (a table's header, a phrase), not by number, so a renumbering keeps
@@ -306,8 +305,6 @@ class RulesetConsistencyTest {
                 compareNumbers(row.get(2), entries(balance.get("synergies").get(id)), "§" + r.number() + " " + row.get(0) + " " + row.get(1));
             }
         }
-        data.forEach((id, s) -> compareNumbers(s.path("description").asString(""), entries(balance.get("synergies").get(id)),
-                "the description of " + id + " in the data"));
         assertTrue(data.size() >= 12);
     }
 }

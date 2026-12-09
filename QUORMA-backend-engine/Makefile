@@ -26,7 +26,7 @@ engine-version:
 
 # Builds the engine image tagged with the engine version (the build refuses a tag that is not the version the engine reports)
 engine-image:
-	docker build -f engine-service/Dockerfile --build-arg ENGINE_VERSION=$(ENGINE_VERSION) -t quorma-engine:$(ENGINE_VERSION) .
+	docker build -f engine-service/Dockerfile --build-arg ENGINE_VERSION=$(ENGINE_VERSION) -t ghcr.io/levagsea-project/quorma-engine:$(ENGINE_VERSION) .
 
 # The whole stack with the engine image tagged with the engine version
 up:

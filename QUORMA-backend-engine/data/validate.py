@@ -202,17 +202,6 @@ for k, v in syn.items():
         if r not in syn:
             err(f"synergy {k}", f"replaces unknown {r}")
 
-# 9 description placeholders (warnings: known to be loose in v1)
-for k, v in kw.items():
-    disp = bal["keywords"].get(k, {}).get("display", {})
-    for ph in re.findall(r"\{([a-z_]+)\}", v["description"]):
-        if ph not in disp and ph not in v.get("params", {}):
-            warn(f"keyword {k}", f"placeholder {{{ph}}} not in display/params")
-for k, v in evo.items():
-    disp = bal["evolutions"].get(k, {}).get("display", {})
-    for ph in re.findall(r"\{([a-z_]+)\}", v["description"]):
-        if ph not in disp:
-            warn(f"evolution {k}", f"placeholder {{{ph}}} not in display")
 
 
 FACTIONS = vocab["constants"]["factions"]

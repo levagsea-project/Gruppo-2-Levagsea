@@ -14,6 +14,7 @@
 | `glossario-it-en.md` | The team's official IT/EN glossary and localisation rules (Italian): the English names of factions, subfactions, suits, keywords, Evolutions and some card titles | **Authoritative** for every English name the game shows (`data/labels/en.json`, the cards' `texts.en`, `rules/rulebook-*.md`). A new or changed English name goes here first, agreed with the team, then into those files together. |
 | `DECISIONS.md` | Design decisions taken, with their reason and status. One row per topic; a rule the rulebook, a guide or the code already states is not repeated | Committed only (rejected kept). |
 | `KNOWN-ISSUES.md` | Contradictions, gaps, items to fix | Add before guessing. |
+| `OPEN-DECISIONS.md` | Open balance and design questions, waiting for a simulation or the team (Italian) | Read before changing an ability or a number; a settled one moves to `DECISIONS.md`. |
 
 Agents read Markdown far better than PDFs. Prefer `rules/`, `lore/`, `architecture/`, and never read `pdf/` unless nothing else exists.
 
@@ -27,7 +28,7 @@ Agents read Markdown far better than PDFs. Prefer `rules/`, `lore/`, `architectu
 
 - Ruleset: authoritative for turn structure, hands, spill, tiers, deck limits. Its numbers are the game's own (`2026-12-05-final-numbers`); a number in `[brackets]` would mark a value not yet set.
 - Lore: authoritative for names, factions, doctrines. The doctrine cycles give *narrative reasons* for matchups, but do not add abilities by themselves (the dossier says so explicitly).
-- Architecture: a proposal. Decisions taken since are in `DECISIONS.md`, open points in `KNOWN-ISSUES.md`.
+- Architecture: a proposal. Decisions taken since are in `DECISIONS.md`, open points in `KNOWN-ISSUES.md` and `OPEN-DECISIONS.md`.
 
 ## Writing rules
 

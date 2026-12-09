@@ -2,7 +2,6 @@
   "EVO_CRESCITA": {
     "name": "Crescita",
     "balance_ref": "EVO_CRESCITA",
-    "description": "Evoluzione — Quando questa creatura sopravvive a danno da combattimento: guadagna +{bonus_pct}% del suo ATK base in modo permanente.",
     "expands_to": [
       {
         "trigger_id": "T_EVO",
@@ -26,7 +25,6 @@
   "EVO_TRINCEA": {
     "name": "Trincea",
     "balance_ref": "EVO_TRINCEA",
-    "description": "Evoluzione — Quando questa creatura è dichiarata bersaglio di un attacco: guadagna +{bonus_pct}% della sua DEF base in modo permanente.",
     "expands_to": [
       {
         "trigger_id": "T_EVO",
@@ -50,7 +48,6 @@
   "EVO_EREDITA": {
     "name": "Eredità",
     "balance_ref": "EVO_EREDITA",
-    "description": "Evoluzione — Quando questa creatura viene distrutta: guadagni {life} punti vita.",
     "expands_to": [
       {
         "trigger_id": "T_EVO",
@@ -73,7 +70,6 @@
   "EVO_VENDETTA": {
     "name": "Vendetta",
     "balance_ref": "EVO_VENDETTA",
-    "description": "Evoluzione — Quando una tua creatura viene distrutta: questa creatura ottiene Primo Colpo.",
     "expands_to": [
       {
         "trigger_id": "T_EVO",
@@ -96,7 +92,6 @@
   "EVO_TEMPRATO": {
     "name": "Temprato",
     "balance_ref": "EVO_TEMPRATO",
-    "description": "Evoluzione — Quando questa creatura subisce danno da combattimento: ottiene Rigenerante.",
     "expands_to": [
       {
         "trigger_id": "T_EVO",
@@ -122,7 +117,6 @@
   "EVO_INTRECCIO": {
     "name": "Intreccio",
     "balance_ref": "EVO_INTRECCIO",
-    "description": "Evoluzione — Quando raggiungi la sinergia Vincolo 3: le creature adiacenti a questa guadagnano +{bonus_pct}% del loro ATK base in modo permanente.",
     "expands_to": [
       {
         "trigger_id": "T_EVO",
@@ -150,7 +144,6 @@
   "EVO_SOPRAVVISSUTO": {
     "name": "Sopravvissuto",
     "balance_ref": "EVO_SOPRAVVISSUTO",
-    "description": "Evoluzione — Quando questa creatura sopravvive a danno da combattimento: ottiene Scudo (X).",
     "expands_to": [
       {
         "trigger_id": "T_EVO",
@@ -176,7 +169,6 @@
   "EVO_MATURAZIONE": {
     "name": "Maturazione",
     "balance_ref": "EVO_MATURAZIONE",
-    "description": "Evoluzione — Alla fine del turno: ottiene Flessibile.",
     "expands_to": [
       {
         "trigger_id": "T_EVO",
@@ -199,7 +191,6 @@
   "EVO_MIMETICO": {
     "name": "Mimetico",
     "balance_ref": "EVO_MIMETICO",
-    "description": "Evoluzione — Alla fine del turno: ottiene Camaleonte.",
     "expands_to": [
       {
         "trigger_id": "T_EVO",
@@ -222,7 +213,6 @@
   "EVO_PREDATORE": {
     "name": "Predatore",
     "balance_ref": "EVO_PREDATORE",
-    "description": "Evoluzione — Quando questa creatura uccide in combattimento una creatura avversaria: ottiene Perforante (X).",
     "expands_to": [
       {
         "trigger_id": "T_EVO",
@@ -248,7 +238,6 @@
   "EVO_SFONDAMENTO": {
     "name": "Sfondamento",
     "balance_ref": "EVO_SFONDAMENTO",
-    "description": "Evoluzione — Quando questa creatura infligge spill: ottiene Traboccante.",
     "expands_to": [
       {
         "trigger_id": "T_EVO",
@@ -271,7 +260,6 @@
   "EVO_FURIA": {
     "name": "Furia",
     "balance_ref": "EVO_FURIA",
-    "description": "Evoluzione — Quando questa creatura subisce danno da combattimento: guadagna +{bonus_pct}% del suo ATK base fino alla fine del turno.",
     "expands_to": [
       {
         "trigger_id": "T_EVO",
@@ -298,7 +286,6 @@
   "EVO_SENTINELLA": {
     "name": "Sentinella",
     "balance_ref": "EVO_SENTINELLA",
-    "description": "Evoluzione — Quando questa creatura è attaccata: ottiene Provocazione.",
     "expands_to": [
       {
         "trigger_id": "T_EVO",
@@ -321,7 +308,6 @@
   "EVO_CAPITANO": {
     "name": "Capitano",
     "balance_ref": "EVO_CAPITANO",
-    "description": "Evoluzione — Quando una creatura avversaria viene distrutta: ottiene Sostegno (X).",
     "expands_to": [
       {
         "trigger_id": "T_EVO",
@@ -347,7 +333,6 @@
   "EVO_CARNEFICE": {
     "name": "Carnefice",
     "balance_ref": "EVO_CARNEFICE",
-    "description": "Evoluzione — Quando questa creatura uccide in combattimento una creatura avversaria: ottiene Letale.",
     "expands_to": [
       {
         "trigger_id": "T_EVO",
@@ -370,7 +355,6 @@
   "EVO_RISONANZA": {
     "name": "Risonanza",
     "balance_ref": "EVO_RISONANZA",
-    "description": "Evoluzione — Quando una tua magia viene risolta: questa creatura guadagna +{bonus_pct}% del suo ATK base in modo permanente.",
     "expands_to": [
       {
         "trigger_id": "T_EVO",
@@ -397,7 +381,6 @@
   "EVO_RINFORZO": {
     "name": "Rinforzo",
     "balance_ref": "EVO_RINFORZO",
-    "description": "Evoluzione — Quando una carta sostitutiva viene piazzata: questa creatura guadagna +{bonus_pct}% della sua DEF base in modo permanente.",
     "expands_to": [
       {
         "trigger_id": "T_EVO",
