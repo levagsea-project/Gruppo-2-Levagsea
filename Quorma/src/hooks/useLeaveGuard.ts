@@ -1,13 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useBlocker } from 'react-router'
 
+/** Lo stato dell'editor: modifiche non salvate e salvataggio in corso. */
 export type EditorStatus = { dirty: boolean; saving: boolean }
+/** L'editor senza modifiche in sospeso. */
 export const EDITOR_CLEAN: EditorStatus = { dirty: false, saving: false }
 
-// Protegge le modifiche non salvate dell'editor su ogni uscita. Ogni pagina dell'app ha il suo indirizzo,
-// quindi basta il router: menu, schede, Annulla, Indietro e Avanti del browser passano tutti di qui
-// e chiedono la stessa conferma (LeaveDialog). Chiusura o ricarica della scheda: avviso del browser (beforeunload).
-// Durante un salvataggio l'uscita aspetta l'esito: se riesce si va dove avevi chiesto, se fallisce si chiede conferma.
+/**
+ * Protegge le modifiche non salvate dell'editor su ogni uscita. Ogni pagina dell'app ha il suo indirizzo,
+ * quindi basta il router: menu, schede, Annulla, Indietro e Avanti del browser passano tutti di qui
+ * e chiedono la stessa conferma (LeaveDialog). Chiusura o ricarica della scheda: avviso del browser (beforeunload).
+ * Durante un salvataggio l'uscita aspetta l'esito: se riesce si va dove avevi chiesto, se fallisce si chiede conferma.
+ */
 export function useLeaveGuard() {
   const [status, setStatus] = useState<EditorStatus>(EDITOR_CLEAN)
   const [asking, setAsking] = useState(false)

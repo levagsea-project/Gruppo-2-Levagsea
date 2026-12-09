@@ -53,9 +53,11 @@ const onReducedChange = (cb: () => void) => {
   return () => mq.removeEventListener('change', cb)
 }
 
-// "Come si gioca" (design: Landing-Quorma, Demo della partita): i quattro passi del turno e un tavolo che li mostra.
-// La dimostrazione scorre da sola solo mentre la sezione è sullo schermo; premere un passo o Indietro/Avanti la ferma.
-// Con il movimento ridotto non parte da sola e le carte cambiano senza animazione (landing.css).
+/**
+ * "Come si gioca" (design: Landing-Quorma, Demo della partita): i quattro passi del turno e un tavolo che li mostra.
+ * La dimostrazione scorre da sola solo mentre la sezione è sullo schermo; premere un passo o Indietro/Avanti la ferma.
+ * Con il movimento ridotto non parte da sola e le carte cambiano senza animazione (landing.css).
+ */
 export default function HowToPlaySection() {
   const [step, setStep] = useState(0)
   const [auto, setAuto] = useState<boolean | null>(null) // null = nessuna scelta: decide il movimento ridotto

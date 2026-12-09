@@ -8,6 +8,7 @@ import { tx } from './i18n'
 
 type UserRef = { id: string; username: string }
 
+/** Una sfida a un giocatore per nome: dura 48 ore; `seriesId` c'è quando è stata accettata e giocata. */
 export type Challenge = {
   id: string
   code: string
@@ -21,6 +22,7 @@ export type Challenge = {
   seriesId?: string | null
 }
 
+/** Una stanza aperta: chiunque la veda può entrare e giocare subito la serie. Scade dopo 10 minuti. */
 export type Room = {
   id: string
   code: string
@@ -35,15 +37,30 @@ export type Room = {
 const decksBody = (decks: DeckPick) =>
   (Object.keys(decks) as FactionId[]).map((f) => ({ faction: toBackendFaction(f), deckId: decks[f] }))
 
+/** Le sfide ricevute e inviate. */
 export const listChallenges = () => authedRequest<Challenge[]>('GET', '/challenges')
+/**
+ * Sfida un giocatore per nome, anche se non è in linea.
+ * @param startingFaction la fazione della prima partita
+ * @param decks un mazzo per fazione
+ */
 export const createChallenge = (opponentUsername: string, startingFaction: FactionId, decks: DeckPick) =>
   authedRequest<Challenge>('POST', '/challenges', { opponentUsername, startingFaction: toBackendFaction(startingFaction), decks: decksBody(decks) })
+/** Accetta una sfida: la serie si gioca subito e arriva nella risposta. */
 export const acceptChallenge = (id: string, decks: DeckPick) =>
   authedRequest<SeriesResponse>('POST', `/challenges/${id}/accept`, { decks: decksBody(decks) })
+/** Rifiuta una sfida ricevuta. */
 export const declineChallenge = (id: string) => authedRequest<Challenge>('POST', `/challenges/${id}/decline`)
+/** Ritira una sfida inviata. */
 export const cancelChallenge = (id: string) => authedRequest<Challenge>('POST', `/challenges/${id}/cancel`)
 
+/** Le stanze aperte da altri giocatori. */
 export const listRooms = () => authedRequest<Room[]>('GET', '/rooms')
+/**
+ * Apre una stanza e ricorda che questo account ne ha una, per rileggerla poi con GET /rooms/mine.
+ * @param startingFaction la fazione della prima partita
+ * @param decks un mazzo per fazione
+ */
 export async function openRoom(startingFaction: FactionId, decks: DeckPick) {
   try {
     const room = await authedRequest<Room>('POST', '/rooms', { startingFaction: toBackendFaction(startingFaction), decks: decksBody(decks) })
@@ -55,8 +72,10 @@ export async function openRoom(startingFaction: FactionId, decks: DeckPick) {
     throw err
   }
 }
+/** Entra in una stanza: la serie si gioca subito e arriva nella risposta. */
 export const joinRoom = (code: string, decks: DeckPick) =>
   authedRequest<SeriesResponse>('POST', `/rooms/${code}/join`, { decks: decksBody(decks) })
+/** Chiude la propria stanza prima che qualcuno entri. */
 export const cancelRoom = (code: string) => authedRequest<Room>('POST', `/rooms/${code}/cancel`)
 
 // Chi non ha mai aperto una stanza riceve 404 da /rooms/mine, e il browser scrive in console ogni 404 anche se gestito.

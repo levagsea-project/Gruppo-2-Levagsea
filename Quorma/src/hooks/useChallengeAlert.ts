@@ -4,9 +4,11 @@ import { listChallenges } from '../lib/challenges'
 
 const POLL_MS = 10_000 // il backend non manda notifiche: le sfide si rileggono a intervalli
 
-// Quante sfide ricevute aspettano una risposta: accende le "braci" sulla voce Sfide.
-// Si rilegge da solo finché la scheda è visibile, e subito quando si torna sulla scheda.
-// Se la lettura non riesce il segnale resta com'era: non è un errore da mostrare.
+/**
+ * Quante sfide ricevute aspettano una risposta: accende le "braci" sulla voce Sfide.
+ * Si rilegge da solo finché la scheda è visibile, e subito quando si torna sulla scheda.
+ * Se la lettura non riesce il segnale resta com'era: non è un errore da mostrare.
+ */
 export function useChallengeAlert() {
   const [pending, setPending] = useState(0)
   const seq = useRef(0) // scarta le risposte arrivate dopo una lettura più recente

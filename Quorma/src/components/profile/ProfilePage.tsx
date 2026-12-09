@@ -18,6 +18,7 @@ import { tx } from '../../lib/i18n'
 // La scheda aperta sta nell'indirizzo (/app/profilo/partite): la sceglie App, qui si chiede di cambiarla.
 type Props = { tab: Tab; onTabChange: (tab: Tab) => void; onNavigate: (page: Page) => void }
 
+/** La pagina Profilo: intestazione con nome e immagine, e le schede Panoramica, Partite, Carte e Impostazioni. */
 export default function ProfilePage({ tab, onTabChange: setTab, onNavigate }: Props) {
   const { state, error, complete, series, overview, reload, loadDetail } = useProfile()
   const player = useCurrentPlayer()

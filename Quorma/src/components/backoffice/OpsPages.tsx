@@ -35,6 +35,7 @@ import { Btn, Confirm, ErrorBox, Field, Head, Panel } from './parts'
 const SIZE = 25
 
 // ---------- Statistiche ----------
+/** Backoffice, le statistiche: crescita, economia delle Schegge e ricompense nel periodo scelto. */
 export function StatsPage() {
   const [period, setPeriod] = useState<Period>({ from: isoDaysAgo(29), to: isoDaysAgo(0) })
   const growth = useLoad(() => getGrowth(period), [period.from, period.to])
@@ -202,6 +203,7 @@ const toLocalInput = (iso: string) => {
 }
 const titleOf = (n: AdminNews) => (n.texts[getLang()] ?? n.texts.it ?? Object.values(n.texts)[0])?.title || '—'
 
+/** Backoffice, le news: elenco, scrittura in più lingue, pubblicazione ed eliminazione. */
 export function NewsPage({ notify }: PageProps) {
   const [page, setPage] = useState(0)
   const list = useLoad(() => listNews(page, SIZE), [page])
@@ -345,6 +347,7 @@ function NewsEditor({ news, onClose, onSaved }: { news: AdminNews | null; onClos
 // ---------- Messaggi di contatto ----------
 const TOPIC_NAMES: Record<string, string> = txAll({ ACCOUNT: 'Account', PAYMENTS: 'Pagamenti', PROBLEM: 'Problema', OTHER: 'Altro' })
 
+/** Backoffice, i messaggi del modulo Contatti: da gestire, gestiti, eliminazione. */
 export function ContactPage({ notify }: PageProps) {
   const [status, setStatus] = useState<ContactStatus | ''>('NEW')
   const [page, setPage] = useState(0)
@@ -441,6 +444,10 @@ const TRADE_TONES: Record<TradeStatus, 'ok' | 'warn' | 'off' | 'info'> = { PENDI
 const KIND_NAMES: Record<SeriesKind, string> = txAll({ CHALLENGE: 'Sfida', MATCHMAKING: 'Partita rapida', RANKED: 'Classificata' })
 const OUTCOME = (o: string | null, a: string, b: string) => (o === 'A_WIN' ? tx('Vince {0}', a) : o === 'B_WIN' ? tx('Vince {0}', b) : o === 'DRAW' ? tx('Pareggio') : '—')
 
+/**
+ * Backoffice, il supporto: scambi o partite di un giocatore, per rispondere a chi chiede aiuto.
+ * @param tab la scheda: `scambi` o `partite`
+ */
 export function SupportPage({ tab }: { tab: 'scambi' | 'partite' }) {
   const [username, setUsername] = useState('')
   const [who, setWho] = useState('')
@@ -630,6 +637,7 @@ function MatchesList({ username }: { username: string }) {
 // ---------- Pubblicazioni del catalogo ----------
 const SOURCE_NAMES: Record<string, string> = txAll({ seed: 'Avvio', draft: 'Bozza', import: 'Importazione' })
 
+/** Backoffice, lo storico delle pubblicazioni del catalogo, per fazione. */
 export function PublicationsPage() {
   const [faction, setFaction] = useState('')
   const [page, setPage] = useState(0)
@@ -687,6 +695,7 @@ export function PublicationsPage() {
 }
 
 // ---------- Registro ----------
+/** Backoffice, il registro delle azioni degli amministratori sugli account. */
 export function AuditPage() {
   const [page, setPage] = useState(0)
   const list = useLoad(() => listAudit(undefined, page, SIZE), [page])

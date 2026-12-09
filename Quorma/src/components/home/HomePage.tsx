@@ -16,11 +16,14 @@ type Props = {
   decksState: LoadState
   onRetryDecks: () => void
   playStatus: PlayStatus | null
-  playStatusFailed: boolean // il controllo "posso giocare?" non è riuscito (backend non raggiungibile)
+  /** il controllo "posso giocare?" non è riuscito (backend non raggiungibile) */
+  playStatusFailed: boolean
   onRetryPlayStatus: () => void
   onNavigate: (page: Page) => void
-  latestSeries: Series | null // ultima serie giocata
-  onOpenMatches: () => void // profilo, scheda Partite
+  /** ultima serie giocata */
+  latestSeries: Series | null
+  /** profilo, scheda Partite */
+  onOpenMatches: () => void
 }
 
 // Rosone di QUORMA dietro al testo: solo decorazione, ruota lentissimo.
@@ -40,9 +43,11 @@ function Rose() {
   )
 }
 
-// La pagina Home, dal design "Home-Quorma": sfondo con velo e griglia, rosone,
-// "Pronto a giocare?" con il sigillo GIOCA e il mazzo selezionato, poi le card ad arco (mazzi di difesa, ultima serie, news).
-// Su telefono si vede invece MobileHome (il cambio lo fa styles/mobile.css): stesso contenuto, impaginato in colonna.
+/**
+ * La pagina Home, dal design "Home-Quorma": sfondo con velo e griglia, rosone,
+ * "Pronto a giocare?" con il sigillo GIOCA e il mazzo selezionato, poi le card ad arco (mazzi di difesa, ultima serie, news).
+ * Su telefono si vede invece MobileHome (il cambio lo fa styles/mobile.css): stesso contenuto, impaginato in colonna.
+ */
 export default function HomePage(props: Props) {
   const { decks, lastDeck, decksState, onRetryDecks, playStatus, playStatusFailed, onRetryPlayStatus, onNavigate, latestSeries, onOpenMatches } = props
   // Frase accanto a GIOCA: cosa fare, perché non si può giocare, oppure che il controllo non è riuscito.

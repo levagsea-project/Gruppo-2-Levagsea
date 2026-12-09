@@ -39,7 +39,7 @@ function errorsOf(err: unknown): { fields: Record<string, string>; message: stri
 
 type Open = 'email' | 'password' | null
 
-// Le righe Email e Password della scheda Impostazioni: "Cambia" apre un piccolo modulo sotto la riga.
+/** Le righe Email e Password della scheda Impostazioni: "Cambia" apre un piccolo modulo sotto la riga. */
 export default function AccountRows() {
   useProfileVersion() // l'email arriva con il profilo
   const [open, setOpen] = useState<Open>(null)

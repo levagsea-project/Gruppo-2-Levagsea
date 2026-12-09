@@ -5,11 +5,13 @@ import { tx } from '../../lib/i18n'
 const MAX_ITEMS = 3 // nella Home bastano le ultime tre: le altre andranno nella pagina News
 
 type Props = {
-  items: NewsItem[] // da GET /news (lib/news.ts); la Home mostra la card solo se ce n'è almeno una
-  onOpenAll?: () => void // pagina "Tutte le news": senza, il pulsante non c'è
+  /** da GET /news (lib/news.ts); la Home mostra la card solo se ce n'è almeno una */
+  items: NewsItem[]
+  /** pagina "Tutte le news": senza, il pulsante non c'è */
+  onOpenAll?: () => void
 }
 
-// Card News della Home: le ultime news con data e titolo, oppure uno stato vuoto onesto (niente date inventate).
+/** Card News della Home: le ultime news con data e titolo, oppure uno stato vuoto onesto (niente date inventate). */
 export default function NewsCard({ items, onOpenAll }: Props) {
   const latest = [...items].sort((a, b) => b.date.localeCompare(a.date)).slice(0, MAX_ITEMS)
   const empty = latest.length === 0

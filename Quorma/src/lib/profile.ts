@@ -137,8 +137,10 @@ export function useProfileSync() {
 }
 
 // ---------- Regole del nome (UpdateProfileRequest: come il nome dell'account) ----------
+/** Lunghezza massima del nome del profilo (come il nome dell'account). */
 export const NAME_MAX = USERNAME_MAX
 const NAME_RE = new RegExp(`^[A-Za-z0-9_.-]{${USERNAME_MIN},${USERNAME_MAX}}$`)
+/** La regola del nome del profilo in frase, nella lingua del sito. */
 export const nameHint = () => translate('validation.display_name.pattern')
 
 /** Testo dell'errore se il nome non va bene, altrimenti stringa vuota. */

@@ -16,7 +16,7 @@ const preloadFonts = () => {
   for (const href of [cinzel, firaSans]) preload(href, { as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' })
 }
 
-// La cornice HTML di ogni pagina. I meta di titolo e descrizione arrivano dalle singole route.
+/** La cornice HTML di ogni pagina. I meta di titolo e descrizione arrivano dalle singole route. */
 export function Layout({ children }: { children: ReactNode }) {
   preloadFonts()
   const lang = useLang()
@@ -40,11 +40,12 @@ export function Layout({ children }: { children: ReactNode }) {
   )
 }
 
+/** La radice delle route: mostra la pagina dell'indirizzo. */
 export default function Root() {
   return <Outlet />
 }
 
-// Mostrato mentre si carica una pagina non pre-generata (es. /app).
+/** Mostrato mentre si carica una pagina non pre-generata (es. /app). */
 export function HydrateFallback() {
   return null
 }
@@ -53,6 +54,7 @@ export function HydrateFallback() {
 const noSubscribe = () => () => {}
 const useHydrating = () => useSyncExternalStore(noSubscribe, () => false, () => true)
 
+/** La pagina d'errore: indirizzo sconosciuto (404) o errore imprevisto. */
 export function ErrorBoundary({ error }: { error: unknown }) {
   const notFound = isRouteErrorResponse(error) && error.status === 404
   const hydrating = useHydrating()

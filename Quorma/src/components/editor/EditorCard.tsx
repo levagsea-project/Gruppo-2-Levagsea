@@ -7,6 +7,7 @@ import SupportCard from '../cards/SupportCard'
 import { tx, txAll } from '../../lib/i18n'
 import CardName from '../cards/CardName'
 
+/** Lo stato di una carta nell'editor: nel mazzo, aggiungibile, o bloccata (con il motivo). */
 export type CardState = 'dentro' | 'libera' | 'bloccata'
 
 type Props = { card: OwnedCard; state: CardState; reason: string; onToggle: () => void; onZoom: () => void }
@@ -16,9 +17,11 @@ const KIND_NAME = txAll({ SPELL: 'Magia', EQUIPMENT: 'Equipaggiamento' } as cons
 const LONG_PRESS_MS = 450
 const MOVE_TOLERANCE = 10 // px: oltre, è uno scorrimento della lista e non una pressione lunga
 
-// Una carta della collezione nell'editor. Le creature hanno la cornice del loro Tier (CreatureCard),
-// magie ed equipaggiamenti quella del loro tipo (SupportCard).
-// Tocco = aggiungi/togli. Pressione lunga (telefono) o lente = carta ingrandita (CardZoom).
+/**
+ * Una carta della collezione nell'editor. Le creature hanno la cornice del loro Tier (CreatureCard),
+ * magie ed equipaggiamenti quella del loro tipo (SupportCard).
+ * Tocco = aggiungi/togli. Pressione lunga (telefono) o lente = carta ingrandita (CardZoom).
+ */
 export default function EditorCard({ card, state, reason, onToggle, onZoom }: Props) {
   const creature = card.kind === 'CREATURE'
   const inDeck = state === 'dentro'

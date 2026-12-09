@@ -15,7 +15,9 @@ import { tx } from './i18n'
 import { creatureTier, rankLabel } from './cards'
 import type { Seat } from './series'
 
+/** Un rettangolo sullo schermo, in pixel della pagina. */
 export type SlotRect = { x: number; y: number; w: number; h: number }
+/** Dove cadono sullo schermo l'asse del tavolo e le corsie di ogni lato: serve alle scritte HTML sopra il canvas. */
 export type StageLayout = { axisY: number; slots: Record<Seat, SlotRect[]> }
 /** Lo spazio del canvas per il tavolo (pixel della pagina): sotto la targa in alto, sopra quella in basso. */
 export type StageBounds = { top: number; bottom: number; gap: number; below: number }
@@ -313,7 +315,8 @@ type CardObj = {
   dim: number
   glowNow: number
   fallZ: number
-  gear: Support3D[] // equipaggiamenti agganciati: figli del suo gruppo, la seguono
+  /** equipaggiamenti agganciati: figli del suo gruppo, la seguono */
+  gear: Support3D[]
 }
 
 type SupportState = 'pesca' | 'mano' | 'vola' | 'agganciata' | 'brucia'
@@ -348,6 +351,11 @@ type Side3D = {
   edgeHit: number
 }
 
+/**
+ * La scena 3D della battaglia: crea il canvas WebGL, mette in scena le battute e lo libera con `dispose()`.
+ *
+ * Non decide niente sulla partita: riceve il campo e le animazioni già calcolate da lib/battle.ts.
+ */
 export class BattleStage {
   private renderer: THREE.WebGLRenderer
   private scene = new THREE.Scene()
@@ -402,6 +410,10 @@ export class BattleStage {
   private canvas: HTMLCanvasElement
   private opts: Options
 
+  /**
+   * @param canvas il canvas dove disegnare
+   * @param opts `calm` per le animazioni ridotte, i caratteri delle scritte, `onLayout` (dove cadono le corsie) e `onLost` (contesto WebGL perso)
+   */
   constructor(canvas: HTMLCanvasElement, opts: Options) {
     this.canvas = canvas
     this.opts = opts
@@ -460,6 +472,7 @@ export class BattleStage {
   }
 
   // ---------- partita ----------
+  /** Prepara il tavolo per una partita: fazioni dei due lati, mazzi e carte. */
   setGame(game: BattleGame) {
     if (this.game === game) return
     for (const c of [...this.cards.values(), ...this.leaving]) this.dropCard(c)
@@ -722,7 +735,10 @@ export class BattleStage {
   }
 
   // ---------- battute ----------
-  /** Mostra una battuta: chiamata a ogni cambio, anche quando arriva l'impatto (board aggiornato). */
+  /**
+   * Mostra una battuta: chiamata a ogni cambio, anche quando arriva l'impatto (board aggiornato).
+   * @param duration la durata della battuta in millisecondi, già divisa per la velocità
+   */
   show(beat: Beat, board: Board, duration: number) {
     const game = this.game
     if (!game) return
@@ -1588,6 +1604,7 @@ export class BattleStage {
     c.shadow.material.opacity = 0.75 * Math.max(0, 1 - lift * 0.6)
   }
 
+  /** Ferma le animazioni e libera la memoria della scheda video. Dopo, la scena non si usa più. */
   dispose() {
     this.disposed = true
     cancelAnimationFrame(this.raf)

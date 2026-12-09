@@ -13,8 +13,10 @@ import '../../styles/landing/quorma-ds.css'
 import '../../styles/profile.css'
 import { tx } from '../../lib/i18n'
 
-// Pagina "Modifica profilo": scegli nome e immagine, con l'anteprima a destra.
-// ANNULLA torna al profilo senza salvare, SALVA controlla il nome, lo manda al backend (PUT /me/profile) e torna al profilo.
+/**
+ * Pagina "Modifica profilo": scegli nome e immagine, con l'anteprima a destra.
+ * ANNULLA torna al profilo senza salvare, SALVA controlla il nome, lo manda al backend (PUT /me/profile) e torna al profilo.
+ */
 export default function EditProfilePage({ onNavigate }: { onNavigate: (page: Page) => void }) {
   const player = currentPlayer()
   const [name, setName] = useState(player.name)

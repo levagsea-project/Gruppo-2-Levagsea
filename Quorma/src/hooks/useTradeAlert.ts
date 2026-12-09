@@ -4,8 +4,10 @@ import { listPendingReceived } from '../lib/trades'
 
 const POLL_MS = 30_000 // le proposte cambiano meno spesso delle sfide: si rileggono più di rado
 
-// Quante proposte di scambio ricevute aspettano una risposta: accende le "braci" sulla voce Scambi.
-// Come le sfide (useChallengeAlert): si rilegge finché la scheda è visibile e quando ci si torna; un errore non si mostra.
+/**
+ * Quante proposte di scambio ricevute aspettano una risposta: accende le "braci" sulla voce Scambi.
+ * Come le sfide (useChallengeAlert): si rilegge finché la scheda è visibile e quando ci si torna; un errore non si mostra.
+ */
 export function useTradeAlert() {
   const [pending, setPending] = useState(0)
   const seq = useRef(0) // scarta le risposte arrivate dopo una lettura più recente

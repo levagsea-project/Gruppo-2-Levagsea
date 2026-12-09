@@ -12,7 +12,7 @@ const NODES = [
 const ARROWS = ['M70 52 Q110 30 150 52', 'M168 70 Q190 110 168 150', 'M150 168 Q110 190 70 168', 'M52 150 Q30 110 52 70']
 const ALL = factions.flatMap((f) => f.subfactions)
 
-// Un ciclo delle dottrine: ogni sottofazione è forte contro quella successiva.
+/** Un ciclo delle dottrine: ogni sottofazione è forte contro quella successiva. */
 export default function DoctrineCycle({ name, order }: { name: string; order: string[] }) {
   const subs = order.map((n) => ALL.find((s) => s.name === n)!)
   const label = `${name}: ` + subs.map((s, i) => tx('{0} forte contro {1}', s.name, subs[(i + 1) % 4].name)).join(', ')

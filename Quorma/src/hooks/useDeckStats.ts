@@ -9,6 +9,10 @@ const cache = new Map<string, DeckStats>()
 /** Dopo un salvataggio: i conteggi del mazzo vengono dalle sue carte nuove, non dalla lettura precedente. */
 export const rememberDeckStats = (deck: DeckDetail) => cache.set(deck.id, statsOf(deck.cardList))
 
+/**
+ * Le cifre di un mazzo; le legge dal backend la prima volta e poi le ricorda.
+ * @param id il mazzo, o `null` per nessuno
+ */
 export function useDeckStats(id: string | null) {
   // Ultima risposta arrivata: serve solo a ridisegnare e a sapere se la lettura è fallita.
   const [last, setLast] = useState<{ id: string; failed: boolean } | null>(null)

@@ -79,7 +79,9 @@ export const packCover = (code: string, faction: FactionId): CSSProperties =>
     ? { backgroundImage: `url(/images/carte/buste/busta-${code}-${faction === 'umani' ? 'umani' : 'ia'}.webp?v=${PACK_COVERS_VERSION})`, backgroundPosition: 'center' }
     : { backgroundImage: `url(${factions[faction].cover})`, backgroundPosition: factions[faction].coverFocus }
 
+/** Il Tier di una carta, da 1 (comune) a 4 (epica). */
 export type Tier = 1 | 2 | 3 | 4
+/** Il nome di ogni Tier. */
 export const TIER_NAMES: Record<Tier, string> = txAll({ 1: 'Comune', 2: 'Non comune', 3: 'Rara', 4: 'Epica' })
 
 /** Cornice della creatura per Tier: le due misure, per srcSet. */

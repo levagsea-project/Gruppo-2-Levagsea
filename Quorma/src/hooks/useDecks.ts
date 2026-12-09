@@ -3,10 +3,13 @@ import type { Deck } from '../types/deck'
 import { isDemoSession } from '../lib/auth'
 import { deleteDeck as apiDeleteDeck, listDecks } from '../lib/decks'
 
+/** Lo stato di un caricamento: in corso, pronto o fallito. */
 export type LoadState = 'loading' | 'ready' | 'error'
 
-// La lista dei mazzi del giocatore, letta dal backend (GET /decks, dal più recente).
-// In modalità demo il backend non c'è: la lista resta vuota.
+/**
+ * La lista dei mazzi del giocatore, letta dal backend (GET /decks, dal più recente).
+ * In modalità demo il backend non c'è: la lista resta vuota.
+ */
 export function useDecks() {
   const [decks, setDecks] = useState<Deck[]>([])
   const [state, setState] = useState<LoadState>(() => (isDemoSession() ? 'ready' : 'loading'))

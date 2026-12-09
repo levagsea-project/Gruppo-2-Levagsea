@@ -33,15 +33,18 @@ type Props = {
   api: TradesApi
   friend: Friend
   mine: OwnedCard[]
-  defense: Set<string> // carte nei mazzi di difesa: non si possono dare (come quelle dei mazzi iniziali, card.starter)
+  /** carte nei mazzi di difesa: non si possono dare (come quelle dei mazzi iniziali, card.starter) */
+  defense: Set<string>
   draft: Draft
   onCancel: () => void
   onSent: (trade: Trade) => Promise<void>
 }
 
-// Comporre un patto sul tavolo: sotto le due metà le due collezioni, la tua e quella dell'amico. Una copia per carta:
-// toccare una carta la mette sul tavolo, toccarla di nuovo la toglie. Le carte dei mazzi iniziali e di difesa si vedono
-// ma non si possono offrire (il backend rifiuta le iniziali con 409 trade.card_starter).
+/**
+ * Comporre un patto sul tavolo: sotto le due metà le due collezioni, la tua e quella dell'amico. Una copia per carta:
+ * toccare una carta la mette sul tavolo, toccarla di nuovo la toglie. Le carte dei mazzi iniziali e di difesa si vedono
+ * ma non si possono offrire (il backend rifiuta le iniziali con 409 trade.card_starter).
+ */
 export default function PactComposer({ api, friend, mine, defense, draft, onCancel, onSent }: Props) {
   const [give, setGive] = useState<string[]>(draft.give)
   const [get, setGet] = useState<string[]>(draft.get)

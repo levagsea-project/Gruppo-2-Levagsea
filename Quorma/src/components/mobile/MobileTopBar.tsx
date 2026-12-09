@@ -8,12 +8,12 @@ import { FriendsIcon } from '../layout/FriendsDrawer'
 const show = (c: { value: string | null; soon?: boolean }) => (c.soon ? tx('in arrivo') : c.value ?? '—')
 const speak = (c: { label: string; value: string | null; soon?: boolean }) => `${c.label}: ${c.soon ? tx('in arrivo') : c.value ?? tx('saldo non disponibile')}`
 
-// always = Negozio, known = solo se il saldo è noto, never = Home
+/** Quando la barra mostra il saldo: always (Negozio), known (solo se il saldo è noto), never (Home). */
 export type BalanceMode = 'always' | 'known' | 'never'
 
 type Props = { onHome: () => void; onProfile: () => void; onFriends: () => void; friendRequests: number; balanceMode: BalanceMode }
 
-// Barra in alto su telefono: logo, valute (come CurrencyBar), avatar del giocatore.
+/** Barra in alto su telefono: logo, valute (come CurrencyBar), avatar del giocatore. */
 export default function MobileTopBar({ onHome, onProfile, onFriends, friendRequests, balanceMode }: Props) {
   const credits = useBalance()
   const [v1, v2] = currencies(credits)

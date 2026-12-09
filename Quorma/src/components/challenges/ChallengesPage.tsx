@@ -42,14 +42,18 @@ type Props = {
   playStatus: PlayStatus | null
   onNavigate: (page: Page) => void
   onOpenMatches: () => void
-  onChanged: () => void // rilegge mazzi, "posso giocare?" e il segnale sul menu
-  onPlay: (mode: 'sfida' | 'stanza') => void // lanciare una sfida o aprire una stanza: si fa in Gioca
+  /** rilegge mazzi, "posso giocare?" e il segnale sul menu */
+  onChanged: () => void
+  /** lanciare una sfida o aprire una stanza: si fa in Gioca */
+  onPlay: (mode: 'sfida' | 'stanza') => void
 }
 
-// Sfide (design: Pagina-Sfide). Il design disegna missioni giornaliere e settimanali, che il backend non ha:
-// la stessa struttura (schede, righe, riepilogo a destra) ospita ciò che esiste, sfide per nome e stanze.
-// È la posta in arrivo: rispondere alle sfide, ritirare le proprie, entrare nelle stanze degli altri o chiudere la propria.
-// Lanciare una sfida e aprire una stanza si fa in Gioca, dove mazzi e fazione d'inizio sono già scelti.
+/**
+ * Sfide (design: Pagina-Sfide). Il design disegna missioni giornaliere e settimanali, che il backend non ha:
+ * la stessa struttura (schede, righe, riepilogo a destra) ospita ciò che esiste, sfide per nome e stanze.
+ * È la posta in arrivo: rispondere alle sfide, ritirare le proprie, entrare nelle stanze degli altri o chiudere la propria.
+ * Lanciare una sfida e aprire una stanza si fa in Gioca, dove mazzi e fazione d'inizio sono già scelti.
+ */
 export default function ChallengesPage({ decks, playStatus, onNavigate, onOpenMatches, onChanged, onPlay }: Props) {
   const demo = isDemoSession()
   const me = getSession()?.username ?? ''

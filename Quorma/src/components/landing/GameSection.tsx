@@ -1,7 +1,7 @@
 import { features } from '../../data/landing'
 import { tx } from '../../lib/i18n'
 
-// "Il gioco": cosa rende QUORMA diverso, in tre riquadri.
+/** "Il gioco": cosa rende QUORMA diverso, in tre riquadri. */
 export default function GameSection() {
   return (
     <section id="il-gioco" className="l-sez" aria-labelledby="h-gioco">

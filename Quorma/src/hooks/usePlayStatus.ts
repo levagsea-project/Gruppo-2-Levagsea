@@ -6,10 +6,12 @@ import { getPlayStatus } from '../lib/decks'
 import { factions } from '../data/factions'
 import { tx } from '../lib/i18n'
 
-// "Posso giocare?" (GET /decks/play-status). Il backend chiede di rileggerlo quando si apre la home:
-// lo stato può cambiare durante la sessione (un mazzo diventa obsoleto, ne scegli uno di difesa...).
-// null = non ancora letto, oppure modalità demo, oppure backend non raggiungibile: in quel caso non blocchiamo nulla,
-// ma failed = true permette di dire al giocatore che non siamo riusciti a controllare.
+/**
+ * "Posso giocare?" (GET /decks/play-status). Il backend chiede di rileggerlo quando si apre la home:
+ * lo stato può cambiare durante la sessione (un mazzo diventa obsoleto, ne scegli uno di difesa...).
+ * null = non ancora letto, oppure modalità demo, oppure backend non raggiungibile: in quel caso non blocchiamo nulla,
+ * ma failed = true permette di dire al giocatore che non siamo riusciti a controllare.
+ */
 export function usePlayStatus() {
   const [status, setStatus] = useState<PlayStatus | null>(null)
   const [failed, setFailed] = useState(false)
@@ -47,10 +49,13 @@ export function usePlayStatus() {
 const DI: Record<FactionId, string> = { umani: 'della', artificiali: 'delle' }
 const ofFaction = (id: FactionId) => `${tx(DI[id])} ${factions[id].name}`
 
+/** Un avviso della pagina Gioca sui mazzi: il tono, la frase e che cosa offrire accanto (andare ai Mazzi o riprovare). */
 export type PlayNotice = {
-  tone: 'bloccato' | 'avviso' | 'info' // bloccato = non puoi giocare; avviso = non sappiamo; info = tutto a posto
+  /** bloccato = non puoi giocare; avviso = non sappiamo; info = tutto a posto */
+  tone: 'bloccato' | 'avviso' | 'info'
   text: string
-  action?: 'mazzi' | 'riprova' // cosa offrire accanto alla frase
+  /** cosa offrire accanto alla frase */
+  action?: 'mazzi' | 'riprova'
 }
 
 /** Perché non si può giocare, in una frase. Vuoto se si può giocare (o se non lo sappiamo). */

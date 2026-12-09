@@ -20,10 +20,13 @@ import {
 import { tx } from '../../lib/i18n'
 import { loadSettings, saveSettings } from '../../lib/settings'
 
+/** Quale finestra: accesso o registrazione. */
 export type AuthMode = 'login' | 'signup'
 
-// Finestra di accesso e registrazione. Si apre su /accedi e /registrati, sopra la landing.
-// Usa <dialog> del browser: blocca il resto della pagina, si chiude con Esc e tiene il focus dentro.
+/**
+ * Finestra di accesso e registrazione. Si apre su /accedi e /registrati, sopra la landing.
+ * Usa <dialog> del browser: blocca il resto della pagina, si chiude con Esc e tiene il focus dentro.
+ */
 export default function AuthDialog({ mode }: { mode: AuthMode }) {
   const signup = mode === 'signup'
   const navigate = useNavigate()
@@ -206,7 +209,8 @@ type FieldProps = {
   type?: string
   autoComplete?: string
   autoFocus?: boolean
-  limits?: [number, number] // lunghezza minima e massima, le stesse del backend
+  /** lunghezza minima e massima, le stesse del backend */
+  limits?: [number, number]
 }
 
 // Un campo del modulo con etichetta, suggerimento ed eventuale errore collegati all'input.

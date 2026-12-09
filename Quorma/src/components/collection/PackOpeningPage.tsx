@@ -11,10 +11,12 @@ import { tx } from '../../lib/i18n'
 
 type Props = { queue: string[]; onCollection: () => void; onShop: () => void; onPacks: () => void }
 
-// Apertura delle buste (design: Pagina-Apertura). All'ingresso le buste scelte si aprono sul server
-// (POST /packs/{packId}/open): le carte si pescano allora ed entrano nella collezione, e qui si rivelano. Tutte le buste scelte stanno in una sola schermata, una riga per busta, e le carte si girano
-// da sole una dopo l'altra (le rare si fermano un attimo col lampo). Premere una carta la gira subito,
-// "Rivela tutte" salta la cascata. Se una busta non si apre (rete, pack.no_pool) resta chiusa e si può riprovare.
+/**
+ * Apertura delle buste (design: Pagina-Apertura). All'ingresso le buste scelte si aprono sul server
+ * (POST /packs/{packId}/open): le carte si pescano allora ed entrano nella collezione, e qui si rivelano. Tutte le buste scelte stanno in una sola schermata, una riga per busta, e le carte si girano
+ * da sole una dopo l'altra (le rare si fermano un attimo col lampo). Premere una carta la gira subito,
+ * "Rivela tutte" salta la cascata. Se una busta non si apre (rete, pack.no_pool) resta chiusa e si può riprovare.
+ */
 export default function PackOpeningPage({ queue, onCollection, onShop, onPacks }: Props) {
   const [packs, setPacks] = useState<OpenedPack[]>([])
   const [opening, setOpening] = useState(true)

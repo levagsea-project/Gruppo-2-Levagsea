@@ -9,7 +9,7 @@ import TextForms from './TextForms'
 
 const tierName = (t: TierCode) => TIER_NAMES[Number(t.slice(-1)) as Tier]
 
-// I tipi di pacchetto: cosa contengono e quanto costano.
+/** I tipi di pacchetto: cosa contengono e quanto costano. */
 export function PacksPage({ cat }: PageProps) {
   const rows = packRows(cat)
   return (
@@ -60,6 +60,7 @@ export function PacksPage({ cat }: PageProps) {
 const CODE = /^[a-z0-9_]{1,32}$/
 const whole = (s: string, min: number, max = Number.MAX_SAFE_INTEGER) => /^\d+$/.test(s.trim()) && Number(s) >= min && Number(s) <= max
 
+/** Backoffice, un tipo di pacchetto: nuovo (`row` nullo) o esistente, con set, prezzo, carte per Tier e nomi. */
 export function PackPage({ cat, reload, notify, row }: PageProps & { row: PackRow | null }) {
   const navigate = useNavigate()
   const { report, forget, blocker } = useUnsaved()

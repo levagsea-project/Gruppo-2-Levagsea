@@ -1,15 +1,18 @@
 import { glossaryLetters } from '../../data/info'
 import { tx } from '../../lib/i18n'
 
+/** La voce «tutte le lettere» della griglia del glossario. */
 export const ALL_LETTERS = '·'
 
 type Props = {
-  available: Set<string> // lettere con almeno un termine; le altre sono spente
-  active: string // lettera scelta, oppure ALL_LETTERS
+  /** lettere con almeno un termine; le altre sono spente */
+  available: Set<string>
+  /** lettera scelta, oppure ALL_LETTERS */
+  active: string
   onPick: (letter: string) => void
 }
 
-// Griglia delle lettere del glossario. Il primo quadrato, largo due, è «Tutte».
+/** Griglia delle lettere del glossario. Il primo quadrato, largo due, è «Tutte». */
 export default function LetterGrid({ available, active, onPick }: Props) {
   return (
     <div className="info-list">

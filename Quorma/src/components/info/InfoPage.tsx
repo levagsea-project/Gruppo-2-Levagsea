@@ -7,15 +7,21 @@ import '../../styles/landing/quorma-ds.css'
 import '../../styles/info.css'
 
 type Props = {
-  page: Page // pagina aperta (serve per evidenziarla nel sotto-menu)
+  /** pagina aperta (serve per evidenziarla nel sotto-menu) */
+  page: Page
   title: string
   subtitle: string
-  note?: string // testo a destra del titolo (es. data di aggiornamento)
-  sideTop: ReactNode // lista specifica della pagina, sopra al sotto-menu
-  sideLabel?: string // su telefono la lista si comprime in una voce con questo nome
-  aside?: ReactNode // colonna a destra (solo FAQ)
+  /** testo a destra del titolo (es. data di aggiornamento) */
+  note?: string
+  /** lista specifica della pagina, sopra al sotto-menu */
+  sideTop: ReactNode
+  /** su telefono la lista si comprime in una voce con questo nome */
+  sideLabel?: string
+  /** colonna a destra (solo FAQ) */
+  aside?: ReactNode
   onNavigate: (page: Page) => void
-  children?: ReactNode // contenuto del riquadro grande
+  /** contenuto del riquadro grande */
+  children?: ReactNode
 }
 
 // Scegliendo una voce l'indice si richiude prima di scorrere, così la posizione del testo è già quella definitiva.
@@ -23,8 +29,10 @@ const closeIndex = (e: MouseEvent<HTMLDetailsElement>) => {
   if ((e.target as HTMLElement).closest('button')) e.currentTarget.open = false
 }
 
-// Scheletro comune delle 7 pagine: titolo, colonna a sinistra, riquadro grande, colonna a destra.
-// Su telefono il testo parte nella prima schermata: niente sotto-menu (le pagine sono in "Altro") e indice compresso.
+/**
+ * Scheletro comune delle 7 pagine: titolo, colonna a sinistra, riquadro grande, colonna a destra.
+ * Su telefono il testo parte nella prima schermata: niente sotto-menu (le pagine sono in "Altro") e indice compresso.
+ */
 export default function InfoPage({ page, title, subtitle, note, sideTop, sideLabel, aside, onNavigate, children }: Props) {
   const phone = useIsPhone()
 

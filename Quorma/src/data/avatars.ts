@@ -6,8 +6,10 @@
 import shared from '../../../QUORMA-backend-engine/data/profile/avatars.json'
 import { translate } from '../lib/api'
 
+/** Un'immagine del profilo: id, nome nella lingua del sito, immagine grande e miniatura. */
 export type AvatarOption = { id: string; name: string; image: string; thumb: string }
 
+/** Le immagini del profilo che il giocatore può scegliere (le stesse che accetta il backend). */
 export const avatars: AvatarOption[] = shared.avatars.map((id) => ({
   id,
   get name() {

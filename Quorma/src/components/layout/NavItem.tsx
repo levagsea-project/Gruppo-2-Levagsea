@@ -9,10 +9,12 @@ type Props = NavItemData & {
   onClick: () => void
 }
 
-// Una voce del menu: ogiva con icona + testo.
-// Attiva = fuoco azzurro nell'ogiva. Con una novità (alert) = braci arancioni e scintille, anche se la voce è attiva.
-// Senza pagina: attenuata, non cliccabile e fuori dall'ordine del tasto Tab.
-// title = etichetta al passaggio del mouse, utile quando la barra è stretta e mostra solo le icone.
+/**
+ * Una voce del menu: ogiva con icona + testo.
+ * Attiva = fuoco azzurro nell'ogiva. Con una novità (alert) = braci arancioni e scintille, anche se la voce è attiva.
+ * Senza pagina: attenuata, non cliccabile e fuori dall'ordine del tasto Tab.
+ * title = etichetta al passaggio del mouse, utile quando la barra è stretta e mostra solo le icone.
+ */
 export default function NavItem({ label, icon, page, active, alert, onClick }: Props) {
   const soon = !page
 

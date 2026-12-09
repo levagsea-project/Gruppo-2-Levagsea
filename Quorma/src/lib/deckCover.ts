@@ -69,6 +69,7 @@ export function setDeckCover(deckId: string, cardId: string | null) {
   changed()
 }
 
+/** La carta scelta come copertina di un mazzo su questo dispositivo, o `null` se non è stata scelta. */
 export const chosenCover = (deckId: string): string | null => choices()[deckId] ?? null
 
 // ---------- quale carta ----------

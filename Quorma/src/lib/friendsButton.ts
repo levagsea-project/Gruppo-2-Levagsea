@@ -7,12 +7,14 @@ type State = { requests: number; open: boolean; onOpen: () => void }
 let state: State = { requests: 0, open: false, onOpen: () => {} }
 const listeners = new Set<() => void>()
 
+/** Aggiorna lo stato del pulsante Amici (richieste in attesa, pannello aperto, che cosa fa il clic). */
 export function setFriendsButton(next: State) {
   if (next.requests === state.requests && next.open === state.open && next.onOpen === state.onOpen) return
   state = next
   listeners.forEach((l) => l())
 }
 
+/** Lo stato del pulsante Amici; il componente si ridisegna quando cambia. */
 export function useFriendsButton() {
   return useSyncExternalStore(
     (l) => {

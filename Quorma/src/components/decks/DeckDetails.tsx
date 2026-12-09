@@ -26,7 +26,7 @@ function statusText(deck: Deck) {
   return tx('Mazzo valido, pronto per giocare.')
 }
 
-// Pannello a destra con i dettagli del mazzo scelto, come nel design: nome e fazione, tre conteggi, stato, azioni.
+/** Pannello a destra con i dettagli del mazzo scelto, come nel design: nome e fazione, tre conteggi, stato, azioni. */
 export default function DeckDetails({ deck, decks, onPlay, onEdit, onDuplicate, onDelete, onSetDefense }: Props) {
   const { stats, failed } = useDeckStats(deck?.id ?? null)
   const [deleting, setDeleting] = useState(false)

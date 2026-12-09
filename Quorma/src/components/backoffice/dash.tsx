@@ -11,8 +11,11 @@ import { Btn, ErrorBox } from './parts'
 // lo sfondo scuro), legenda quando le serie sono due, tooltip al passaggio e la tabella con i numeri sotto ogni grafico.
 
 // ---------- Formati ----------
+/** Un numero con il separatore delle migliaia; «—» se manca. */
 export const num = (n: number | null | undefined) => (n === null || n === undefined ? '—' : n.toLocaleString(locale()))
+/** Un numero con il segno (+ se positivo). */
 export const signed = (n: number) => (n > 0 ? `+${num(n)}` : num(n))
+/** Data e ora brevi nella lingua del sito; «—» se manca. */
 export const dateTime = (iso: string | null | undefined) =>
   iso ? new Date(iso).toLocaleString(locale(), { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—'
 /** Un giorno ISO (2026-12-08) senza spostarlo di fuso: «8 dic». */
@@ -69,6 +72,7 @@ export function LoadState({ error, loading, empty, onRetry }: { error: AdminErro
 }
 
 // ---------- Indicatori ----------
+/** Un indicatore: etichetta, valore, riga di contesto e tono (a posto o da guardare). */
 export type KpiItem = { label: string; value: ReactNode; sub?: ReactNode; tone?: 'ok' | 'warn' }
 
 /** Una fila di indicatori: etichetta, numero grande, una riga di contesto. */
@@ -87,6 +91,7 @@ export function Kpis({ items, label }: { items: KpiItem[]; label: string }) {
 }
 
 // ---------- Grafici ----------
+/** Una serie di dati di un grafico: la chiave nelle righe, il nome nella legenda e il colore. */
 export type Series = { key: string; label: string; color: 'petrolio' | 'ember' }
 type Row = { day: string } & Record<string, number | string | null>
 
@@ -309,6 +314,7 @@ export function Status({ tone, children }: { tone: 'ok' | 'warn' | 'off' | 'info
 }
 
 // ---------- Periodo ----------
+/** Un periodo delle statistiche: date ISO, estremi compresi. */
 export type Period = { from: string; to: string }
 const PRESETS = [7, 30, 90]
 

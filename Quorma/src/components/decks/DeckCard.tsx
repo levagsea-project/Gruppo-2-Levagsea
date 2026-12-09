@@ -6,8 +6,10 @@ import DeckCover from './DeckCover'
 
 type Props = { deck: Deck; selected: boolean; onSelect: () => void }
 
-// Un mazzo come scatola di carte (design "Pagina-Mazzi"): fronte con la carta di copertina (DeckCover), pila e dorso a ventaglio
-// dietro, sotto nome e fazione. Scelto = bordo chiaro acceso.
+/**
+ * Un mazzo come scatola di carte (design "Pagina-Mazzi"): fronte con la carta di copertina (DeckCover), pila e dorso a ventaglio
+ * dietro, sotto nome e fazione. Scelto = bordo chiaro acceso.
+ */
 export default function DeckCard({ deck, selected, onSelect }: Props) {
   const faction = factions[deck.faction]
   const incomplete = deck.cards < deck.maxCards

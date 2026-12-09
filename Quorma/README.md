@@ -55,23 +55,6 @@ Con `VITE_AUTH_DEMO=false` il frontend usa il backend:
 - accesso: `POST /auth/login` con `{ username, password }` (si accede con il **nome del giocatore**, non con l'email)
 - regole: nome 3–32 caratteri (lettere, cifre, `_ . -`), password 8–72 caratteri
 
-### Account di prova (database locale)
-
-| Nome giocatore | Password | Email |
-|---|---|---|
-| `giocatore1` | `Quorma-832f480b-cd8e` | `giocatore1@quorma.test` |
-| `giocatore2` | `Quorma-99ed8817-2fa9` | `giocatore2@quorma.test` |
-| `admin` (backoffice) | `Quorma-044474dd-4d0a` | `admin@quorma.test` |
-| `admin2` (backoffice) | `Quorma-fc8a4de7-87a4` | `admin2@quorma.test` |
-
-- Valgono solo per il database Docker locale creato l'8 dicembre 2026: se il volume viene cancellato, vanno registrati di nuovo. Non usarli in produzione.
-- Ogni account ha i due mazzi iniziali (64 carte) e può giocare subito. Per provare sfide e stanze usa il secondo account in una finestra in incognito.
-- Partono con **200 crediti**, il prezzo di un pacchetto standard (bonus di registrazione `auth.registration-bonus`, di default 200).
-- Tutte le 64 carte iniziali stanno nei mazzi di difesa, che non si scambiano: per provare gli Scambi apri prima un pacchetto.
-- `giocatore1` e `giocatore2` sono già amici.
-- `admin` lo crea il backend da `QUORMA-backend-engine/.env` (locale, non su git); `admin2` è stato creato dal backoffice. Si accede da `/backoffice/accedi` e non possono giocare.
-- Altri account si creano da `/registrati`.
-
 ### Prefissi /api e /assistant
 
 Il sito chiama il backend su `/api` e l'assistente su `/assistant`, sullo stesso indirizzo del sito: niente CORS da configurare.
@@ -155,6 +138,13 @@ Quorma/
 ├─ react-router.config.ts   pagine pre-generate, robots.txt e sitemap.xml
 └─ vite.config.ts           proxy verso il backend
 ```
+
+### Documentazione del codice (JSDoc)
+
+Ogni export di `src/` (funzioni, componenti, hook, tipi, costanti) ha un commento JSDoc `/** … */`, in italiano: è
+quello che l'editor mostra passando sopra al nome. I campi dei tipi e delle props hanno il loro `/** … */` sopra il
+campo. `@param` e `@returns` si aggiungono quando il nome e il tipo non bastano a capire che cosa passare o che cosa
+torna. Chi aggiunge un export scrive anche il suo commento; i commenti `//` restano per le note dentro il codice.
 
 ## SEO
 

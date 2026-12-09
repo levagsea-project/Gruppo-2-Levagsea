@@ -7,20 +7,27 @@ const CONCLUDED_SHOWN = 3 // conclusi visibili prima di «Altri»
 
 type Props = {
   name: string
-  pacts: Trade[] // i patti con questo amico, già in ordine: da sigillare, in attesa, conclusi dal più recente
-  current?: string // il patto sul tavolo
-  composing: boolean // sul tavolo c'è un patto nuovo da comporre
-  canCompose: boolean // è ancora un amico: si possono offrire patti
-  morePages: boolean // il backend può avere patti più vecchi della prima pagina
+  /** i patti con questo amico, già in ordine: da sigillare, in attesa, conclusi dal più recente */
+  pacts: Trade[]
+  /** il patto sul tavolo */
+  current?: string
+  /** sul tavolo c'è un patto nuovo da comporre */
+  composing: boolean
+  /** è ancora un amico: si possono offrire patti */
+  canCompose: boolean
+  /** il backend può avere patti più vecchi della prima pagina */
+  morePages: boolean
   loadingOlder: boolean
   onNew: () => void
   onOpen: (t: Trade) => void
   onOlder: () => void
 }
 
-// Il filo dei patti con l'amico scelto, sopra il tavolo: «Nuovo patto», poi i patti aperti e i conclusi più recenti.
-// Ogni voce porta il suo marchio (da sigillare, in attesa, sigillato…) e si apre sul tavolo. I conclusi più vecchi
-// stanno dietro «Altri», così il filo resta corto.
+/**
+ * Il filo dei patti con l'amico scelto, sopra il tavolo: «Nuovo patto», poi i patti aperti e i conclusi più recenti.
+ * Ogni voce porta il suo marchio (da sigillare, in attesa, sigillato…) e si apre sul tavolo. I conclusi più vecchi
+ * stanno dietro «Altri», così il filo resta corto.
+ */
 export default function PactThread({ name, pacts, current, composing, canCompose, morePages, loadingOlder, onNew, onOpen, onOlder }: Props) {
   const [all, setAll] = useState(false)
   const open = pacts.filter((t) => t.status === 'PENDING')

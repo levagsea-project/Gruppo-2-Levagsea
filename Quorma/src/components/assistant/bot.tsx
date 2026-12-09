@@ -63,6 +63,7 @@ export function ruleAnchor(href: string | undefined): string | null {
 
 /** Il bot non ha una chiave «già configurato»: la prima apertura della chat mostra le impostazioni. */
 const SEEN_KEY = 'quorma.arbitro.configurato'
+/** Se la chat è già stata configurata su questo browser (alla prima apertura si mostrano le impostazioni). */
 export function isConfigured(): boolean {
   try {
     return localStorage.getItem(SEEN_KEY) === '1'
@@ -70,6 +71,7 @@ export function isConfigured(): boolean {
     return false
   }
 }
+/** Ricorda che la chat è stata configurata: dalle prossime aperture si va dritti alla conversazione. */
 export function markConfigured() {
   try {
     localStorage.setItem(SEEN_KEY, '1')

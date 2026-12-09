@@ -1,7 +1,7 @@
 import { faq } from '../../data/landing'
 import { tx } from '../../lib/i18n'
 
-// Domande frequenti. <details> si apre e chiude senza JavaScript e le risposte restano nell'HTML.
+/** Domande frequenti. <details> si apre e chiude senza JavaScript e le risposte restano nell'HTML. */
 export default function FaqSection() {
   return (
     <section id="faq" className="l-sez" aria-labelledby="h-faq">

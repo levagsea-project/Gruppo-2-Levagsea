@@ -5,13 +5,27 @@ import { formatCredits } from '../../lib/balance'
 import { seriesScore, signed, type SeriesResponse } from '../../lib/series'
 import CreatureCard from '../cards/CreatureCard'
 import CardName from '../cards/CardName'
-import { tx, txAll } from '../../lib/i18n'
+import { locale, tx, txAll } from '../../lib/i18n'
+
+/** Una partita il cui replay non è arrivato, con la frase del backend (motore giù, versione non attiva…). */
+export type MissingGame = { n: number; message: string }
 
 type Props = {
   series: SeriesResponse
   games: BattleGame[]
+  missing?: MissingGame[]
   onClose: () => void
   onOpenMatches: () => void
+}
+
+// Una riga per motivo: di solito tutte le partite mancano per lo stesso (una serie vecchia ha una sola versione).
+function missingLines(missing: MissingGame[]) {
+  const byMessage = new Map<string, number[]>()
+  for (const m of missing) byMessage.set(m.message, [...(byMessage.get(m.message) ?? []), m.n])
+  const list = new Intl.ListFormat(locale(), { type: 'conjunction' })
+  return [...byMessage].map(([message, ns]) =>
+    ns.length === 1 ? tx('Partita {0} non rivedibile: {1}', ns[0], message) : tx('Partite {0} non rivedibili: {1}', list.format(ns.map(String)), message),
+  )
 }
 
 const ROWS: [keyof SideStats, string][] = txAll([
@@ -23,8 +37,10 @@ const ROWS: [keyof SideStats, string][] = txAll([
 
 const sum = (games: BattleGame[], who: 'me' | 'them', key: keyof SideStats) => games.reduce((n, g) => n + g.stats[who][key], 0)
 
-// Il risultato della serie: verdetto (con punti e crediti se è una Classificata), partita per partita, confronto dei totali e la carta che ha inflitto più danni.
-export default function BattleResult({ series, games, onClose, onOpenMatches }: Props) {
+/**
+ * Il risultato della serie: verdetto (con punti e crediti se è una Classificata), partita per partita, confronto dei totali e la carta che ha inflitto più danni.
+ */
+export default function BattleResult({ series, games, missing: unavailable = [], onClose, onOpenMatches }: Props) {
   const score = seriesScore(series)
   const mvp = games.flatMap((g) => (g.stats.mvp ? [g.stats.mvp] : [])).reduce<BattleGame['stats']['mvp']>((best, m) => (!best || m.damage > best.damage ? m : best), null)
   const turns = games.reduce((n, g) => n + g.stats.turns, 0)
@@ -49,7 +65,9 @@ export default function BattleResult({ series, games, onClose, onOpenMatches }: 
         )}
       </header>
 
-      {missing && <p className="bt-nota" role="status">{tx('Il dettaglio di alcune partite non è disponibile adesso. Lo trovi nel profilo.')}</p>}
+      {unavailable.length > 0
+        ? missingLines(unavailable).map((line) => <p key={line} className="bt-nota" role="status">{line}</p>)
+        : missing && <p className="bt-nota" role="status">{tx('Il dettaglio di alcune partite non è disponibile adesso. Lo trovi nel profilo.')}</p>}
 
       {games.length > 0 && (
         <div className="bt-esito__corpo">

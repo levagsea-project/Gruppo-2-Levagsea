@@ -36,6 +36,7 @@ const fromApi = (s: ApiSettings): Settings => ({
 
 const toApi = (s: Settings): ApiSettings => ({ ...s, speed: SPEED[s.speed]?.api ?? 'NORMAL', language: getLang() })
 
+/** Le impostazioni salvate in questo browser; quelle mancanti prendono il valore di base. */
 export function loadSettings(): Settings {
   try {
     const raw = localStorage.getItem(KEY)

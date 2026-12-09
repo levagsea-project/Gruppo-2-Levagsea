@@ -347,6 +347,12 @@ function Pane({ domain, active, header, health, onRetry, isPhone, settings, onOp
 
 // ---------- Pannello ----------
 
+/**
+ * La chat degli assistenti nella pagina Regole: due schede, l'Arbitro (le regole) e l'Archivio (la lore), con le stesse impostazioni.
+ * @param open se il pannello è aperto
+ * @param onRule apre nella pagina una regola citata in una risposta
+ * @param matchQuery la query di «Spiega questa partita» (?partita=…&gioco=…): la conversazione dell'Arbitro parte da quella partita
+ */
 export default function ArbitroChat({ open, onClose, onRule, matchQuery = '' }: Props) {
   const linked = useMemo(() => linkedMatch(matchQuery), [matchQuery]) // «<seriesId>:<numero>», come nella pagina del servizio
   const isPhone = useIsPhone()

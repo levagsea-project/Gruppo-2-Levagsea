@@ -10,11 +10,14 @@ type Props = {
   saving: boolean
   onSave: () => void
   onClose: () => void
-  children: ReactNode // i pezzi del mazzo, gli stessi della colonna su desktop
+  /** i pezzi del mazzo, gli stessi della colonna su desktop */
+  children: ReactNode
 }
 
-// "Il tuo mazzo" su telefono: pannello dal basso con regole, pezzi e Salva sempre a portata.
-// Usa <dialog> del browser: blocca il resto, si chiude con Esc, con la X o toccando fuori.
+/**
+ * "Il tuo mazzo" su telefono: pannello dal basso con regole, pezzi e Salva sempre a portata.
+ * Usa <dialog> del browser: blocca il resto, si chiude con Esc, con la X o toccando fuori.
+ */
 export default function DeckSheet({ total, size, rules, canSave, saving, onSave, onClose, children }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const downOnBackdrop = useRef(false)

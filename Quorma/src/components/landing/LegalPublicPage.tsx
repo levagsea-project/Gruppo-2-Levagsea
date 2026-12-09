@@ -9,11 +9,14 @@ import '../../styles/landing/landing.css'
 import '../../styles/info.css' // testo delle sezioni, come nelle pagine legali dentro l'app
 import '../../styles/legal.css'
 
+/** Una delle pagine legali: privacy, cookie o termini. */
 export type LegalKind = keyof typeof legalPages
 
-// Termini, Privacy e Cookie per chi non ha ancora un account: le stesse pagine dell'app (testi in data/info.ts),
-// raggiungibili senza accesso, perché la registrazione chiede di accettarle prima di entrare.
-// Cornice della landing (barra in alto e piè di pagina) e il testo in una colonna leggibile, con l'indice delle sezioni.
+/**
+ * Termini, Privacy e Cookie per chi non ha ancora un account: le stesse pagine dell'app (testi in data/info.ts),
+ * raggiungibili senza accesso, perché la registrazione chiede di accettarle prima di entrare.
+ * Cornice della landing (barra in alto e piè di pagina) e il testo in una colonna leggibile, con l'indice delle sezioni.
+ */
 export default function LegalPublicPage({ kind }: { kind: LegalKind }) {
   useLang()
   useLayoutEffect(initLang, []) // l'HTML pre-generato è in inglese: collegato quello, si passa alla lingua salvata

@@ -7,14 +7,17 @@ import '../../styles/play.css' // gli stili della bilancia (play-bilancia): la p
 
 type Props = {
   deck: Pick<Deck, 'id' | 'name' | 'faction' | 'defense' | 'outdated' | 'cards' | 'maxCards'>
-  decks: Deck[] // tutti i mazzi: dicono chi difende ora e chi può prendere il posto
+  /** tutti i mazzi: dicono chi difende ora e chi può prendere il posto */
+  decks: Deck[]
   onSetDefense: (id: string) => Promise<void>
   disabled?: boolean
 }
 
-// Interruttore Attacco / Difesa di un mazzo, con la bilancia della pagina Gioca ("Prima partita con"). Ogni fazione ha un solo mazzo di difesa e il backend sa solo nominarne uno
-// (POST /decks/{id}/defense): passando in difesa, il mazzo prende il posto di quello attuale; tornando in attacco, si sceglie chi lo sostituisce.
-// Va montato con key={deck.id}: messaggi e scelta aperta valgono solo per quel mazzo.
+/**
+ * Interruttore Attacco / Difesa di un mazzo, con la bilancia della pagina Gioca ("Prima partita con"). Ogni fazione ha un solo mazzo di difesa e il backend sa solo nominarne uno
+ * (POST /decks/{id}/defense): passando in difesa, il mazzo prende il posto di quello attuale; tornando in attacco, si sceglie chi lo sostituisce.
+ * Va montato con key={deck.id}: messaggi e scelta aperta valgono solo per quel mazzo.
+ */
 export default function DefenseSwitch({ deck, decks, onSetDefense, disabled = false }: Props) {
   const [busy, setBusy] = useState(false)
   const [choosing, setChoosing] = useState(false)

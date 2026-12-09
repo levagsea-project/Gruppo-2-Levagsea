@@ -1,16 +1,18 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { buildBattle, type BattleGame } from '../../lib/battle'
 import { NO_NAMES, loadBattleNames } from '../../lib/battleNames'
+import { ApiError, GENERIC } from '../../lib/api'
 import { getReplay, type SeriesResponse } from '../../lib/series'
 import { battleRate, loadSettings, saveBattleSpeed } from '../../lib/settings'
 import BattleBoard, { Story } from './BattleBoard'
-import BattleResult from './BattleResult'
+import BattleResult, { type MissingGame } from './BattleResult'
 import '../../styles/battle.css'
 import { tx } from '../../lib/i18n'
 
 type Props = {
   series: SeriesResponse
-  startGame?: number // replay: la partita da cui partire (le altre restano nel punteggio e nel risultato)
+  /** replay: la partita da cui partire (le altre restano nel punteggio e nel risultato) */
+  startGame?: number
   onClose: () => void
   onOpenMatches: () => void
 }
@@ -34,12 +36,15 @@ const NextIcon = ({ double }: { double?: boolean }) => (
   </svg>
 )
 
-// La battaglia a tutto schermo: anima dal log del motore una serie già giocata. Le partite si susseguono da sole;
-// in alto a destra ci sono la velocità e i due salti. Esc porta al risultato e, dal risultato, chiude.
-// Una serie senza log (la stanza giocata mentre aspettavo) li richiede al replay; se non arrivano si va al risultato.
+/**
+ * La battaglia a tutto schermo: anima dal log del motore una serie già giocata. Le partite si susseguono da sole;
+ * in alto a destra ci sono la velocità e i due salti. Esc porta al risultato e, dal risultato, chiude.
+ * Una serie senza log (la stanza giocata mentre aspettavo) li richiede al replay; se non arrivano si va al risultato.
+ */
 export default function BattleScreen({ series, startGame, onClose, onOpenMatches }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [games, setGames] = useState<BattleGame[] | null>(null)
+  const [missing, setMissing] = useState<MissingGame[]>([]) // le partite il cui replay non è arrivato, con il perché
   const [phase, setPhase] = useState<Phase>('partita')
   const [gameIndex, setGameIndex] = useState(0)
   const [beatIndex, setBeatIndex] = useState(0)
@@ -71,6 +76,12 @@ export default function BattleScreen({ series, startGame, onClose, onOpenMatches
           return [] // log inatteso: la partita resta visibile solo nel risultato
         }
       })
+      // Motore giù (503) o versione non attiva (409 replay.*): il giocatore deve leggere il motivo nel risultato
+      setMissing(
+        logs.flatMap((r, i) =>
+          r.status === 'rejected' ? [{ n: ordered[i].gameNumber, message: r.reason instanceof ApiError ? r.reason.message : GENERIC }] : [],
+        ),
+      )
       setGames(built)
       setGameIndex(Math.max(0, built.findIndex((g) => g.n === startGame)))
       if (!built.length) setPhase('esito')
@@ -169,6 +180,7 @@ export default function BattleScreen({ series, startGame, onClose, onOpenMatches
         <BattleResult
           series={series}
           games={games ?? []}
+          missing={missing}
           onClose={onClose}
           onOpenMatches={() => {
             onClose()

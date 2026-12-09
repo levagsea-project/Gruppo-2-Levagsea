@@ -1,6 +1,6 @@
 type Props = { value: number; max: number }
 
-// Barra azzurra: la larghezza è la percentuale value / max.
+/** Barra azzurra: la larghezza è la percentuale value / max. */
 export default function ProgressBar({ value, max }: Props) {
   const percent = (value / max) * 100
   return (

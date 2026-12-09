@@ -1,17 +1,18 @@
 // Testi delle pagine "Informazioni": Chi siamo, FAQ, Glossario, Contatti, Privacy, Cookie, Termini.
 // Tutti i testi stanno qui: per correggerli non serve toccare i componenti.
 //
-// Prima di una pubblicazione vera mancano: titolare del trattamento, un canale di contatto e i nomi reali della squadra.
+// Prima di una pubblicazione vera mancano: titolare del trattamento e un canale di contatto.
 // Finché non esistono, i testi lo dicono invece di mostrare dati inventati.
 import type { Page } from './navItems'
 import { txAll } from '../lib/i18n'
 
 // ---------- Formato dei testi ----------
-// Un paragrafo può finire con un collegamento a un'altra pagina del sito.
+/** Un paragrafo può finire con un collegamento a un'altra pagina del sito. */
 export type Block = { p: string; link?: { label: string; page: Page } } | { ul: string[] }
+/** Una sezione di una pagina informativa: id (per l'indice laterale), titolo e paragrafi. */
 export type Section = { id: string; title: string; blocks: Block[] }
 
-// Id dell'elemento di una sezione nella pagina: l'indice laterale ("In questa pagina") lo usa per scorrere fin lì.
+/** Id dell'elemento di una sezione nella pagina: l'indice laterale ("In questa pagina") lo usa per scorrere fin lì. */
 export const sectionAnchor = (id: string) => `info-${id}`
 
 // Chi offre il sito: finché non c'è un titolare indicato, resta scritto che cos'è il progetto.
@@ -23,26 +24,27 @@ const NO_CHANNEL = 'Il sito non ha un canale attivo per ricevere richieste'
 // CHI SIAMO
 // ======================================================================
 
-// La squadra. NOMI PROVVISORI E GENERICI: sostituirli con quelli reali prima della pubblicazione.
+/** La squadra: il Team Levagsea (Gruppo 2), come nel README della radice del repository. */
 export const team: { name: string; role: string }[] = txAll([
-  { name: 'Marco Rossi', role: 'Web developer' },
-  { name: 'Giulia Bianchi', role: 'Web developer' },
-  { name: 'Luca Ferrari', role: 'Web developer' },
-  { name: 'Sara Romano', role: 'Software developer' },
-  { name: 'Andrea Colombo', role: 'Software developer' },
-  { name: 'Elena Ricci', role: 'Software developer' },
-  { name: 'Davide Marino', role: 'Software developer' },
-  { name: 'Chiara Greco', role: 'Digital marketing' },
-  { name: 'Matteo Conti', role: 'Digital marketing' },
+  { name: 'Luca Daniel Iosipescu', role: 'Software developer' },
+  { name: 'Angelo Jimenez', role: 'Software developer' },
+  { name: 'Mattia Viada', role: 'Software developer' },
+  { name: 'Marco Zhu', role: 'Software developer' },
+  { name: 'Fabio Gentile', role: 'Web developer' },
+  { name: 'Pietro Rondolino', role: 'Web developer' },
+  { name: 'Zheng Wen Jie', role: 'Web developer' },
+  { name: 'Matteo Muraca', role: 'Digital strategist' },
+  { name: 'Ornella Picciau', role: 'Digital strategist' },
 ])
 
+/** Le sezioni della pagina Chi siamo. */
 export const aboutSections: Section[] = txAll([
   {
     id: 'studio',
     title: 'Lo studio',
     blocks: [
       {
-        p: 'LEVAGSEA è lo studio che ha creato QUORMA, dal mondo narrativo fino all’ultima riga del motore di gioco. Lavoriamo in tre gruppi affiancati: i web developer curano il sito e l’interfaccia che usi per giocare, i software developer i dati delle carte, il motore che risolve le partite e i server che custodiscono account, collezioni e mazzi, e il digital marketing racconta il gioco e lo fa conoscere ai giocatori.',
+        p: 'LEVAGSEA è lo studio che ha creato QUORMA, dal mondo narrativo fino all’ultima riga del motore di gioco. Lavoriamo in tre gruppi affiancati: i web developer curano il sito e l’interfaccia che usi per giocare, i software developer i dati delle carte, il motore che risolve le partite e i server che custodiscono account, collezioni e mazzi, e i digital strategist raccontano il gioco e lo fanno conoscere ai giocatori.',
       },
       {
         p: 'Ogni scelta passa da due documenti condivisi: il regolamento, che stabilisce come si gioca, e il dossier narrativo, che racconta il mondo, le fazioni e le loro dottrine. Quando i due non coincidono ci fermiamo e decidiamo insieme, invece di correggere uno dei due di nascosto.',
@@ -103,10 +105,13 @@ export const aboutSections: Section[] = txAll([
 // FAQ
 // ======================================================================
 
+/** Una domanda delle FAQ, con l'argomento e, se serve, un collegamento a un'altra pagina. */
 export type FaqItem = { topic: string; q: string; a: string; link?: { label: string; page: Page } }
 
+/** Gli argomenti delle FAQ, nell'ordine delle schede. */
 export const faqTopics = txAll(['Account', 'Partite', 'Mazzi', 'Negozio'])
 
+/** Le domande frequenti della pagina FAQ. */
 export const faq: FaqItem[] = txAll([
   // Account
   {
@@ -175,7 +180,7 @@ export const faq: FaqItem[] = txAll([
 // GLOSSARIO
 // ======================================================================
 
-// rules = sezione del regolamento dove il termine è spiegato (vuoto se non c'è)
+/** rules = sezione del regolamento dove il termine è spiegato (vuoto se non c'è) */
 export const glossary: { term: string; rules?: string; text: string }[] = txAll([
   { term: 'Asso', rules: 'Carte', text: 'Il rango più alto, di rarità Epica. Nelle scale conta sia alto sia basso: A-2-3-4-5 è la scala più bassa, 10-J-Q-K-A la più alta.' },
   { term: 'Attaccante', rules: 'Fase di Valutazione', text: 'Una creatura scelta dalla mano di poker per attaccare in quel turno. Le creature non scelte restano in corsia ma non attaccano.' },
@@ -198,19 +203,21 @@ export const glossary: { term: string; rules?: string; text: string }[] = txAll(
   { term: 'Vantaggio', rules: 'Fase di Combattimento', text: 'Il modificatore tra sottofazioni: l’attacco vale ×1.1 contro una sottofazione debole e ×0.9 contro una forte.' },
 ])
 
-// Le 21 lettere dell'alfabeto italiano, per la griglia del glossario.
+/** Le 21 lettere dell'alfabeto italiano, per la griglia del glossario. */
 export const glossaryLetters = 'ABCDEFGHILMNOPQRSTUVZ'.split('')
 
 // ======================================================================
 // CONTATTI
 // ======================================================================
 
+/** Gli argomenti del modulo Contatti. */
 export const contactTabs = txAll(['Account', 'Pagamenti', 'Segnala un problema', 'Altro'])
 
 // ======================================================================
 // PAGINE LEGALI (Privacy, Cookie, Termini)
 // ======================================================================
 
+/** La data dell'ultimo aggiornamento delle pagine legali. */
 export const LAST_UPDATE = 'ULTIMO AGGIORNAMENTO · 22 NOVEMBRE 2026'
 
 const privacy: Section[] = txAll([
@@ -391,6 +398,7 @@ const termini: Section[] = txAll([
   },
 ])
 
+/** Le pagine legali (privacy, cookie, termini): titolo, sottotitolo e sezioni. */
 export const legalPages: Record<
   'privacy' | 'cookie' | 'termini',
   { page: Page; title: string; subtitle: string; sections: Section[] }

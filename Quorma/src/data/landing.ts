@@ -2,7 +2,7 @@
 // (QUORMA-backend-engine/docs). Per cambiare un testo della pagina basta modificarlo qui.
 import { txAll } from '../lib/i18n'
 
-// Voci del menu in alto: portano alle sezioni della pagina.
+/** Voci del menu in alto: portano alle sezioni della pagina. */
 export const sections = txAll([
   { id: 'il-gioco', label: 'Il gioco' },
   { id: 'come-si-gioca', label: 'Come si gioca' },
@@ -10,6 +10,7 @@ export const sections = txAll([
   { id: 'faq', label: 'FAQ' },
 ])
 
+/** I punti di forza del gioco nella landing. */
 export const features = txAll([
   {
     title: 'Partite deterministiche',
@@ -25,6 +26,7 @@ export const features = txAll([
   },
 ])
 
+/** I passi per iniziare, nella landing. */
 export const steps = txAll([
   {
     title: 'Costruisci il mazzo',
@@ -44,8 +46,10 @@ export const steps = txAll([
   },
 ])
 
+/** Una sottofazione nella landing: nome, sigla e colori. */
 export type Subfaction = { name: string; short: string; color: string; deep: string }
 
+/** Le due fazioni con le loro sottofazioni, nella landing. */
 export const factions = txAll([
   {
     id: 'umani',
@@ -75,6 +79,7 @@ export const factions = txAll([
   },
 ])
 
+/** I quattro semi con la loro descrizione, nella landing. */
 export const suits = txAll([
   { id: 'vincolo', name: 'Vincolo', text: 'Connessioni che si sostengono: premia vicinanza e collaborazione fra creature.' },
   { id: 'frattura', name: 'Frattura', text: 'Pressione offensiva: potenzia gli attacchi e il danno che trabocca.' },
@@ -82,12 +87,13 @@ export const suits = txAll([
   { id: 'vestigio', name: 'Vestigio', text: 'Eredità e permanenza: recuperare, resistere e rinviare una distruzione.' },
 ])
 
-// I due cicli delle dottrine: ogni sottofazione è forte contro la successiva.
+/** I due cicli delle dottrine: ogni sottofazione è forte contro la successiva. */
 export const cycles = txAll([
   { name: "Ciclo dell'Identità", order: ['Adattati', 'MEROZYN', 'Portanome', 'EFFRIX'] },
   { name: 'Ciclo del Mondo', order: ['Spezzasigilli', 'SEKTAC', 'Segnaterra', 'YLMOR'] },
 ])
 
+/** Le domande frequenti della landing. */
 export const faq = txAll([
   {
     q: 'Durante la partita devo prendere decisioni?',

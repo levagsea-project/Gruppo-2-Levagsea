@@ -3,17 +3,22 @@ import type { FactionId } from '../../types/deck'
 import { tx } from '../../lib/i18n'
 
 type Props = {
-  code: string // tipo di busta: sceglie la copertina e quanto brilla
+  /** tipo di busta: sceglie la copertina e quanto brilla */
+  code: string
   faction: FactionId
-  size: number // carte nella busta
+  /** carte nella busta */
+  size: number
   setName?: string
   featured?: boolean
-  count?: number // quante buste uguali: da 2 in su si vede una pila
+  /** quante buste uguali: da 2 in su si vede una pila */
+  count?: number
 }
 
-// La bustina sigillata, uguale in Negozio e in Buste da aprire (stili in collection.css).
-// L'ombra sta sul contenitore perché la maschera dei bordi dentellati la taglierebbe.
-// Il riflesso cresce con il valore: Standard solo al passaggio, Avanzato più acceso, Élite sempre vivo.
+/**
+ * La bustina sigillata, uguale in Negozio e in Buste da aprire (stili in collection.css).
+ * L'ombra sta sul contenitore perché la maschera dei bordi dentellati la taglierebbe.
+ * Il riflesso cresce con il valore: Standard solo al passaggio, Avanzato più acceso, Élite sempre vivo.
+ */
 export default function SealedPack({ code, faction, size, setName, featured = false, count = 1 }: Props) {
   const cover = packCover(code, faction)
   return (

@@ -4,7 +4,8 @@ import { tx, txAll } from '../../lib/i18n'
 
 type Props = {
   onClick: () => void
-  notice: PlayNotice // frase accanto al sigillo: cosa fare, oppure perché non si può ancora giocare
+  /** frase accanto al sigillo: cosa fare, oppure perché non si può ancora giocare */
+  notice: PlayNotice
   onNoticeAction?: (action: NonNullable<PlayNotice['action']>) => void
 }
 
@@ -13,9 +14,11 @@ const ACTION_LABEL: Record<NonNullable<PlayNotice['action']>, string> = txAll({
   riprova: 'Riprova',
 })
 
-// Il sigillo GIOCA del design system + frase a destra.
-// Se non puoi giocare il sigillo ha il filo color brace e la frase offre dove sistemare; GIOCA porta
-// comunque alla pagina Gioca, dove "Inizia partita" resta disattivato.
+/**
+ * Il sigillo GIOCA del design system + frase a destra.
+ * Se non puoi giocare il sigillo ha il filo color brace e la frase offre dove sistemare; GIOCA porta
+ * comunque alla pagina Gioca, dove "Inizia partita" resta disattivato.
+ */
 export default function PlayButton({ onClick, notice, onNoticeAction }: Props) {
   const hintId = useId()
   const blocked = notice.tone === 'bloccato'

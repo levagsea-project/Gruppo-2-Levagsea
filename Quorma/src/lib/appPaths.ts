@@ -16,6 +16,7 @@ import type { PlayModeId } from '../data/play'
 import type { Tab as ProfileTab } from '../components/profile/ProfileTabs'
 import type { FactionId } from '../types/deck'
 
+/** Il prefisso di tutti gli indirizzi dell'area di gioco. */
 export const APP_BASE = '/app'
 
 // Le pagine con un indirizzo fisso, senza parametri.

@@ -5,14 +5,17 @@ type Props = {
   onEdit: () => void
   onDuplicate: () => void
   onDelete: () => void
-  onCover: () => void // sceglie la carta di copertina (DeckCoverPicker)
+  /** sceglie la carta di copertina (DeckCoverPicker) */
+  onCover: () => void
   canPlay: boolean
   canDelete: boolean
   editLabel: string
   duplicating: boolean
-  busy: boolean // un'altra azione sul mazzo è in corso
+  /** un'altra azione sul mazzo è in corso */
+  busy: boolean
   deleteHint?: string
-  deleteQuestion: string // la domanda di conferma, con il nome del mazzo
+  /** la domanda di conferma, con il nome del mazzo */
+  deleteQuestion: string
 }
 
 const Star = () => (
@@ -21,10 +24,12 @@ const Star = () => (
   </svg>
 )
 
-// I pulsanti in fondo al pannello, come nel design: sigillo GIOCA (solo se il mazzo è usabile),
-// Modifica (argento, apre l'editor), poi Copertina, Duplica ed Elimina come semplici voci di testo.
-// Elimina chiede conferma qui, al posto delle due voci: non con confirm() del browser, che ha un altro aspetto e che
-// alcuni browser integrati respingono senza mostrarlo.
+/**
+ * I pulsanti in fondo al pannello, come nel design: sigillo GIOCA (solo se il mazzo è usabile),
+ * Modifica (argento, apre l'editor), poi Copertina, Duplica ed Elimina come semplici voci di testo.
+ * Elimina chiede conferma qui, al posto delle due voci: non con confirm() del browser, che ha un altro aspetto e che
+ * alcuni browser integrati respingono senza mostrarlo.
+ */
 export default function DeckActions({ onPlay, onEdit, onDuplicate, onDelete, onCover, canPlay, canDelete, editLabel, duplicating, busy, deleteHint, deleteQuestion }: Props) {
   const [asking, setAsking] = useState(false)
   const cancel = useRef<HTMLButtonElement>(null)

@@ -2,9 +2,11 @@ import { Fragment } from 'react'
 import { useDeckStats } from '../../hooks/useDeckStats'
 import { tx } from '../../lib/i18n'
 
-// La composizione di un mazzo sulla sua carta in Gioca, a parole: «25 creature · 6 magie · 1 equip.».
-// Le creature per seme stanno nella pagina Mazzi: qui si sceglie con quale mazzo giocare, non come è fatto.
-// Finché i conteggi non arrivano lo spazio resta riservato; se la lettura fallisce la carta mostra solo nome ed etichetta.
+/**
+ * La composizione di un mazzo sulla sua carta in Gioca, a parole: «25 creature · 6 magie · 1 equip.».
+ * Le creature per seme stanno nella pagina Mazzi: qui si sceglie con quale mazzo giocare, non come è fatto.
+ * Finché i conteggi non arrivano lo spazio resta riservato; se la lettura fallisce la carta mostra solo nome ed etichetta.
+ */
 export default function DeckSignature({ deckId }: { deckId: string }) {
   const { stats, failed } = useDeckStats(deckId)
   if (failed) return null

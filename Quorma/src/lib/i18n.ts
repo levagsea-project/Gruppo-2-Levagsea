@@ -4,7 +4,9 @@
 import { useSyncExternalStore } from 'react'
 import { en } from '../data/en'
 
+/** Le lingue del sito: inglese (americano) e italiano. */
 export type Lang = 'en' | 'it'
+/** Le lingue da proporre nelle Impostazioni, ognuna con il suo nome. */
 export const LANGS: { id: Lang; label: string }[] = [
   { id: 'it', label: 'Italiano' },
   { id: 'en', label: 'English (US)' },
@@ -45,6 +47,7 @@ export function setLang(lang: Lang) {
   apply(lang)
 }
 
+/** La lingua attuale (fuori da React; nei componenti si usa `useLang`). */
 export const getLang = () => current
 /** Aggiunge traduzioni caricate solo dove servono (il backoffice). Quelle del sito vincono. */
 export function addTranslations(more: Record<string, string>) {
@@ -56,6 +59,10 @@ export const locale = () => (current === 'it' ? 'it-IT' : 'en-US')
 /** Per l'header Accept-Language: prima la lingua scelta, poi l'italiano che ogni testo ha. */
 export const acceptLanguage = () => (current === 'it' ? 'it' : 'en-US,en;q=0.9,it;q=0.5')
 
+/**
+ * Chiama `notify` a ogni cambio di lingua.
+ * @returns la funzione per smettere di ascoltare
+ */
 export function subscribeLang(notify: () => void) {
   listeners.add(notify)
   return () => {

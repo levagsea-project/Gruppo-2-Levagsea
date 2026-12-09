@@ -3,9 +3,11 @@ import { Link } from 'react-router'
 import { sections } from '../../data/landing'
 import { tx } from '../../lib/i18n'
 
-// Barra fissa in alto: logo, sezioni della pagina, accesso e registrazione.
-// Il link della sezione che si sta leggendo resta acceso, con la riga azzurra sotto (design: Landing-Quorma).
-// Fuori dalla landing (pagine legali, home={false}) logo e sezioni riportano alla landing.
+/**
+ * Barra fissa in alto: logo, sezioni della pagina, accesso e registrazione.
+ * Il link della sezione che si sta leggendo resta acceso, con la riga azzurra sotto (design: Landing-Quorma).
+ * Fuori dalla landing (pagine legali, home={false}) logo e sezioni riportano alla landing.
+ */
 export default function LandingHeader({ home = true }: { home?: boolean }) {
   const [current, setCurrent] = useState('')
 

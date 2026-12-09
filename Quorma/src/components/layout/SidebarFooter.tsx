@@ -14,7 +14,7 @@ function FooterLink({ link, onNavigate }: { link: InfoLink; onNavigate: (page: P
   )
 }
 
-// Link piccoli in fondo + copyright.
+/** Link piccoli in fondo + copyright. */
 export default function SidebarFooter({ onNavigate }: { onNavigate: (page: Page) => void }) {
   return (
     <footer className="q-navata__piede">

@@ -43,7 +43,7 @@ const makeInput = (cat: Catalogue, a: BackendFaction, b: BackendFaction, seed: n
     2,
   )
 
-// Una partita di prova nel motore: niente viene salvato.
+/** Una partita di prova nel motore: niente viene salvato. */
 export default function SimulationPage({ cat }: PageProps) {
   const [a, setA] = useState<BackendFaction>(FACTIONS[0])
   const [b, setB] = useState<BackendFaction>(FACTIONS[1])

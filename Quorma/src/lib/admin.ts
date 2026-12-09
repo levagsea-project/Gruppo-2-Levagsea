@@ -11,12 +11,19 @@ import { getLang } from './i18n'
 import type { CardKind, GameCard, SuitId } from '../types/deck'
 
 // ---------- Tipi del backend ----------
+/** La fazione come la scrive il backend. */
 export type BackendFaction = 'RESISTENZA_UMANA' | 'POTENZE_ARTIFICIALI'
+/** Lo stato di un set: in bozza (non visibile), in vendita o chiuso. */
 export type SetStatus = 'BOZZA' | 'IN_VENDITA' | 'CHIUSA'
+/** Il tipo di una voce della bozza del catalogo. */
 export type ItemType = 'CARD' | 'SET' | 'TEXT' | 'PACK_TYPE'
+/** A che cosa appartiene un testo tradotto: carta, set o tipo di pacchetto. */
 export type TextKind = 'CARD' | 'SET' | 'PACK_TYPE'
+/** Import di un file di set: `add-only` aggiunge solo ciò che manca, `upsert` aggiorna anche ciò che esiste. */
 export type ImportMode = 'add-only' | 'upsert'
+/** I quattro Tier delle carte, dal più comune al più raro. */
 export const TIERS = ['TIER_1', 'TIER_2', 'TIER_3', 'TIER_4'] as const
+/** Il codice di un Tier (`TIER_1`…`TIER_4`). */
 export type TierCode = (typeof TIERS)[number]
 
 /** Una carta come la scrive un file di set: i campi del motore più i set. */
@@ -32,18 +39,32 @@ export type EngineCard = {
   abilities: unknown[]
   sets?: string[]
 }
+/** Stato e date di un set, nel formato che il backend accetta (date ISO, `null` se non c'è). */
 export type SetBody = { status: SetStatus; release_date: string | null; close_date: string | null }
-// on_sale: false toglie dalla vendita solo questo tipo (il set e gli altri tipi restano); se manca, un tipo nuovo è in vendita
-// e uno esistente tiene il suo valore
+/**
+ * on_sale: false toglie dalla vendita solo questo tipo (il set e gli altri tipi restano); se manca, un tipo nuovo è in vendita
+ * e uno esistente tiene il suo valore
+ */
 export type PackBody = { set: string; price: number; slots: Record<TierCode, number>; support_slots: number; featured: boolean; on_sale?: boolean }
+/** Il catalogo pubblicato (GET /admin/catalogue/export): le carte e i testi per lingua (`chiave → frase`). */
 export type CatalogueExport = { cards: EngineCard[]; texts: Record<string, Record<string, string>> }
+/** Un set com'è nel database, con il numero di carte e i nomi per lingua. */
 export type SetView = { code: string; status: SetStatus; releaseDate: string | null; closeDate: string | null; cards: number; names: Record<string, string> }
+/** Un tipo di pacchetto com'è nel database: set, prezzo, carte per Tier e se è in vendita. */
 export type PackView = { code: string; set: string; price: number; slots: Record<TierCode, number>; supportSlots: number; featured: boolean; onSale: boolean; names?: Record<string, string> }
+/** La bozza del catalogo: le modifiche che si controllano e si pubblicano insieme. */
 export type Draft = { id: string; status: string; source: string; note: string | null; createdAt: string }
+/**
+ * Una voce della bozza: `key` è il codice (della carta, del set…), `payload` il contenuto come lo scrive il backend.
+ */
 export type DraftItem = { type: ItemType; key: string; payload: Record<string, unknown> }
+/** La bozza aperta con tutte le sue voci. */
 export type DraftDetail = { draft: Draft; items: DraftItem[] }
+/** Un problema trovato controllando la bozza o un import; `message` è già una frase per l'amministratore. */
 export type Problem = { code: string; faction: string | null; subject: string | null; message: string }
+/** Che cosa cambierebbe la pubblicazione per una fazione: carte aggiunte, cambiate e invariate. */
 export type FactionPreview = { faction: string; touched: boolean; added: number; changed: number; unchanged: number; total: number; reactivates: boolean }
+/** Il controllo di una bozza o di un import: `ok` è falso se ci sono problemi che bloccano la pubblicazione. */
 export type DraftReport = {
   ok: boolean
   problems: Problem[]
@@ -55,6 +76,9 @@ export type DraftReport = {
   linksToAdd: number
   packTypesToCreate: number
 }
+/**
+ * Il risultato di una pubblicazione: per ogni fazione se nasce una nuova versione, e quante cose sono state scritte.
+ */
 export type PublishResult = {
   factions: { faction: string; outcome: 'NEW_SNAPSHOT' | 'REACTIVATED' | 'UNCHANGED' }[]
   cardsCreated: number
@@ -63,7 +87,9 @@ export type PublishResult = {
   linksAdded: number
   packTypesCreated: number
 }
+/** La risposta di un import: il controllo e, se non era una prova (`dryRun`), il risultato della pubblicazione. */
 export type ImportResponse = { dryRun: boolean; report: DraftReport; result: PublishResult | null; cards: number; texts: number; sets: number }
+/** Le differenze tra un file di set e il catalogo pubblicato (POST /admin/catalogue/drift). */
 export type DriftReport = {
   inSync: boolean
   missingCards: string[]
@@ -73,6 +99,7 @@ export type DriftReport = {
   missingTexts: string[]
   differingTexts: string[]
 }
+/** Il log di una partita simulata (POST /v1/simulate): esito e, se chiesti, i totali per giocatore. */
 export type SimulationLog = {
   result: { outcome: 'A_WIN' | 'B_WIN' | 'DRAW'; reason: string; turns_played: number; life: Record<'A' | 'B', number> }
   totals?: { players: Record<'A' | 'B', { damage_dealt: number; spill_damage: number; kills: number; creatures_lost: number }> }
@@ -83,6 +110,7 @@ const BASE = '/admin/catalogue'
 const e = encodeURIComponent
 const call = <T = null>(method: string, path: string, body?: unknown) => adminRequest<T>(method, BASE + path, body)
 
+/** Il catalogo pubblicato: carte e testi (GET /admin/catalogue/export). */
 export const getExport = () => call<CatalogueExport>('GET', '/export')
 
 /** La bozza aperta con il suo contenuto, o null: il backend risponde 404 quando non ce n'è una. */
@@ -95,29 +123,66 @@ async function getOpenDraft(): Promise<DraftDetail | null> {
     throw err
   }
 }
+/**
+ * Apre una bozza nuova.
+ * @param note nota facoltativa, vuota diventa `null`
+ */
 export const openDraft = (note: string) => call<Draft>('POST', '/drafts', { note: note.trim() || null })
+/** Scarta la bozza e tutte le sue voci. */
 export const discardDraft = (id: string) => call('DELETE', `/drafts/${id}`)
+/** Riallinea la bozza al catalogo pubblicato nel frattempo da un altro amministratore. */
 export const rebaseDraft = (id: string) => call('POST', `/drafts/${id}/rebase`)
+/** Controlla la bozza senza pubblicarla. */
 export const previewDraft = (id: string) => call<DraftReport>('GET', `/drafts/${id}/preview`)
+/**
+ * Pubblica la bozza.
+ * @param note nota della pubblicazione, vuota diventa `null`
+ */
 export const publishDraft = (id: string, note: string) => call<PublishResult>('POST', `/drafts/${id}/publish`, { note: note.trim() || null })
+/** Aggiunge o sostituisce una carta nella bozza. */
 export const draftCard = (id: string, card: EngineCard) => call('PUT', `/drafts/${id}/cards/${e(card.id)}`, card)
+/** Aggiunge o sostituisce un set nella bozza. */
 export const draftSet = (id: string, code: string, body: SetBody) => call('PUT', `/drafts/${id}/sets/${e(code)}`, body)
+/** Aggiunge o sostituisce un tipo di pacchetto nella bozza. */
 export const draftPack = (id: string, code: string, body: PackBody) => call('PUT', `/drafts/${id}/pack-types/${e(code)}`, body)
+/**
+ * Aggiunge o sostituisce un testo tradotto nella bozza.
+ * @param locale la lingua (`it`, `en`…)
+ * @param body i campi del testo: `name` e, per carte e set, `flavour` o `description`
+ */
 export const draftText = (id: string, kind: TextKind, code: string, locale: string, body: object) => call('PUT', `/drafts/${id}/texts/${kind}/${e(code)}/${e(locale)}`, body)
+/** Toglie una voce dalla bozza. */
 export const removeDraftItem = (id: string, type: ItemType, key: string) => call('DELETE', `/drafts/${id}/items/${type}/${e(key)}`)
 
+/** Scrive subito un testo tradotto di una carta, di un set o di un tipo di pacchetto già pubblicato (senza bozza). */
 export const putText = (kind: TextKind, code: string, locale: string, body: object) => call('PUT', `/texts/${kind}/${e(code)}/${e(locale)}`, body)
+/** Cambia subito stato e date di un set esistente. */
 export const updateSet = (code: string, body: SetBody) => call<SetView>('PUT', `/sets/${e(code)}`, body)
+/** Mette una carta pubblicata in un set. */
 export const addToSet = (set: string, card: string) => call('PUT', `/sets/${e(set)}/cards/${e(card)}`)
+/** Toglie una carta da un set. */
 export const removeFromSet = (set: string, card: string) => call('DELETE', `/sets/${e(set)}/cards/${e(card)}`)
+/** Cambia subito un tipo di pacchetto esistente. */
 export const putPack = (code: string, body: PackBody) => call<PackView>('PUT', `/pack-types/${e(code)}`, body)
+/** Elimina un tipo di pacchetto. */
 export const deletePack = (code: string) => call('DELETE', `/pack-types/${e(code)}`)
 
+/**
+ * Importa un file di set.
+ * @param batch il contenuto del file, com'è
+ * @param mode `add-only` o `upsert`
+ * @param dryRun `true` per controllare soltanto, senza scrivere niente
+ */
 export const importBatch = (batch: unknown, mode: ImportMode, dryRun: boolean) => call<ImportResponse>('POST', `/import?mode=${mode}&dryRun=${dryRun}`, batch)
+/** Confronta un file di set con il catalogo pubblicato, senza cambiare niente. */
 export const compareBatch = (batch: unknown) => call<DriftReport>('POST', '/drift', batch)
+/** Fa giocare una partita al motore con mazzi e regole dati, senza salvarla. */
 export const simulate = (input: unknown) => adminRequest<SimulationLog>('POST', '/v1/simulate', input)
 
 // ---------- Errori ----------
+/**
+ * Un errore del backoffice pronto da mostrare: frase, dettaglio tecnico, codice e, se c'è, il controllo che l'ha causato.
+ */
 export type AdminError = { message: string; reason: string | null; code: string | null; report: DraftReport | null }
 
 /** L'errore in frasi: `reason` è il dettaglio in inglese che il backend dà agli sviluppatori. */
@@ -133,8 +198,10 @@ export function toAdminError(err: unknown): AdminError {
 }
 
 // ---------- Il catalogo come lo mostra il backoffice ----------
+/** Tutto quello che serve al backoffice per il catalogo: pubblicato, set, tipi di pacchetto e bozza aperta. */
 export type Catalogue = { exported: CatalogueExport; sets: SetView[]; packs: PackView[]; draft: DraftDetail | null }
 
+/** Carica insieme catalogo pubblicato, set, tipi di pacchetto e bozza aperta. */
 export async function loadCatalogue(): Promise<Catalogue> {
   const [exported, sets, packs, draft] = await Promise.all([
     getExport(),
@@ -145,10 +212,13 @@ export async function loadCatalogue(): Promise<Catalogue> {
   return { exported, sets, packs, draft }
 }
 
-export type TextEntry = { name: string; extra: string } // extra: testo di colore della carta o descrizione del set (vuoto per i pacchetti)
+/** Un testo tradotto: il nome e `extra`, il testo di colore della carta o la descrizione del set (vuoto per i pacchetti). */
+export type TextEntry = { name: string; extra: string }
+/** Una riga dell'elenco delle carte nel backoffice: la carta, la sua versione pubblicata, i testi e i set. */
 export type CardRow = {
   code: string
-  card: EngineCard // quella in bozza, se c'è, altrimenti quella pubblicata
+  /** quella in bozza, se c'è, altrimenti quella pubblicata */
+  card: EngineCard
   published: EngineCard | null
   inDraft: boolean
   faction: BackendFaction
@@ -156,16 +226,21 @@ export type CardRow = {
   sets: string[]
 }
 
+/** Le sottofazioni di ogni fazione. */
 export const SUBFACTIONS: Record<BackendFaction, string[]> = {
   RESISTENZA_UMANA: ['ADATTATI', 'SPEZZASIGILLI', 'PORTANOME', 'SEGNATERRA'],
   POTENZE_ARTIFICIALI: ['SEKTAC', 'MEROZYN', 'EFFRIX', 'YLMOR'],
 }
+/** Le due fazioni, nell'ordine del backoffice. */
 export const FACTIONS = Object.keys(SUBFACTIONS) as BackendFaction[]
 
+/** La fazione di una carta: quella scritta, altrimenti quella della sua sottofazione. */
 export const factionOf = (c: EngineCard): BackendFaction =>
   c.faction ?? (SUBFACTIONS.POTENZE_ARTIFICIALI.includes(c.subfaction ?? '') ? 'POTENZE_ARTIFICIALI' : 'RESISTENZA_UMANA')
 
+/** Le voci della bozza di un tipo (vuoto se non c'è bozza). */
 export const draftItems = (cat: Catalogue, type: ItemType) => cat.draft?.items.filter((i) => i.type === type) ?? []
+/** La voce della bozza con questo tipo e codice, o `null`. */
 export const draftItem = (cat: Catalogue, type: ItemType, key: string) => draftItems(cat, type).find((i) => i.key === key) ?? null
 
 const str = (v: unknown) => (typeof v === 'string' ? v : '')
@@ -185,6 +260,7 @@ export function textsOf(cat: Catalogue, kind: TextKind, code: string): Record<st
   return out
 }
 
+/** Le carte pubblicate e quelle in bozza, ordinate per codice: la versione in bozza prevale. */
 export function cardRows(cat: Catalogue): CardRow[] {
   const published = new Map(cat.exported.cards.map((c) => [c.id, c]))
   const drafted = new Map(draftItems(cat, 'CARD').map((i) => [i.key, i.payload as unknown as EngineCard]))
@@ -203,6 +279,7 @@ export function cardRows(cat: Catalogue): CardRow[] {
   })
 }
 
+/** Una riga dell'elenco dei set: `live` è il set nel database, `null` se esiste solo in bozza. */
 export type SetRow = { code: string; live: SetView | null; status: SetStatus; releaseDate: string | null; closeDate: string | null; texts: Record<string, TextEntry> }
 
 /** I set del database e quelli nuovi, ancora solo in bozza. */
@@ -222,8 +299,10 @@ export function setRows(cat: Catalogue): SetRow[] {
   return [...live, ...drafted]
 }
 
-export type PackRow = { code: string; live: boolean; body: PackBody; texts: Record<string, TextEntry> } // texts: il nome per lingua, facoltativo
+/** Una riga dell'elenco dei tipi di pacchetto: `live` è falso se esiste solo in bozza; `texts` è il nome per lingua, facoltativo. */
+export type PackRow = { code: string; live: boolean; body: PackBody; texts: Record<string, TextEntry> }
 
+/** I tipi di pacchetto del database e quelli nuovi, ancora solo in bozza. */
 export function packRows(cat: Catalogue): PackRow[] {
   const known = new Set(cat.packs.map((p) => p.code))
   return [
@@ -315,6 +394,7 @@ export function downloadJson(name: string, value: unknown) {
 }
 
 // ---------- Amministratori ----------
+/** Un account amministratore. */
 export type AdminUser = { id: string; username: string; email: string; createdAt: string; lastLoginAt: string | null; disabledAt: string | null }
 
 // "sistema" è l'account interno del backend che firma le pubblicazioni del catalogo: è ADMIN ma non accede e non si gestisce.
@@ -330,6 +410,10 @@ export async function listAdmins(): Promise<AdminUser[]> {
   }
 }
 
+/**
+ * Crea un account amministratore.
+ * @param body dati del nuovo account e motivo, che resta nel registro delle azioni
+ */
 export const createAdmin = (body: { username: string; email: string; password: string; reason: string }) => adminRequest<AdminUser>('POST', '/admin/admins', body)
 
 /** Nuova password per un altro amministratore (la propria si cambia con changeAdminPassword). */

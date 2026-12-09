@@ -5,7 +5,7 @@ import { tx } from '../../lib/i18n'
 
 type Props = { current: Page; onNavigate: (page: Page) => void }
 
-// Sotto-menu "INFORMAZIONI": le 7 pagine, quella aperta è evidenziata.
+/** Sotto-menu "INFORMAZIONI": le 7 pagine, quella aperta è evidenziata. */
 export default function InfoMenu({ current, onNavigate }: Props) {
   return (
     <SideList

@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import { tx } from '../../lib/i18n'
 
-// Invito finale a registrarsi.
+/** Invito finale a registrarsi. */
 export default function FinalCta() {
   return (
     <section className="l-sez l-entra" aria-labelledby="h-entra">

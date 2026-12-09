@@ -9,15 +9,17 @@ import { handName, handOrder } from '../data/profile'
 import type { GameDetail, Result } from '../data/profile'
 import type { FactionId } from '../types/deck'
 
+/** Il posto in una serie: A è chi l'ha avviata, B l'altro giocatore. */
 export type Seat = 'A' | 'B'
 type Outcome = 'A_WIN' | 'B_WIN' | 'DRAW'
 
-// Solo le parti del log che usiamo (schema match-log del motore).
+/** Solo le parti del log che usiamo (schema match-log del motore). */
 export type MatchLog = {
   turns: { evaluation: Record<Seat, { hand_type: string }> }[]
   result: { outcome: Outcome; turns_played: number; life: Record<Seat, number> }
 }
 
+/** Una partita di una serie, con le fazioni dei due posti e l'esito visto da A. */
 export type GameResponse = {
   gameNumber: number
   matchId: string
@@ -25,24 +27,31 @@ export type GameResponse = {
   factionB: string
   outcome: Outcome
   playedAt: string
-  log?: MatchLog // solo nella risposta che ha giocato la serie
-  myDeckName?: string | null // il nome che il mio mazzo aveva all'inizio della serie; manca nelle serie più vecchie
+  /** solo nella risposta che ha giocato la serie */
+  log?: MatchLog
+  /** il nome che il mio mazzo aveva all'inizio della serie; manca nelle serie più vecchie */
+  myDeckName?: string | null
 }
 
+/** Una serie al meglio delle tre, come la manda il backend; `mySeat` dice da che parte guarda il giocatore. */
 export type SeriesResponse = {
   id: string
   kind: 'CHALLENGE' | 'MATCHMAKING' | 'RANKED'
-  code?: string // ch-… (sfida) o rnd-… (stanza); assente nel matchmaking e nella classificata
+  /** ch-… (sfida) o rnd-… (stanza); assente nel matchmaking e nella classificata */
+  code?: string
   playerA: { id: string; username: string }
   playerB: { id: string; username: string }
   mySeat: Seat
   status: string
-  outcome: Outcome // visto da A
+  /** visto da A */
+  outcome: Outcome
   finishedAt: string
   unread: boolean
   games: GameResponse[]
-  ratingChange?: number // solo nelle classificate: punti guadagnati o persi (chi difende ne vede la metà)
-  creditsEarned?: number // crediti guadagnati con questa serie (solo le classificate avviate da me), 0 se nessuno
+  /** solo nelle classificate: punti guadagnati o persi (chi difende ne vede la metà) */
+  ratingChange?: number
+  /** crediti guadagnati con questa serie (solo le classificate avviate da me), 0 se nessuno */
+  creditsEarned?: number
 }
 
 type ReplayResponse = { seriesId: string; gameNumber: number; matchId: string; outcome: Outcome; verified: boolean; log: MatchLog }
@@ -115,6 +124,7 @@ export const getReplay = (seriesId: string, n: number) =>
 /** Un numero con il segno: +12, −8, 0 (il meno tipografico, come nel resto del sito). */
 export const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0')
 
+/** L'altro posto. */
 export const otherSeat = (s: Seat): Seat => (s === 'A' ? 'B' : 'A')
 
 /** Vittoria, sconfitta o pareggio per chi siede in `seat`. */

@@ -11,19 +11,23 @@ import { tx, locale } from '../../lib/i18n'
 type Props = {
   card: GameCard
   className?: string
-  sizes?: string // larghezza a cui viene mostrata, per scegliere la cornice da 400 o da 800px
-  interactive?: boolean // parole chiave premibili: solo se la carta non sta dentro un altro bottone
+  /** larghezza a cui viene mostrata, per scegliere la cornice da 400 o da 800px */
+  sizes?: string
+  /** parole chiave premibili: solo se la carta non sta dentro un altro bottone */
+  interactive?: boolean
 }
 
 const fmt = (n: number | null) => (n === null ? '–' : n.toLocaleString(locale()))
 
-// Una creatura con la sua cornice (una per Tier, data/cardArt.ts).
-// La cornice è un'immagine con la finestra dell'illustrazione trasparente: l'illustrazione sta sotto,
-// rango, nome, seme, sottofazione e ATK/DEF sono testo HTML sopra, nelle caselle della cornice.
-// Senza illustrazione, nella finestra compaiono il seme e il rango.
-// Le misure sono in percentuale della carta (card-frame.css), quindi funziona a qualsiasi larghezza.
-// Sotto i 140px di larghezza il nome nella cornice sarebbe illeggibile: si nasconde e nella sua casella
-// compare il seme. Chi mostra la carta così piccola deve scrivere il nome sotto (vedi EditorCard).
+/**
+ * Una creatura con la sua cornice (una per Tier, data/cardArt.ts).
+ * La cornice è un'immagine con la finestra dell'illustrazione trasparente: l'illustrazione sta sotto,
+ * rango, nome, seme, sottofazione e ATK/DEF sono testo HTML sopra, nelle caselle della cornice.
+ * Senza illustrazione, nella finestra compaiono il seme e il rango.
+ * Le misure sono in percentuale della carta (card-frame.css), quindi funziona a qualsiasi larghezza.
+ * Sotto i 140px di larghezza il nome nella cornice sarebbe illeggibile: si nasconde e nella sua casella
+ * compare il seme. Chi mostra la carta così piccola deve scrivere il nome sotto (vedi EditorCard).
+ */
 export default function CreatureCard({ card, className = '', sizes = '160px', interactive = false }: Props) {
   const tier = creatureTier(card.rank)
   const frame = creatureFrame(tier)

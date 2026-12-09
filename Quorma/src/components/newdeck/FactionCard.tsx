@@ -3,8 +3,10 @@ import { tx } from '../../lib/i18n'
 
 type Props = { faction: Faction; selected: boolean; onSelect: () => void }
 
-// Una delle due carte fazione del design "Pagina-Mazzi-Fazione": arte grande, nome, quante creature e magie,
-// sottofazioni in una riga. Scelta = filo acceso e spunta in alto a destra.
+/**
+ * Una delle due carte fazione del design "Pagina-Mazzi-Fazione": arte grande, nome, quante creature e magie,
+ * sottofazioni in una riga. Scelta = filo acceso e spunta in alto a destra.
+ */
 export default function FactionCard({ faction, selected, onSelect }: Props) {
   return (
     <button type="button" className="newdeck-fazione" aria-pressed={selected} onClick={onSelect}>

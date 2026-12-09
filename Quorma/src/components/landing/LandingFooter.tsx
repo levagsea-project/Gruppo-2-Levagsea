@@ -2,9 +2,11 @@ import { Link } from 'react-router'
 import { sections } from '../../data/landing'
 import { tx } from '../../lib/i18n'
 
-// Piè di pagina: le sezioni della landing e le pagine legali pubbliche (/termini, /privacy, /cookie).
-// Le altre pagine informative (Chi siamo, FAQ, Contatti) stanno dentro l'app.
-// Fuori dalla landing (home={false}) i link alle sezioni riportano alla landing.
+/**
+ * Piè di pagina: le sezioni della landing e le pagine legali pubbliche (/termini, /privacy, /cookie).
+ * Le altre pagine informative (Chi siamo, FAQ, Contatti) stanno dentro l'app.
+ * Fuori dalla landing (home={false}) i link alle sezioni riportano alla landing.
+ */
 export default function LandingFooter({ home = true }: { home?: boolean }) {
   return (
     <footer className="l-foot">

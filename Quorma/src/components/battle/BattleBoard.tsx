@@ -5,16 +5,20 @@ import { otherSeat, type Seat } from '../../lib/series'
 import CreatureCard from '../cards/CreatureCard'
 import { tx } from '../../lib/i18n'
 
+/** Le proprietà del campo di battaglia. */
 export type Props = {
   game: BattleGame
   beat: Beat
   beatIndex: number
-  board: Board // il campo da mostrare ora: prima o dopo l'impatto
+  /** il campo da mostrare ora: prima o dopo l'impatto */
+  board: Board
   impacted: boolean
   names: { me: string; them: string }
-  duration: number // durata della battuta a schermo, già divisa per la velocità
+  /** durata della battuta a schermo, già divisa per la velocità */
+  duration: number
 }
 
+/** I numeri che salgono sopra una carta o una vita (danni, cure, bonus). */
 export function Floats({ items }: { items: Float[] }) {
   return items.map((f, i) => (
     <span key={`${f.text}-${i}`} className={`bt-float bt-float--${f.tone}`} style={{ '--i': i } as CSSProperties}>
@@ -28,6 +32,7 @@ export function Floats({ items }: { items: Float[] }) {
 const SHIELD = 'M24 3 L44 10 V27 C44 40 35 49 24 53 C13 49 4 40 4 27 V10 Z'
 const HALF_L = 'M24 3 L4 10 V27 C4 40 13 49 24 53 L21 39 L27 27 L20 16 Z'
 const HALF_R = 'M24 3 L44 10 V27 C44 40 35 49 24 53 L21 39 L27 27 L20 16 Z'
+/** I segni su una carta dopo l'impatto: lo scudo (danno ridotto) e lo scudo spezzato (creatura caduta). */
 export function Marks({ beat, beatIndex, impacted, side, lane }: { beat: Beat; beatIndex: number; impacted: boolean; side: Seat; lane: number }) {
   if (!impacted) return null
   const here = (k: { side: Seat; lane: number }) => k.side === side && k.lane === lane
@@ -53,7 +58,7 @@ export function Marks({ beat, beatIndex, impacted, side, lane }: { beat: Beat; b
   )
 }
 
-// Una frase del racconto: i nomi hanno il colore del loro lato (petrolio io, brace l'avversario).
+/** Una frase del racconto: i nomi hanno il colore del loro lato (petrolio io, brace l'avversario). */
 export function Story({ parts, me }: { parts: StoryPart[]; me: Seat }) {
   return parts.map((p, i) => (p.side ? <b key={i} className={p.side === me ? 'bt-nome--mio' : 'bt-nome--suo'}>{p.text}</b> : <span key={i}>{p.text}</span>))
 }
@@ -109,7 +114,7 @@ function Lanes({ game, beat, beatIndex, board, impacted, side }: Omit<Props, 'na
   )
 }
 
-// La targa di un giocatore: nome, fazione, vita, mano del turno, mazzo e scarti.
+/** La targa di un giocatore: nome, fazione, vita, mano del turno, mazzo e scarti. */
 export function Plate({ game, beat, beatIndex, board, impacted, side, name }: Omit<Props, 'names'> & { side: Seat; name: string }) {
   const p = board[side]
   const life = Math.max(0, p.life)
@@ -141,7 +146,7 @@ export function Plate({ game, beat, beatIndex, board, impacted, side, name }: Om
   )
 }
 
-// L'asse del turno: turno e fase, poi la frase di ciò che sta accadendo con gli effetti particolari.
+/** L'asse del turno: turno e fase, poi la frase di ciò che sta accadendo con gli effetti particolari. */
 export function Axis({ game, beat, beatIndex, style }: { game: BattleGame; beat: Beat; beatIndex: number; style?: CSSProperties }) {
   return (
     <div className="bt-asse" style={style}>
@@ -179,7 +184,7 @@ function webglAvailable() {
   }
 }
 
-// Il campo: la scena 3D se il dispositivo la regge, altrimenti (o se WebGL si perde) quello 2D.
+/** Il campo: la scena 3D se il dispositivo la regge, altrimenti (o se WebGL si perde) quello 2D. */
 export default function BattleBoard(props: Props) {
   const [mode, setMode] = useState<'3d' | '2d'>(() => (webglAvailable() ? '3d' : '2d'))
   if (mode === '2d') return <Board2D {...props} />

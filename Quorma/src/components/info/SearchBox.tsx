@@ -1,6 +1,7 @@
 // Campo di ricerca con la lente, in cima a FAQ e Glossario.
 type Props = { value: string; onChange: (v: string) => void; placeholder: string; label: string }
 
+/** Il campo di ricerca delle pagine informative, con la lente. */
 export default function SearchBox({ value, onChange, placeholder, label }: Props) {
   return (
     <div className="info-cerca">

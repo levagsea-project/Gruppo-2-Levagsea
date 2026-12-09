@@ -4,6 +4,7 @@ import { getSession } from './auth'
 import type { PlayModeId } from '../data/play'
 import type { FactionId } from '../types/deck'
 
+/** Le ultime scelte della pagina Gioca: modalità, fazione di partenza e mazzi. */
 export type PlayPrefs = {
   mode: PlayModeId
   start: FactionId
@@ -15,6 +16,7 @@ const MODES: PlayModeId[] = ['libera', 'classificata', 'stanza', 'sfida']
 const key = () => `quorma.gioca.${getSession()?.username ?? 'ospite'}`
 const text = (v: unknown) => (typeof v === 'string' && v ? v : undefined)
 
+/** Le scelte salvate della pagina Gioca per questo account; i valori mancanti o rovinati tornano quelli di base. */
 export function readPlayPrefs(): PlayPrefs {
   try {
     const raw = JSON.parse(localStorage.getItem(key()) ?? 'null')
@@ -29,6 +31,7 @@ export function readPlayPrefs(): PlayPrefs {
   }
 }
 
+/** Salva le scelte della pagina Gioca per questo account, su questo dispositivo. */
 export function writePlayPrefs(prefs: PlayPrefs) {
   try {
     localStorage.setItem(key(), JSON.stringify(prefs))

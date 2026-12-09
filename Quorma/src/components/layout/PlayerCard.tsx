@@ -8,7 +8,7 @@ import { useRating } from '../../lib/series'
 // Riquadro del giocatore in basso a sinistra: foto del profilo nell'ogiva e nome di chi ha fatto l'accesso.
 type Props = { current: Page; onNavigate: (page: Page) => void }
 
-// Cliccandolo si apre la pagina Profilo.
+/** Il giocatore in fondo alla barra laterale: nome, immagine e punteggio. Cliccandolo si apre la pagina Profilo. */
 export default function PlayerCard({ current, onNavigate }: Props) {
   const player = useCurrentPlayer()
   const rating = useRating()

@@ -1,4 +1,4 @@
-// Numero grande con etichetta piccola sotto (es. "32 / CARTE").
+/** Numero grande con etichetta piccola sotto (es. "32 / CARTE"). */
 export default function Stat({ value, label }: { value: string | number; label: string }) {
   return (
     <div className="stat">

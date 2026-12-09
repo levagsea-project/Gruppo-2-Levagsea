@@ -9,7 +9,7 @@ import { Field, Head, Panel, Select, Tag } from './parts'
 const normalize = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 const num = (n: number | undefined) => (n === undefined ? '–' : n.toLocaleString(locale()))
 
-// Tutte le carte, pubblicate e in bozza. I filtri stanno nell'indirizzo: tornando indietro si ritrovano.
+/** Tutte le carte, pubblicate e in bozza. I filtri stanno nell'indirizzo: tornando indietro si ritrovano. */
 export default function CardsPage({ cat }: PageProps) {
   const [params, setParams] = useSearchParams()
   const get = (key: string) => params.get(key) ?? ''

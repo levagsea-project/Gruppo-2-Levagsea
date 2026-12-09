@@ -4,12 +4,14 @@ import { formatWhen, modeLabel } from '../../lib/matches'
 import InfoCard, { CardButton } from './InfoCard'
 
 type Props = {
-  series: Series | null // l'ultima serie giocata; null se non ne hai ancora giocate
-  onOpenMatches: () => void // profilo, scheda Partite
+  /** l'ultima serie giocata; null se non ne hai ancora giocate */
+  series: Series | null
+  /** profilo, scheda Partite */
+  onOpenMatches: () => void
   onPlay: () => void
 }
 
-// Card "Ultima serie" della Home: com'è andata l'ultima volta, la stessa che il telefono mostra sotto il mazzo.
+/** Card "Ultima serie" della Home: com'è andata l'ultima volta, la stessa che il telefono mostra sotto il mazzo. */
 export default function SeriesCard({ series, onOpenMatches, onPlay }: Props) {
   if (!series) {
     return (

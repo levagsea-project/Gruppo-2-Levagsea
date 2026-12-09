@@ -5,8 +5,10 @@ import CardFace from '../cards/CardFace'
 
 type Props = { deckId: string; faction: FactionId; sizes?: string }
 
-// Il fronte della scatola di un mazzo (dentro .k-fronte): una carta del mazzo, intera, come copertina (lib/deckCover.ts).
-// Finché le carte non arrivano il fronte resta scuro; se non si possono leggere, l'illustrazione della fazione.
+/**
+ * Il fronte della scatola di un mazzo (dentro .k-fronte): una carta del mazzo, intera, come copertina (lib/deckCover.ts).
+ * Finché le carte non arrivano il fronte resta scuro; se non si possono leggere, l'illustrazione della fazione.
+ */
 export default function DeckCover({ deckId, faction, sizes = '200px' }: Props) {
   const card = useDeckCover(deckId)
   if (card === undefined) return <span className="k-arte" />

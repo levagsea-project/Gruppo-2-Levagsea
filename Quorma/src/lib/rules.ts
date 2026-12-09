@@ -5,35 +5,51 @@ import { useCallback, useEffect, useState } from 'react'
 import { request } from './api'
 import { getLang, useLang } from './i18n'
 
+/** Una regola del regolamento, con il suo numero e il testo. */
 export type Rule = {
-  number: string // "7.3.1"
-  anchor: string // "r-7.3.1": l'ancora della pagina, anche per i link «§» dell'Arbitro
-  title: string | null // le regole con un titolo lo ripetono in grassetto all'inizio del testo
-  text: string // Markdown: paragrafi, elenchi, tabelle, **grassetto**
-  provisional: boolean // contiene un numero provvisorio, da fissare con il playtesting
+  /** "7.3.1" */
+  number: string
+  /** "r-7.3.1": l'ancora della pagina, anche per i link «§» dell'Arbitro */
+  anchor: string
+  /** le regole con un titolo lo ripetono in grassetto all'inizio del testo */
+  title: string | null
+  /** Markdown: paragrafi, elenchi, tabelle, **grassetto** */
+  text: string
+  /** contiene un numero provvisorio, da fissare con il playtesting */
+  provisional: boolean
   examples: string[]
 }
 
+/** Una sezione o sottosezione del regolamento, con le sue regole. */
 export type RuleSection = {
-  number: string // "7" o "7.3"
-  anchor: string // "s-7"
+  /** "7" o "7.3" */
+  number: string
+  /** "s-7" */
+  anchor: string
   title: string
-  parent: string | null // numero della sezione che la contiene, null per le sezioni principali
-  summary: string | null // «In breve», solo nelle sezioni principali
+  /** numero della sezione che la contiene, null per le sezioni principali */
+  parent: string | null
+  /** «In breve», solo nelle sezioni principali */
+  summary: string | null
   rules: Rule[]
 }
 
+/** Il regolamento nella lingua chiesta: versione, impronta (`hash`) e sezioni. */
 export type Ruleset = { version: string; hash: string; locale: string; note: string | null; sections: RuleSection[] }
 
+/** Una combinazione (mano) con il suo moltiplicatore, in millesimi e già scritto. */
 export type HandType = { code: string; labelKey: string; multiplierPermille: number; multiplier: string }
 
+/** Il glossario del gioco: termini, combinazioni e parole chiave, legato a una versione del regolamento. */
 export type Glossary = {
   revision: string
   rulesetVersion: string
   startingLife: number
   mitigationFloorPermille: number
-  subfactionAdvantage: { strong: number; weak: number } // per-mille
-  handTypes: HandType[] // dalla più debole alla più forte; NONE (nessuna mano) in fondo
+  /** per-mille */
+  subfactionAdvantage: { strong: number; weak: number }
+  /** dalla più debole alla più forte; NONE (nessuna mano) in fondo */
+  handTypes: HandType[]
 }
 
 const cache = new Map<string, Promise<unknown>>()
@@ -49,9 +65,12 @@ function load<T>(path: string): Promise<T> {
   return pending
 }
 
+/** Il regolamento nella lingua del sito (GET /ruleset). */
 export const getRuleset = () => load<Ruleset>('/ruleset')
+/** Il glossario nella lingua del sito (GET /glossary). */
 export const getGlossary = () => load<Glossary>('/glossary')
 
+/** Lo stato di un caricamento delle regole: in corso, errore (con la frase) o pronto. */
 export type RulesState =
   | { state: 'loading' }
   | { state: 'error'; message: string }

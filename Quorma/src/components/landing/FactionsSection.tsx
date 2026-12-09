@@ -3,7 +3,7 @@ import DoctrineCycle from './DoctrineCycle'
 import FactionCard from './FactionCard'
 import { tx } from '../../lib/i18n'
 
-// "Fazioni e semi": le due fazioni con le sottofazioni, i quattro semi e i cicli delle dottrine.
+/** "Fazioni e semi": le due fazioni con le sottofazioni, i quattro semi e i cicli delle dottrine. */
 export default function FactionsSection() {
   return (
     <section id="fazioni" className="l-sez" aria-labelledby="h-fazioni">

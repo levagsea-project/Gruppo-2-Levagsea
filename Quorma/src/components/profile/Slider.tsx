@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react'
 
 type Props = { value: number; label: string; onChange?: (value: number) => void; disabled?: boolean }
 
-// Cursore da 0 a 100 con il numero a destra.
+/** Cursore da 0 a 100 con il numero a destra. */
 export default function Slider({ value, label, onChange, disabled = false }: Props) {
   return (
     <span className="pf-slider-wrap">

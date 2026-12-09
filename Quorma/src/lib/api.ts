@@ -20,7 +20,9 @@ export const label = (code: string): string | undefined => LABELS[getLang()][cod
 // direttamente (CORS: l'origine deve essere in cors.allowed-origins, di default http://localhost:5173 e 127.0.0.1:5173).
 const API_URL = (import.meta.env.VITE_API_URL || '/api').replace(/\/+$/, '')
 
+/** Il messaggio quando il backend non risponde affatto (rete, server spento). Segue la lingua del sito. */
 export let UNREACHABLE = ''
+/** Il messaggio per un errore senza frase propria (codice sconosciuto, risposta inattesa). Segue la lingua del sito. */
 export let GENERIC = ''
 const updateMessages = () => {
   UNREACHABLE = tx('Server non raggiungibile. Riprova tra poco.')
@@ -29,7 +31,9 @@ const updateMessages = () => {
 updateMessages()
 subscribeLang(updateMessages) // seguono il cambio di lingua
 
+/** I valori dei segnaposto di una frase del backend (`{min}`, `{max}`, `{value}`…). */
 export type Params = Record<string, unknown>
+/** Un errore del backend su un campo o su una regola: il codice dell'etichetta e i valori per i segnaposto. */
 export type FieldError = { code: string; params?: Params }
 
 /** Frase, nella lingua del sito, per un codice del backend; se il codice è sconosciuto, un messaggio generico. */
@@ -39,12 +43,22 @@ export function translate(code: string | null | undefined, params: Params = {}):
   return text.replace(/\{(\w+)\}/g, (all, key: string) => (key in params ? String(params[key]) : all))
 }
 
+/**
+ * Un errore del backend (o della rete, con `status` 0), con la frase già tradotta in `message`.
+ *
+ * Per sapere che cosa è successo si guarda `code` (es. `engine.unavailable`), non il testo.
+ */
 export class ApiError extends Error {
+  /** Lo stato HTTP; 0 se il backend non ha risposto. */
   status: number
+  /** Il codice dell'errore (es. `room.already_open`), `null` se la risposta non ne aveva uno. */
   code: string | null
+  /** Gli errori di validazione, uno per campo del modulo. */
   fieldErrors: Record<string, FieldError>
-  errors: FieldError[] // regole violate, una per voce (es. mazzo non valido: "deck.size", "deck.creature_count"...)
-  details: Record<string, unknown> // il corpo dell'errore com'è arrivato: il backoffice ci legge reason e report
+  /** Le regole violate, una per voce (es. mazzo non valido: "deck.size", "deck.creature_count"...). */
+  errors: FieldError[]
+  /** Il corpo dell'errore com'è arrivato: il backoffice ci legge reason e report. */
+  details: Record<string, unknown>
 
   constructor(status: number, code: string | null, message: string, fieldErrors: Record<string, FieldError> = {}, errors: FieldError[] = [], details: Record<string, unknown> = {}) {
     super(message)

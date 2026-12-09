@@ -3,6 +3,7 @@
 import { ApiError, GENERIC, request, translate } from './api'
 import { tx, subscribeLang } from './i18n'
 
+/** La risposta di accesso e registrazione: il token JWT, quanto dura e il ruolo dell'account. */
 export type AuthResponse = {
   token: string
   tokenType: string
@@ -12,25 +13,36 @@ export type AuthResponse = {
   role: string
 }
 
+/** I dati del modulo di accesso. */
 export type LoginData = { username: string; password: string }
+/** I dati del modulo di registrazione. */
 export type RegisterData = LoginData & { email: string }
+/** Gli errori dei moduli, uno per campo, già in frase. */
 export type FieldErrors = Partial<Record<'username' | 'email' | 'password' | 'terms', string>>
 
 // ---------- Validazione: stesse regole e stessi messaggi del backend ----------
 // Specchio di RegisterRequest e LoginRequest (backend/.../auth): controlliamo prima qui per non fare
 // una chiamata inutile, ma se qualcosa sfugge il backend risponde con l'errore sul campo giusto.
 // Una regola per campo, nello stesso ordine del backend: obbligatorio, poi formato, poi lunghezza.
+
+/** Lunghezza minima del nome utente. */
 export const USERNAME_MIN = 3
+/** Lunghezza massima del nome utente. */
 export const USERNAME_MAX = 32
 const USERNAME_RE = /^[A-Za-z0-9_.-]{3,32}$/
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s.]{2,}$/
+/** Lunghezza massima dell'email. */
 export const EMAIL_MAX = 254
+/** Lunghezza minima della password. */
 export const PASSWORD_MIN = 8
-export const PASSWORD_MAX = 72 // caratteri e anche byte UTF-8: BCrypt legge solo i primi 72 byte
+/** caratteri e anche byte UTF-8: BCrypt legge solo i primi 72 byte */
+export const PASSWORD_MAX = 72
 
 const blank = (s: string) => s.trim() === ''
 
+/** La regola del nome utente in frase, per l'aiuto sotto il campo. Segue la lingua del sito. */
 export let USERNAME_HINT = ''
+/** La regola della password in frase, per l'aiuto sotto il campo. Segue la lingua del sito. */
 export let PASSWORD_HINT = ''
 const updateHints = () => {
   USERNAME_HINT = translate('validation.username.pattern')
@@ -39,6 +51,12 @@ const updateHints = () => {
 updateHints()
 subscribeLang(updateHints) // seguono il cambio di lingua
 
+/**
+ * Controlla il modulo di registrazione con le regole del backend.
+ * @param d i dati inseriti
+ * @param termsAccepted se sono stati accettati i termini
+ * @returns gli errori per campo; vuoto se il modulo è valido
+ */
 export function validateRegister(d: RegisterData, termsAccepted: boolean): FieldErrors {
   const errors: FieldErrors = {}
 
@@ -75,6 +93,10 @@ export function validateEmail(email: string): string {
   return ''
 }
 
+/**
+ * Controlla il modulo di accesso: nome e password obbligatori.
+ * @returns gli errori per campo; vuoto se il modulo è valido
+ */
 export function validateLogin(d: LoginData): FieldErrors {
   const errors: FieldErrors = {}
   if (blank(d.username)) errors.username = translate('validation.required')
@@ -116,9 +138,11 @@ const post = (path: string, body: LoginData | RegisterData) =>
   request<AuthResponse>('POST', path, { body: { ...body, username: body.username.trim() } })
 
 // ---------- Accesso demo (senza backend) ----------
-// Con VITE_AUTH_DEMO=true nel file .env, accesso e registrazione accettano qualsiasi nome e password
-// senza chiamare il backend: serve a chi lavora sul frontend senza Docker.
-// Funziona solo con "npm run dev": nella build di produzione import.meta.env.DEV è false e il codice sparisce.
+/**
+ * Con VITE_AUTH_DEMO=true nel file .env, accesso e registrazione accettano qualsiasi nome e password
+ * senza chiamare il backend: serve a chi lavora sul frontend senza Docker.
+ * Funziona solo con "npm run dev": nella build di produzione import.meta.env.DEV è false e il codice sparisce.
+ */
 export const DEMO_AUTH = import.meta.env.DEV && import.meta.env.VITE_AUTH_DEMO === 'true'
 
 function demoResponse(username: string): AuthResponse {
@@ -132,7 +156,9 @@ function demoResponse(username: string): AuthResponse {
   }
 }
 
+/** Accede con nome e password (POST /auth/login); in modalità demo accetta tutto. */
 export const login = (d: LoginData) => (DEMO_AUTH ? Promise.resolve(demoResponse(d.username)) : post('/auth/login', d))
+/** Crea l'account (POST /auth/register); in modalità demo accetta tutto. */
 export const register = (d: RegisterData) =>
   DEMO_AUTH ? Promise.resolve(demoResponse(d.username)) : post('/auth/register', d)
 
@@ -140,8 +166,10 @@ export const register = (d: RegisterData) =>
 export const isDemoSession = () => getSession()?.token === 'demo'
 
 // ---------- Chiamate con il token ----------
-// Per le chiamate che richiedono l'accesso (/decks, ...). Se il token non è più valido (scaduto, oppure
-// il backend è stato riavviato con un'altra chiave), il backend risponde 401: si torna alla finestra di accesso.
+/**
+ * Per le chiamate che richiedono l'accesso (/decks, ...). Se il token non è più valido (scaduto, oppure
+ * il backend è stato riavviato con un'altra chiave), il backend risponde 401: si torna alla finestra di accesso.
+ */
 export async function authedRequest<T>(method: string, path: string, body?: unknown, headers?: Record<string, string>): Promise<T> {
   const session = getSession()
   if (!session) {
@@ -164,6 +192,10 @@ export async function authedRequest<T>(method: string, path: string, body?: unkn
 const KEY = 'quorma.session'
 type Session = { token: string; username: string; expiresAt: number; role?: string } // senza role: accesso salvato prima del backoffice
 
+/**
+ * Salva la sessione dopo l'accesso, al posto di quella che c'era.
+ * @param remember `true` per ricordarla anche chiudendo il browser (localStorage), altrimenti dura quanto la scheda
+ */
 export function saveSession(r: AuthResponse, remember: boolean) {
   const session: Session = { token: r.token, username: r.username, expiresAt: Date.now() + r.expiresInSeconds * 1000, role: r.role }
   clearSession()
@@ -185,6 +217,7 @@ export function replaceSession(r: AuthResponse) {
   saveSession(r, remember)
 }
 
+/** La sessione di gioco, o `null` se non c'è o è scaduta (in quel caso la cancella). */
 export function getSession(): Session | null {
   try {
     const raw = localStorage.getItem(KEY) ?? sessionStorage.getItem(KEY)
@@ -203,6 +236,7 @@ export function getSession(): Session | null {
 /** Un accesso di gioco salvato con un account amministratore, che non può giocare: il backoffice ha il suo (adminAuth.ts). */
 export const isAdmin = () => getSession()?.role === 'ADMIN'
 
+/** Esce: dimentica la sessione in entrambi gli archivi del browser. */
 export function clearSession() {
   try {
     localStorage.removeItem(KEY)

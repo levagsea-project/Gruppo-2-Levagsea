@@ -10,7 +10,8 @@ type Props = Pick<PageProps, 'reload' | 'notify'> & {
   kind: TextKind
   code: string
   texts: Record<string, TextEntry>
-  live: boolean // esiste già nel gioco: il testo si cambia subito, altrimenti va nella bozza
+  /** esiste già nel gioco: il testo si cambia subito, altrimenti va nella bozza */
+  live: boolean
   report: Report
 }
 

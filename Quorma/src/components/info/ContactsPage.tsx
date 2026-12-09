@@ -29,6 +29,7 @@ const SUBJECT_MAX = 120
 
 type Fields = Partial<Record<'topic' | 'email' | 'subject' | 'message', string>>
 
+/** La pagina Contatti: argomento, email, oggetto e messaggio, inviati al backend. */
 export default function ContactsPage({ onNavigate }: { onNavigate: (page: Page) => void }) {
   const [topic, setTopic] = useState<(typeof TOPICS)[number] | null>(null)
   const [email, setEmail] = useState(() => profileEmail() ?? '')

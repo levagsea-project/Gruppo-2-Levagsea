@@ -12,7 +12,7 @@ const ALL = 'Tutti'
 // Confronto senza maiuscole né accenti: "perche" trova "perché".
 const fold = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
 
-// FAQ: argomenti a sinistra, ricerca e domande che si aprono una alla volta, aiuto a destra.
+/** FAQ: argomenti a sinistra, ricerca e domande che si aprono una alla volta, aiuto a destra. */
 export default function FaqPage({ onNavigate }: { onNavigate: (page: Page) => void }) {
   const [topic, setTopic] = useState(ALL)
   const [query, setQuery] = useState('')

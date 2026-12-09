@@ -7,7 +7,7 @@ import { Btn, Confirm, ErrorBox, Field, Head, Panel, PublishView, ReportView, Se
 
 const MAX_BYTES = 5 * 1024 * 1024 // come catalogue.max-import-bytes nel backend
 
-// Catalogo in blocco: scaricarlo, confrontare un file di set, importarlo (prima una prova, poi davvero).
+/** Catalogo in blocco: scaricarlo, confrontare un file di set, importarlo (prima una prova, poi davvero). */
 export default function ImportPage({ cat, reload, notify }: PageProps) {
   const exporting = useAction()
   const work = useAction()

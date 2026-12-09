@@ -5,7 +5,7 @@ import InfoSections from './InfoSections'
 import SectionList from './SectionList'
 import { tx } from '../../lib/i18n'
 
-// Una sola pagina per Termini, Privacy e Cookie: cambia solo `kind`. I testi sono in data/info.ts.
+/** Una sola pagina per Termini, Privacy e Cookie: cambia solo `kind`. I testi sono in data/info.ts. */
 export default function LegalPage({ kind, onNavigate }: { kind: keyof typeof legalPages; onNavigate: (page: Page) => void }) {
   const { page, title, subtitle, sections } = legalPages[kind]
   return (

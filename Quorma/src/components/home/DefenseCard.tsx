@@ -38,8 +38,10 @@ export function DefenseList({ rows }: { rows: DefenseRow[] }) {
   )
 }
 
-// Card "Mazzi di difesa": per giocare serve un mazzo di difesa valido per ogni fazione.
-// Mostra lo stato reale per fazione, al posto di una frase.
+/**
+ * Card "Mazzi di difesa": per giocare serve un mazzo di difesa valido per ogni fazione.
+ * Mostra lo stato reale per fazione, al posto di una frase.
+ */
 export default function DefenseCard({ decks, state, onManage }: Props) {
   const rows = defenseRows(decks)
   const ready = rows.filter((r) => r.tone === 'ok').length

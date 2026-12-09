@@ -6,7 +6,7 @@ type Flame = { left: string; delay?: string; duration?: string; dx?: string }
 const css = ({ left, delay, duration, dx }: Flame) =>
   ({ left, animationDelay: delay, animationDuration: duration, '--dx': dx }) as CSSProperties
 
-// "Focolare": il fuoco azzurro animato dietro l'icona attiva (e nel profilo).
+/** "Focolare": il fuoco azzurro animato dietro l'icona attiva (e nel profilo). */
 export default function Hearth({ flames, sparks }: { flames: Flame[]; sparks: Flame[] }) {
   return (
     <span className="q-focolare" aria-hidden="true">

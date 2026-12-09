@@ -6,8 +6,10 @@ import { tx } from '../../lib/i18n'
 
 type Props = { deck: Deck; onClose: () => void }
 
-// Scelta della copertina di un mazzo, dal pannello Mazzi: le carte del mazzo, una per tipo, e in testa «Automatica»
-// (la carta più forte, che cambia con il mazzo). Un tocco sceglie e chiude; Esc o un tocco fuori chiudono senza cambiare.
+/**
+ * Scelta della copertina di un mazzo, dal pannello Mazzi: le carte del mazzo, una per tipo, e in testa «Automatica»
+ * (la carta più forte, che cambia con il mazzo). Un tocco sceglie e chiude; Esc o un tocco fuori chiudono senza cambiare.
+ */
 export default function DeckCoverPicker({ deck, onClose }: Props) {
   const ref = useRef<HTMLDialogElement>(null)
   // chi ha aperto la finestra (il pulsante «Copertina»), letto una volta sola: alla seconda esecuzione dell'effetto

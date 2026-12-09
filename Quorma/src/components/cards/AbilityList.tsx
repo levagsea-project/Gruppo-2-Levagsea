@@ -2,7 +2,7 @@ import type { GameCard } from '../../types/deck'
 import AbilityButton from './AbilityButton'
 import { tx } from '../../lib/i18n'
 
-// Gli effetti di una carta per esteso, accanto alla carta (Collezione e carta ingrandita).
+/** Gli effetti di una carta per esteso, accanto alla carta (Collezione e carta ingrandita). */
 export default function AbilityList({ card }: { card: GameCard }) {
   const abilities = card.abilities ?? []
   const missing = card.untextedAbilities ?? 0

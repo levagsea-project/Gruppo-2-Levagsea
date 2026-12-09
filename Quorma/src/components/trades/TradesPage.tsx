@@ -54,8 +54,10 @@ const RANK = { arrivo: 0, inviate: 1, concluse: 2 } as const
 const byRelevance = (a: Trade, b: Trade) =>
   RANK[tabOf(a)] - RANK[tabOf(b)] || (b.resolvedAt ?? b.createdAt).localeCompare(a.resolvedAt ?? a.createdAt)
 
-// onChange: dopo ogni azione e lettura, così le braci sulla voce Scambi seguono i patti in attesa.
-// startWith: arrivando dal pannello Amici («Proponi uno scambio») si apre subito un patto nuovo con quell'amico.
+/**
+ * onChange: dopo ogni azione e lettura, così le braci sulla voce Scambi seguono i patti in attesa.
+ * startWith: arrivando dal pannello Amici («Proponi uno scambio») si apre subito un patto nuovo con quell'amico.
+ */
 export default function TradesPage({ onChange, startWith }: { onChange?: () => void; startWith?: string } = {}) {
   const demoSession = isDemoSession()
   const [source, setSource] = useState<Source>('caricamento')
@@ -431,7 +433,8 @@ export default function TradesPage({ onChange, startWith }: { onChange?: () => v
 // ---------- Il patto scelto, sul tavolo ----------
 type ViewProps = {
   trade: Trade
-  friendNow: boolean // l'altro è ancora tra gli amici: senza amicizia il patto non si può sigillare
+  /** l'altro è ancora tra gli amici: senza amicizia il patto non si può sigillare */
+  friendNow: boolean
   busy: string
   ceremony: Ceremony | null
   fresh?: Set<string>

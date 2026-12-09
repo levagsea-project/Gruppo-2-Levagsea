@@ -1,7 +1,7 @@
 import type { Page } from '../../data/navItems'
 import { sectionAnchor, type Block, type Section } from '../../data/info'
 
-// Collegamento testuale a un'altra pagina del sito (es. "Vai ai contatti").
+/** Collegamento testuale a un'altra pagina del sito (es. "Vai ai contatti"). */
 export function InfoLink({ label, page, onNavigate }: { label: string; page: Page; onNavigate: (page: Page) => void }) {
   return (
     <button type="button" className="info-link" onClick={() => onNavigate(page)}>
@@ -36,10 +36,11 @@ function BlockView({ block, onNavigate }: { block: Block; onNavigate: (page: Pag
 type Props = {
   sections: Section[]
   onNavigate: (page: Page) => void
-  extra?: Partial<Record<string, React.ReactNode>> // contenuto in più in fondo a una sezione, per id (es. la squadra)
+  /** contenuto in più in fondo a una sezione, per id (es. la squadra) */
+  extra?: Partial<Record<string, React.ReactNode>>
 }
 
-// Testo di una pagina informativa: una sezione per titolo, separate da un filo, come nel design.
+/** Testo di una pagina informativa: una sezione per titolo, separate da un filo, come nel design. */
 export default function InfoSections({ sections, onNavigate, extra }: Props) {
   return (
     <div className="info-testo">

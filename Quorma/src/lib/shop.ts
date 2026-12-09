@@ -12,9 +12,11 @@ import type { FactionId, OwnedCard } from '../types/deck'
 
 type SetRef = { code: string; name: string }
 
+/** Un tipo di busta in vendita: prezzo, set, quante carte e di quali Tier. */
 export type PackType = {
   code: string
-  name: string | null // nella lingua del sito; null se il tipo non ha nome (allora l'etichetta pack.type.<code>)
+  /** nella lingua del sito; null se il tipo non ha nome (allora l'etichetta pack.type.<code>) */
+  name: string | null
   price: number
   size: number
   slots: Record<string, number>
@@ -42,6 +44,7 @@ export type UnopenedPack = { id: string; packType: string; name: string | null; 
 /** Una busta aperta: isNew[i] dice se la carta i era nuova per la collezione (null = non si è potuto sapere). */
 export type OpenedPack = { id: string; packType: string; name: string | null; faction: FactionId; cards: OwnedCard[]; isNew: (boolean | null)[] }
 
+/** Le buste in vendita (GET /packs). */
 export const listPacks = () => authedRequest<PackType[]>('GET', '/packs')
 
 /** Nome della busta: quello del backend; se il tipo non ne ha, l'etichetta pack.type.<code>, poi il codice. */
@@ -51,6 +54,9 @@ export function packName(code: string, name?: string | null) {
   return label === GENERIC ? code : label
 }
 
+/**
+ * Una chiave nuova per l'header `Idempotency-Key`: se la stessa richiesta d'acquisto parte due volte, il backend la conta una volta sola.
+ */
 export const newPurchaseKey = () =>
   crypto.randomUUID?.() ??
   'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => Math.floor(Math.random() * 16).toString(16))
@@ -131,8 +137,10 @@ export async function refreshUnopened(): Promise<UnopenedPack[]> {
 /** Le buste chiuse lette finora (vuoto se non ancora lette o se l'account è cambiato). */
 // Sempre lo stesso elenco vuoto: useSyncExternalStore vuole un valore stabile, un [] nuovo a ogni lettura ridisegna all'infinito.
 const NONE: UnopenedPack[] = []
+/** Le buste comprate e non ancora aperte da questo account. */
 export const unopenedPacks = (): UnopenedPack[] => (owner === getSession()?.username ? (unopened ?? NONE) : NONE)
 
+/** Quante buste sono ancora da aprire. */
 export const unopenedCount = () => unopenedPacks().length
 
 /** Avvisa quando cambiano le buste chiuse (per il segnale sulla voce Pacchetti). */

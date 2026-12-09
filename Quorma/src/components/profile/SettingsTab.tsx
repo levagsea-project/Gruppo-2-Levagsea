@@ -10,10 +10,12 @@ import Segmented from './Segmented'
 import Slider from './Slider'
 import { LANGS, setLang, tx, useLang } from '../../lib/i18n'
 
-// Scheda "Impostazioni": quattro riquadri + RIPRISTINA / SALVA.
-// SALVA le manda all'account (PUT /me/settings) e ne tiene una copia nel browser.
-// Funzionano davvero velocità, movimento e contrasto: si vedono subito e, senza Salva, uscendo tornano come prima.
-// Le opzioni senza una funzione dietro (audio, mani, conferma) restano visibili ma non premibili.
+/**
+ * Scheda "Impostazioni": quattro riquadri + RIPRISTINA / SALVA.
+ * SALVA le manda all'account (PUT /me/settings) e ne tiene una copia nel browser.
+ * Funzionano davvero velocità, movimento e contrasto: si vedono subito e, senza Salva, uscendo tornano come prima.
+ * Le opzioni senza una funzione dietro (audio, mani, conferma) restano visibili ma non premibili.
+ */
 export default function SettingsTab() {
   const [s, setS] = useState<Settings>(loadSettings)
   const [message, setMessage] = useState('')
