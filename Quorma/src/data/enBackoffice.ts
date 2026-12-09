@@ -1,4 +1,6 @@
-// Traduzioni inglesi del backoffice, caricate solo lì (addTranslations in lib/i18n.ts). Stesse regole di data/en.ts.
+/**
+ * Traduzioni inglesi del backoffice, caricate solo lì (addTranslations in lib/i18n.ts). Stesse regole di data/en.ts.
+ */
 export const enBackoffice: Record<string, string> = {
   // Cornice
   'Accesso al backoffice': 'Backoffice sign-in',

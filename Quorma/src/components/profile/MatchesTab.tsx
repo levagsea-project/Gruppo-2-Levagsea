@@ -18,7 +18,7 @@ type Props = {
   onPlay: () => void
 }
 
-// Scheda "Partite": filtri + elenco delle serie a sinistra, dettaglio della serie scelta a destra.
+/** Scheda "Partite": filtri + elenco delle serie a sinistra, dettaglio della serie scelta a destra. */
 export default function MatchesTab({ ready, series, onLoadDetail, onPlay }: Props) {
   const [filter, setFilter] = useState(0) // filtro attivo
   const [selectedId, setSelectedId] = useState<string | null>(null)

@@ -6,7 +6,7 @@ import { tx } from '../../lib/i18n'
 import { formatCredits } from '../../lib/balance'
 import { useRating } from '../../lib/series'
 
-// Scheda a sinistra della panoramica: "Modifica profilo" e, sotto, Esci (come nella pagina Altro del telefono).
+/** Scheda a sinistra della panoramica: "Modifica profilo" e, sotto, Esci (come nella pagina Altro del telefono). */
 export default function PlayerPanel({ onEdit }: { onEdit: () => void }) {
   const player = useCurrentPlayer()
   const rating = useRating()

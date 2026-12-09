@@ -25,8 +25,10 @@ const PriceIcon = () => (
 
 type Props = { onOpenPacks: (ids: string[]) => void }
 
-// Negozio (design: Pagina-Negozio). Il backend ha una sola valuta di acquisto e nessuna offerta:
-// si sceglie busta, fazione e quantità. Le buste comprate restano chiuse sul server finché non si aprono (Pacchetti).
+/**
+ * Negozio (design: Pagina-Negozio). Il backend ha una sola valuta di acquisto e nessuna offerta:
+ * si sceglie busta, fazione e quantità. Le buste comprate restano chiuse sul server finché non si aprono (Pacchetti).
+ */
 export default function ShopPage({ onOpenPacks }: Props) {
   const demo = isDemoSession()
   const [packs, setPacks] = useState<PackType[] | null>(null)

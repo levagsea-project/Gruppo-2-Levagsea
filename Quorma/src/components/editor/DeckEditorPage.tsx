@@ -18,11 +18,14 @@ import { tx, txAll, locale } from '../../lib/i18n'
 
 type Props = {
   faction: FactionId
-  deckId: string | null // null = mazzo nuovo
-  defaultName: string // nome proposto per un mazzo nuovo (es. "Mazzo 03")
+  /** null = mazzo nuovo */
+  deckId: string | null
+  /** nome proposto per un mazzo nuovo (es. "Mazzo 03") */
+  defaultName: string
   onCancel: () => void
   onSaved: (deck: DeckDetail) => void
-  onStatusChange: (status: EditorStatus) => void // modifiche non salvate e salvataggio in corso, per proteggere le uscite
+  /** modifiche non salvate e salvataggio in corso, per proteggere le uscite */
+  onStatusChange: (status: EditorStatus) => void
 }
 
 // Una carta scelta per il mazzo: la carta e la copia posseduta che finisce nel mazzo.
@@ -56,9 +59,11 @@ function toOptions(cards: OwnedCard[], faction: FactionId): Option[] {
   )
 }
 
-// Editor del mazzo, dal design "Pagina-Mazzi-Editor": le tue carte a sinistra, il mazzo a destra.
-// Le regole (32 carte, creature e magie per fazione, una creatura per rango e seme) si controllano mentre
-// componi il mazzo; il backend le ricontrolla al salvataggio.
+/**
+ * Editor del mazzo, dal design "Pagina-Mazzi-Editor": le tue carte a sinistra, il mazzo a destra.
+ * Le regole (32 carte, creature e magie per fazione, una creatura per rango e seme) si controllano mentre
+ * componi il mazzo; il backend le ricontrolla al salvataggio.
+ */
 export default function DeckEditorPage({ faction, deckId, defaultName, onCancel, onSaved, onStatusChange }: Props) {
   const [collection, setCollection] = useState<Collection | null>(null)
   const [original, setOriginal] = useState<DeckDetail | null>(null)

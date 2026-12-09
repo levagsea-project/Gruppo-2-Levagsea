@@ -1,6 +1,6 @@
 import { Fragment, type ReactNode } from 'react'
 
-// Tabella del regolamento: intestazioni + righe.
+/** Tabella del regolamento: intestazioni + righe. */
 export function Table({ head, rows }: { head: ReactNode[]; rows: ReactNode[][] }) {
   return (
     <div className="r-tabwrap">

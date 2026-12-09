@@ -9,7 +9,7 @@ import { tx, locale } from '../../lib/i18n'
 const fold = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
 const initial = (term: string) => term[0].toUpperCase()
 
-// Glossario: lettere a sinistra, ricerca e termini con definizione e rimando al regolamento.
+/** Glossario: lettere a sinistra, ricerca e termini con definizione e rimando al regolamento. */
 export default function GlossaryPage({ onNavigate }: { onNavigate: (page: Page) => void }) {
   const [letter, setLetter] = useState(ALL_LETTERS)
   const [query, setQuery] = useState('')

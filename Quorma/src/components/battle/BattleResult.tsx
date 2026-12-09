@@ -37,7 +37,9 @@ const ROWS: [keyof SideStats, string][] = txAll([
 
 const sum = (games: BattleGame[], who: 'me' | 'them', key: keyof SideStats) => games.reduce((n, g) => n + g.stats[who][key], 0)
 
-// Il risultato della serie: verdetto (con punti e crediti se è una Classificata), partita per partita, confronto dei totali e la carta che ha inflitto più danni.
+/**
+ * Il risultato della serie: verdetto (con punti e crediti se è una Classificata), partita per partita, confronto dei totali e la carta che ha inflitto più danni.
+ */
 export default function BattleResult({ series, games, missing: unavailable = [], onClose, onOpenMatches }: Props) {
   const score = seriesScore(series)
   const mvp = games.flatMap((g) => (g.stats.mvp ? [g.stats.mvp] : [])).reduce<BattleGame['stats']['mvp']>((best, m) => (!best || m.damage > best.damage ? m : best), null)

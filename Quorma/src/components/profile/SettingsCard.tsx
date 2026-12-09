@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-// Riquadro delle impostazioni con titoletto (es. ACCOUNT, AUDIO).
+/** Riquadro delle impostazioni con titoletto (es. ACCOUNT, AUDIO). */
 export default function SettingsCard({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="q-tela pf-card" aria-label={title}>

@@ -32,19 +32,25 @@ function Marker({ id, title }: { id: string; title: string }) {
 type Props = {
   decks: Deck[]
   lastDeck: Deck | null
-  decksState: LoadState // caricamento dei mazzi: finché non è "ready" non sappiamo se ne hai
+  /** caricamento dei mazzi: finché non è "ready" non sappiamo se ne hai */
+  decksState: LoadState
   onRetry: () => void
-  notice: PlayNotice // perché non si può ancora giocare (mostrato solo se non è "info")
+  /** perché non si può ancora giocare (mostrato solo se non è "info") */
+  notice: PlayNotice
   onNoticeAction: (action: NonNullable<PlayNotice['action']>) => void
   onNavigate: (page: Page) => void
-  latestSeries: Series | null // ultima serie giocata
-  onOpenMatches: () => void // profilo, scheda Partite
+  /** ultima serie giocata */
+  latestSeries: Series | null
+  /** profilo, scheda Partite */
+  onOpenMatches: () => void
 }
 
 const ACTION_LABEL: Record<NonNullable<PlayNotice['action']>, string> = txAll({ mazzi: 'Vai ai mazzi', riprova: 'Riprova' })
 
-// Home su telefono: lo stesso contenuto della Home su desktop (mazzo e GIOCA, mazzi di difesa, ultima serie, news),
-// in colonna, con in fondo le scorciatoie che su desktop stanno nella barra laterale.
+/**
+ * Home su telefono: lo stesso contenuto della Home su desktop (mazzo e GIOCA, mazzi di difesa, ultima serie, news),
+ * in colonna, con in fondo le scorciatoie che su desktop stanno nella barra laterale.
+ */
 export default function MobileHome({ decks, lastDeck, decksState, onRetry, notice, onNoticeAction, onNavigate, latestSeries, onOpenMatches }: Props) {
   const action = notice.action
   const player = useCurrentPlayer()

@@ -2,10 +2,12 @@ import type { Overview } from '../../data/profile'
 import { factions } from '../../data/factions'
 import { locale, tx } from '../../lib/i18n'
 
-// Colonna centrale della panoramica (e profilo di un amico). Tutti i numeri arrivano da `overview` (lib/stats.ts):
-// dal backend, oppure calcolati dallo storico. Vittorie e sconfitte contano le serie (al meglio delle 3); le mani
-// contano i turni (dallo storico, solo quelli delle partite di cui conosciamo il log).
-// emptyText: la frase quando non ci sono serie (per un amico non è "gioca la tua prima serie").
+/**
+ * Colonna centrale della panoramica (e profilo di un amico). Tutti i numeri arrivano da `overview` (lib/stats.ts):
+ * dal backend, oppure calcolati dallo storico. Vittorie e sconfitte contano le serie (al meglio delle 3); le mani
+ * contano i turni (dallo storico, solo quelli delle partite di cui conosciamo il log).
+ * emptyText: la frase quando non ci sono serie (per un amico non è "gioca la tua prima serie").
+ */
 export default function StatsPanel({ ready, overview, emptyText }: { ready: boolean; overview: Overview; emptyText?: string }) {
   const { total, wins, losses, draws, detailed, turns, hands, bestHand, faction, combat } = overview
   const n = (v: number) => v.toLocaleString(locale())

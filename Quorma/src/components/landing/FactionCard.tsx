@@ -9,9 +9,11 @@ type Faction = (typeof factions)[number]
 const LUCE: Record<string, string> = { umani: '224,135,74', artificiali: '74,166,173' }
 const MOLLA = { stiffness: 170, damping: 24, mass: 0.6 }
 
-// Carta di una fazione. Con il mouse sopra, una luce segue il puntatore e l'illustrazione si sposta appena in
-// profondità; la carta resta ferma, così non scivola via da sotto il puntatore. Sul touch non succede nulla;
-// con il movimento ridotto resta la luce ma l'immagine non si muove.
+/**
+ * Carta di una fazione. Con il mouse sopra, una luce segue il puntatore e l'illustrazione si sposta appena in
+ * profondità; la carta resta ferma, così non scivola via da sotto il puntatore. Sul touch non succede nulla;
+ * con il movimento ridotto resta la luce ma l'immagine non si muove.
+ */
 export default function FactionCard({ f }: { f: Faction }) {
   const reduced = useReducedMotion()
   const arte = useRef<HTMLSpanElement>(null)

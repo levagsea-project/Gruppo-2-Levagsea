@@ -26,6 +26,9 @@ function rememberGreeted() {
 
 type Props = { open: boolean; onOpen: () => void; /** il giocatore sta per aprire: si può cominciare a scaricare la chat */ onIntent: () => void }
 
+/**
+ * Il sigillo dell'Arbitro, fisso in basso a destra nella pagina Regole: apre la chat. La prima volta un fumetto spiega che cosa fa.
+ */
 export default function ArbitroMascot({ open, onOpen, onIntent }: Props) {
   const [greet, setGreet] = useState(false)
 

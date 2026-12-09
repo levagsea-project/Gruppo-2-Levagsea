@@ -3,8 +3,10 @@ import { sectionAnchor, type Section } from '../../data/info'
 import { prefersReducedMotion } from '../../lib/settings'
 import SideList from './SideList'
 
-// Indice "In questa pagina": scegliendo una voce il testo scorre fino a quella sezione.
-// Con "riduci movimento" attivo lo scorrimento è immediato invece che animato.
+/**
+ * Indice "In questa pagina": scegliendo una voce il testo scorre fino a quella sezione.
+ * Con "riduci movimento" attivo lo scorrimento è immediato invece che animato.
+ */
 export default function SectionList({ title, sections }: { title: string; sections: Section[] }) {
   const [active, setActive] = useState(0)
 

@@ -5,7 +5,7 @@ import { tx } from '../../lib/i18n'
 
 type Props = { ready: boolean; series: Series[]; onAll: () => void }
 
-// Riquadro a destra: le ultime 5 serie + bottone per vederle tutte.
+/** Riquadro a destra: le ultime 5 serie + bottone per vederle tutte. */
 export default function RecentMatches({ ready, series, onAll }: Props) {
   return (
     <section className="q-tela pf-recent" aria-label={tx('Ultime serie')}>

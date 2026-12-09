@@ -7,7 +7,7 @@ import { tx } from '../../lib/i18n'
 import TextForms from './TextForms'
 import { Btn, Confirm, ErrorBox, Field, Head, Panel, Select, Tag, UnsavedDialog } from './parts'
 
-// I set: quelli del gioco e quelli nuovi, in bozza.
+/** I set: quelli del gioco e quelli nuovi, in bozza. */
 export function SetsPage({ cat }: PageProps) {
   const rows = setRows(cat)
   return (
@@ -53,6 +53,7 @@ export function SetsPage({ cat }: PageProps) {
 
 const CODE = /^[A-Z0-9_]{1,32}$/
 
+/** Backoffice, un set: nuovo (`row` nullo) o esistente, con stato, date, nomi e carte. */
 export function SetPage({ row, ...page }: PageProps & { row: SetRow | null }) {
   const { cat, reload, notify } = page
   const navigate = useNavigate()

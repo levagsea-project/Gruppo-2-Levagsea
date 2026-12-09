@@ -19,9 +19,11 @@ type Props = { series: Series; onLoadDetail: (s: Series, g: Game) => Promise<voi
 const REPLAY_GONE = new Set(['replay.engine_version_mismatch', 'replay.ruleset_mismatch'])
 const codeOf = (err: unknown) => (err instanceof ApiError ? err.code : null)
 
-// Pannello a destra dello storico: la serie scelta (esito, punteggio, avversario) e le sue partite, una alla volta.
-// Turni e mani di una partita vengono dal suo log: se il browser non lo conosce, lo chiede al replay
-// (il motore rigioca la partita, qualche istante) e da lì in poi lo ricorda.
+/**
+ * Pannello a destra dello storico: la serie scelta (esito, punteggio, avversario) e le sue partite, una alla volta.
+ * Turni e mani di una partita vengono dal suo log: se il browser non lo conosce, lo chiede al replay
+ * (il motore rigioca la partita, qualche istante) e da lì in poi lo ricorda.
+ */
 export default function MatchDetail({ series, onLoadDetail }: Props) {
   const [n, setN] = useState(series.games[0]?.n ?? 1)
   const [copied, setCopied] = useState(false)

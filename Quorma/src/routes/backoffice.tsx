@@ -8,15 +8,19 @@ import { tx } from '../lib/i18n'
 const loadBackoffice = () => import('../components/backoffice/BackofficeApp')
 const BackofficeApp = lazy(loadBackoffice)
 
-// Il backoffice: solo amministratori. Il controllo qui sceglie la pagina, i permessi veri li applica il backend (403).
+/**
+ * Il backoffice: solo amministratori. Il controllo qui sceglie la pagina, i permessi veri li applica il backend (403).
+ */
 export async function clientLoader() {
   if (!getAdminSession()) throw redirect(ADMIN_LOGIN)
   await loadBackoffice()
   return null
 }
 
+/** Titolo e descrizione della pagina; il backoffice non va nei motori di ricerca (noindex). */
 export const meta = () => pageMeta({ title: 'QUORMA – Backoffice', description: tx('Gestione del gioco QUORMA.'), path: '/backoffice', noindex: true })
 
+/** /backoffice: la gestione del gioco, caricata a parte. */
 export default function Backoffice() {
   return (
     <Suspense fallback={null}>

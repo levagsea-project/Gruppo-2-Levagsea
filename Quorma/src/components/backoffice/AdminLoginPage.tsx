@@ -11,7 +11,7 @@ import '../../styles/backoffice.css'
 
 addTranslations(enBackoffice)
 
-// Accesso al backoffice: solo nome e password, senza registrazione e senza "Ricordami".
+/** Accesso al backoffice: solo nome e password, senza registrazione e senza "Ricordami". */
 export default function AdminLoginPage() {
   const lang = useLang()
   const navigate = useNavigate()

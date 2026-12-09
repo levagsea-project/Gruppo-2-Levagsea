@@ -63,9 +63,11 @@ function FlipCard({ card, flipped, sizes, onFlip }: FlipProps) {
   )
 }
 
-// Collezione (design: Pagina-Collezione). Le buste da aprire hanno la loro pagina (PacksPage), dalla voce Buste del menu.
-// Il backend restituisce solo le carte possedute, non tutto il catalogo: niente percentuale di completamento
-// né carte mancanti. Il filtro "Mostra" lavora quindi sulle copie.
+/**
+ * Collezione (design: Pagina-Collezione). Le buste da aprire hanno la loro pagina (PacksPage), dalla voce Buste del menu.
+ * Il backend restituisce solo le carte possedute, non tutto il catalogo: niente percentuale di completamento
+ * né carte mancanti. Il filtro "Mostra" lavora quindi sulle copie.
+ */
 export default function CollectionPage({ onNavigate }: Props) {
   const demo = isDemoSession()
   const [cards, setCards] = useState<OwnedCard[] | null>(null)

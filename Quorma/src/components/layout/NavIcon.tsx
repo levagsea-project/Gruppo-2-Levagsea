@@ -11,8 +11,10 @@ const PATHS = {
   regole: ['M6 3h12v18H6z', 'M12 7a3 3 0 1 0 0.01 0', 'M12 6v6M9 9h6', 'M9 16.5h6'],
 }
 
+/** Il nome di un'icona del menu. */
 export type NavIconName = keyof typeof PATHS
 
+/** L'icona di una voce del menu, dentro l'ogiva. */
 export default function NavIcon({ name }: { name: NavIconName }) {
   return (
     <svg

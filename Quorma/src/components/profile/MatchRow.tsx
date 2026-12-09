@@ -5,7 +5,7 @@ import { tx } from '../../lib/i18n'
 
 type Props = { series: Series; selected: boolean; onSelect: () => void }
 
-// Una riga dello storico: esito della serie, avversario, modalità e punteggio, orario.
+/** Una riga dello storico: esito della serie, avversario, modalità e punteggio, orario. */
 export default function MatchRow({ series, selected, onSelect }: Props) {
   return (
     <button type="button" className="pf-match" aria-current={selected ? 'true' : undefined} onClick={onSelect}>

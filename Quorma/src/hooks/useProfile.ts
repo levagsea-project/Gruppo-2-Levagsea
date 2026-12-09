@@ -7,11 +7,14 @@ import type { SeriesResponse } from '../lib/series'
 import { computeOverview, getMyStats, overviewFromStats, type StatsResponse } from '../lib/stats'
 import { useLang } from '../lib/i18n'
 
+/** Lo stato di un caricamento del profilo: in corso, pronto o fallito. */
 export type ProfileState = 'loading' | 'ready' | 'error'
 
-// Storico e statistiche del giocatore, a ogni apertura del profilo: lo storico da GET /matches, le statistiche da
-// GET /me/stats (su tutte le serie). Se le statistiche non arrivano si calcolano dallo storico; in quel caso
-// loadDetail (il dettaglio di una partita dal replay) aggiorna anche le mani.
+/**
+ * Storico e statistiche del giocatore, a ogni apertura del profilo: lo storico da GET /matches, le statistiche da
+ * GET /me/stats (su tutte le serie). Se le statistiche non arrivano si calcolano dallo storico; in quel caso
+ * loadDetail (il dettaglio di una partita dal replay) aggiorna anche le mani.
+ */
 export function useProfile() {
   const [list, setList] = useState<SeriesResponse[]>([])
   const [state, setState] = useState<ProfileState>('loading')

@@ -8,6 +8,7 @@ import '../../styles/away.css'
 
 // Pezzi comuni delle pagine del backoffice.
 
+/** Un pulsante del design system: argento se è l'azione principale (`main`), acciaio altrimenti. */
 export function Btn({ children, main = false, type = 'button', disabled, onClick }: { children: ReactNode; main?: boolean; type?: 'button' | 'submit'; disabled?: boolean; onClick?: () => void }) {
   return (
     <button type={type} className={`q-btn ${main ? 'q-btn--argento' : 'q-btn--acciaio'}`} disabled={disabled} onClick={onClick}>
@@ -44,6 +45,7 @@ export function Panel({ title, when, children }: { title?: string; when?: 'now' 
   )
 }
 
+/** Un'etichetta colorata (stato, tipo…). */
 export function Tag({ tone = 'grigio', children }: { tone?: 'grigio' | 'petrolio' | 'brace'; children: ReactNode }) {
   return <span className={`bo-tag bo-tag--${tone}`}>{children}</span>
 }
@@ -61,6 +63,7 @@ export function Field({ label, hint, error, children }: { label: string; hint?: 
   )
 }
 
+/** Un menu a tendina con etichetta e, se serve, un aiuto sotto. */
 export function Select({ label, value, options, onChange, disabled, hint }: { label: string; value: string; options: { value: string; label: string }[]; onChange: (v: string) => void; disabled?: boolean; hint?: string }) {
   return (
     <Field label={label} hint={hint}>
@@ -102,6 +105,7 @@ function Problems({ items }: { items: Problem[] }) {
   )
 }
 
+/** Una fila di cifre: etichetta e valore. */
 export function Numbers({ items }: { items: [string, ReactNode][] }) {
   return (
     <dl className="bo-numeri">
@@ -168,6 +172,7 @@ export function ReportView({ report }: { report: DraftReport }) {
   )
 }
 
+/** Il resoconto di una pubblicazione: per ogni fazione se nasce una versione, e quante cose sono state scritte. */
 export function PublishView({ result }: { result: PublishResult }) {
   const outcome = { NEW_SNAPSHOT: tx('Nuova versione'), REACTIVATED: tx('Torna una versione precedente'), UNCHANGED: tx('Invariata') }
   return (

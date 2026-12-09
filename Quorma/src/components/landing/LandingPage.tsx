@@ -73,8 +73,10 @@ function useReveal() {
   return root
 }
 
-// La landing: una sola pagina con le sezioni del gioco.
-// Su /accedi e /registrati è la stessa pagina con sopra la finestra di accesso.
+/**
+ * La landing: una sola pagina con le sezioni del gioco.
+ * Su /accedi e /registrati è la stessa pagina con sopra la finestra di accesso.
+ */
 export default function LandingPage({ auth }: { auth?: AuthMode }) {
   const root = useReveal()
   useLang()

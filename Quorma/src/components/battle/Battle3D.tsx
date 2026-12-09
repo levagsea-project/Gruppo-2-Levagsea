@@ -12,8 +12,10 @@ const SMALL_CARD = 120
 const VALUES_H = 30 // lo spazio per quei due numeri
 const TAGS_H = 24 // la riga degli effetti particolari sotto la frase, quando c'è
 
-// Il campo 3D: la scena three.js sotto, le targhe, l'asse del turno e i numeri sopra, in HTML.
-// La scena dice dove cadono le corsie (layout); qui si mettono lì barra della salute, valori e numeri che salgono.
+/**
+ * Il campo 3D: la scena three.js sotto, le targhe, l'asse del turno e i numeri sopra, in HTML.
+ * La scena dice dove cadono le corsie (layout); qui si mettono lì barra della salute, valori e numeri che salgono.
+ */
 export default function Battle3D(props: Props3D) {
   const { game, beat, beatIndex, board, impacted, names, duration, onFail } = props
   const campo = useRef<HTMLDivElement>(null)

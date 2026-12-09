@@ -8,10 +8,12 @@ import { tx } from '../../lib/i18n'
 
 type Props = { series: Series[]; onClose: () => void; onOpenProfile: () => void }
 
-// "Mentre eri via": i risultati delle serie giocate mentre non c'eri (sfide accettate, matchmaking di altri
-// giocatori che hanno scelto te). Si apre entrando nell'app se ce ne sono; chiudendola i risultati
-// diventano letti (POST /matches/{id}/seen, in hooks/useMatchNews.ts) e non si ripresentano.
-// Usa <dialog> del browser: blocca il resto, si chiude con Esc o toccando fuori, tiene il focus dentro.
+/**
+ * "Mentre eri via": i risultati delle serie giocate mentre non c'eri (sfide accettate, matchmaking di altri
+ * giocatori che hanno scelto te). Si apre entrando nell'app se ce ne sono; chiudendola i risultati
+ * diventano letti (POST /matches/{id}/seen, in hooks/useMatchNews.ts) e non si ripresentano.
+ * Usa <dialog> del browser: blocca il resto, si chiude con Esc o toccando fuori, tiene il focus dentro.
+ */
 export default function AwayResults({ series, onClose, onOpenProfile }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const downOnBackdrop = useRef(false)

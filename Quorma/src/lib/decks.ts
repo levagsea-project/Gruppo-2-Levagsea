@@ -8,10 +8,12 @@ import { tx } from './i18n'
 
 export { DECK_SIZE }
 
-// Lunghezza massima del nome del mazzo (come nel design). La decide il frontend: il backend accetta fino a 64,
-// quindi il limite vale per ciò che si scrive (maxLength dei campi) e per ciò che si invia (fitDeckName in saveDeck).
-// I nomi più lunghi già salvati, o creati dal server come i mazzi iniziali, si accorciano al primo salvataggio;
-// finché restano lunghi vengono tagliati con i puntini dove si mostrano (decks.css, editor.css).
+/**
+ * Lunghezza massima del nome del mazzo (come nel design). La decide il frontend: il backend accetta fino a 64,
+ * quindi il limite vale per ciò che si scrive (maxLength dei campi) e per ciò che si invia (fitDeckName in saveDeck).
+ * I nomi più lunghi già salvati, o creati dal server come i mazzi iniziali, si accorciano al primo salvataggio;
+ * finché restano lunghi vengono tagliati con i puntini dove si mostrano (decks.css, editor.css).
+ */
 export const DECK_NAME_MAX = 24
 
 /** Il nome come lo vuole il gioco: senza spazi ai bordi ed entro DECK_NAME_MAX caratteri. */
@@ -36,7 +38,8 @@ type PlayStatusResponse = {
   outdatedDefense: string[]
   missingDefense: string[]
   outdatedDecks: { id: string; name: string; faction: string; defense: boolean }[]
-  incompleteDecks?: { id: string; name: string; faction: string; defense: boolean; cardCount: number }[] // carte cedute in uno scambio
+  /** carte cedute in uno scambio */
+  incompleteDecks?: { id: string; name: string; faction: string; defense: boolean; cardCount: number }[]
 }
 
 // ---------- Conversioni ----------
@@ -98,21 +101,28 @@ export function deckErrorMessages(err: unknown): string[] {
 }
 
 // ---------- Chiamate ----------
+/** I mazzi del giocatore (GET /decks). */
 export const listDecks = async () => (await authedRequest<DeckSummary[]>('GET', '/decks')).map(toDeck)
 
+/** Un mazzo con tutte le sue carte (GET /decks/{id}). */
 export const getDeck = async (id: string) => toDetail(await authedRequest<DeckResponse>('GET', `/decks/${id}`))
 
+/** Le cifre di un mazzo (creature, magie, equipaggiamenti, carte per seme), calcolate dalle sue carte. */
 export const getDeckStats = async (id: string) => statsOf((await getDeck(id)).cardList)
 
+/** Elimina un mazzo. */
 export const deleteDeck = (id: string) => authedRequest<null>('DELETE', `/decks/${id}`)
 
+/** Sceglie il mazzo come difesa della sua fazione: lo usa chi sfida questo giocatore quando non è in linea. */
 export const setDefenseDeck = async (id: string) => toDetail(await authedRequest<DeckResponse>('POST', `/decks/${id}/defense`))
 
 type SaveInput = {
-  id?: string // assente = mazzo nuovo
+  /** assente = mazzo nuovo */
+  id?: string
   name: string
   faction: FactionId
-  snapshotIds: string[] // pool candidati, il primo è quello più probabile (vedi Collection in cards.ts)
+  /** pool candidati, il primo è quello più probabile (vedi Collection in cards.ts) */
+  snapshotIds: string[]
   instanceIds: string[]
 }
 
@@ -165,6 +175,7 @@ function incomplete(list: NonNullable<PlayStatusResponse['incompleteDecks']>) {
   return { incompleteDecks, incompleteDefense }
 }
 
+/** Se il giocatore può giocare, e quali mazzi di difesa o di gioco mancano o vanno aggiornati (GET /decks/play-status). */
 export async function getPlayStatus(): Promise<PlayStatus> {
   const s = await authedRequest<PlayStatusResponse>('GET', '/decks/play-status')
   return {

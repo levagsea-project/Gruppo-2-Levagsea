@@ -7,7 +7,7 @@ import { tx } from '../../lib/i18n'
 import { DayChart, Kpis, LoadState, num, useLoad } from './dash'
 import { Head, Panel, Tag } from './parts'
 
-// La dashboard: come va il gioco (numeri della piattaforma e ultimi 30 giorni), le cose da sistemare e il catalogo.
+/** La dashboard: come va il gioco (numeri della piattaforma e ultimi 30 giorni), le cose da sistemare e il catalogo. */
 export default function OverviewPage({ cat }: PageProps) {
   const platform = useLoad(getPlatform, [])
   const growth = useLoad(() => getGrowth(), [])

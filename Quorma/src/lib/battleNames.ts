@@ -3,13 +3,17 @@
 // qui resta riconoscibile da rango e seme.
 import type { AbilityText } from './cardAbilities'
 
-// cardAbilities: le abilità di ogni carta, per la casella sotto l'illustrazione delle carte in campo (nome o «Effetto»).
+/**
+ * cardAbilities: le abilità di ogni carta, per la casella sotto l'illustrazione delle carte in campo (nome o «Effetto»).
+ */
 export type BattleNames = { cards: Map<string, string>; abilities: Map<string, string>; cardAbilities: Map<string, AbilityText[]> }
 
+/** Nessun nome: le carte restano riconoscibili da rango e seme. */
 export const NO_NAMES: BattleNames = { cards: new Map(), abilities: new Map(), cardAbilities: new Map() }
 
 type Named = Record<string, { name?: string }>
 
+/** Carica nomi delle carte e delle abilità per la battaglia (dati del set base, scaricati solo quando servono). */
 export async function loadBattleNames(): Promise<BattleNames> {
   const [set, keywords, evolutions] = await Promise.all([
     import('../../../QUORMA-backend-engine/data/sets/BASE.json'),

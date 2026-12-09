@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import { tx } from '../../lib/i18n'
 
-// Apertura: immagine a tutto schermo, titolo, motto e invito a giocare.
+/** Apertura: immagine a tutto schermo, titolo, motto e invito a giocare. */
 export default function HeroSection() {
   return (
     <section id="top" className="l-hero" aria-labelledby="titolo">

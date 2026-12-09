@@ -23,8 +23,10 @@ type Props = {
   onCancel: () => void
 }
 
-// Le impostazioni del modello che scrive le risposte dell'Arbitro. Le funzioni (provider, prova, elenco dei modelli,
-// salvataggio della chiave) sono del bot (./bot); qui c'è solo la loro forma nella grafica del sito.
+/**
+ * Le impostazioni del modello che scrive le risposte dell'Arbitro. Le funzioni (provider, prova, elenco dei modelli,
+ * salvataggio della chiave) sono del bot (./bot); qui c'è solo la loro forma nella grafica del sito.
+ */
 export default function ArbitroSettings({ settings, isPhone, canCancel, onSave, onCancel }: Props) {
   const id = useId()
   // Su telefono un provider locale (Ollama, LM Studio) non funziona: invece di partire da quello, che il bot mette di

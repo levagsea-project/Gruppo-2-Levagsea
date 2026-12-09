@@ -13,9 +13,11 @@ type Props = { card: OwnedCard; state: CardState; reason: string; onToggle: () =
 
 const KIND_NAME = txAll({ SPELL: 'Magia', EQUIPMENT: 'Equipaggiamento' } as const)
 
-// La carta ingrandita: si apre con la pressione lunga sulla carta (telefono) o con la lente (EditorCard).
-// Mostra la carta a grandezza piena, quello che sulla carta piccola non si legge, e il bottone per aggiungerla
-// o toglierla dal mazzo: lo stato si aggiorna senza chiudere la finestra.
+/**
+ * La carta ingrandita: si apre con la pressione lunga sulla carta (telefono) o con la lente (EditorCard).
+ * Mostra la carta a grandezza piena, quello che sulla carta piccola non si legge, e il bottone per aggiungerla
+ * o toglierla dal mazzo: lo stato si aggiorna senza chiudere la finestra.
+ */
 export default function CardZoom({ card, state, reason, onToggle, onClose }: Props) {
   const creature = card.kind === 'CREATURE'
 

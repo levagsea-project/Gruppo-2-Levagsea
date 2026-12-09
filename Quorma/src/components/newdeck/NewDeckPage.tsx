@@ -10,12 +10,13 @@ import { tx } from '../../lib/i18n'
 
 type Props = {
   initialFaction: FactionId
-  initialName: string // nome proposto (es. "Mazzo 03"), o quello scritto prima di tornare indietro dall'editor
+  /** nome proposto (es. "Mazzo 03"), o quello scritto prima di tornare indietro dall'editor */
+  initialName: string
   onCancel: () => void
   onCreate: (faction: FactionId, name: string) => void
 }
 
-// Pagina "Nuovo mazzo", dal design "Pagina-Mazzi-Fazione": scegli la fazione e il nome, poi si apre l'editor.
+/** Pagina "Nuovo mazzo", dal design "Pagina-Mazzi-Fazione": scegli la fazione e il nome, poi si apre l'editor. */
 export default function NewDeckPage({ initialFaction, initialName, onCancel, onCreate }: Props) {
   const [chosen, setChosen] = useState<FactionId>(initialFaction)
   const [name, setName] = useState(initialName)

@@ -9,8 +9,12 @@
 import { label } from './api'
 import { tx } from './i18n'
 
-// free = effetto scritto sulla carta, senza un nome ufficiale; short = versione breve per il fronte della carta;
-// related = le parole chiave che questa abilità concede o toglie, spiegate nel pop-up
+/**
+ * Il testo di un'abilità come lo mostra il sito: id, nome e frase.
+ *
+ * free = effetto scritto sulla carta, senza un nome ufficiale; short = versione breve per il fronte della carta;
+ * related = le parole chiave che questa abilità concede o toglie, spiegate nel pop-up
+ */
 export type AbilityText = { id: string; name: string; text: string; free?: boolean; short?: string; related?: AbilityText[] }
 
 /** Un'abilità come la descrive il backend (quorma.backend.text.CardAbility). */
@@ -54,6 +58,7 @@ export function cardAbilityTexts(abilities: unknown): AbilityText[] {
   return (abilities as CardAbility[]).map(toAbilityText).filter((a): a is AbilityText => a !== null)
 }
 
+/** Una voce del fronte della carta: l'abilità, la parola da premere e il testo breve. */
 export type FrontPart = { ability: AbilityText; label: string; detail: string }
 
 /** Le voci del fronte della carta: `label` è la parola premibile (vuota se la frase è già intera), `detail` il testo breve. */

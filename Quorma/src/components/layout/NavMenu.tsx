@@ -4,14 +4,18 @@ import NavItem from './NavItem'
 import { tx } from '../../lib/i18n'
 
 type Props = {
-  current: Page // pagina aperta ora
+  /** pagina aperta ora */
+  current: Page
   onNavigate: (page: Page) => void
-  challengeAlert?: string // sfide ricevute in attesa: braci sulla voce Sfide
-  packAlert?: string // buste da aprire: braci sulla voce Buste
-  tradeAlert?: string // proposte di scambio ricevute in attesa: braci sulla voce Scambi
+  /** sfide ricevute in attesa: braci sulla voce Sfide */
+  challengeAlert?: string
+  /** buste da aprire: braci sulla voce Buste */
+  packAlert?: string
+  /** proposte di scambio ricevute in attesa: braci sulla voce Scambi */
+  tradeAlert?: string
 }
 
-// Lista di tutte le voci del menu.
+/** Lista di tutte le voci del menu. */
 export default function NavMenu({ current, onNavigate, challengeAlert, packAlert, tradeAlert }: Props) {
   // Nuovo mazzo, editor e mazzo salvato fanno parte di Mazzi; l'apertura delle buste fa parte di Buste.
   const section =

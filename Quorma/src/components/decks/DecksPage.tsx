@@ -8,7 +8,8 @@ import { tx } from '../../lib/i18n'
 
 type Props = {
   decks: Deck[]
-  state: LoadState // caricamento della lista dal backend
+  /** caricamento della lista dal backend */
+  state: LoadState
   error: string
   onRetry: () => void
   selected: Deck | null
@@ -21,9 +22,11 @@ type Props = {
   onPlay: () => void
 }
 
-// Pagina Mazzi, dal design "Pagina-Mazzi": titolo con il numero di mazzi, scatole a sinistra, dettagli a destra.
-// Larghezze (styles/decks.css): pannello 290px sotto i 1280, 330px fino a 1599, 360px oltre; le colonne di carte
-// si adattano allo spazio. La pagina scorre se i mazzi non ci stanno, il pannello resta fermo.
+/**
+ * Pagina Mazzi, dal design "Pagina-Mazzi": titolo con il numero di mazzi, scatole a sinistra, dettagli a destra.
+ * Larghezze (styles/decks.css): pannello 290px sotto i 1280, 330px fino a 1599, 360px oltre; le colonne di carte
+ * si adattano allo spazio. La pagina scorre se i mazzi non ci stanno, il pannello resta fermo.
+ */
 export default function DecksPage({ decks, state, error, onRetry, selected, onSelect, onEdit, onDuplicate, onDelete, onSetDefense, onNewDeck, onPlay }: Props) {
   const outdated = decks.filter((d) => d.outdated).length
 

@@ -24,11 +24,18 @@ type Props = {
   onClose: () => void
   onTrade: (username: string) => void
   onChallenge: (username: string) => void
-  onChanged: () => void // richieste cambiate: il numero sul pulsante va riletto
+  /** richieste cambiate: il numero sul pulsante va riletto */
+  onChanged: () => void
 }
 
 type Data = { friends: Friend[]; requests: FriendRequests; blocked: Player[] }
 
+/**
+ * Il pannello degli amici: amici, richieste ricevute e inviate, ricerca e giocatori bloccati.
+ * @param onTrade apre la proposta di scambio con un amico
+ * @param onChallenge apre la sfida a un amico
+ * @param onChanged avvisa che il numero di richieste è cambiato
+ */
 export default function FriendsDrawer({ open, onClose, onTrade, onChallenge, onChanged }: Props) {
   const panel = useRef<HTMLElement>(null)
   const [data, setData] = useState<Data | null>(null)
@@ -365,6 +372,7 @@ function AddFriend({ busy, onAdd }: { busy: boolean; onAdd: (username: string) =
   )
 }
 
+/** L'icona degli amici (due persone). */
 export function FriendsIcon() {
   return (
     <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">

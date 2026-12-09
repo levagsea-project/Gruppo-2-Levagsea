@@ -15,8 +15,10 @@ type Props = {
   onPlay: () => void
 }
 
-// Le card in fondo alla Home: mazzi di difesa, ultima serie e, quando ci sono, le news.
-// È lo stesso contenuto della Home su telefono (mobile/MobileHome.tsx), impaginato per lo schermo largo.
+/**
+ * Le card in fondo alla Home: mazzi di difesa, ultima serie e, quando ci sono, le news.
+ * È lo stesso contenuto della Home su telefono (mobile/MobileHome.tsx), impaginato per lo schermo largo.
+ */
 export default function InfoCards({ decks, decksState, latestSeries, onManageDecks, onOpenMatches, onPlay }: Props) {
   const news = useNews()
   return (

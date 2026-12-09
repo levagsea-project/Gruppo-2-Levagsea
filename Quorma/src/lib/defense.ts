@@ -6,6 +6,7 @@ import { tx } from './i18n'
 // L'ordine delle fazioni nella card.
 const ORDER: FactionId[] = ['umani', 'artificiali']
 
+/** Una riga dello stato della difesa: la fazione, il tono (a posto, manca, da aggiornare) e la frase da mostrare. */
 export type DefenseRow = { faction: FactionId; tone: 'ok' | 'manca' | 'obsoleto'; text: string }
 
 // Stato del mazzo di difesa di una fazione, dai mazzi del giocatore (GET /decks).

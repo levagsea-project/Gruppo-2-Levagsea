@@ -8,6 +8,7 @@ import { toFaction } from './cards'
 // giocate: una serie compare qualche secondo dopo la fine. Se il backend non risponde (o in modalità demo) si
 // calcolano dallo storico che il browser ha (computeOverview), con le mani solo delle partite di cui conosce il log.
 
+/** Le statistiche del giocatore come le dà il backend (GET /me/stats). */
 export type StatsResponse = {
   series: number
   wins: number
@@ -18,28 +19,34 @@ export type StatsResponse = {
   damageDealt: number
   spillDamage: number
   kills: number
-  hands: { hand: string; turns: number }[] // dalla più frequente; solo le mani avute
+  /** dalla più frequente; solo le mani avute */
+  hands: { hand: string; turns: number }[]
   factions: { faction: string; gamesPlayed: number; gamesWon: number }[]
 }
 
 /** Un altro giocatore: nome, immagine e statistiche (GET /users/{username}/profile). */
 export type PlayerProfile = { username: string; displayName: string; avatar: string; stats: StatsResponse }
 
+/** Le statistiche del giocatore (GET /me/stats). */
 export const getMyStats = () => authedRequest<StatsResponse>('GET', '/me/stats')
 
 /** Le cifre di una carta giocata (GET /me/stats/cards): dalla più giocata; le carte mai giocate non ci sono. */
 export type CardStats = {
   cardId: string
   cardCode: string
-  name: string // nella lingua chiesta, se la carta ce l'ha (altrimenti in italiano)
-  matchesPlayed: number // partite in cui era nel mazzo
+  /** nella lingua chiesta, se la carta ce l'ha (altrimenti in italiano) */
+  name: string
+  /** partite in cui era nel mazzo */
+  matchesPlayed: number
   matchesWon: number
   timesDrawn: number
   damageDealt: number
   spillDamage: number
   kills: number
 }
+/** Le cifre delle carte giocate (GET /me/stats/cards). */
 export const getMyCardStats = () => authedRequest<CardStats[]>('GET', '/me/stats/cards')
+/** Il profilo pubblico di un altro giocatore, con le sue statistiche. */
 export const getPlayerProfile = (username: string) => authedRequest<PlayerProfile>('GET', `/users/${encodeURIComponent(username)}/profile`)
 
 /** Le statistiche del backend nella forma che mostra il profilo. */

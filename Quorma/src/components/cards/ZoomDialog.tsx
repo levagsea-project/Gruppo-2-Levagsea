@@ -4,8 +4,10 @@ import { tx } from '../../lib/i18n'
 
 type Props = { label?: string; labelledBy?: string; onClose: () => void; children: ReactNode }
 
-// La finestra della carta ingrandita, per l'editor (CardZoom) e la Collezione.
-// Usa <dialog> del browser: blocca il resto, si chiude con Esc o toccando fuori, tiene il focus dentro.
+/**
+ * La finestra della carta ingrandita, per l'editor (CardZoom) e la Collezione.
+ * Usa <dialog> del browser: blocca il resto, si chiude con Esc o toccando fuori, tiene il focus dentro.
+ */
 export default function ZoomDialog({ label, labelledBy, onClose, children }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null)
 

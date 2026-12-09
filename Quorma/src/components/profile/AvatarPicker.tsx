@@ -3,7 +3,7 @@ import { tx } from '../../lib/i18n'
 
 type Props = { value: string; onChange: (id: string) => void }
 
-// Le immagini tra cui scegliere: una piccola ogiva per ognuna, con il nome sotto.
+/** Le immagini tra cui scegliere: una piccola ogiva per ognuna, con il nome sotto. */
 export default function AvatarPicker({ value, onChange }: Props) {
   return (
     <div className="pe-picker" role="radiogroup" aria-label={tx('Immagine del profilo')}>

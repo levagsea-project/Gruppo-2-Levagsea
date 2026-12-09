@@ -28,6 +28,7 @@ function WriteUs({ onNavigate }: { onNavigate: (page: Page) => void }) {
   )
 }
 
+/** La pagina Chi siamo. */
 export default function AboutPage({ onNavigate }: { onNavigate: (page: Page) => void }) {
   return (
     <InfoPage

@@ -72,18 +72,23 @@ type Props = {
   playStatusFailed: boolean
   onNavigate: (page: Page) => void
   onOpenMatches: () => void
-  onDecksChanged: () => void // rilegge mazzi e "posso giocare?"
-  initialMode?: PlayModeId // dall'indirizzo (?modo=sfida): da Sfide e dal pannello Amici
-  initialOpponent?: string // dall'indirizzo (?avversario=nome): «Sfidalo» nel pannello Amici
+  /** rilegge mazzi e "posso giocare?" */
+  onDecksChanged: () => void
+  /** dall'indirizzo (?modo=sfida): da Sfide e dal pannello Amici */
+  initialMode?: PlayModeId
+  /** dall'indirizzo (?avversario=nome): «Sfidalo» nel pannello Amici */
+  initialOpponent?: string
 }
 
-// Pagina Gioca: 1) modalità in alto, 2) i mazzi al centro, 3) a destra il leggìo per avviare la modalità scelta.
-// Una serie è al meglio delle 3 e le fazioni si scambiano a ogni partita, per questo serve un mazzo per fazione.
-// Si gioca solo con mazzi non obsoleti e con un mazzo di difesa valido per entrambe le fazioni (GET /decks/play-status).
-// Le modalità sono i quattro avvii del backend: POST /matchmaking, /ranked, /rooms (apri o entra) e /challenges.
-// Solo la Classificata dà punti (GET /ranked/me) e crediti: quanto vale la prossima lo dice GET /wallet (nextSeriesReward).
-// La serie finisce nello storico del backend (profilo); il browser ricorda turni e nomi dei mazzi (lib/matches.ts).
-// All'apertura ripropone l'ultima configurazione (lib/playPrefs.ts), così chi ha i mazzi pronti parte con un clic.
+/**
+ * Pagina Gioca: 1) modalità in alto, 2) i mazzi al centro, 3) a destra il leggìo per avviare la modalità scelta.
+ * Una serie è al meglio delle 3 e le fazioni si scambiano a ogni partita, per questo serve un mazzo per fazione.
+ * Si gioca solo con mazzi non obsoleti e con un mazzo di difesa valido per entrambe le fazioni (GET /decks/play-status).
+ * Le modalità sono i quattro avvii del backend: POST /matchmaking, /ranked, /rooms (apri o entra) e /challenges.
+ * Solo la Classificata dà punti (GET /ranked/me) e crediti: quanto vale la prossima lo dice GET /wallet (nextSeriesReward).
+ * La serie finisce nello storico del backend (profilo); il browser ricorda turni e nomi dei mazzi (lib/matches.ts).
+ * All'apertura ripropone l'ultima configurazione (lib/playPrefs.ts), così chi ha i mazzi pronti parte con un clic.
+ */
 export default function PlayPage({ decks, decksState, playStatus, playStatusFailed, onNavigate, onOpenMatches, onDecksChanged, initialMode, initialOpponent }: Props) {
   const [prefs] = useState(readPlayPrefs)
   const [modeId, setModeId] = useState<PlayModeId>(initialMode ?? prefs.mode)

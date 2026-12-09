@@ -3,7 +3,9 @@ import { SORT_OPTIONS, type CardSort } from '../../lib/cardFilters'
 import '../../styles/card-tools.css'
 import { tx } from '../../lib/i18n'
 
+/** Una scelta di un filtro, con quante carte la soddisfano. */
 export type FilterOption = { value: string; label: string; count: number; suit?: string }
+/** Un filtro della barra delle carte (fazione, seme, tipo…): la scelta attuale, quella di base e le opzioni. */
 export type FilterGroup = { id: string; label: string; value: string; defaultValue: string; options: FilterOption[]; onChange: (value: string) => void }
 
 type Props = {
@@ -13,7 +15,8 @@ type Props = {
   onSort: (value: CardSort) => void
   groups: FilterGroup[]
   resultCount: number
-  onReset: () => void // azzera filtri e ordine, non il testo cercato
+  /** azzera filtri e ordine, non il testo cercato */
+  onReset: () => void
 }
 
 const cards = (n: number) => (n === 1 ? tx('1 carta') : tx('{0} carte', n))
@@ -90,7 +93,9 @@ function FilterSheet({ groups, sort, onSort, resultCount, canReset, onReset, onC
   )
 }
 
-// Ricerca, ordine e filtri sopra una griglia di carte. I filtri stanno nel pannello: fuori restano solo quelli attivi.
+/**
+ * Ricerca, ordine e filtri sopra una griglia di carte. I filtri stanno nel pannello: fuori restano solo quelli attivi.
+ */
 export default function CardToolbar({ query, onQuery, sort, onSort, groups, resultCount, onReset }: Props) {
   const [open, setOpen] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)

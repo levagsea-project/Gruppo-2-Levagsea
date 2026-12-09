@@ -17,10 +17,12 @@ const ICONS = [
   </svg>,
 ]
 
-// Le due valute in alto a destra, nel riquadro a guglia del design system.
-// Le Schegge mostrano il saldo letto dal backend (lib/balance.ts). Se la lettura non riesce
-// la barra si vede solo dove serve per comprare (always, nel Negozio), con un trattino al posto del numero.
-// Accanto alle valute c'è il pulsante Amici; money={false} lo mostra da solo, nelle pagine senza valute.
+/**
+ * Le due valute in alto a destra, nel riquadro a guglia del design system.
+ * Le Schegge mostrano il saldo letto dal backend (lib/balance.ts). Se la lettura non riesce
+ * la barra si vede solo dove serve per comprare (always, nel Negozio), con un trattino al posto del numero.
+ * Accanto alle valute c'è il pulsante Amici; money={false} lo mostra da solo, nelle pagine senza valute.
+ */
 export default function CurrencyBar({ always = false, money = true }: { always?: boolean; money?: boolean }) {
   const credits = useBalance()
   const showMoney = money && (credits !== null || always)

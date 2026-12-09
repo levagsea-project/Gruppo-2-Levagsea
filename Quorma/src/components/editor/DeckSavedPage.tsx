@@ -12,7 +12,8 @@ import DeckCover from '../decks/DeckCover'
 
 type Props = {
   deckId: string
-  saved: DeckDetail | null // il mazzo appena salvato (evita di rileggerlo); null = leggilo dal backend
+  /** il mazzo appena salvato (evita di rileggerlo); null = leggilo dal backend */
+  saved: DeckDetail | null
   onPlay: () => void
   onEdit: (deck: DeckDetail) => void
   onBack: () => void
@@ -26,9 +27,11 @@ const Star = () => (
   </svg>
 )
 
-// Riepilogo del mazzo appena salvato, dal design "Pagina-Mazzi-Salvato": scatola del mazzo, conteggi, azioni.
-// In più rispetto al design: l'interruttore Attacco / Difesa, perché per giocare serve un mazzo di difesa per fazione.
-// La scelta della copertina del design non c'è: il backend non salva una copertina.
+/**
+ * Riepilogo del mazzo appena salvato, dal design "Pagina-Mazzi-Salvato": scatola del mazzo, conteggi, azioni.
+ * In più rispetto al design: l'interruttore Attacco / Difesa, perché per giocare serve un mazzo di difesa per fazione.
+ * La scelta della copertina del design non c'è: il backend non salva una copertina.
+ */
 export default function DeckSavedPage({ deckId, saved, onPlay, onEdit, onBack, decks, onSetDefense }: Props) {
   const [deck, setDeck] = useState<DeckDetail | null>(saved)
   const [loadError, setLoadError] = useState('')

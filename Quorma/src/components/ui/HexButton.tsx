@@ -5,9 +5,11 @@ type Props = {
   icon?: string
   onClick?: () => void
   disabled?: boolean
-  title?: string // spiega perché il bottone è disattivato
+  /** spiega perché il bottone è disattivato */
+  title?: string
 }
 
+/** Pulsante con le punte laterali (esagono allungato), in tre varianti di colore. */
 export default function HexButton({ children, variant = 'dark', icon, onClick, disabled, title }: Props) {
   return (
     <button className={`hex-btn hex-${variant}`} onClick={onClick} disabled={disabled} title={title}>

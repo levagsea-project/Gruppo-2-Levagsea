@@ -4,9 +4,11 @@ import type { GameCard } from '../../types/deck'
 import { tx } from '../../lib/i18n'
 import CardName from './CardName'
 
-// Il retro di una carta. Creature: la cornice del loro Tier con seme, nome e lore nel riquadro; le misure sono in
-// percentuale della carta, i testi in cqw: funziona a qualsiasi larghezza.
-// Magie ed equipaggiamenti: il retro del loro tipo, solo il simbolo (la lore sta già sul fronte).
+/**
+ * Il retro di una carta. Creature: la cornice del loro Tier con seme, nome e lore nel riquadro; le misure sono in
+ * percentuale della carta, i testi in cqw: funziona a qualsiasi larghezza.
+ * Magie ed equipaggiamenti: il retro del loro tipo, solo il simbolo (la lore sta già sul fronte).
+ */
 export default function CardBack({ card, sizes = '300px' }: { card: GameCard; sizes?: string }) {
   if (card.kind !== 'CREATURE') {
     const back = supportBack(card.kind)

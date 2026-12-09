@@ -36,7 +36,7 @@ const SettingsIcon = () => (
   </svg>
 )
 
-// Pagina "Altro" (solo telefono): tutte le sezioni che non stanno nella barra in basso.
+/** Pagina "Altro" (solo telefono): tutte le sezioni che non stanno nella barra in basso. */
 export default function MorePage({ onNavigate, onOpenSettings, challengeAlert, packAlert, tradeAlert }: { onNavigate: (page: Page) => void; onOpenSettings: () => void; challengeAlert?: string; packAlert?: string; tradeAlert?: string }) {
   const navigate = useNavigate()
   const player = useCurrentPlayer()

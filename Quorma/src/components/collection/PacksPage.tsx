@@ -13,10 +13,12 @@ import { tx } from '../../lib/i18n'
 type Props = { onOpen: (ids: string[]) => void; onShop: () => void }
 type Group = { key: string; packType: string; name: string | null; faction: FactionId; size: number; setName?: string; ids: string[] }
 
-// Buste da aprire, una alla volta come in una vetrina: a sinistra il nome della busta fra due frecce, lo stato,
-// l'azione e la descrizione; a destra la busta grande, con la successiva inclinata dietro.
-// Le buste comprate e ancora chiuse (GET /packs/unopened) sono raggruppate per tipo e fazione. Poi si passa alla pagina
-// Apertura, che le apre sul server.
+/**
+ * Buste da aprire, una alla volta come in una vetrina: a sinistra il nome della busta fra due frecce, lo stato,
+ * l'azione e la descrizione; a destra la busta grande, con la successiva inclinata dietro.
+ * Le buste comprate e ancora chiuse (GET /packs/unopened) sono raggruppate per tipo e fazione. Poi si passa alla pagina
+ * Apertura, che le apre sul server.
+ */
 export default function PacksPage({ onOpen, onShop }: Props) {
   // Le buste chiuse: all'ingresso si rileggono dal server (possono essere state comprate o aperte da un altro dispositivo).
   const packs = useSyncExternalStore(subscribeUnopened, unopenedPacks)

@@ -126,9 +126,11 @@ function flashRule(anchor: string) {
   window.setTimeout(() => el.classList.remove('r-evidenzia'), 2400)
 }
 
-// Pagina Regole: indice a sinistra, un capitolo alla volta al centro, riferimento rapido a destra
-// (da 1024 a 1279px il riferimento rapido va in una fascia sotto il testo, che così resta leggibile).
-// Testo da GET /ruleset; un link con #r-<numero> (es. i «§» dell'Arbitro) apre il capitolo giusto e porta alla regola.
+/**
+ * Pagina Regole: indice a sinistra, un capitolo alla volta al centro, riferimento rapido a destra
+ * (da 1024 a 1279px il riferimento rapido va in una fascia sotto il testo, che così resta leggibile).
+ * Testo da GET /ruleset; un link con #r-<numero> (es. i «§» dell'Arbitro) apre il capitolo giusto e porta alla regola.
+ */
 export default function RulesPage() {
   const rules = useRules()
   const [index, setIndex] = useState(0) // capitolo aperto

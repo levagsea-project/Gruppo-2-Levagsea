@@ -7,8 +7,10 @@ import { getPlayerProfile, overviewFromStats, type PlayerProfile } from '../../l
 import StatsPanel from '../profile/StatsPanel'
 import '../../styles/profile.css'
 
-// Il profilo di un altro giocatore (GET /users/{username}/profile): nome, immagine e statistiche, con lo stesso
-// pannello della propria panoramica. <dialog> sta sopra tutto, si chiude con Esc o toccando fuori.
+/**
+ * Il profilo di un altro giocatore (GET /users/{username}/profile): nome, immagine e statistiche, con lo stesso
+ * pannello della propria panoramica. <dialog> sta sopra tutto, si chiude con Esc o toccando fuori.
+ */
 export default function PlayerProfileDialog({ username, onClose }: { username: string; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null)
   const [profile, setProfile] = useState<PlayerProfile | null>(null)

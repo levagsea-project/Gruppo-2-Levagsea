@@ -156,6 +156,13 @@ Quorma/
 └─ vite.config.ts           proxy verso il backend
 ```
 
+### Documentazione del codice (JSDoc)
+
+Ogni export di `src/` (funzioni, componenti, hook, tipi, costanti) ha un commento JSDoc `/** … */`, in italiano: è
+quello che l'editor mostra passando sopra al nome. I campi dei tipi e delle props hanno il loro `/** … */` sopra il
+campo. `@param` e `@returns` si aggiungono quando il nome e il tipo non bastano a capire che cosa passare o che cosa
+torna. Chi aggiunge un export scrive anche il suo commento; i commenti `//` restano per le note dentro il codice.
+
 ## SEO
 
 - Le pagine in `PUBLIC_PAGES` (`react-router.config.ts`) diventano HTML completo durante la build:

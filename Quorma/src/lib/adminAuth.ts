@@ -5,6 +5,7 @@ import { ApiError, request } from './api'
 import type { AuthResponse, LoginData } from './auth'
 import { tx } from './i18n'
 
+/** L'indirizzo della pagina di accesso al backoffice. */
 export const ADMIN_LOGIN = '/backoffice/accedi'
 
 const KEY = 'quorma.admin.session'
@@ -24,6 +25,7 @@ export async function loginAdmin({ username, password }: LoginData) {
   }
 }
 
+/** La sessione del backoffice, o `null` se non c'è o è scaduta (in quel caso la cancella). */
 export function getAdminSession(): AdminSession | null {
   try {
     const raw = sessionStorage.getItem(KEY)
@@ -35,6 +37,7 @@ export function getAdminSession(): AdminSession | null {
   return memory
 }
 
+/** Esce dal backoffice: dimentica la sessione, in memoria e nel sessionStorage. */
 export function clearAdminSession() {
   memory = null
   try {

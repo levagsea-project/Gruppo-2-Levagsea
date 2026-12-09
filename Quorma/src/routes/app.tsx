@@ -10,7 +10,7 @@ import { tx } from '../lib/i18n'
 const loadApp = () => import('../App')
 const App = lazy(loadApp)
 
-// L'area di gioco: senza accesso si torna alla finestra di login.
+/** L'area di gioco: senza accesso si torna alla finestra di login. */
 export async function clientLoader() {
   if (isAdmin()) clearSession() // gli amministratori non giocano: il backend rifiuta le loro chiamate di gioco
   if (!getSession()) throw redirect('/accedi')
@@ -18,10 +18,11 @@ export async function clientLoader() {
   return null
 }
 
+/** Titolo e descrizione della pagina; l'area di gioco non va nei motori di ricerca (noindex). */
 export const meta = () =>
   pageMeta({ title: 'QUORMA', description: tx('Area di gioco di QUORMA.'), path: '/app', noindex: true })
 
-// Per ora l'app esistente è montata così com'è: le sue schermate cambiano ancora con lo stato interno.
+/** Per ora l'app esistente è montata così com'è: le sue schermate cambiano ancora con lo stato interno. */
 export default function GameApp() {
   return (
     <Suspense fallback={null}>

@@ -11,7 +11,8 @@ import { tx } from '../../lib/i18n'
 
 type Props = {
   series: SeriesResponse
-  startGame?: number // replay: la partita da cui partire (le altre restano nel punteggio e nel risultato)
+  /** replay: la partita da cui partire (le altre restano nel punteggio e nel risultato) */
+  startGame?: number
   onClose: () => void
   onOpenMatches: () => void
 }
@@ -35,9 +36,11 @@ const NextIcon = ({ double }: { double?: boolean }) => (
   </svg>
 )
 
-// La battaglia a tutto schermo: anima dal log del motore una serie già giocata. Le partite si susseguono da sole;
-// in alto a destra ci sono la velocità e i due salti. Esc porta al risultato e, dal risultato, chiude.
-// Una serie senza log (la stanza giocata mentre aspettavo) li richiede al replay; se non arrivano si va al risultato.
+/**
+ * La battaglia a tutto schermo: anima dal log del motore una serie già giocata. Le partite si susseguono da sole;
+ * in alto a destra ci sono la velocità e i due salti. Esc porta al risultato e, dal risultato, chiude.
+ * Una serie senza log (la stanza giocata mentre aspettavo) li richiede al replay; se non arrivano si va al risultato.
+ */
 export default function BattleScreen({ series, startGame, onClose, onOpenMatches }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [games, setGames] = useState<BattleGame[] | null>(null)

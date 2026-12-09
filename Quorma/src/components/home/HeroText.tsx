@@ -8,8 +8,10 @@ type Props = {
   onNoticeAction: (action: NonNullable<PlayNotice['action']>) => void
 }
 
-// Titolo, descrizione e sigillo GIOCA: la parte di testo a sinistra.
-// data-text serve all'effetto "glitch" del titolo (due copie colorate che ogni tanto sfasano).
+/**
+ * Titolo, descrizione e sigillo GIOCA: la parte di testo a sinistra.
+ * data-text serve all'effetto "glitch" del titolo (due copie colorate che ogni tanto sfasano).
+ */
 export default function HeroText({ onPlay, notice, onNoticeAction }: Props) {
   const title = tx('Pronto a giocare?')
   return (

@@ -20,6 +20,9 @@ const COLUMNS: Column[] = txAll([
 const winRate = (c: CardStats) => (c.matchesPlayed ? c.matchesWon / c.matchesPlayed : 0)
 const valueOf = (c: CardStats, key: Column['key']) => (key === 'winRate' ? winRate(c) : c[key])
 
+/**
+ * Scheda «Carte» del profilo: le cifre di ogni carta giocata (GET /me/stats/cards), per capire quali tenere nei mazzi.
+ */
 export default function CardsTab() {
   const [cards, setCards] = useState<CardStats[] | null>(null)
   const [error, setError] = useState('')

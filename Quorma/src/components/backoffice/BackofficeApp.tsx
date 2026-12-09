@@ -27,7 +27,9 @@ import '../../styles/preferences.css' // per ultimo: movimento ridotto e contras
 
 addTranslations(enBackoffice)
 
-// Il backoffice: menu a sinistra e la pagina dell'indirizzo a destra (/backoffice/carte, /backoffice/carte/CODICE…).
+/**
+ * Il backoffice: menu a sinistra e la pagina dell'indirizzo a destra (/backoffice/carte, /backoffice/carte/CODICE…).
+ */
 export default function BackofficeApp() {
   const lang = useLang()
   const navigate = useNavigate()

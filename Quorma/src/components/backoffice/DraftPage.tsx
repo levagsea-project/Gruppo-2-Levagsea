@@ -11,7 +11,7 @@ import { Btn, Confirm, ErrorBox, Field, Head, Panel, PublishView, ReportView } f
 
 const TYPES: ItemType[] = ['CARD', 'SET', 'PACK_TYPE', 'TEXT']
 
-// La bozza: si riempie dalle altre pagine, qui si controlla e si pubblica. Ce n'è una sola aperta per volta.
+/** La bozza: si riempie dalle altre pagine, qui si controlla e si pubblica. Ce n'è una sola aperta per volta. */
 export default function DraftPage(page: PageProps) {
   const { cat, reload, notify } = page
   const [note, setNote] = useState('')

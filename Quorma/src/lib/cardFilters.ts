@@ -3,8 +3,10 @@ import type { AbilityText } from './cardAbilities'
 import type { GameCard } from '../types/deck'
 import { tx, txAll, locale } from './i18n'
 
+/** L'ordine delle carte nelle griglie. */
 export type CardSort = 'base' | 'rank-desc' | 'rank-asc' | 'atk' | 'def' | 'ability'
 
+/** Gli ordinamenti proposti nel menu, con le etichette nella lingua del sito. */
 export const SORT_OPTIONS: { value: CardSort; label: string }[] = txAll([
   { value: 'base', label: 'Seme e rango' },
   { value: 'rank-desc', label: 'Rango: dal più alto' },

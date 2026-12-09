@@ -11,6 +11,7 @@ import { Btn, Confirm, ErrorBox, Field, Head, Panel } from './parts'
 // e si disattiva l'account. Ogni modifica vale subito e resta nel registro con il motivo.
 const SIZE = 25
 
+/** Backoffice, i giocatori: ricerca per nome, ruolo e stato. */
 export function PlayersPage() {
   const [q, setQ] = useState('')
   const [query, setQuery] = useState('')
@@ -97,6 +98,7 @@ export function PlayersPage() {
   )
 }
 
+/** Backoffice, un giocatore: dati, conteggi, Schegge (con i movimenti), disattivazione. */
 export function PlayerPage({ id, notify }: PageProps & { id: string }) {
   const user = useLoad(() => getUser(id), [id])
   const [ledgerPage, setLedgerPage] = useState(0)

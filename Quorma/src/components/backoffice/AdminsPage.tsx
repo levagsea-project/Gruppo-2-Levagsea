@@ -21,6 +21,7 @@ const fieldsOf = (err: unknown): Record<string, string> =>
 
 const when = (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleString() : '—')
 
+/** Backoffice, gli amministratori: elenco, nuovo account e nuova password per un altro amministratore. */
 export default function AdminsPage({ notify }: PageProps) {
   const [admins, setAdmins] = useState<AdminUser[] | null>(null)
   const list = useAction()

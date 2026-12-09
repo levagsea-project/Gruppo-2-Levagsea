@@ -3,6 +3,7 @@ import { locale, tx } from '../../lib/i18n'
 import { initials, type Friend, type Player } from '../../lib/trades'
 
 // ---------- Iniziali nell'ogiva d'argento ----------
+/** Le iniziali del giocatore nell'ogiva d'argento, al posto dell'immagine. */
 export function Initials({ player }: { player: Player }) {
   return (
     <span className="scambi-ini" aria-hidden="true">
@@ -13,18 +14,23 @@ export function Initials({ player }: { player: Player }) {
 
 type Props = {
   friends: Friend[]
-  selected?: string // l'amico scelto: a destra ci sono i patti con lui
+  /** l'amico scelto: a destra ci sono i patti con lui */
+  selected?: string
   onSelect: (username: string) => void
-  pacts?: Record<string, FriendPacts> // patti aperti per amico: la riga lo dice senza doverla aprire
-  others?: Player[] // non più amici ma con un patto ancora aperto: si possono aprire per rifiutarlo o ritirarlo
+  /** patti aperti per amico: la riga lo dice senza doverla aprire */
+  pacts?: Record<string, FriendPacts>
+  /** non più amici ma con un patto ancora aperto: si possono aprire per rifiutarlo o ritirarlo */
+  others?: Player[]
 }
 
 /** I patti aperti con un amico: da sigillare (tocca a te) e in attesa (tocca a lui). */
 export type FriendPacts = { incoming: number; waiting: number }
 
-// Colonna degli amici, il punto di partenza della pagina: si sceglie l'amico e a destra compaiono i patti con lui.
-// Ogni riga dice lo stato dei patti aperti (da sigillare, in attesa). Richieste, nuovi amici, togliere e bloccare
-// stanno in un posto solo, il pannello Amici (layout/FriendsDrawer.tsx): «Gestisci» lo apre.
+/**
+ * Colonna degli amici, il punto di partenza della pagina: si sceglie l'amico e a destra compaiono i patti con lui.
+ * Ogni riga dice lo stato dei patti aperti (da sigillare, in attesa). Richieste, nuovi amici, togliere e bloccare
+ * stanno in un posto solo, il pannello Amici (layout/FriendsDrawer.tsx): «Gestisci» lo apre.
+ */
 export default function FriendsPanel({ friends, selected, onSelect, pacts = {}, others = [] }: Props) {
   const { onOpen: openFriends } = useFriendsButton()
   const since = (iso: string) => tx('Amici dal {0}', new Date(iso).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' }))

@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react'
 import Hearth from '../layout/Hearth'
 
-// Ogiva (zoccolo ad arco) con icona. active = fuoco azzurro, alert = braci arancioni con scintille.
+/** Ogiva (zoccolo ad arco) con icona. active = fuoco azzurro, alert = braci arancioni con scintille. */
 export default function Arch({ children, active, alert }: { children: ReactNode; active?: boolean; alert?: boolean }) {
   return (
     <span className={alert ? 'q-ogiva-wrap q-braci' : 'q-ogiva-wrap'} aria-hidden="true">

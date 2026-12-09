@@ -8,12 +8,15 @@ type Props = {
   packLabel: string
   factionName: string
   total: number
-  credits: number | null // saldo attuale; null = lettura non riuscita
+  /** saldo attuale; null = lettura non riuscita */
+  credits: number | null
   onCancel: () => void
   onConfirm: () => void
 }
 
-// Conferma prima di comprare più buste insieme. Il focus parte da Annulla: Invio, Esc o un tocco fuori non spendono nulla.
+/**
+ * Conferma prima di comprare più buste insieme. Il focus parte da Annulla: Invio, Esc o un tocco fuori non spendono nulla.
+ */
 export default function BuyConfirm({ qty, packLabel, factionName, total, credits, onCancel, onConfirm }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const cancelRef = useRef<HTMLButtonElement>(null)

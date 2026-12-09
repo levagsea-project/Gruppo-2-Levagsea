@@ -1,15 +1,22 @@
 import type { FactionId } from '../types/deck'
 import { txAll } from '../lib/i18n'
 
-// Le due fazioni. I testi della schermata "Nuovo mazzo" vengono da qui.
+/** Le due fazioni. I testi della schermata "Nuovo mazzo" vengono da qui. */
 export type Faction = {
   id: FactionId
   name: string
-  cover: string // illustrazione della fazione (1024×427): Nuovo mazzo, home su telefono (schede larghe)
-  coverSmall: string // la stessa a 640px: copertine dei mazzi (Mazzi, Gioca, Mazzo salvato) e stemmi dei pacchetti, larghi al massimo circa 300px
-  coverFocus: string // dove sta il soggetto, per il ritaglio (background-position / object-position)
-  tint: string // colore della fazione: bordo e pila delle scatole dei mazzi
-  tintText: string // lo stesso colore, chiaro, per i testi
+  /** illustrazione della fazione (1024×427): Nuovo mazzo, home su telefono (schede larghe) */
+  cover: string
+  /**
+   * la stessa a 640px: copertine dei mazzi (Mazzi, Gioca, Mazzo salvato) e stemmi dei pacchetti, larghi al massimo circa 300px
+   */
+  coverSmall: string
+  /** dove sta il soggetto, per il ritaglio (background-position / object-position) */
+  coverFocus: string
+  /** colore della fazione: bordo e pila delle scatole dei mazzi */
+  tint: string
+  /** lo stesso colore, chiaro, per i testi */
+  tintText: string
 
   cards: string
   creatures: string
@@ -17,6 +24,7 @@ export type Faction = {
   subfactions: { name: string; short: string; color: string }[]
 }
 
+/** Le due fazioni: nomi, colori, immagini e testi, nella lingua del sito. */
 export const factions: Record<FactionId, Faction> = txAll({
   umani: {
     id: 'umani',

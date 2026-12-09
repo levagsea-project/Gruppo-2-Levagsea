@@ -11,8 +11,10 @@ import CardName from './CardName'
 type Props = {
   card: GameCard
   className?: string
-  sizes?: string // larghezza a cui viene mostrata, per scegliere la cornice da 400 o da 800px
-  interactive?: boolean // parole chiave premibili: solo se la carta non sta dentro un altro bottone
+  /** larghezza a cui viene mostrata, per scegliere la cornice da 400 o da 800px */
+  sizes?: string
+  /** parole chiave premibili: solo se la carta non sta dentro un altro bottone */
+  interactive?: boolean
 }
 
 const KIND = txAll({ SPELL: { letter: 'M', name: 'Magia' }, EQUIPMENT: { letter: 'E', name: 'Equipaggiamento' } } as const)
@@ -23,11 +25,13 @@ const splitLore = (text: string) => {
   return i > 0 ? { quote: text.slice(0, i), source: text.slice(i + 1) } : { quote: text, source: null }
 }
 
-// Una magia o un equipaggiamento con la sua cornice (una per tipo, data/cardArt.ts): come CreatureCard,
-// la cornice ha la finestra dell'illustrazione trasparente e i testi sono HTML nelle sue caselle:
-// nome in alto, fazione | tipo nella fascia, lore nella casella grande, effetto in quella in basso.
-// Le misure sono in percentuale della carta (card-frame.css). Sotto i 140px il nome non si legge:
-// lo scrive sotto la carta chi la mostra (vedi EditorCard).
+/**
+ * Una magia o un equipaggiamento con la sua cornice (una per tipo, data/cardArt.ts): come CreatureCard,
+ * la cornice ha la finestra dell'illustrazione trasparente e i testi sono HTML nelle sue caselle:
+ * nome in alto, fazione | tipo nella fascia, lore nella casella grande, effetto in quella in basso.
+ * Le misure sono in percentuale della carta (card-frame.css). Sotto i 140px il nome non si legge:
+ * lo scrive sotto la carta chi la mostra (vedi EditorCard).
+ */
 export default function SupportCard({ card, className = '', sizes = '160px', interactive = false }: Props) {
   const kind = card.kind === 'SPELL' ? 'SPELL' : 'EQUIPMENT'
   const frame = supportFrame(kind)

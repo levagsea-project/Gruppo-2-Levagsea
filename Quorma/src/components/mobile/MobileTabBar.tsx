@@ -28,8 +28,10 @@ function MenuIcon() {
   )
 }
 
-// Barra delle schede su telefono.
-// Le sfide stanno sotto "Altro": le braci delle sfide in attesa si accendono lì.
+/**
+ * Barra delle schede su telefono.
+ * Le sfide stanno sotto "Altro": le braci delle sfide in attesa si accendono lì.
+ */
 export default function MobileTabBar({ current, onNavigate, challengeAlert, packAlert, tradeAlert }: { current: Page; onNavigate: (page: Page) => void; challengeAlert?: string; packAlert?: string; tradeAlert?: string }) {
   return (
     <nav className="mb-tab" aria-label={tx('Navigazione principale')}>

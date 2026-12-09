@@ -9,7 +9,9 @@ type Props = {
   onNewDeck: () => void
 }
 
-// La griglia di scatole: prima "Nuovo mazzo", poi tutti i mazzi. Le colonne si adattano alla larghezza (styles/decks.css).
+/**
+ * La griglia di scatole: prima "Nuovo mazzo", poi tutti i mazzi. Le colonne si adattano alla larghezza (styles/decks.css).
+ */
 export default function DeckGrid({ decks, selectedId, onSelect, onNewDeck }: Props) {
   return (
     <div className="k-griglia">

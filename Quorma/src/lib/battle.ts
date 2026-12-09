@@ -12,6 +12,7 @@ import { tx, txAll, locale } from './i18n'
 type CreatureRef = { side: Seat; lane: number; card_id: string }
 type LaneState = { card_id: string; atk: number; def: number; destroyed: boolean }
 type PlayerBoard = { life: number; deck_count: number; discard_count: number; lanes: (LaneState | null)[] }
+/** Il campo di entrambi i giocatori in un momento della partita, come lo scrive il log del motore. */
 export type Board = Record<Seat, PlayerBoard>
 type StatChange = { stat: 'atk' | 'def' | 'life'; before: number; after: number }
 type Modifier = { ability_id: string; kind: string; value: number }
@@ -31,9 +32,12 @@ type LogEvent = {
   equipment_id?: string
   creature_id?: string
   reason?: string
-  cause?: 'expired' | 'confine' // def_bonus_lost
-  position?: 'top' | 'bottom' // card_moved
-  cards_returned?: number // deck_reshuffled
+  /** def_bonus_lost */
+  cause?: 'expired' | 'confine'
+  /** card_moved */
+  position?: 'top' | 'bottom'
+  /** deck_reshuffled */
+  cards_returned?: number
   damage?: number
   def_after?: number
   killed?: boolean
@@ -67,32 +71,47 @@ type FullLog = {
 }
 
 // ---------- Battute ----------
-export type LaneKey = { side: Seat; lane: number } // lane da 1 a 5
-export type Strike = { from: LaneKey; to: LaneKey; damage: number; spill: number; killed: boolean; guarded: boolean } // guarded: uno scudo o un'abilità ha tolto parte del danno
-export type Float = { side: Seat; lane: number | null; text: string; tone: 'danno' | 'cura' | 'forza' } // lane null = sulla vita
+/** lane da 1 a 5 */
+export type LaneKey = { side: Seat; lane: number }
+/** guarded: uno scudo o un'abilità ha tolto parte del danno */
+export type Strike = { from: LaneKey; to: LaneKey; damage: number; spill: number; killed: boolean; guarded: boolean }
+/** lane null = sulla vita */
+export type Float = { side: Seat; lane: number | null; text: string; tone: 'danno' | 'cura' | 'forza' }
 /** Una magia o un equipaggiamento in scena: pescato dal mazzo, tenuto in mano, poi bruciato (magia) o agganciato a una creatura (equipaggiamento).
  *  last: l'ultima battuta di quella carta; dopo, la magia brucia. */
 export type CardPlay = { kind: 'magia' | 'equip'; side: Seat; id: string; act: 'pesca' | 'effetto' | 'equipaggia' | 'attesa' | 'perso'; to?: LaneKey; last?: boolean }
-export type StoryPart = { text: string; side?: Seat } // side = nome di una carta o di un giocatore, nel colore del suo lato
+/** side = nome di una carta o di un giocatore, nel colore del suo lato */
+export type StoryPart = { text: string; side?: Seat }
+/**
+ * Una battuta della battaglia: un passo da mostrare (schieramento, mani, colpi…), con il campo dopo il passo e quello che c'è da animare.
+ */
 export type Beat = {
   kind: 'schieramento' | 'mani' | 'colpi' | 'effetti' | 'rifornimento'
   turn: number
   label: string
   story: StoryPart[]
-  tags: string[] // abilità ed effetti particolari di questa battuta
-  ms: number // durata a velocità ×1
+  /** abilità ed effetti particolari di questa battuta */
+  tags: string[]
+  /** durata a velocità ×1 */
+  ms: number
   board: Board
   hands: Record<Seat, string> | null
   attackers: Record<Seat, number[]>
   strikes: Strike[]
   floats: Float[]
-  focus: LaneKey[] // le carte protagoniste: le altre si abbassano
-  guards: LaneKey[] // carte protette in questa battuta (danno ridotto, attacco impedito): compare lo scudo
-  fallen: LaneKey[] // creature che cadono in questa battuta: lo scudo si spezza
-  play: CardPlay | null // la magia o l'equipaggiamento di questa battuta
+  /** le carte protagoniste: le altre si abbassano */
+  focus: LaneKey[]
+  /** carte protette in questa battuta (danno ridotto, attacco impedito): compare lo scudo */
+  guards: LaneKey[]
+  /** creature che cadono in questa battuta: lo scudo si spezza */
+  fallen: LaneKey[]
+  /** la magia o l'equipaggiamento di questa battuta */
+  play: CardPlay | null
 }
 
+/** I totali di un lato in una partita: danni alle creature, danni alla vita, creature distrutte e perse. */
 export type SideStats = { damage: number; spill: number; kills: number; lost: number }
+/** Il riepilogo di una partita per il risultato: esito e motivo, turni, vita finale, mano migliore e carta migliore. */
 export type GameStats = {
   n: number
   result: Result
@@ -105,6 +124,7 @@ export type GameStats = {
   them: SideStats
   mvp: { card: GameCard; damage: number; kills: number } | null
 }
+/** Una partita pronta da mettere in scena: le battute, le fazioni, i mazzi e il riepilogo. */
 export type BattleGame = {
   n: number
   me: Seat
@@ -130,6 +150,7 @@ const REASONS: Record<string, string> = txAll({
   TURN_50_DRAW: 'Turno 50, parità',
 })
 
+/** Un numero con il separatore delle migliaia della lingua del sito. */
 export const fmt = (n: number) => n.toLocaleString(locale())
 const mult = (permille: number) => (permille / 1000).toLocaleString(locale(), { maximumFractionDigits: 2 })
 const clone = (b: Board): Board => structuredClone(b)

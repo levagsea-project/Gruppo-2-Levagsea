@@ -1,6 +1,6 @@
 import { index, route, type RouteConfig } from '@react-router/dev/routes'
 
-// Tutti gli indirizzi del sito. Le pagine pre-generate sono elencate in react-router.config.ts.
+/** Tutti gli indirizzi del sito. Le pagine pre-generate sono elencate in react-router.config.ts. */
 export default [
   index('routes/landing.tsx'), // /            landing pubblica (SEO)
   route('accedi', 'routes/accedi.tsx'), // /accedi      landing + finestra di accesso

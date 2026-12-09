@@ -7,7 +7,7 @@ import '../../styles/landing/quorma-ds.css' // colori e materiali del design sys
 
 type Props = { current: Page; onNavigate: (page: Page) => void; challengeAlert?: string; packAlert?: string; tradeAlert?: string }
 
-// La barra laterale ("navata") = logo + menu + giocatore + footer.
+/** La barra laterale ("navata") = logo + menu + giocatore + footer. */
 export default function Sidebar({ current, onNavigate, challengeAlert, packAlert, tradeAlert }: Props) {
   return (
     <aside className="q-navata">

@@ -1,5 +1,6 @@
 // La scatola "Nuovo mazzo": vuota, con il più, porta alla schermata di creazione.
 import { tx } from '../../lib/i18n'
+/** La scatola «Nuovo mazzo»: vuota, con il più, porta alla schermata di creazione. */
 export default function NewDeckCard({ onClick }: { onClick: () => void }) {
   return (
     <button type="button" className="k-mazzo" onClick={onClick}>

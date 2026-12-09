@@ -18,6 +18,11 @@ const mine = () => (known && known.username === getSession()?.username ? known :
 const read = () => mine()?.credits ?? null
 const readReward = () => mine()?.nextReward ?? null
 
+/**
+ * Imposta il saldo appena ricevuto dal backend e avvisa chi lo mostra.
+ * @param credits le Schegge del giocatore
+ * @param nextReward le Schegge della prossima Classificata di oggi; se manca resta l'ultimo valore
+ */
 export function setBalance(credits: number, nextReward: number | null = mine()?.nextReward ?? null) {
   const username = getSession()?.username
   if (!username) return

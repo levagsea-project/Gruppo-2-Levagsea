@@ -22,7 +22,7 @@ import { Btn, Confirm, ErrorBox, Field, Head, Numbers, Panel, Select, Tag, Unsav
 type Props = PageProps & { row: CardRow | null } // null = carta nuova
 type Report = (form: string, dirty: boolean) => void
 
-// Una carta: definizione (con bozza), testi e set. Di una carta pubblicata l'identità non si cambia.
+/** Una carta: definizione (con bozza), testi e set. Di una carta pubblicata l'identità non si cambia. */
 export default function CardPage({ row, ...page }: Props) {
   const { report, forget, blocker } = useUnsaved()
   return (

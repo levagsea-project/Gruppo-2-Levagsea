@@ -114,6 +114,11 @@ function skipToMain() {
   main.scrollIntoView({ block: 'start' })
 }
 
+/**
+ * L'area di gioco: barra laterale (o barre del telefono), la pagina aperta, le finestre e gli avvisi comuni.
+ *
+ * La pagina si legge dall'indirizzo (/app/...) e i dati di uso comune (mazzi, saldo, sfide, amici) si caricano qui.
+ */
 export default function App() {
   useLang() // tutto il gioco si ridisegna quando cambia la lingua, senza perdere la pagina aperta
   const location = useLocation()

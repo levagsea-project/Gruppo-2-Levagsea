@@ -36,16 +36,25 @@ type Props = {
   title: ReactNode
   mark?: PactMark
   status?: ReactNode
-  mine: Side // sinistra
-  theirs: Side // destra
-  ceremony?: Ceremony | null // presente: si sta sigillando (o si è appena sigillato) questo patto
-  offered?: boolean // patto appena offerto: il simbolo si traccia una volta, aperto
-  children?: ReactNode // sotto le due metà: le collezioni da cui scegliere (composizione)
-  composing?: boolean // composizione: il tavolo è una striscia compatta e il patto riempie lo spazio, con i pulsanti sempre in fondo
+  /** sinistra */
+  mine: Side
+  /** destra */
+  theirs: Side
+  /** presente: si sta sigillando (o si è appena sigillato) questo patto */
+  ceremony?: Ceremony | null
+  /** patto appena offerto: il simbolo si traccia una volta, aperto */
+  offered?: boolean
+  /** sotto le due metà: le collezioni da cui scegliere (composizione) */
+  children?: ReactNode
+  /** composizione: il tavolo è una striscia compatta e il patto riempie lo spazio, con i pulsanti sempre in fondo */
+  composing?: boolean
   actions?: ReactNode
   'aria-label'?: string
 }
 
+/**
+ * Il tavolo del Patto di Vincolo: a sinistra le carte tue, a destra quelle dell'amico. Serve a comporre un patto, a leggerne uno ricevuto o offerto e a vederne uno concluso.
+ */
 export default function PactTable({ state, title, mark, status, mine, theirs, ceremony, offered, children, composing, actions, ...rest }: Props) {
   const [phase, setPhase] = useState<Phase>('fatto')
   const peek = useCardPeek() // carta grande al passaggio del mouse o con la pressione lunga

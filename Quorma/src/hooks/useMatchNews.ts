@@ -4,13 +4,15 @@ import { isDemoSession } from '../lib/auth'
 import { toSeriesList } from '../lib/matches'
 import { listSeries, markSeriesSeen } from '../lib/series'
 
-// Novità sulle partite, per tutta l'app (letto in App.tsx):
-//   - unread: le serie con un risultato che non ho ancora letto. Sono quelle giocate mentre non c'ero
-//     (una sfida accettata, o il matchmaking di un altro che ha scelto me): il backend le consegna così
-//     al login, senza notifiche push (GET /matches?unread=true);
-//   - latest: la mia serie più recente, per la home su telefono.
-// Si rilegge all'ingresso nell'app e tornando alla home. Se il backend non risponde non mostriamo nulla:
-// sono novità, non devono bloccare niente.
+/**
+ * Novità sulle partite, per tutta l'app (letto in App.tsx):
+ *   - unread: le serie con un risultato che non ho ancora letto. Sono quelle giocate mentre non c'ero
+ *     (una sfida accettata, o il matchmaking di un altro che ha scelto me): il backend le consegna così
+ *     al login, senza notifiche push (GET /matches?unread=true);
+ *   - latest: la mia serie più recente, per la home su telefono.
+ * Si rilegge all'ingresso nell'app e tornando alla home. Se il backend non risponde non mostriamo nulla:
+ * sono novità, non devono bloccare niente.
+ */
 export function useMatchNews() {
   const [unread, setUnread] = useState<Series[]>([])
   const [latest, setLatest] = useState<Series | null>(null)

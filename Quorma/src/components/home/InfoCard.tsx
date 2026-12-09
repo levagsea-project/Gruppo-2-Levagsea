@@ -2,14 +2,22 @@ import { useId, type ReactNode } from 'react'
 
 // Card ad arco a sesto acuto del design system, con il pinnacolo in cima. DefenseCard, TradesCard e NewsCard la riusano.
 type Props = {
-  seed: 'vincolo' | 'frattura' | 'spira' | 'vestigio' // icona del seme accanto al titolo (public/images/ui/semi)
+  /** icona del seme accanto al titolo (public/images/ui/semi) */
+  seed: 'vincolo' | 'frattura' | 'spira' | 'vestigio'
   title: string
-  meta: string // testo piccolo a destra del titolo
-  metaTone?: 'ember' // arancione: c'è qualcosa di vero in attesa
-  lead: string // frase in evidenza
-  children: ReactNode // testo e pulsante sotto
+  /** testo piccolo a destra del titolo */
+  meta: string
+  /** arancione: c'è qualcosa di vero in attesa */
+  metaTone?: 'ember'
+  /** frase in evidenza */
+  lead: string
+  /** testo e pulsante sotto */
+  children: ReactNode
 }
 
+/**
+ * Card ad arco a sesto acuto del design system, con il pinnacolo in cima: la base di DefenseCard, TradesCard e NewsCard.
+ */
 export default function InfoCard({ seed, title, meta, metaTone, lead, children }: Props) {
   const titleId = useId()
 
@@ -30,8 +38,10 @@ export default function InfoCard({ seed, title, meta, metaTone, lead, children }
   )
 }
 
-// Pulsante d'acciaio con la freccia, in fondo a ogni card.
-// Senza onClick il pulsante resta visibile, attenuato e non premibile.
+/**
+ * Pulsante d'acciaio con la freccia, in fondo a ogni card.
+ * Senza onClick il pulsante resta visibile, attenuato e non premibile.
+ */
 export function CardButton({ children, onClick }: { children: string; onClick?: () => void }) {
   if (!onClick) {
     return (

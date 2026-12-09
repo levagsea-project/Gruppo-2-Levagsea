@@ -1,8 +1,10 @@
-// Dizionario inglese (americano): testo italiano del codice → inglese. Lo legge tx() in lib/i18n.ts.
-// Cambiando un testo italiano nel codice va cambiata anche la sua chiave qui: senza, in inglese si vede l'italiano.
-// {0}, {1}… sono i valori inseriti nella frase; gli spazi all'inizio e alla fine contano.
-// Fazioni, sottofazioni, semi, parole chiave ed Evoluzioni si scrivono come nel glossario ufficiale
-// (QUORMA-backend-engine/docs/glossario-it-en.md): Human Resistance, The Adapted, Bond…; i codici SEKTAC, MEROZYN… restano uguali.
+/**
+ * Dizionario inglese (americano): testo italiano del codice → inglese. Lo legge tx() in lib/i18n.ts.
+ * Cambiando un testo italiano nel codice va cambiata anche la sua chiave qui: senza, in inglese si vede l'italiano.
+ * {0}, {1}… sono i valori inseriti nella frase; gli spazi all'inizio e alla fine contano.
+ * Fazioni, sottofazioni, semi, parole chiave ed Evoluzioni si scrivono come nel glossario ufficiale
+ * (QUORMA-backend-engine/docs/glossario-it-en.md): Human Resistance, The Adapted, Bond…; i codici SEKTAC, MEROZYN… restano uguali.
+ */
 export const en: Record<string, string> = {
   'Gestisci gli amici': 'Manage friends',
   'Gestisci': 'Manage',

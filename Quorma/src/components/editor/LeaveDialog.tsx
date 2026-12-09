@@ -4,8 +4,10 @@ import { tx } from '../../lib/i18n'
 
 type Props = { onStay: () => void; onLeave: () => void }
 
-// Conferma prima di uscire dall'editor con modifiche non salvate. Il focus parte da "Continua a modificare":
-// Invio, Esc o un tocco fuori non fanno perdere il lavoro.
+/**
+ * Conferma prima di uscire dall'editor con modifiche non salvate. Il focus parte da "Continua a modificare":
+ * Invio, Esc o un tocco fuori non fanno perdere il lavoro.
+ */
 export default function LeaveDialog({ onStay, onLeave }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const stayRef = useRef<HTMLButtonElement>(null)

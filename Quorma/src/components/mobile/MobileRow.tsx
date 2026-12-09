@@ -2,9 +2,12 @@ import type { ReactNode } from 'react'
 
 type Props = {
   title: string
-  detail?: string // riga piccola sotto il titolo
-  icon?: ReactNode // di solito un <Arch>; senza icona è una riga di solo testo
-  onClick?: () => void // senza onClick la riga non è cliccabile
+  /** riga piccola sotto il titolo */
+  detail?: string
+  /** di solito un <Arch>; senza icona è una riga di solo testo */
+  icon?: ReactNode
+  /** senza onClick la riga non è cliccabile */
+  onClick?: () => void
 }
 
 function Arrow() {
@@ -15,7 +18,7 @@ function Arrow() {
   )
 }
 
-// Una riga degli elenchi mobile (Home, pagina Altro): icona, testo, freccia.
+/** Una riga degli elenchi mobile (Home, pagina Altro): icona, testo, freccia. */
 export default function MobileRow({ title, detail, icon, onClick }: Props) {
   const className = icon ? 'mb-riga' : 'mb-riga mb-riga--testo'
   const text = icon ? (
