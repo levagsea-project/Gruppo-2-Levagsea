@@ -1,7 +1,7 @@
-import { useEffect, useState, type CSSProperties } from 'react'
+import { useEffect, useEffectEvent, useState, type CSSProperties } from 'react'
 import type { Deck, DeckDetail } from '../../types/deck'
 import { factions } from '../../data/factions'
-import { GENERIC } from '../../lib/api'
+import { ApiError, GENERIC } from '../../lib/api'
 import { getDeck, statsOf } from '../../lib/decks'
 import DefenseSwitch from '../decks/DefenseSwitch'
 import CurrencyBar from '../layout/CurrencyBar'
@@ -17,6 +17,8 @@ type Props = {
   onPlay: () => void
   onEdit: (deck: DeckDetail) => void
   onBack: () => void
+  /** il mazzo non esiste più (eliminato, o di un altro giocatore): si torna ai Mazzi */
+  onGone: () => void
   decks: Deck[]
   onSetDefense: (id: string) => Promise<void>
 }
@@ -32,16 +34,21 @@ const Star = () => (
  * In più rispetto al design: l'interruttore Attacco / Difesa, perché per giocare serve un mazzo di difesa per fazione.
  * La scelta della copertina del design non c'è: il backend non salva una copertina.
  */
-export default function DeckSavedPage({ deckId, saved, onPlay, onEdit, onBack, decks, onSetDefense }: Props) {
+export default function DeckSavedPage({ deckId, saved, onPlay, onEdit, onBack, onGone, decks, onSetDefense }: Props) {
   const [deck, setDeck] = useState<DeckDetail | null>(saved)
   const [loadError, setLoadError] = useState('')
+  const gone = useEffectEvent(onGone)
 
   useEffect(() => {
     if (saved) return
     let current = true
     getDeck(deckId)
       .then((d) => current && setDeck(d))
-      .catch((err: unknown) => current && setLoadError(err instanceof Error ? err.message : GENERIC))
+      .catch((err: unknown) => {
+        if (!current) return
+        if (err instanceof ApiError && err.status === 404) gone()
+        else setLoadError(err instanceof Error ? err.message : GENERIC)
+      })
     return () => {
       current = false
     }

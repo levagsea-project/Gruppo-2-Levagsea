@@ -145,6 +145,8 @@ export default function App() {
   const [draft, setDraft] = useState<{ faction: FactionId; name: string }>({ faction: 'artificiali', name: '' })
   // Il mazzo appena salvato, per non rileggerlo dal backend in "Mazzo salvato".
   const [saved, setSaved] = useState<DeckDetail | null>(null)
+  // Mazzi eliminati in questa visita: «Indietro» può riportare al loro indirizzo, che torna ai Mazzi senza chiederli al backend
+  const [deletedDecks, setDeletedDecks] = useState<ReadonlySet<string>>(() => new Set())
   const { pendingChallenges, reloadChallenges } = useChallengeAlert() // sfide ricevute in attesa (braci sul menu)
   const { pendingTrades, reloadTrades } = useTradeAlert() // proposte di scambio ricevute in attesa (braci su Scambi)
   const tradeAlert = pendingTrades > 0 ? tx('{0} {1} in attesa', pendingTrades, pendingTrades === 1 ? tx('proposta') : tx('proposte')) : undefined
@@ -214,10 +216,11 @@ export default function App() {
 
   // Indirizzi da sistemare: uno che non esiste torna alla Home; /app#r-7.3.1 (i vecchi link «§») apre le Regole;
   // l'Apertura senza buste (ricaricata, o aperta da un link) torna ai Pacchetti;
-  // l'editor di un mazzo che non c'è (eliminato, o di un altro giocatore) torna ai Mazzi.
+  // l'editor di un mazzo che non c'è (eliminato, o di un altro giocatore) e il riepilogo di un mazzo eliminato tornano ai Mazzi.
   const editRoute = route?.page === 'editor-mazzo' ? route : null
   const editFaction = editRoute ? (editRoute.faction ?? decks.find((d) => d.id === editRoute.deckId)?.faction ?? null) : null
-  const lostDeck = !!editRoute && !editFaction && decksState !== 'loading'
+  const goneDeck = route?.page === 'mazzo-salvato' && deletedDecks.has(route.deckId)
+  const lostDeck = (!!editRoute && !editFaction && decksState !== 'loading') || goneDeck
   const known = route !== null
   useEffect(() => {
     const ruleLink = location.hash.startsWith('#r-') && page !== 'regole'
@@ -298,6 +301,7 @@ export default function App() {
   // Dopo un'eliminazione cambiano i mazzi obsoleti: si rilegge anche "posso giocare?".
   const removeDeck = async (id: string) => {
     await deleteDeck(id)
+    setDeletedDecks((prev) => new Set(prev).add(id))
     reloadPlayStatus()
   }
 
@@ -370,7 +374,7 @@ export default function App() {
         </main>
       )}
 
-      {route?.page === 'mazzo-salvato' && (
+      {route?.page === 'mazzo-salvato' && !goneDeck && (
         <DeckSavedPage
           key={route.deckId}
           deckId={route.deckId}
@@ -378,6 +382,7 @@ export default function App() {
           onPlay={() => open('gioca')}
           onEdit={(d) => openEditor(d.faction, d.id)}
           onBack={() => open('mazzi')}
+          onGone={() => navigate(pagePath('mazzi'), { replace: true })}
           decks={decks}
           onSetDefense={makeDefense}
         />
