@@ -120,6 +120,8 @@ export const en: Record<string, string> = {
   'Il dettaglio di alcune partite non è disponibile adesso. Lo trovi nel profilo.': 'The details of some games are not available right now. You can find them in your profile.',
   'Partite della serie': 'Games in the series',
   'Partita {0}': 'Game {0}',
+  'Partita {0} non rivedibile: {1}': 'Game {0} cannot be replayed: {1}',
+  'Partite {0} non rivedibili: {1}': 'Games {0} cannot be replayed: {1}',
   'Con': 'With',
   'Turni': 'Turns',
   'Vita finale': 'Final life',
