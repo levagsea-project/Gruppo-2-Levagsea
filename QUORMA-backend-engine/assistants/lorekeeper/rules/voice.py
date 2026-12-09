@@ -115,6 +115,9 @@ PLAYER_ERRORS = {
     "not_found": "Non trovo questa partita tra le tue: forse non l'hai giocata tu, o il codice è sbagliato.",
     "engine_version": ("Questa partita è stata giocata con un'altra versione del gioco: non posso rigiocarla per "
                        "spiegartela."),
+    # a game played on another ruleset than the pack's: its facts are right, the rules quoted could be wrong
+    "older_rules": ("Questa partita è stata giocata con il regolamento {played}, diverso da quello che conosco "
+                    "({current}): non posso spiegartela senza rischiare di citarti regole sbagliate."),
     "engine_down": "Il motore del gioco non risponde in questo momento: riprova tra poco.",
     "backend_down": "Il server del gioco non risponde in questo momento: riprova tra poco.",
     "other": "Non riesco a leggere le tue partite in questo momento: riprova tra poco.",

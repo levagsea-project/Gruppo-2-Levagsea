@@ -288,6 +288,32 @@ def test_what_the_player_should_have_done_is_advice(q):
     assert rules_guard.check(q, game=True).kind == "advice"
 
 
+class OtherRulesetBackend(FakeBackend):
+    """A game whose log was written on another ruleset than the pack's."""
+    def __init__(self, ruleset_version: str):
+        super().__init__()
+        self.ruleset_version = ruleset_version
+
+    def replay(self, tok, sub, series_id, game):
+        r = super().replay(tok, sub, series_id, game)
+        return {**r, "log": {**r["log"], "header": {**r["log"]["header"], "ruleset_version": self.ruleset_version}}}
+
+
+def test_a_game_of_another_ruleset_is_refused_not_explained(rules):
+    # the facts of the replay are right, but the rules the pack would quote may not be the game's (user, 2026-12-09)
+    t = tools(rules, OtherRulesetBackend("0.9-alpha"))
+    for r in (t.explain_game(token()), t.explain_game(token(), SERIES, 1, 1),
+              Arbitro(rules, RateLimiter(max_calls=1000), t).search_rules("Cosa è successo al turno 1?", token=token())):
+        assert r.status == "refusal" and r.refusal_kind == "unavailable" and not r.notes
+        assert "regolamento 0.9-alpha" in r.refusal and rules.pack["ruleset_version"] in r.refusal
+
+
+def test_a_game_of_the_same_ruleset_is_explained(rules):
+    # another engine version with the same ruleset (beta.1 and beta.2 both play 1.0-beta): explained as always
+    r = tools(rules, OtherRulesetBackend(rules.pack["ruleset_version"])).explain_game(token())
+    assert r.status == "notes" and r.notes[0].text.startswith("<<<PARTITA")
+
+
 def test_search_rules_answers_a_game_question_with_the_replay(rules):
     a = Arbitro(rules, RateLimiter(max_calls=1000), tools(rules))
     r = a.search_rules("Cosa è successo al turno 1?", token=token())

@@ -299,6 +299,12 @@ class PlayerTools:
             _metrics("explain_game", t0, "refusal", e.kind)
             return self._error(e)
         log_ = replay.get("log", {})
+        # The pack holds one ruleset: a game played on another one is refused, not explained with rules it did not
+        # have (decided by the user, 2026-12-09). The version, not the rule pack hash: a balance pass keeps it
+        played, current = (log_.get("header") or {}).get("ruleset_version"), self.engine.pack.get("ruleset_version")
+        if played and current and played != current:
+            _metrics("explain_game", t0, "refusal", "older_rules")
+            return self._refusal("unavailable", voice.PLAYER_ERRORS["older_rules"].format(played=played, current=current))
         text = GameText(log_, series.get("mySeat", "A"), self._names())
         context = self._series_line(series, dict(self.engine.pack.get("faction_names", {})))[2:]
         head = f"partita {number} della serie contro {_opponent(series)}"
